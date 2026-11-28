@@ -3,8 +3,8 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-15 merged; this PR: state patterns in app-kit (`createLastSeen`, `createPrefs`, `chooseRuntime`, `chainClears`) and the platform object store (`idbObjects`, `createSplitSaver`, `objectsPresent`). Queue: fake backend pattern, kit gaps, then Hearth imports
-next: tiles (FaceTile, AddTile, AddPhotoCard, PostcardStamp) and photo look helpers, then media and upload platform pieces, then runtime and fake-runtime pattern, error messages, problem log, error report; then Hearth's import PRs after a re-diff
+now: PRs 1-3, 8, 10-16 merged (state patterns and object store landed). Nothing building. Queue: fake backend pattern, kit gaps, Hearth imports, on-device Storybook (issue #17)
+next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
