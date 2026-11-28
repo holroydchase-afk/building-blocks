@@ -12,6 +12,11 @@ fixture builders in src/media/testing) was seeded once, on 2026-11-28, from the 
 app (app/src/media, app/src/test/jpeg.ts, mp4.ts), which has the same author (relicensed from AGPL by the copyright
 holder). The product's error type, upload types, encryption size and bundled bytes were left behind and became options.
 
+Seed: the upload layer in src/upload (the persisted queue, backoff, labels, and the in-memory server and clock in
+src/upload/testing) was seeded once, on 2026-11-28, from the app's upload queue (app/src/upload/queue.ts) and its tests,
+which has the same author (relicensed from AGPL by the copyright holder). The product's API types, error class, storage
+key, words and reporting calls were left behind and became options.
+
 Third-party software that is bundled with the library:
 
 jpeg-js 0.4.4 (used only by src/media/pixels.ts), BSD-3-Clause.
