@@ -53,13 +53,13 @@ describe('QA-R1 secureSession key store damage', () => {
     expect(await store.getItem('s')).toBe('');
   });
 
-  it('item names that sanitise to the same key name share a key but not a blob (documented collision)', async () => {
+  it('item names that sanitise to the same key name each get their own key (PS-R3)', async () => {
     const kv = memoryKV();
     const { keys, m } = fakeKeys();
     const store = createSecureSessionStorage({ kv, keys });
     await store.setItem('a b', 'one');
     await store.setItem('a_b', 'two');
-    expect(m.size).toBe(1);
+    expect(m.size).toBe(2);
     expect(await store.getItem('a b')).toBe('one');
     expect(await store.getItem('a_b')).toBe('two');
   });
