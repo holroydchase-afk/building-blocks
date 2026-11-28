@@ -1,6 +1,6 @@
 # Handoff: building-blocks
 <!-- status
-stage: review
+stage: building
 goal: building-blocks
 milestone: CL-M1
 now: PRs 1-3, 8, 10-32 merged (kit gaps batches 1 and 2 landed); this PR: kit gaps batch 3 (ImageTile, Mosaic, mosaic helpers; CL-70..CL-78 green). Other items run in their own threads (fake backend, /chat, create-app, Hearth imports, hardening). /messenger: PR 21 merged; engine moved in from Hearth in PR 32 (MIT, licence finish is Chase's).
@@ -9,7 +9,7 @@ waiting_on_chase: []
 blockers: []
 -->
 ## Done
-- Small helpers PR 1 (SH-1..SH-8, docs/product/SPEC-SMALL-HELPERS.md): `/app-kit` suggestEmail, greeting, dayPicker, createDataPrefs, createLastPicks, createArrivalLog + timingReport, with docs pages; committed on the branch, not pushed. PR 2 (push, SH-9..SH-11) is next (2026-11-28).
+- Small helpers PR 1 (SH-1..SH-8, docs/product/SPEC-SMALL-HELPERS.md): `/app-kit` suggestEmail, greeting, dayPicker, createDataPrefs, createLastPicks, createArrivalLog + timingReport, with docs pages; committed on the branch, not pushed. PR 2 (SH-9..SH-12): `/platform` createPush and lazy default `push` (pushStatus, register, listenForArrivals, useNotificationTaps; optional peers expo-constants and expo-notifications; docs/platform/push.md), committed on the branch, not pushed (2026-11-28).
 - MLS messenger engine moved from Hearth into `/messenger` (intake #24): `Messenger`, noble-only ciphersuite, Relay/Roster/Store, relay SQL template and test, 15 engine tests incl. interop and RFC 9180 vector; deps @noble/curves, @noble/hashes, ts-mls pinned (2026-11-28). The licence of the moved code (was AGPL, headers now MIT per Chase's standing rule) is Chase's to finish later. Not externally audited; SQL tests run by hand with psql.
 - `/messenger` (MG-1..MG-14, docs/product/SPEC-MESSENGER-LAYER.md): transport shapes, conversation registry, in-memory fake hub, docs/messenger (2026-11-28).
 - On-device Storybook (issue #17, DC-1..DC-8): `.rnstorybook/` + tiny Expo shell (`index.js`, `metro.config.js`, `app.json`) show the same stories on a phone via `npm run storybook:device` in Expo Go; web catalog unchanged. CI bundles it for iOS. Docs: docs/ON-DEVICE-STORYBOOK.md. Phone check (VoiceOver, haptics, keyboard) still to do by a person (2026-11-28).
