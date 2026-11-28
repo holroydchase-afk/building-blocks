@@ -296,6 +296,31 @@ describe('SH-11 optional peers and docs', () => {
   });
 });
 
+describe('SH-10 post-build gaps', () => {
+  it('SH-10 a tap with no date still opens its id (only arrivals need a date)', async () => {
+    const { push, n } = make();
+    const open = jest.fn();
+    renderHook(() => push.useNotificationTaps(open));
+    await flush();
+    const handle = (n.addNotificationResponseReceivedListener as Fn).mock.calls[0][0];
+    handle({ notification: notice({ id: 'nodate' }, undefined) });
+    expect(open).toHaveBeenCalledWith('nodate');
+  });
+  it('SH-10 a tapped response with a missing date is ignored by listenForArrivals', () => {
+    const { push, n } = make();
+    const cb = jest.fn();
+    push.listenForArrivals(cb);
+    (n.addNotificationResponseReceivedListener as Fn).mock.calls[0][0]({ notification: notice({ id: 'x' }, undefined) });
+    (n.addNotificationResponseReceivedListener as Fn).mock.calls[0][0](null);
+    expect(cb).not.toHaveBeenCalled();
+  });
+  it('SH-10 register({ ask: true }) when already denied still never returns a token without a grant', async () => {
+    const { push, n } = make({ n: { requestPermissionsAsync: jest.fn(async () => ({ granted: false })) } });
+    expect(await push.register({ ask: true })).toBeNull();
+    expect(n.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+});
+
 describe('SH-12 lazy wiring and one public entry', () => {
   it('SH-12 importing src/platform/index.ts works when expo-notifications and expo-constants throw on require', () => {
     jest.isolateModules(() => {
