@@ -11,3 +11,7 @@ export { hasPhone, safeMessage, scrubPhone } from './scrub';
 export { createLastSeen, type LastSeen } from './lastSeen';
 export { createPrefs, pickBoolean, pickOneOf, type Prefs, type PrefsOptions } from './prefs';
 export { chainClears, chooseRuntime } from './runtime';
+export { ApiError, isApiError, isRetryable } from './apiError';
+export { FakeStore } from './fakeStore';
+export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from './rateLimit';
+export { CODE_ALPHABET, normalizeCode, randomCode } from './randomCode';
