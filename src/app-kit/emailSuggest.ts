@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// "Did you mean june@yahoo.com?" for common email providers. Only suggests; never changes what someone typed.
+// "Did you mean <name>@<provider>?" for common email providers. Only suggests; never changes what someone typed.
 // The domain list is the option: pass your own (a region's providers, a company's domains).
 export const DEFAULT_EMAIL_DOMAINS: readonly string[] = [
   'gmail.com', 'yahoo.com', 'aol.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'me.com', 'live.com', 'msn.com',

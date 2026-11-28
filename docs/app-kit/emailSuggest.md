@@ -6,9 +6,8 @@ A gentle "did you mean" for mistyped email domains. It only suggests; it never c
 ## Usage
 ```ts
 import { suggestEmail } from '@holroyd/building-blocks/app-kit';
-suggestEmail('june@gmial.com'); // 'june@gmail.com'
-suggestEmail('june@gmail.com'); // null
-suggestEmail('a@b.co', ['b.com']); // your own domain list
+suggestEmail(typedAddress); // a corrected address when the provider looks mistyped, else null
+suggestEmail(typedAddress, ['your-provider.com']); // your own domain list
 ```
 
 ## Do and don't
