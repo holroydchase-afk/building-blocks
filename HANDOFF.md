@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening) ; on-device Storybook PR 20 (issue #17) open /messenger (registry, fake transport) merged in PR 21; the MLS engine is moved in (this PR).
+now: PRs 1-3, 8, 10-23 merged; kit gaps batch 1 merged; this PR: kit gaps batch 2 built (Badge, ListRow, Row, Stack, ScreenHeader; CL-55..CL-59 green; UX review fixes CL-60..CL-69 done: Badge shows its label word and speaks "count, label", ListRow static rows are separate stops with no forced height, value has no physical alignment, ScreenHeader crossfades). Queue: ImageTile. Other items run in their own threads (fake backend, /chat, create-app, Hearth imports, hardening); helpers and the on-device Storybook are in main or their own PR /messenger: PR 21 merged; engine moved in from Hearth in PR 32 (MIT, licence finish is Chase's).
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []

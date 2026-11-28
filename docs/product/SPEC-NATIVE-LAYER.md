@@ -33,6 +33,12 @@ Stop rule: nothing product-specific is added (no product words, no product API t
 - CL-45 `Chip({ icon, label, set, onPress, testID? })`: a quiet pill with icon and words, at least 48 pt (60 in Easy view), label up to 2 lines, headline style when `set`, `accessibilityState.selected` from `set`.
 - CL-46 `SearchField({ label, hint?, onPress, testID? })`: drawn as a field but one 48 pt button that opens search elsewhere (no text input), quiet fill (never the accent), `accessibilityLabel` = label, `accessibilityHint` = hint.
   CL-43..CL-46 all: role, label and visible word, text scales (never `allowFontScaling={false}`), every style 17 or more in Easy view, readable in every theme, mode and high-contrast set, no product words and no "photo" in new text, a story file (Light, Dark, EasyView) and a docs page.
+- CL-55 `Badge({ count?, label?, tone? = 'accent' | 'neutral' | 'danger', testID? })`: a count pill ("99+" over 99) or a dot; hidden when count is 0, negative or NaN and there is no label, or when there is neither; `label` is the spoken name (no default wording); text on the fill 4.5:1 in every theme; not interactive.
+- CL-56 `ListRow({ title, subtitle?, leading?, value?, badge?, chevron?, onPress?, selected?, testID? })`: generalises MenuRow; a button only with `onPress` (48 pt, 60 in Easy view), label "title, subtitle, value, badge label" in that order; body title, muted subtitle and value; wraps, never clips; no separator of its own.
+- CL-57 `Row({ gap? = 'md', align?, justify?, wrap?, children, testID? })`: a row layout using SPACE tokens only, `flexDirection: 'row'` so it flips in right-to-left; no accessible role.
+- CL-58 `Stack({ gap? = 'md', align?, children, testID? })`: a column layout using SPACE tokens only; no accessible role.
+- CL-59 `ScreenHeader({ title, subtitle?, folded?, testID? })`: a level-1 header in largeTitle that folds into a compact bar (headline, min height 44, solid page background); a header in both states; no animation with Reduce Motion; Easy view uses the Easy sizes.
+  CL-55..CL-59 all: role, label and visible word, text scales (never `allowFontScaling={false}`), every style 17 or more in Easy view, readable in every theme, mode and high-contrast set, no product words and no "photo" in new text, a story file (Light, Dark, EasyView) and a docs page.
 
 ## Out of scope here
 `/platform`, `/app-kit`, `/chat`, `create-app`, Hearth's hand-over PR (1f), MVP-o-matic hook (1g).
