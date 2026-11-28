@@ -1,5 +1,4 @@
-# No package-lock.json is generated yet. After the first `npm install`, commit package-lock.json,
-# then switch the installs below to `npm ci` and add `cache: npm` to setup-node.
+# No lockfile ships with the app yet. See README, first-run step 3, for switching the installs to the locked form.
 name: ci
 on:
   pull_request:
