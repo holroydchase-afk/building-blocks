@@ -18,6 +18,10 @@
       "types": "./src/app-kit/index.ts",
       "default": "./src/app-kit/index.ts"
     },
+    "./chat": {
+      "types": "./src/chat/index.ts",
+      "default": "./src/chat/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "engines": {

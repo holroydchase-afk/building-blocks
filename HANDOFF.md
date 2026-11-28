@@ -3,12 +3,13 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-16 merged (state patterns and object store landed). Nothing building. Queue: fake backend pattern, kit gaps, Hearth imports, on-device Storybook (issue #17)
+now: /chat built (registry, fake transport, docs); needs qa-tdd 3x and PR. Queue: fake backend pattern, kit gaps, Hearth imports, on-device Storybook (issue #17)
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
+- `/chat` (CH-1..CH-14, docs/product/SPEC-CHAT-LAYER.md): transport shapes, conversation registry, in-memory fake hub, docs/chat (2026-11-28).
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
 - BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` dropped, the strong rule is the only one) moved over from Hearth with docs and stories (2026-11-27).
