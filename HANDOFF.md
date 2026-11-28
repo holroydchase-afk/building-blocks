@@ -3,13 +3,14 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: /messenger (registry, fake transport) in PR 21; next: bring the MLS messenger engine from Hearth into /messenger as MIT (Chase, Nov 28). Queue: fake backend pattern, kit gaps, Hearth imports
+now: /messenger (registry, fake transport) in PR 21; next: bring the MLS messenger engine from Hearth into /messenger as MIT (Chase, Nov 28). Queue: fake backend pattern, kit gaps, Hearth imports | hardening open P2s, PR 1 (platform: injective key names, per-item queue, keychainAccessible option, web clear() reset, save timer unref); PR 2 contrast/Screen tests; PR 3 dependency scanning
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
 - `/messenger` (MG-1..MG-14, docs/product/SPEC-MESSENGER-LAYER.md): transport shapes, conversation registry, in-memory fake hub, docs/messenger (2026-11-28).
+- /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
 - BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` dropped, the strong rule is the only one) moved over from Hearth with docs and stories (2026-11-27).
@@ -35,7 +36,7 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/messenger` (
 - Web session QA P2s: QA-R1 clear() should reset the memory switch and migrated flag; QA-R2 name-swap test; QA-R3 unicode and large-value test.
 - QA P2 follow-ups: QA-R5..R9 (stricter Screen, large-text and dark-mode contrast tests, device proof of 48pt); PS-R2..R4 (pin actions, secret scanning, SECURITY.md).
 
-- Platform follow-ups: PS-R2 keychain accessibility option, PS-R3 whole-operation lock and key-name escaping, PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
+- Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
 
 ## Blockers
 - None.

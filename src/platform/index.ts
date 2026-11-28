@@ -4,7 +4,7 @@
 export { memoryKV, type KV } from './kv';
 export { webKV, webStorage } from './webStorage';
 export { asyncStorageKV } from './storage';
-export { createSecureSessionStorage, secureSessionStorage, type KeyStore } from './secureSession';
+export { createSecureSessionStorage, secureSessionStorage, secureStoreKeys, type KeyStore } from './secureSession';
 export { haptic, type HapticKind } from './haptics';
 export { readBytes } from './bytes';
 export { fromBase64, toBase64 } from './base64';

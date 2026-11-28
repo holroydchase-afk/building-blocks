@@ -15,7 +15,9 @@ await secureSessionStorage.setItem('session', json);
 // Tests or custom wiring: inject the KV and key store.
 const store = createSecureSessionStorage({ kv: memoryKV(), keys, prefix: 'app_' });
 ```
-The blob is stored as base64 of nonce (12) + ciphertext + tag (16) under `<prefix>s_<name>`; the key under `<prefix>k_<name>` with unsafe characters replaced by `_`.
+The blob is stored as base64 of nonce (12) + ciphertext + tag (16) under `<prefix>s_<name>`; the key under `<prefix>k_<name>`. In the key name `_` becomes `__` and any other character outside letters, digits, `.` and `-` becomes `_x<hex>_`, so two different item names never share a key (expo-secure-store only accepts letters, digits, `.`, `-` and `_`). Names with a `_` get a new key name compared with the first build (`my_key` was `bb_k_my_key`, now `bb_k_my__key`); the library is at 0.0.0 with no adopters yet, so no fallback read is kept. Each item is also handled one operation at a time, so a write and a remove that overlap never leave an orphan key or blob.
+
+To set when a key may be read (for example keep it out of backups and device transfers), build the key store yourself: `createSecureSessionStorage({ kv, keys: secureStoreKeys({ keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }) })`. Left out, expo-secure-store's own default applies.
 
 ## Do and don't
 **Do**
