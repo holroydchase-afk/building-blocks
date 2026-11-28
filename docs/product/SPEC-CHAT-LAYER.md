@@ -26,3 +26,6 @@ Stop rule: no encryption, no relay, no MLS, no visibility rules (those stay in t
 - CH-12 The fake is clearly not secure: the docs page and the class doc say "never for real messages", and it makes no network call and uses no randomness.
 - CH-13 No product words (same grep as CL-10) in `src/chat`, its tests and docs.
 - CH-14 Docs page `docs/chat/README.md`: the three pieces, a usage example with a real messenger plugged in through the same interface, do and don't, and why the cores stay separate (licence and scope).
+
+## API fixed by the tests (QA-R1)
+Conversation ids are strings. `createChatRegistry({ kindOf, names })` (`names` maps a person id to a name for the title fallback). `createFakeChatHub({ now, from })` (`from` is a `dump()`), with `hub.addMember(conversation, userId, name)` and `hub.removeMember(conversation, userId)`. `resolve(c).title(c, viewer)` is callable.
