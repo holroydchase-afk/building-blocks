@@ -22,6 +22,14 @@
       "types": "./src/messenger/index.ts",
       "default": "./src/messenger/index.ts"
     },
+    "./media": {
+      "types": "./src/media/index.ts",
+      "default": "./src/media/index.ts"
+    },
+    "./media/testing": {
+      "types": "./src/media/testing/index.ts",
+      "default": "./src/media/testing/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "engines": {
