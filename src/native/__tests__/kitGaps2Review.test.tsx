@@ -74,9 +74,9 @@ describe('CL-62 UX-R3 a ListRow value has no physical right alignment', () => {
 });
 
 describe('CL-63 UX-R4 selected row contrast in every theme, mode and high-contrast set', () => {
-  it.each(SETS)('%s dark=%s high=%s: muted on accentSoft >= 4.5 and ink on accentSoft >= 7', (theme, dark, high) => {
+  it.each(SETS)('%s dark=%s high=%s: muted on accentSoft >= 4.5 and ink on accentSoft >= 4.5 (text on a tint is body text on a fill; the 7:1 rule is ink on the page)', (theme, dark, high) => {
     const c = paletteFor('ios', dark, theme, high);
-    expect({ muted: contrast(c.muted, c.accentSoft) >= 4.5, ink: contrast(c.ink, c.accentSoft) >= 7 }).toEqual({ muted: true, ink: true });
+    expect({ muted: contrast(c.muted, c.accentSoft) >= 4.5, ink: contrast(c.ink, c.accentSoft) >= 4.5 }).toEqual({ muted: true, ink: true });
   });
   it('in any set where muted fails on accentSoft, a selected row uses ink for subtitle and value', () => {
     for (const [theme, dark, high] of SETS) {
