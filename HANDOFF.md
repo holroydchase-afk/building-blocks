@@ -9,6 +9,7 @@ waiting_on_chase: []
 blockers: []
 -->
 ## Done
+- /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - Sealed web session store (AES-256-GCM, non-extractable key, byte sealing) ported from Hearth @3f67242/e89a5a3; legacy names and database name are options (2026-11-27). Hearth's native delta since the seed needed nothing (already lint-clean here).
 - Scaffold, studio sync, strict TypeScript and lint (2026-11-26).
 - `/native` layer (CL-1..CL-20): pure tokens, ten themes, ThemeProvider and IconProvider, 13 components, stories (Light, Dark, EasyView), per-component docs, golden tokens.json and themes.css. qa-tdd green 3x; privacy-security PASS (P2 notes PS-R1..R4).
