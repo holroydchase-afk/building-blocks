@@ -29,7 +29,7 @@ const CORE_FILES = ['policy', 'errors', 'clean', 'cleanVideo', 'pixels', 'pipeli
 const PUBLIC = [
   'MEDIA_POLICY', 'MediaError', 'cleanImage', 'verifyClean', 'cleanVideo', 'verifyVideoClean', 'videoMimeType',
   'processImage', 'processPoster', 'processVideo', 'checkVideo', 'buildMediaSpec', 'fitLongEdge', 'hasExif',
-  'DISPLAY_LONG_EDGE', 'DISPLAY_QUALITY', 'THUMB_LONG_EDGE', 'THUMB_TARGET_BYTES', 'THUMB_MAX_BYTES', 'VIDEO_MAX_MS',
+  'DISPLAY_LONG_EDGE', 'DISPLAY_QUALITY', 'MAX_VIDEO_BYTES', 'THUMB_LONG_EDGE', 'THUMB_TARGET_BYTES', 'THUMB_MAX_BYTES', 'VIDEO_MAX_MS',
   'prepareItem', 'makePreviewBytes', 'PREVIEW_LONG_EDGE',
   'captureInfo', 'takenAtFromAsset', 'phoneTimeZone', 'FUTURE_SLACK_MS',
   'dHash64', 'hamming', 'sharpness', 'meanLuma', 'isDark', 'nearDuplicateGroups', 'NEAR_DUPLICATE_BITS', 'grayFromJpeg',

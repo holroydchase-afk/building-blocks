@@ -13,7 +13,8 @@
 // that isn't `keep` is still present. A file it can't parse (or one with no image data) fails with 'UNREADABLE'.
 // Error messages never carry bytes or field values.
 import { MediaError, type MediaErrorCode } from './errors';
-import { MEDIA_POLICY, type FieldGroup, type MediaPolicy } from './policy';
+import { assertTablesExact } from './jpegVerify';
+import { MEDIA_POLICY, assertCleaningRules, type FieldGroup, type MediaPolicy } from './policy';
 
 /** Order in which a surviving group is reported: the most sensitive first. */
 const PRIORITY: FieldGroup[] = ['location', 'faces', 'makernote', 'camera', 'software', 'datetime', 'orientation', 'xmp', 'icc', 'other'];
@@ -103,6 +104,9 @@ function exifTagGroup(ifd: 'ifd0' | 'exif' | 'gps' | 'interop' | 'ifd1', tag: nu
   return 'other';
 }
 
+/** Most IFDs one Exif block may chain through before it is treated as hostile. */
+const MAX_IFDS = 64;
+
 /** Groups in an Exif APP1 payload ("Exif\0\0" + TIFF). Unreadable structure counts as `other`. */
 function exifGroups(payload: Uint8Array, out: Set<FieldGroup>): void {
   const t = payload.subarray(6);
@@ -112,24 +116,41 @@ function exifGroups(payload: Uint8Array, out: Set<FieldGroup>): void {
   const u16 = (o: number) => (le ? t[o]! | (t[o + 1]! << 8) : (t[o]! << 8) | t[o + 1]!);
   const u32 = (o: number) => (le ? (t[o]! | (t[o + 1]! << 8) | (t[o + 2]! << 16)) + t[o + 3]! * 2 ** 24 : t[o]! * 2 ** 24 + ((t[o + 1]! << 16) | (t[o + 2]! << 8) | t[o + 3]!));
   const seen = new Set<number>();
-  const walk = (off: number, kind: 'ifd0' | 'exif' | 'gps' | 'interop' | 'ifd1'): void => {
-    if (off < 8 || off + 2 > t.length || seen.has(off)) { if (off !== 0) out.add('other'); return; }
+  type Kind = 'ifd0' | 'exif' | 'gps' | 'interop' | 'ifd1';
+  // Iterative, with a cap: a chain of thousands of pointers ends in `other` (the segment is dropped), never in a RangeError.
+  const todo: [number, Kind][] = [[u32(4), 'ifd0']];
+  let hops = 0;
+  while (todo.length > 0) {
+    const [off, kind] = todo.pop()!;
+    if (off < 8 || off + 2 > t.length || seen.has(off)) { if (off !== 0) out.add('other'); continue; }
+    if (++hops > MAX_IFDS) { out.add('other'); return; }
     seen.add(off);
     const n = u16(off);
-    if (off + 2 + n * 12 + 4 > t.length) { out.add('other'); return; }
+    if (off + 2 + n * 12 + 4 > t.length) { out.add('other'); continue; }
     for (let k = 0; k < n; k++) {
       const e = off + 2 + k * 12;
       const tag = u16(e);
       if (POINTERS.has(tag) && kind !== 'gps') {
-        walk(u32(e + 8), tag === 0x8769 ? 'exif' : tag === 0x8825 ? 'gps' : 'interop');
+        todo.push([u32(e + 8), tag === 0x8769 ? 'exif' : tag === 0x8825 ? 'gps' : 'interop']);
         if (tag === 0x8825) out.add('location'); // a GPS pointer alone is location
       } else {
         out.add(exifTagGroup(kind, tag));
       }
     }
-    if (kind === 'ifd0') { const next = u32(off + 2 + n * 12); if (next) walk(next, 'ifd1'); }
-  };
-  walk(u32(4), 'ifd0');
+    if (kind === 'ifd0') { const next = u32(off + 2 + n * 12); if (next) todo.push([next, 'ifd1']); }
+  }
+  if (out.size === 0) out.add('other'); // an Exif block with no field at all can still hold bytes outside any entry
+}
+
+/**
+ * A whole ICC profile in one APP2 chunk (PS-R1): chunk 1 of 1, a profile header of at least 128 bytes whose size field
+ * equals the profile's length, with the 'acsp' signature at offset 36. Anything else with the ICC label is not a profile.
+ */
+function isIccProfile(p: Uint8Array): boolean {
+  if (p.length < 14 + 128 || p[12] !== 1 || p[13] !== 1) return false;
+  const o = 14;
+  const size = p[o]! * 2 ** 24 + ((p[o + 1]! << 16) | (p[o + 2]! << 8) | p[o + 3]!);
+  return size === p.length - o && p[o + 36] === 0x61 && p[o + 37] === 0x63 && p[o + 38] === 0x73 && p[o + 39] === 0x70;
 }
 
 /** Field groups carried by one metadata segment. */
@@ -141,7 +162,7 @@ function segmentGroups(marker: number, p: Uint8Array): Set<FieldGroup> {
     g.add('xmp');
     if (['GPS', 'photoshop:City', 'photoshop:State', 'photoshop:Country', 'Iptc4xmpCore:Location', 'LocationCreated', 'LocationShown'].some((s) => includes(p, s))) g.add('location');
     if (['mwg-rs:Regions', 'MP:RegionInfo', 'MPRI:Regions'].some((s) => includes(p, s))) g.add('faces');
-  } else if (marker === 0xe2 && startsWith(p, 'ICC_PROFILE\0')) {
+  } else if (marker === 0xe2 && startsWith(p, 'ICC_PROFILE\0') && isIccProfile(p)) {
     g.add('icc');
   } else {
     g.add('other'); // IPTC (APP13), COM, MPF, unknown APPn, non-JFIF APP0
@@ -154,16 +175,46 @@ function segmentGroups(marker: number, p: Uint8Array): Set<FieldGroup> {
 }
 
 /** APP0 JFIF with no embedded thumbnail: structure, always kept. */
-const isPlainJfif = (marker: number, p: Uint8Array) => marker === 0xe0 && startsWith(p, 'JFIF\0') && p.length >= 14 && p[12] === 0 && p[13] === 0;
+/** Exactly the canonical 14 payload bytes (PS-R2): a longer one carries bytes the format has no field for. */
+const isPlainJfif = (marker: number, p: Uint8Array) => marker === 0xe0 && startsWith(p, 'JFIF\0') && p.length === 14 && p[12] === 0 && p[13] === 0;
+
+/** Exact payload length of a kept table or header (PS-R3), so no bytes ride after the defined content. */
+function structureExact(marker: number, p: Uint8Array): boolean {
+  if (marker === 0xdd) return p.length === 2;
+  if (marker === 0xdb) {
+    let i = 0;
+    while (i < p.length) { const pq = p[i]! >> 4; if (pq > 1 || (p[i]! & 15) > 3) return false; i += 1 + (pq ? 128 : 64); }
+    return p.length > 0 && i === p.length;
+  }
+  if (marker === 0xc4) {
+    let i = 0;
+    while (i < p.length) {
+      if (i + 17 > p.length || (p[i]! >> 4) > 1 || (p[i]! & 15) > 3) return false;
+      let n = 0;
+      for (let k = 1; k <= 16; k++) n += p[i + k]!;
+      i += 17 + n;
+    }
+    return p.length > 0 && i === p.length;
+  }
+  if (marker === 0xcc) return p.length >= 2 && p.length % 2 === 0;
+  if (marker === SOS) return p.length >= 1 && p[0]! >= 1 && p[0]! <= 4 && p.length === 4 + 2 * p[0]!;
+  return p.length >= 9 && p[5]! >= 1 && p.length === 6 + 3 * p[5]!; // SOFn
+}
 
 const isMetadata = (marker: number) => (marker >= 0xe0 && marker <= 0xef) || marker === 0xfe;
 
 /** Copy of the JPEG with every segment the policy doesn't keep removed. */
 export function cleanImage(bytes: Uint8Array, policy: MediaPolicy = MEDIA_POLICY): Uint8Array {
+  assertCleaningRules(policy);
   const { parts } = parse(bytes);
   const keep: Uint8Array[] = [];
   for (const part of parts) {
-    if (part.marker === -1 || part.marker === SOS || STRUCTURE.has(part.marker) || isPlainJfif(part.marker, part.payload)) { keep.push(part.bytes); continue; }
+    if (part.marker === SOS || STRUCTURE.has(part.marker)) {
+      if (!structureExact(part.marker, part.payload)) fail();
+      keep.push(part.bytes);
+      continue;
+    }
+    if (part.marker === -1 || isPlainJfif(part.marker, part.payload)) { keep.push(part.bytes); continue; }
     if (!isMetadata(part.marker)) continue; // unknown marker: drop
     const groups = segmentGroups(part.marker, part.payload);
     if ([...groups].every((g) => policy.fields[g] === 'keep')) keep.push(part.bytes);
@@ -179,7 +230,9 @@ export function cleanImage(bytes: Uint8Array, policy: MediaPolicy = MEDIA_POLICY
 
 /** Fails closed with META_<GROUP> if any group that isn't `keep` is still in the file. */
 export function verifyClean(bytes: Uint8Array, policy: MediaPolicy = MEDIA_POLICY): void {
+  assertCleaningRules(policy);
   const { parts, trailing } = parse(bytes);
+  assertTablesExact(bytes); // a second, separate walk of the bytes: it shares no parsing with the cleaner
   const found = new Set<FieldGroup>();
   if (trailing) found.add('other');
   for (const part of parts) {

@@ -25,3 +25,5 @@ The policy decides what stays on the device: everything it does not keep is remo
 - Do bump `version` and get a privacy review for any rule change: see policy-change.md.
 - Don't read a policy from storage, a server, a flag or the environment. Don't build a setter around it.
 - Don't set `compression.enabled` to false: it is refused with `UNSUPPORTED_POLICY`.
+
+The pipeline checks the policy at runtime before reading any file (PS-R7): deeply frozen, a positive integer `version`, a known rule for every group, finite positive sizes and a quality up to 1. Location, camera, makernote and faces can never be `keep`; the cleaner and verifier refuse them too. There is no opt-in.

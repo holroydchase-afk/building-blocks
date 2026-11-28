@@ -259,15 +259,19 @@ describe('PS-R7 the policy is checked at runtime, not trusted', () => {
     for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v);
     return Object.freeze(o);
   };
-  const policy = (over: { fields?: Record<string, unknown>; compression?: Record<string, unknown>; top?: Record<string, unknown>; freeze?: boolean } = {}): MediaPolicy => {
+  const policy = (over: { fields?: Record<string, unknown>; compression?: Record<string, unknown>; top?: Record<string, unknown>; freeze?: boolean; looseFields?: boolean } = {}): MediaPolicy => {
     const p = { ...MEDIA_POLICY, ...over.top, fields: { ...MEDIA_POLICY.fields, ...over.fields }, compression: { ...MEDIA_POLICY.compression, ...over.compression } };
+    if (over.looseFields) { // the policy and its compression are frozen; only the fields object is not
+      Object.freeze(p.compression);
+      return Object.freeze(p) as unknown as MediaPolicy;
+    }
     return (over.freeze === false ? p : deepFreeze(p)) as unknown as MediaPolicy;
   };
-  const photo = { uri: 'file:///cache/in.jpg' };
+  const pick = { uri: 'file:///cache/in.jpg' };
 
   it('PS-R7 baseline: a deeply frozen copy of the shipped policy is accepted', async () => {
     const { m, readBytes } = mockManipulator({ width: 64, height: 48 });
-    await expect(processImage(photo, { manipulator: m, readBytes, policy: policy() })).resolves.toMatchObject({ kind: 'image' });
+    await expect(processImage(pick, { manipulator: m, readBytes, policy: policy() })).resolves.toMatchObject({ kind: 'image' });
   });
 
   it.each([
@@ -277,7 +281,7 @@ describe('PS-R7 the policy is checked at runtime, not trusted', () => {
     ['faces keep', { fields: { faces: 'keep' } }],
     ['a rule that is not strip, keep or extract', { fields: { datetime: 'maybe' } }],
     ['an unfrozen policy', { freeze: false }],
-    ['an unfrozen fields object', { top: { fields: { ...MEDIA_POLICY.fields } } }],
+    ['an unfrozen fields object', { looseFields: true }],
     ['no version', { top: { version: undefined } }],
     ['version 0', { top: { version: 0 } }],
     ['version NaN', { top: { version: Number.NaN } }],
@@ -290,7 +294,7 @@ describe('PS-R7 the policy is checked at runtime, not trusted', () => {
     ['thumb_max_bytes negative infinity', { compression: { thumb_max_bytes: Number.NEGATIVE_INFINITY } }],
   ])('PS-R7 processImage refuses a policy with %s (UNSUPPORTED_POLICY)', async (_n, over) => {
     const { m, readBytes } = mockManipulator({ width: 64, height: 48 });
-    expect(await codeAsync(() => processImage(photo, { manipulator: m, readBytes, policy: policy(over) }))).toBe('UNSUPPORTED_POLICY');
+    expect(await codeAsync(() => processImage(pick, { manipulator: m, readBytes, policy: policy(over) }))).toBe('UNSUPPORTED_POLICY');
   });
 
   it('PS-R7 processPoster refuses location keep too', async () => {

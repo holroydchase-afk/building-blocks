@@ -12,8 +12,9 @@ import { DISPLAY_LONG_EDGE, DISPLAY_QUALITY, THUMB_MAX_BYTES, THUMB_TARGET_BYTES
 import { MEDIA_POLICY, type MediaPolicy } from '../policy';
 import { iosReencode, segments, startsWith } from '../testing';
 
-const withFields = (f: Partial<MediaPolicy['fields']>): MediaPolicy => ({ ...MEDIA_POLICY, fields: { ...MEDIA_POLICY.fields, ...f } });
-const withCompression = (c: Partial<MediaPolicy['compression']>): MediaPolicy => ({ ...MEDIA_POLICY, compression: { ...MEDIA_POLICY.compression, ...c } });
+// Deeply frozen, as the pipeline now requires of any policy it is given (PS-R7).
+const withFields = (f: Partial<MediaPolicy['fields']>): MediaPolicy => Object.freeze({ ...MEDIA_POLICY, fields: Object.freeze({ ...MEDIA_POLICY.fields, ...f }), compression: Object.freeze({ ...MEDIA_POLICY.compression }) });
+const withCompression = (c: Partial<MediaPolicy['compression']>): MediaPolicy => Object.freeze({ ...MEDIA_POLICY, fields: Object.freeze({ ...MEDIA_POLICY.fields }), compression: Object.freeze({ ...MEDIA_POLICY.compression, ...c }) });
 const SRC = path.join(__dirname, '..');
 
 describe('CL-84 the default policy', () => {
@@ -114,9 +115,9 @@ describe('CL-84 an argument policy changes the result; the library never reads o
     expect(c.calls[0]).toEqual({ size: { width: 2048, height: 1536 }, quality: 0.82 });
   });
 
-  it('CL-84 a variant that stops stripping a group is honoured by cleanImage (datetime, camera and others set to keep keep their segment)', () => {
+  it('CL-84 a variant that stops stripping a group is honoured by cleanImage (datetime, software and others set to keep keep their segment; location, camera, makernote and faces can never be kept, PS-R7)', () => {
     const src = iosReencode();
-    const everythingKept = withFields({ location: 'keep', datetime: 'keep', camera: 'keep', orientation: 'keep', software: 'keep', makernote: 'keep', xmp: 'keep', faces: 'keep', other: 'keep' });
+    const everythingKept = withFields({ datetime: 'keep', orientation: 'keep', software: 'keep', xmp: 'keep', other: 'keep' }) // location, camera, makernote and faces can never be kept (PS-R7);
     expect(segments(cleanImage(src, everythingKept)).head.some((s) => s.marker === 0xe1)).toBe(true);
     expect(segments(cleanImage(src, withFields({ other: 'strip' }))).head.some((s) => s.marker === 0xe1)).toBe(false);
   });

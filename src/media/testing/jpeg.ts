@@ -52,8 +52,17 @@ export function exifApp1(ifd0: Entry[], exifIfd: Entry[] | null, gpsIfd: Entry[]
 export const str = (s: string): number[] => [...ascii(s), 0];
 
 export const APP0_JFIF = seg(0xe0, [...ascii('JFIF'), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0]);
-/** APP2 ICC profile (Display P3), as iOS writes it. */
-export const APP2_ICC = seg(0xe2, [...str('ICC_PROFILE'), 1, 1, ...ascii('appl mntr RGB XYZ Display P3 desc'), ...new Array(40).fill(0x2a)]);
+/** A valid ICC profile as one APP2 chunk (Display P3, as iOS writes it): size field first, 'acsp' at offset 36, an empty tag table. */
+const ICC_PROFILE = ((): number[] => {
+  const p = new Array<number>(132).fill(0x2a);
+  p.splice(0, 4, ...u32(p.length)); // size field = the profile's own length
+  p.splice(4, 4, ...ascii('appl'));
+  p.splice(12, 12, ...ascii('mntrRGB XYZ '));
+  p.splice(36, 4, ...ascii('acsp'));
+  p.splice(40, 13, ...ascii('Display P3 de'));
+  return p;
+})();
+export const APP2_ICC = seg(0xe2, [...str('ICC_PROFILE'), 1, 1, ...ICC_PROFILE]);
 
 /** What UIImage.jpegData writes: Exif with only ColorSpace and pixel size. */
 export const APP1_IOS_EXIF = exifApp1([], [

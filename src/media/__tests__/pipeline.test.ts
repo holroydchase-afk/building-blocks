@@ -14,7 +14,8 @@ import { verifyVideoClean } from '../cleanVideo';
 import { SAMSUNG_TRAILER, contains, iosReencode, movie } from '../testing';
 import { jpegOfSize, mockManipulator } from './helpers';
 
-const withCompression = (c: Partial<MediaPolicy['compression']>): MediaPolicy => ({ ...MEDIA_POLICY, compression: { ...MEDIA_POLICY.compression, ...c } });
+// Deeply frozen, as the pipeline now requires of any policy it is given (PS-R7).
+const withCompression = (c: Partial<MediaPolicy['compression']>): MediaPolicy => Object.freeze({ ...MEDIA_POLICY, fields: Object.freeze({ ...MEDIA_POLICY.fields }), compression: Object.freeze({ ...MEDIA_POLICY.compression, ...c }) });
 
 describe('CL-89 fitLongEdge', () => {
   it.each([

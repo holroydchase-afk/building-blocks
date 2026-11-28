@@ -13,7 +13,7 @@ import {
   ascii, contains, everything, exifApp1, imageData, iosReencode, jpeg, segments, seg, startsWith, str, u16,
 } from '../testing';
 
-const withFields = (f: Partial<MediaPolicy['fields']>): MediaPolicy => ({ ...MEDIA_POLICY, fields: { ...MEDIA_POLICY.fields, ...f } });
+const withFields = (f: Partial<MediaPolicy['fields']>): MediaPolicy => Object.freeze({ ...MEDIA_POLICY, fields: Object.freeze({ ...MEDIA_POLICY.fields, ...f }), compression: Object.freeze({ ...MEDIA_POLICY.compression }) });
 
 const code = (f: () => unknown): string => {
   try { f(); } catch (e) { return e instanceof MediaError ? e.code : `not MediaError: ${String(e)}`; }
@@ -167,7 +167,8 @@ describe('CL-85 privacy matrix: every field group, default policy', () => {
 
 describe('CL-87 images fail closed', () => {
   it('CL-87 a policy variant that keeps a group the output still carries: verifyClean (default) throws the matching META_<GROUP>', () => {
-    for (const g of NOT_ICC) {
+    // location, camera, makernote and faces can never be kept (PS-R7); the policy is refused instead, see securityReview.test.ts.
+    for (const g of NOT_ICC.filter((x) => !['location', 'camera', 'makernote', 'faces'].includes(x))) {
       const variant = withFields({ [g]: 'keep' });
       const kept = cleanImage(sourceWith(g), variant);
       expect({ g, carried: segments(kept).head.some((s) => s.marker === 0xe1 || s.marker === 0xfe) }).toEqual({ g, carried: true });
@@ -177,9 +178,11 @@ describe('CL-87 images fail closed', () => {
   });
 
   it('CL-87 a segment that carries several groups stays only if the policy keeps every one of them', () => {
-    const src = jpeg(APP0_JFIF, APP1_FULL_EXIF, imageData());
-    expect(segments(cleanImage(src, withFields({ camera: 'keep' }))).head.some((s) => s.marker === 0xe1)).toBe(false);
-    const all = withFields({ location: 'keep', datetime: 'keep', camera: 'keep', orientation: 'keep', software: 'keep', makernote: 'keep', other: 'keep' });
+    // An Exif block with software (IFD0), orientation (IFD0) and a date (Exif IFD): three groups in one segment.
+    const src = jpeg(APP0_JFIF, exif([{ tag: 0x0131, type: 2, count: 12, value: str('SOFTX 1.2.3') }, { tag: 0x0112, type: 3, count: 1, value: u16(6) }],
+      [{ tag: 0x9003, type: 2, count: 20, value: str('2026:10:19 09:41:00') }], null), imageData());
+    expect(segments(cleanImage(src, withFields({ software: 'keep' }))).head.some((s) => s.marker === 0xe1)).toBe(false);
+    const all = withFields({ datetime: 'keep', orientation: 'keep', software: 'keep' });
     expect(segments(cleanImage(src, all)).head.some((s) => s.marker === 0xe1)).toBe(true);
   });
 

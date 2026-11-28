@@ -14,7 +14,7 @@
 import { MediaError, guarded } from './errors';
 import { cleanImage, verifyClean } from './clean';
 import { cleanVideo, verifyVideoClean, videoMimeType } from './cleanVideo';
-import { MEDIA_POLICY, type MediaPolicy } from './policy';
+import { MEDIA_POLICY, assertPolicy, type MediaPolicy } from './policy';
 
 /** What `prepareItem` puts in a spec: JSON-safe, snake_case so an app can pass it on unchanged. */
 export interface MediaSpec {
@@ -25,8 +25,14 @@ export interface MediaSpec {
   duration_ms: number | null;
   byte_size: number;
   thumb_byte_size: number;
-  exif_stripped: true;
+  /** Branded: only `buildMediaSpec` and `prepareItem` (after verification) can make one, so a hand-written `true` is a type error. */
+  exif_stripped: VerifiedStripped;
 }
+
+/** `true` that only this layer mints, after a verified clean. */
+export type VerifiedStripped = true & { readonly __verifiedStripped: 'exif-stripped' };
+/** Mints the brand. Internal: call it only right after verifyClean / verifyVideoClean passed. */
+export const verifiedStripped = (): VerifiedStripped => true as VerifiedStripped;
 
 const DEFAULT_EDGE = MEDIA_POLICY.compression.long_edge;
 /** Default display long edge (from MEDIA_POLICY). */
@@ -62,8 +68,9 @@ export function checkedSize(img: { width: number; height: number }): void {
   if (!ok(img.width) || !ok(img.height)) throw new MediaError('UNREADABLE');
 }
 
-/** Compression off, or a format other than JPEG ("clean the original" is not built): refused before any file is read. */
+/** An unsafe or malformed policy (PS-R7), compression off, or a format other than JPEG ("clean the original" is not built): refused before any file is read. */
 function assertSupported(policy: MediaPolicy): void {
+  assertPolicy(policy);
   const c = policy.compression;
   if (!c.enabled || c.format !== 'jpeg') throw new MediaError('UNSUPPORTED_POLICY');
 }
@@ -170,6 +177,9 @@ export function checkVideo(a: { durationMs: number | null | undefined }): void {
   }
 }
 
+/** The largest video file read into memory (256 MiB). A longer file than that is refused with UNREADABLE before it is cleaned. */
+export const MAX_VIDEO_BYTES = 256 * 1024 * 1024;
+
 export interface ProcessedVideo { kind: 'video'; mime_type: 'video/mp4' | 'video/quicktime'; bytes: Uint8Array; duration_ms: number }
 
 /**
@@ -178,7 +188,9 @@ export interface ProcessedVideo { kind: 'video'; mime_type: 'video/mp4' | 'video
  */
 export async function processVideo(src: { uri: string; durationMs: number | null | undefined }, deps: Pick<PipelineDeps, 'readBytes'>): Promise<ProcessedVideo> {
   checkVideo({ durationMs: src.durationMs });
-  const bytes = cleanVideo(await guarded(() => deps.readBytes(src.uri)));
+  const read = await guarded(() => deps.readBytes(src.uri));
+  if (read.length > MAX_VIDEO_BYTES) throw new MediaError('UNREADABLE');
+  const bytes = cleanVideo(read, { inPlace: true }); // `read` is ours (just read), so no second copy is made
   verifyVideoClean(bytes);
   return { kind: 'video', mime_type: videoMimeType(bytes), bytes, duration_ms: src.durationMs! };
 }
@@ -199,6 +211,6 @@ export function buildMediaSpec(p: ProcessedImage, o: SpecOptions = {}): MediaSpe
     duration_ms: null,
     byte_size: sizeOf(p.display.bytes.length),
     thumb_byte_size: sizeOf(p.thumb.bytes.length),
-    exif_stripped: true,
+    exif_stripped: verifiedStripped(),
   };
 }

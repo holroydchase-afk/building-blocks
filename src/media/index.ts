@@ -8,9 +8,9 @@ export { MEDIA_POLICY, type FieldGroup, type FieldRule, type MediaPolicy } from 
 export { cleanImage, verifyClean } from './clean';
 export { cleanVideo, verifyVideoClean, videoMimeType } from './cleanVideo';
 export {
-  DISPLAY_LONG_EDGE, DISPLAY_QUALITY, THUMB_LONG_EDGE, THUMB_MAX_BYTES, THUMB_TARGET_BYTES, VIDEO_MAX_MS,
+  DISPLAY_LONG_EDGE, DISPLAY_QUALITY, MAX_VIDEO_BYTES, THUMB_LONG_EDGE, THUMB_MAX_BYTES, THUMB_TARGET_BYTES, VIDEO_MAX_MS,
   buildMediaSpec, checkVideo, fitLongEdge, hasExif, processImage, processPoster, processVideo,
-  type Encoded, type LoadedImage, type Manipulator, type MediaSpec, type PipelineDeps, type ProcessedImage, type ProcessedVideo, type SpecOptions,
+  type Encoded, type LoadedImage, type Manipulator, type MediaSpec, type PipelineDeps, type ProcessedImage, type ProcessedVideo, type SpecOptions, type VerifiedStripped,
 } from './pipeline';
 export { prepareItem, type MediaQueueItem, type PrepareDeps } from './prepare';
 export { PREVIEW_LONG_EDGE, makePreviewBytes } from './preview';

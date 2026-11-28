@@ -14,7 +14,7 @@ type QueuedItem = import('../platform/uploadStoreTypes').QueuedItem;
 type Prepared = import('../platform/uploadStoreTypes').Prepared;
 import { cleanImage, verifyClean } from './clean';
 import { MediaError, guarded } from './errors';
-import { buildMediaSpec, checkVideo, processImage, processPoster, processVideo, type MediaSpec, type Manipulator } from './pipeline';
+import { buildMediaSpec, checkVideo, processImage, processPoster, processVideo, verifiedStripped, type MediaSpec, type Manipulator } from './pipeline';
 import type { MediaPolicy } from './policy';
 
 /** A queued item the media layer can prepare. Anything else on the item (a caption, a name, an id) is never read. */
@@ -73,7 +73,7 @@ export function prepareItem<Item extends MediaQueueItem>(item: Item, deps: Prepa
         thumb: p.bytes,
         spec: {
           kind: 'video', mime_type: v.mime_type, width: item.width || p.width, height: item.height || p.height, duration_ms: v.duration_ms,
-          byte_size: sizeOf(v.bytes.length), thumb_byte_size: sizeOf(p.bytes.length), exif_stripped: true,
+          byte_size: sizeOf(v.bytes.length), thumb_byte_size: sizeOf(p.bytes.length), exif_stripped: verifiedStripped(),
         },
       };
     }
