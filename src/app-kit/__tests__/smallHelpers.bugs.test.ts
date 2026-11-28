@@ -15,4 +15,9 @@ describe('SH-7 timingReport bugs', () => {
     expect(r.count).toBe(1);
     expect(r.p50s).toBe(4);
   });
+  it('BUG-2 SH-7 minSamples 0 with no samples never reports yes', () => {
+    const r = timingReport([], [], { ...opts, minSamples: 0 });
+    expect(r.count).toBe(0);
+    expect(r.text).not.toMatch(/goal: yes/);
+  });
 });
