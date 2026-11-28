@@ -18,3 +18,6 @@ jobs:
           STUDIO_LINT_STRICT: '1'
       - run: npm test
       - run: npm run build-storybook
+      - run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/device-catalog"
+        env:
+          STORYBOOK_DISABLE_TELEMETRY: '1'
