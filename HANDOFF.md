@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: hardening open P2s, PR 1 (platform: injective key names, per-item queue, keychainAccessible option, web clear() reset, save timer unref); PR 2 contrast/Screen tests; PR 3 dependency scanning
+now: hardening open P2s, PR 2 (strictness tests for Screen, large text, dark-mode pairs; SECURITY.md; dependabot.yml); PR 1 merged (#22)
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
@@ -32,10 +32,9 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 - One repo (`building-blocks`) with subpath layers, not several; messenger and visibility stay separate packages.
 - Default font is the system font; a product passes its own. Default `os` follows `Platform.OS`.
 - DECIDED (Chase, Nov 26): nothing generic stays in Hearth; the library is what other products and pipelines pull from. To move, with product words turned into options: BackButton, MenuLine, Field underline, photo look helpers, FaceTile/AddTile/PostcardStamp (as neutral components), mediaStore, saveToPhone, videoFiles, web uploadStore, the runtime and fake-runtime pattern, error messages, problem log and error report (injected reporter, version and scrubber).
-- Web session QA P2s: QA-R1 clear() should reset the memory switch and migrated flag; QA-R2 name-swap test; QA-R3 unicode and large-value test.
-- QA P2 follow-ups: QA-R5..R9 (stricter Screen, large-text and dark-mode contrast tests, device proof of 48pt); PS-R2..R4 (pin actions, secret scanning, SECURITY.md).
+- Done in hardening PR 2: stricter Screen, large-text and dark-mode pair tests (QA-R5..R7), SECURITY.md, dependabot.yml (secret scanning, audit and CodeQL already ran). Still open: device proof of 48 pt (needs a phone), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note.
 
-- Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
+- Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note. Commit 516dd7b is tagged `[qa:red BUG-41]` by mistake (it is only a run-log commit); history is not rewritten, ignore the tag.
 
 ## Blockers
 - None.
