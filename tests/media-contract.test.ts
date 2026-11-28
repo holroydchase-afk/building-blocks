@@ -57,7 +57,7 @@ describe('CL-80 one public entry per layer', () => {
     expect(exists('src', 'media', 'expo', 'index.ts')).toBe(true);
     const idx = read('src', 'media', 'expo', 'index.ts');
     for (const m of ['expoManipulator', 'expoPoster', 'pick']) expect({ m, has: new RegExp(`from ['"]\\./${m}['"]`).test(idx) }).toEqual({ m, has: true });
-    expect(/expo/.test(noComments(read('src', 'media', 'index.ts')))).toBe(false);
+    expect(/['"][^'"]*\bexpo\b[^'"]*['"]|\bexpo[A-Z]/.test(noComments(read('src', 'media', 'index.ts')))).toBe(false); // the word `export` contains `expo`: match module paths and adapter names only
   });
 
   it('CL-80 src/media/index.ts exports every public name', () => {

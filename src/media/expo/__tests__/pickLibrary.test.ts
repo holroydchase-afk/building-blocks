@@ -19,7 +19,7 @@ jest.mock('expo-media-library/legacy', () => ({
 import * as MediaLibrary from 'expo-media-library/legacy';
 import { pickMany } from '../pick';
 
-const lib = MediaLibrary as unknown as Record<string, jest.Mock>;
+const lib = MediaLibrary as unknown as Record<'getPermissionsAsync' | 'requestPermissionsAsync' | 'getAlbumAsync' | 'getAssetInfoAsync', jest.Mock>;
 const CREATED = Date.UTC(2023, 11, 25, 15, 0, 0);
 const dated = { uri: 'file:///dated.jpg', assetId: 'A1', type: 'image', mimeType: 'image/jpeg', exif: { DateTimeOriginal: '2024:07:04 08:00:00' } };
 const undated = { uri: 'file:///saved.jpg', assetId: 'A2', type: 'image', mimeType: 'image/jpeg', exif: {} };

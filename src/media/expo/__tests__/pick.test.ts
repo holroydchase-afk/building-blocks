@@ -21,7 +21,7 @@ import { pickMany, pickSome } from '../pick';
 
 const perm = ImagePicker.requestMediaLibraryPermissionsAsync as unknown as jest.Mock;
 const launch = ImagePicker.launchImageLibraryAsync as unknown as jest.Mock;
-const lib = MediaLibrary as unknown as Record<string, jest.Mock>;
+const lib = MediaLibrary as unknown as Record<'getPermissionsAsync' | 'requestPermissionsAsync' | 'getAlbumAsync' | 'getAssetInfoAsync', jest.Mock>;
 
 const ASSETS = [
   { uri: 'file:///a.jpg', type: 'image', width: 4032, height: 3024, exif: { DateTimeOriginal: '2024:07:04 08:00:00' }, assetId: 'A1', mimeType: 'image/jpeg' },

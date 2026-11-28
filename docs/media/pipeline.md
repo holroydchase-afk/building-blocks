@@ -14,6 +14,7 @@ const spec = buildMediaSpec(out, { sizeOf: (n) => n + 28 }); // sizeOf is option
 
 ## Do and don't
 - Do inject `manipulator` and `readBytes`; the core has no Expo import.
+- A `Manipulator` may add an optional `release(img)`; the pipeline calls it once on what `load` made, on success and on error, and ignores a failure in it.
 - Do expect a `MediaError`: `UNSUPPORTED_POLICY` before any file is read, `UNREADABLE` for a bad decoder size or a thumbnail that cannot get under the cap, `VIDEO_TOO_LONG` for a missing, negative or long video.
 - Don't use the output of a step that threw.
 - Don't skip verification to save time: it is what makes the spec's claim true.

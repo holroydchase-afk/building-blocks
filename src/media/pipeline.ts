@@ -52,6 +52,8 @@ export interface Manipulator {
   load(uri: string): Promise<LoadedImage>;
   /** Resize and encode as JPEG at quality 0..1. */
   render(img: LoadedImage, size: { width: number; height: number }, quality: number): Promise<{ uri: string; width: number; height: number }>;
+  /** Optional: let go of what `load` made (a native image ref). Called once, on success and on error; a failure here is ignored. */
+  release?(img: LoadedImage): void | Promise<void>;
 }
 export interface Encoded { uri: string; width: number; height: number; bytes: Uint8Array }
 export interface ProcessedImage { kind: 'image'; mime_type: 'image/jpeg'; display: Encoded; thumb: Encoded }
@@ -114,19 +116,32 @@ async function encode(deps: PipelineDeps, policy: MediaPolicy, img: LoadedImage,
   return { uri: out.uri, width: out.width, height: out.height, bytes };
 }
 
+/** Lets go of a loaded image through the manipulator's optional hook. Never throws: its text could hold a uri. */
+async function releaseImage(deps: PipelineDeps, img: LoadedImage): Promise<void> {
+  try {
+    await deps.manipulator.release?.(img);
+  } catch {
+    /* nothing to do, and nothing to say */
+  }
+}
+
 export async function processImage(src: { uri: string }, deps: PipelineDeps): Promise<ProcessedImage> {
   const policy = deps.policy ?? MEDIA_POLICY;
   assertSupported(policy);
   return guarded(async () => {
     const c = policy.compression;
     const img = await deps.manipulator.load(src.uri);
-    checkedSize(img);
-    const edge = c.long_edge === 'original' ? Math.max(img.width, img.height) : c.long_edge;
-    const display = await encode(deps, policy, img, fitLongEdge(img.width, img.height, edge), c.quality);
+    try {
+      checkedSize(img);
+      const edge = c.long_edge === 'original' ? Math.max(img.width, img.height) : c.long_edge;
+      const display = await encode(deps, policy, img, fitLongEdge(img.width, img.height, edge), c.quality);
 
-    // Skip thumb steps the display JPEG already says are too big, so a busy image isn't encoded 7 times.
-    const thumb = await encodeThumb(deps, policy, img, display.bytes.length / (display.width * display.height));
-    return { kind: 'image', mime_type: 'image/jpeg', display, thumb } as const;
+      // Skip thumb steps the display JPEG already says are too big, so a busy image isn't encoded 7 times.
+      const thumb = await encodeThumb(deps, policy, img, display.bytes.length / (display.width * display.height));
+      return { kind: 'image', mime_type: 'image/jpeg', display, thumb } as const;
+    } finally {
+      await releaseImage(deps, img);
+    }
   });
 }
 
@@ -165,8 +180,12 @@ export async function processPoster(frameUri: string, deps: PipelineDeps): Promi
   assertSupported(policy);
   return guarded(async () => {
     const img = await deps.manipulator.load(frameUri);
-    checkedSize(img);
-    return encodeThumb(deps, policy, img, null);
+    try {
+      checkedSize(img);
+      return await encodeThumb(deps, policy, img, null);
+    } finally {
+      await releaseImage(deps, img);
+    }
   });
 }
 
