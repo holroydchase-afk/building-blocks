@@ -26,11 +26,15 @@ export function randomCode(length: number, alphabet: string, bytes: (n: number) 
   return out;
 }
 
-/** Cleans typed input: trims, uppercases and drops characters outside `alphabet`. Anything that is not text gives ''. */
+/** Cleans typed input: trims, uppercases a-z and drops characters outside `alphabet`. Anything that is not text gives ''. */
 export function normalizeCode(input: string, alphabet: string = CODE_ALPHABET): string {
   if (typeof input !== 'string') return '';
   const allowed = new Set(alphabet);
   let out = '';
-  for (const ch of input.trim().toUpperCase()) if (allowed.has(ch)) out += ch;
+  for (const raw of input.trim()) {
+    // Only plain a-z are uppercased: toUpperCase would turn look-alikes (long s, sharp s) into code letters.
+    const ch = raw >= 'a' && raw <= 'z' ? raw.toUpperCase() : raw;
+    if (allowed.has(ch)) out += ch;
+  }
   return out;
 }
