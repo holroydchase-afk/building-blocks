@@ -462,6 +462,68 @@ export function Notice({ text, onClose, tone = 'info' }: { text: string; onClose
   );
 }
 
+/** The list could not load: words and a "Try again" button, nothing to dismiss. A polite live region, so a screen reader
+ *  announces it. Leave `title` out for the one-line version above a list that is still on the phone. Every word is a prop. */
+export function ErrorState({ title, line, onRetry, retryLabel = 'Try again', testID }: { title?: string; line: string; onRetry: () => void; retryLabel?: string; testID?: string }) {
+  return (
+    <View testID={testID} accessibilityLiveRegion="polite" style={styles.state}>
+      {title ? <Txt variant="title2" role="header">{title}</Txt> : null}
+      <Txt>{line}</Txt>
+      <Button variant="tinted" label={retryLabel} onPress={onRetry} />
+    </View>
+  );
+}
+
+/** A list with nothing in it says what to do next, with at most one verb button. */
+export function EmptyState({ title, line, button, testID }: { title: string; line: string; button?: { label: string; onPress: () => void; busy?: boolean; text?: string }; testID?: string }) {
+  return (
+    <View testID={testID} style={styles.state}>
+      <Txt variant="title2" role="header">{title}</Txt>
+      <Txt tone="muted">{line}</Txt>
+      {button ? <Button variant="tinted" label={button.label} text={button.text} busy={button.busy} onPress={button.onPress} /> : null}
+    </View>
+  );
+}
+
+/** A quiet pill with an icon and words; once `set`, the words are stronger. 48 pt tall (60 in Easy view); the label may
+ *  take two lines and is clipped with an ellipsis after that. */
+export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string }) {
+  const { c, os, easyView } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: set }}
+      onPress={onPress}
+      android_ripple={{ color: c.line }}
+      style={({ pressed }) => [styles.chip, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+    >
+      <SystemIcon icon={icon} color={c.accent} />
+      <Txt variant={set ? 'headline' : 'body'} numberOfLines={2} style={styles.grow}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+/** Drawn as a field, but one 48 pt button: a tap opens search on another screen, where the typing happens. A quiet gray
+ *  fill, never the accent. `hint` is read after the name; leave it out when the name says enough. */
+export function SearchField({ label, hint, onPress, testID }: { label: string; hint?: string; onPress: () => void; testID?: string }) {
+  const { c } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.searchField, { backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
+    >
+      <SystemIcon icon={{ sf: 'magnifyingglass', md: 'search' }} color={c.muted} />
+      <Txt tone="muted" numberOfLines={1} style={styles.grow}>{label}</Txt>
+    </Pressable>
+  );
+}
+
 /** An iOS-style alert over the screen: a short title, then two plain text buttons side by side with no fill. The safe
  *  choice (`keep`) is semibold and is what the phone's back action does; the destructive one is red regular words. */
 export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
@@ -569,6 +631,9 @@ const styles = StyleSheet.create({
   screen: { padding: SPACE.lg, gap: SPACE.lg, paddingBottom: SPACE.xxl },
   footer: { paddingHorizontal: SPACE.lg, paddingTop: SPACE.md, gap: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
   loading: { alignItems: 'center', justifyContent: 'center', padding: SPACE.xxl, gap: SPACE.md },
+  state: { gap: 12 },
+  chip: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
+  searchField: { alignSelf: 'stretch', minHeight: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.medium, paddingHorizontal: 14, paddingVertical: 10 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, borderRadius: RADIUS.medium, borderWidth: 1, padding: SPACE.md },
   scrim: { flex: 1, justifyContent: 'center', padding: SPACE.lg },
   fill: { flex: 1 },

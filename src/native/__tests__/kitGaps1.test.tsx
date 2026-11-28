@@ -14,7 +14,7 @@ const ICON = { sf: 'calendar', md: 'event' };
 const LONG = 'Supercalifragilisticexpialidocious'.repeat(4);
 
 /** Every text node under a rendered tree must be at least 17 in Easy view (the theme rule). */
-const sizes = () => screen.UNSAFE_root.findAll((n) => typeof n.type === 'string' && n.type === 'Text').map((n) => Number(flat(n.props.style).fontSize));
+const sizes = () => screen.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown } }) => typeof n.type === 'string' && n.type === 'Text').map((n: { props: { style?: unknown } }) => Number(flat(n.props.style).fontSize));
 
 describe('CL-43 ErrorState', () => {
   it('is a polite live region with the line, a "Try again" button by default and a header title when given', () => {
@@ -49,12 +49,12 @@ describe('CL-43 ErrorState', () => {
     render(<P easyView><ErrorState title="Could not load" line="Check your connection." onRetry={() => {}} /></P>);
     const s = sizes();
     expect(s.length).toBeGreaterThanOrEqual(3);
-    expect(s.filter((x) => !(x >= 17))).toEqual([]);
+    expect(s.filter((x: number) => !(x >= 17))).toEqual([]);
   });
   it('shows an empty line and a very long word without crashing, and never turns font scaling off', () => {
     render(<P><ErrorState title={LONG} line="" onRetry={() => {}} /></P>);
     expect(screen.getByText(LONG)).toBeTruthy();
-    for (const n of screen.UNSAFE_root.findAll((x) => typeof x.type === 'string' && x.type === 'Text')) expect(n.props.allowFontScaling === false).toBe(false);
+    for (const n of screen.UNSAFE_root.findAll((x: { type: unknown }) => typeof x.type === 'string' && x.type === 'Text')) expect(n.props.allowFontScaling === false).toBe(false);
   });
   it.each(THEME_NAMES.flatMap((t) => [[t, false], [t, true]] as const))('%s dark=%s: the line reads at 7:1 on the page, also in high contrast', (theme, dark) => {
     for (const high of [false, true]) {
@@ -102,7 +102,7 @@ describe('CL-44 EmptyState', () => {
     render(<P easyView><EmptyState title="Nothing" line="Add one." button={{ label: 'Add', onPress: () => {} }} /></P>);
     const s = sizes();
     expect(s.length).toBeGreaterThanOrEqual(3);
-    expect(s.filter((x) => !(x >= 17))).toEqual([]);
+    expect(s.filter((x: number) => !(x >= 17))).toEqual([]);
   });
   it('empty strings and very long words render and wrap (no fixed height, no line limit)', () => {
     render(<P><EmptyState title="" line={LONG} testID="e" /></P>);
@@ -153,7 +153,7 @@ describe('CL-45 Chip', () => {
   });
   it('keeps every style at 17 or more in Easy view and scales with the phone text size', () => {
     render(<P easyView><Chip icon={ICON} label="Day" set={false} onPress={() => {}} /></P>);
-    expect(sizes().filter((x) => !(x >= 17))).toEqual([]);
+    expect(sizes().filter((x: number) => !(x >= 17))).toEqual([]);
     expect(screen.getByText('Day').props.allowFontScaling === false).toBe(false);
   });
   it('an empty label renders without crashing and stays a 48 pt button', () => {
@@ -189,7 +189,7 @@ describe('CL-46 SearchField', () => {
   });
   it('has no text input: typing happens elsewhere', () => {
     render(<P><SearchField label="Search" onPress={() => {}} /></P>);
-    expect(screen.UNSAFE_root.findAll((n) => n.type === 'TextInput')).toHaveLength(0);
+    expect(screen.UNSAFE_root.findAll((n: { type: unknown; props: { style?: unknown } }) => n.type === 'TextInput')).toHaveLength(0);
   });
   it('is a quiet gray field: the fill, never the accent, and the words are muted', () => {
     render(<P><SearchField label="Search" onPress={() => {}} /></P>);
@@ -200,7 +200,7 @@ describe('CL-46 SearchField', () => {
   it('is 48 pt in Easy view too, with every style 17 or more', () => {
     render(<P easyView><SearchField label="Search" onPress={() => {}} /></P>);
     expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
-    expect(sizes().filter((x) => !(x >= 17))).toEqual([]);
+    expect(sizes().filter((x: number) => !(x >= 17))).toEqual([]);
   });
   it('an empty label and a very long label render; the text scales and does not turn font scaling off', () => {
     const { rerender } = render(<P><SearchField label="" onPress={() => {}} /></P>);

@@ -1,3 +1,28 @@
 # SearchField
 
-Skeleton by qa-tdd; the engineer writes the page.
+## What it is for
+Drawn as a field, but it is one 48 pt button: a tap opens search on another screen, where the typing happens. A quiet gray fill with the icon and words in gray, never the accent.
+
+```tsx
+import { SearchField } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `label` (required): the visible words and the spoken name ("Search items").
+- `hint`: what a tap does, read after the name. No default; omitted when not given.
+- `onPress` (required).
+- `testID`.
+
+## Do and don't
+**Do**
+- Name what is searched in `label`.
+- Use `hint` when the result of a tap is not obvious ("Opens search").
+
+**Don't**
+- Don't expect to type inside it; it holds no text input.
+- Don't colour it with the accent.
+
+## Accessibility
+A button with `label` as its name and `hint` as its hint. At least 48 pt tall in every view. Text scales with the phone's text size and stays 17 or more in Easy view; the muted words read at 4.5:1 on the fill in every theme and high contrast.
+
+Stories: `src/native/stories/SearchField.stories.tsx` (Light, Dark, EasyView).
