@@ -18,6 +18,14 @@
       "types": "./src/app-kit/index.ts",
       "default": "./src/app-kit/index.ts"
     },
+    "./crypto": {
+      "types": "./src/crypto/index.ts",
+      "default": "./src/crypto/index.ts"
+    },
+    "./media-cache": {
+      "types": "./src/media-cache/index.ts",
+      "default": "./src/media-cache/index.ts"
+    },
     "./messenger": {
       "types": "./src/messenger/index.ts",
       "default": "./src/messenger/index.ts"
@@ -64,7 +72,9 @@
     "expo-crypto": "~58.0.0",
     "expo-file-system": "~58.0.0",
     "expo-haptics": "~58.0.0",
-    "expo-secure-store": "~58.0.0"
+    "expo-secure-store": "~58.0.0",
+    "expo-constants": "~58.0.0",
+    "expo-notifications": "~58.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -86,9 +96,11 @@
     "eslint": "^9.39.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-native": "^5.0.0",
+    "expo-constants": "58.0.16",
     "expo-crypto": "58.0.8",
     "expo-file-system": "58.0.14",
     "expo-haptics": "~58.0.7",
+    "expo-notifications": "58.1.10",
     "expo-secure-store": "58.0.3",
     "globals": "^17.0.0",
     "jest": "~30.5.2",
@@ -102,5 +114,13 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^7.0.0"
   },
-  "main": "index.js"
+  "main": "index.js",
+  "peerDependenciesMeta": {
+    "expo-constants": {
+      "optional": true
+    },
+    "expo-notifications": {
+      "optional": true
+    }
+  }
 }
