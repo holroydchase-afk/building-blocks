@@ -6,3 +6,17 @@ Seed: the tokens, theme and component kit in src/native were seeded once, on 202
 app (app/src/ui: theme.ts, tokens.ts, kit.tsx, typing.ts, tabBarSpace.tsx), which has the same author (relicensed from AGPL by the copyright holder).
 Product-specific pieces were left behind and the product's words removed. After the seed, fixes and new components
 happen here, never by copying from a product again.
+
+Seed: the media layer in src/media (policy, clean, cleanVideo, pixels, pipeline, prepare, preview, captureDate, and the
+fixture builders in src/media/testing) was seeded once, on 2026-11-28, from the media code and test builders of Hearth's
+app (app/src/media, app/src/test/jpeg.ts, mp4.ts), which has the same author (relicensed from AGPL by the copyright
+holder). The product's error type, upload types, encryption size and bundled bytes were left behind and became options.
+
+Third-party software that is bundled with the library:
+
+jpeg-js 0.4.4 (used only by src/media/pixels.ts), BSD-3-Clause.
+Copyright (c) 2014, Eugene Ware. All rights reserved.
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+copyright notice, the list of conditions and the disclaimer of the BSD-3-Clause licence are kept, and that the name of
+Eugene Ware and of its contributors is not used to endorse derived products without written permission. The full text
+ships in node_modules/jpeg-js/LICENSE.
