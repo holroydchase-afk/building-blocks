@@ -25,7 +25,7 @@ const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s a
 type Node = { props: Record<string, unknown>; parent: Node | null; type: unknown };
 const all = () => screen.UNSAFE_root.findAll(() => true) as unknown as Node[];
 const styled = (pred: (st: Record<string, unknown>) => boolean) => all().filter((n: Node) => pred(flat(n.props.style)));
-const sizes = () => (screen.UNSAFE_root.findAll((n: { type: unknown }) => typeof n.type === 'string' && n.type === 'Text') as unknown as Node[]).map((n: Node) => Number(flat(n.props.style).fontSize));
+const sizes = () => (screen.UNSAFE_root.findAll((n: { type: unknown }) => typeof n.type === 'string' && n.type === 'Text') as unknown as Node[]).map((n: Node) => Number(flat(n.props.style).fontSize)).filter((x: number) => !Number.isNaN(x));
 const SETS = THEME_NAMES.flatMap((t: string) => [[t, false], [t, true]] as const);
 
 type Item = { id: string; width?: number; height?: number };

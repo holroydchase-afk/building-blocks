@@ -12,7 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
-import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
 const CLEAR = 'transparent';
@@ -731,7 +732,97 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
   );
 }
 
+/** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 48 pt. With `onPress`
+ *  it is a button named `label`; without, it is plain. `extra` above 0 draws a solid dark "+extra" chip bottom-right.
+ *  `compact` is a hint for the content the app draws (it does nothing visual here). */
+export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
+  children?: ReactNode; onPress?: () => void; label: string; extra?: number; compact?: boolean; testID?: string;
+}) {
+  const { c, dark, text: type } = useTheme();
+  const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
+  const body = (
+    <>
+      {children}
+      {more ? (
+        <View style={styles.imageChip} pointerEvents="none">
+          <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), styles.imageChipText]}>{`+${more}`}</Text>
+        </View>
+      ) : null}
+    </>
+  );
+  return (
+    <View style={[styles.imageShadow, photoShadow(dark)]}>
+      {onPress ? (
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.imageTile, { backgroundColor: c.photo }]}>
+          {body}
+        </Pressable>
+      ) : (
+        <View testID={testID} style={[styles.imageTile, { backgroundColor: c.photo }]}>{body}</View>
+      )}
+    </View>
+  );
+}
+
+class TileBoundary extends React.Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override render() { return this.state.failed ? null : this.props.children; }
+}
+const Draw = ({ draw }: { draw: () => ReactNode }) => <>{draw()}</>;
+
+/** A list of images as at most 4 rounded tiles: 1 alone in its own shape, 2 side by side, 3 = one wide and two squares,
+ *  4 or more = one wide and three squares, the last with a "+N" chip. The app draws each item (`renderItem`), says each
+ *  tile's name (`labelFor`, no default wording; a tile with no name is not a button) and handles the open (`onOpen`). */
+export function Mosaic({ items, renderItem, labelFor, onOpen, testID }: {
+  items: { id: string; width?: number; height?: number }[];
+  renderItem: (item: { id: string; width?: number; height?: number }, o: { index: number; wide: boolean; compact: boolean }) => ReactNode;
+  labelFor: (index: number, total: number, extra: number) => string;
+  onOpen: (index: number) => void;
+  testID?: string;
+}) {
+  const n = items.length;
+  if (!n) return null;
+  const { big, small, more } = mosaicShape(n);
+  const shapes = mosaicTiles(n, clampAspect(items[0]));
+  const seen = new Map<string, number>();
+  const tile = (i: number, style: object) => {
+    const item = items[i]!;
+    const extra = more && i === big + small - 1 ? more : 0;
+    const dup = seen.get(item.id) ?? 0;
+    seen.set(item.id, dup + 1);
+    let name = '';
+    try { name = labelFor(i, n, extra); } catch { name = ''; }
+    const wide = i < big;
+    return (
+      <View key={dup ? `${item.id}#${dup}` : item.id} style={style}>
+        <ImageTile label={name} extra={extra} compact={!wide} {...(typeof name === 'string' && name ? { onPress: () => onOpen(i) } : {})}>
+          <TileBoundary><Draw draw={() => renderItem(item, { index: i, wide, compact: !wide })} /></TileBoundary>
+        </ImageTile>
+      </View>
+    );
+  };
+  return (
+    <View testID={testID} style={styles.mosaic}>
+      {big ? tile(0, { width: '100%', aspectRatio: shapes[0]!.aspect }) : null}
+      {small ? (
+        <View style={[styles.mosaicRow, styles.mosaic]}>
+          {Array.from({ length: small }, (_v: unknown, k: number) => tile(big + k, { flex: 1, aspectRatio: shapes[big + k]!.aspect }))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const CHIP_BG = '#1C1C1E';
+const CHIP_INK = '#FFFFFF';
 const styles = StyleSheet.create({
+  imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
+  imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
+  // A solid dark chip, the same in light and dark; white on it is well over 7:1.
+  imageChip: { position: 'absolute', end: SPACE.sm, bottom: SPACE.sm, backgroundColor: CHIP_BG, borderRadius: RADIUS.medium, paddingHorizontal: 10, paddingVertical: 6 },
+  imageChipText: { color: CHIP_INK },
+  mosaic: { gap: SPACE.sm },
+  mosaicRow: { flexDirection: 'row' },
   badge: { alignSelf: 'center', flexShrink: 0, minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },

@@ -12,6 +12,7 @@ export { IconProvider, type Icon, type IconOpts, type IconRender } from './IconP
 export { TAB_BAR_FLOAT_SPACE, TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
 export { SHOW_AGAIN_MS, useTyping, useTypingField } from './typing';
 export {
-  AddCard, AddTile, AlertDialog, AvatarTile, Badge, BackButton, BottomSheet, Button, Card, Chip, Choice, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, ListRow, Loading, MenuLine, MenuRow, Notice, Row, Screen, ScreenHeader, SearchField, Stack, Txt,
+  AddCard, AddTile, AlertDialog, AvatarTile, Badge, BackButton, BottomSheet, Button, Card, Chip, Choice, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, ImageTile, ListRow, Loading, MenuLine, MenuRow, Mosaic, Notice, Row, Screen, ScreenHeader, SearchField, Stack, Txt,
   type BadgeProps, type ButtonVariant, type TxtTone,
 } from './kit';
+export { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
