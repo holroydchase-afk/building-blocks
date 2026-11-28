@@ -38,5 +38,7 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 
 - Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
 
+- FINAL LICENSING SCAN (Chase, Nov 28; owner: thread 'Find pieces watered down for licensing'): when the other threads (handover and kit gaps, fake backend, messenger, Hearth imports, create-app, on-device Storybook, hardening) have finished, rescan building-blocks and Hearth for any fake, stub, interface-only or thinned-down copy made to avoid AGPL, and report. Every thread: if you are about to write something fresh because Hearth's code is AGPL, stop and move Hearth's code instead (standing rule above).
+
 ## Blockers
 - None.
