@@ -328,7 +328,6 @@ describe('SH-12 lazy wiring and one public entry', () => {
       jest.doMock('expo-constants', () => { throw new Error('expo-constants is not installed'); });
       // Test bug fix: haptics -> expo-haptics -> expo -> expo-asset requires expo-constants, so that unrelated chain is stubbed.
       jest.doMock('expo-haptics', () => ({}));
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const platform = require('../index') as Record<string, unknown>;
       expect(typeof platform.createPush).toBe('function');
       expect(platform.push).toBeDefined();
@@ -342,7 +341,6 @@ describe('SH-12 lazy wiring and one public entry', () => {
         jest.doMock('expo-notifications', () => { throw new Error('missing'); });
         jest.doMock('expo-constants', () => { throw new Error('missing'); });
         jest.doMock('expo-haptics', () => ({}));
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
         pushed = (require('../index') as { push: typeof pushed }).push;
       });
       status = await pushed!.pushStatus();
