@@ -92,16 +92,20 @@ function readTemplate(root, into) {
   for (const rel of listFiles(root)) into.set(finalPath(rel), fs.readFileSync(path.join(root, rel), 'utf8'));
 }
 
+const PLACEHOLDER_RE = /__APP_NAME__|\{\{APP_NAME\}\}|__APP_SLUG__|\{\{APP_SLUG\}\}|__BUNDLE_ID__|__BUILDING_BLOCKS_URL__/g;
+
+/** Single pass: one regex over every placeholder, so placeholder text inside a value is never substituted again. */
 function substitute(rel, text, values) {
-  const json = rel.endsWith('.json');
-  const name = json ? JSON.stringify(values.name).slice(1, -1) : values.name;
-  return text
-    .split('__APP_NAME__').join(name)
-    .split('{{APP_NAME}}').join(name)
-    .split('__APP_SLUG__').join(values.slug)
-    .split('{{APP_SLUG}}').join(values.slug)
-    .split('__BUNDLE_ID__').join(values.bundleId)
-    .split('__BUILDING_BLOCKS_URL__').join(values.buildingBlocksUrl);
+  const name = rel.endsWith('.json') ? JSON.stringify(values.name).slice(1, -1) : values.name;
+  const byToken = {
+    __APP_NAME__: name,
+    '{{APP_NAME}}': name,
+    __APP_SLUG__: values.slug,
+    '{{APP_SLUG}}': values.slug,
+    __BUNDLE_ID__: values.bundleId,
+    __BUILDING_BLOCKS_URL__: values.buildingBlocksUrl,
+  };
+  return text.replace(PLACEHOLDER_RE, (token) => byToken[token]);
 }
 
 function withSupabaseDependency(text) {
@@ -151,7 +155,7 @@ export function parseArgs(argv) {
     if (arg === '--supabase') opts.supabase = true;
     else if (arg in VALUE_FLAGS) {
       const value = argv[i + 1];
-      if (value === undefined) return { error: `Missing value for ${arg}.` };
+      if (value === undefined || value.startsWith('--')) return { error: `Missing value for ${arg}.` };
       opts[VALUE_FLAGS[arg]] = value;
       i++;
     } else if (arg.startsWith('--')) return { error: `Unknown option ${arg}.` };

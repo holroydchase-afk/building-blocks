@@ -99,4 +99,12 @@ describe('CA-16 CLI behaviour', () => {
     expect(r.status).not.toBe(0);
     expect(fs.readdirSync(target)).toEqual(['keep.txt']);
   });
+  test('CA-16 a flag value that starts with "--" is an error, not a swallowed flag, and creates nothing', () => {
+    const target = path.join(tmpDir(), 'app');
+    const r = run([target, '--name', '--supabase']);
+    expect(r.status).toBe(1);
+    expect(r.out).toMatch(/--name/);
+    expect(r.out).toMatch(/usage/i);
+    expect(fs.existsSync(target)).toBe(false);
+  });
 });

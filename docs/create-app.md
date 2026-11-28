@@ -9,6 +9,7 @@ cd ../my-app && npm install && npm test
 
 - The target must be missing or an empty folder. A folder with any file in it, a file, or a symbolic link is refused and nothing is written.
 - Every input is checked first: `name` (not empty), `slug` (`^[a-z][a-z0-9-]*$`, default from the name), `bundleId` (reverse-DNS, default `com.example.<slug without dashes>`) and `buildingBlocksUrl`. An error names the field.
+- A flag value that starts with `--` (for example `--name --supabase`) is an error: `Missing value for --name.`
 - `createApp(opts)` is exported for tests and pipelines and returns the written paths, relative and `/`-separated.
 
 ## What you get
@@ -19,7 +20,7 @@ Expo with strict TypeScript (`noUncheckedIndexedAccess`), ESLint with every rule
 
 ## The building-blocks dependency
 
-While the package is private it is a git dependency pinned to a commit: `git+https://<host>/<owner>/building-blocks.git#<40-hex sha>`. The default is the placeholder `REPLACE_WITH_COMMIT_SHA` on an `example-org` owner; pass `--building-blocks-url` or edit `package.json` before `npm install`. A branch, tag, short sha, semver range, `file:` path or `ssh` URL is rejected.
+While the package is private it is a git dependency pinned to a commit: `git+https://<host>/<owner>/building-blocks.git#<40-hex sha>`. The default is the placeholder `REPLACE_WITH_COMMIT_SHA` on an `example-org` owner; **First run:** the owner (`example-org`) and the commit SHA must be replaced, with `--building-blocks-url` or by editing `package.json`, before `npm install` or CI can work; a private repository also needs git credentials in CI. Then run `npm install`, commit the generated `package-lock.json`, and switch `ci.yml` from `npm install` to `npm ci` with `cache: npm` (it ships without them because no lockfile exists yet). A branch, tag, short sha, semver range, `file:` path or `ssh` URL is rejected.
 
 ## Keeping the template current
 
