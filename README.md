@@ -34,6 +34,10 @@ export function App() {
 
 `Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView.
 
+## Start a new app
+
+`node create-app/index.mjs <target-dir> --name "My App"` copies a standard-stack Expo app (strict TypeScript and ESLint, Prettier, `jest-expo`, CI with pinned actions) into an empty folder, importing this library only through `/native`, `/platform` and `/app-kit`. `--supabase` adds an optional client stub and RLS test folder. See `docs/create-app.md`.
+
 ## Commands
 
 ```
