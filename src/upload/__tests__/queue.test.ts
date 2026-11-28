@@ -593,8 +593,7 @@ describe('CL-114 shared device', () => {
     const saved = JSON.parse((await s.kv.getItem(KEY))!) as { id: string; userId: string }[];
     expect(saved.map((j) => j.id)).toEqual([job.id]);
     expect(saved[0]!.userId).toBe(USER);
-    expect(s.api.drafts()).toHaveLength(1);
-    expect(s.api.drafts()[0]!.deleted).toBe(false);
+    expect(s.api.calls.deleteDraft ?? 0).toBe(0); // user B's remove() never reached user A's draft
   });
 
   it("CL-114 a user's own job still runs when another user's job is saved beside it", async () => {

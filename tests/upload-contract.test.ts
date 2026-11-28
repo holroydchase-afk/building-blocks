@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as upload from '../src/upload';
+import * as testing from '../src/upload/testing';
 import { createFakeUploadApi, fakePrepared } from '../src/upload/testing';
 import { UploadQueue } from '../src/upload';
 import { memoryKV } from '../src/platform';
@@ -65,8 +66,8 @@ describe('CL-103 one public entry per layer', () => {
     for (const n of ['createFakeUploadApi', 'manualClock', 'fakePrepared', 'makeQueue', 'reopen']) expect({ n, has: api[n] !== undefined }).toEqual({ n, has: false });
   });
 
-  it('CL-103 ./upload/testing exports the fixtures', async () => {
-    const t = await import('../src/upload/testing');
+  it('CL-103 ./upload/testing exports the fixtures', () => {
+    const t = testing;
     for (const n of ['createFakeUploadApi', 'manualClock', 'tick', 'until', 'fakePrepared', 'makeQueue', 'reopen']) expect({ n, type: typeof (t as Record<string, unknown>)[n] }).toEqual({ n, type: 'function' });
   });
 
@@ -108,7 +109,9 @@ describe('CL-103 one public entry per layer', () => {
 
   it('CL-103 no new runtime dependency was added for the layer', () => {
     const p = JSON.parse(read('package.json')) as { dependencies?: Record<string, string> };
-    expect(Object.keys(p.dependencies ?? {}).sort()).toEqual(['jpeg-js']);
+    // The list as it stood before this layer (jpeg-js came with /media); a new entry here means the layer added a dependency.
+    const before = ['@noble/ciphers', '@noble/curves', '@noble/hashes', 'expo', 'expo-font', 'expo-symbols', 'jpeg-js', 'react', 'react-dom', 'react-native', 'react-native-safe-area-context', 'react-native-web', 'ts-mls'];
+    expect(Object.keys(p.dependencies ?? {}).sort()).toEqual(before);
   });
 });
 

@@ -77,8 +77,8 @@ describe('CL-112 upload speed', () => {
     const q = await open(api as UploadApi<unknown>);
     await q.enqueue({ meta: {}, items: items(2) });
     await until(() => held.length === 2);
+    await until(() => api.puts.length >= 2); // the second item went up (sealing is real async work, so wait for it, not for a fixed count of ticks)
     for (let i = 0; i < 30; i++) await tick();
-    expect(api.puts.length).toBeGreaterThanOrEqual(2); // the second item went up
     expect(q.jobs()[0]!.progress.done).toBe(0);
     held.forEach((r) => r());
     await q.idle();

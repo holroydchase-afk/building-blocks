@@ -42,6 +42,14 @@
       "types": "./src/media/testing/index.ts",
       "default": "./src/media/testing/index.ts"
     },
+    "./upload": {
+      "types": "./src/upload/index.ts",
+      "default": "./src/upload/index.ts"
+    },
+    "./upload/testing": {
+      "types": "./src/upload/testing/index.ts",
+      "default": "./src/upload/testing/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "engines": {
