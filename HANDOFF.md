@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: hardening open P2s, PR 1 (platform: injective key names, per-item queue, keychainAccessible option, web clear() reset, save timer unref); PR 2 contrast/Screen tests; PR 3 dependency scanning
+now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening)
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
@@ -39,5 +39,3 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 
 ## Blockers
 - None.
-
-- CL-47..CL-54 (UX-R1..R8 for ErrorState, EmptyState, Chip, SearchField) fixed in kit.tsx and docs; all suites green. Not pushed.
