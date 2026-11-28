@@ -5,7 +5,7 @@
 import * as chat from '../index';
 import { andList } from '../../app-kit';
 
-const { createChatRegistry, createFakeChatHub, ChatNotFound, ChatEmpty, ChatTooLong } = chat as any;
+const { createChatRegistry, createFakeChatHub, ChatNotFound, ChatEmpty, ChatTooLong } = chat;
 
 const NAMES: Record<string, string> = { a: 'Ann', b: 'Bo', c: 'Cy' };
 const kind = (over: Record<string, unknown> = {}) => ({
@@ -20,7 +20,7 @@ describe('CH-2 registry', () => {
     const r = createChatRegistry();
     r.register(kind({ kind: 'zeta' }));
     r.register(kind({ kind: 'alpha' }));
-    expect(r.get('zeta').kind).toBe('zeta');
+    expect(r.get('zeta')?.kind).toBe('zeta');
     expect(r.get('nope')).toBeUndefined();
     expect(r.kinds()).toEqual(['zeta', 'alpha']);
   });
@@ -36,9 +36,9 @@ describe('CH-3 resolve', () => {
     const r = createChatRegistry({ kindOf: (c: string) => (c === 'c1' ? 'family' : undefined) });
     r.register(kind());
     const got = r.resolve('c1');
-    expect(got.kind).toBe('family');
-    expect(got.people).toEqual(['a', 'b']);
-    expect(typeof got.title).toBe('function');
+    expect(got?.kind).toBe('family');
+    expect(got?.people).toEqual(['a', 'b']);
+    expect(typeof got?.title).toBe('function');
   });
   it('CH-3 returns null (never throws) for an unknown conversation or an unregistered kind', () => {
     const r = createChatRegistry({ kindOf: (c: string) => (c === 'c2' ? 'ghost' : undefined) });
@@ -58,14 +58,14 @@ describe('CH-4 title per viewer and fallback', () => {
   };
   it('CH-4 title can differ by viewer; the viewer is passed through untouched', () => {
     const got = make((_c, v) => `For ${v}`);
-    expect(got.title('c1', 'a')).toBe('For a');
-    expect(got.title('c1', 'b')).toBe('For b');
+    expect(got?.title('c1', 'a')).toBe('For a');
+    expect(got?.title('c1', 'b')).toBe('For b');
   });
   it('CH-4 a throwing or empty title falls back to the other people names via andList', () => {
     const throwing = make(() => { throw new Error('boom'); });
-    expect(throwing.title('c1', 'a')).toBe(andList(['Bo', 'Cy']));
+    expect(throwing?.title('c1', 'a')).toBe(andList(['Bo', 'Cy']));
     const empty = make(() => '');
-    expect(empty.title('c1', 'b')).toBe(andList(['Ann', 'Cy']));
+    expect(empty?.title('c1', 'b')).toBe(andList(['Ann', 'Cy']));
   });
 });
 
@@ -86,14 +86,14 @@ describe('CH-5..CH-11 fake transport', () => {
     await b.send('c1', 'hello');
     const va = await a.open('c1'), vb = await b.open('c1');
     expect(va.status).toBe('ready');
-    expect(va.lines.map((l: any) => l.text)).toEqual(['hi', 'hello']);
-    expect(va.lines.map((l: any) => l.mine)).toEqual([true, false]);
-    expect(vb.lines.map((l: any) => l.mine)).toEqual([false, true]);
-    expect(va.lines.map((l: any) => l.name)).toEqual(['Ann', 'Bo']);
-    expect(va.lines.map((l: any) => l.sender_id)).toEqual(['a', 'b']);
-    expect(typeof va.lines[0].id).toBe('number');
-    expect(va.lines[1].id).toBeGreaterThan(va.lines[0].id);
-    expect(va.lines[0].at).toBe('2026-11-28T10:00:00.000Z');
+    expect(va.lines.map((l: chat.ChatLine) => l.text)).toEqual(['hi', 'hello']);
+    expect(va.lines.map((l: chat.ChatLine) => l.mine)).toEqual([true, false]);
+    expect(vb.lines.map((l: chat.ChatLine) => l.mine)).toEqual([false, true]);
+    expect(va.lines.map((l: chat.ChatLine) => l.name)).toEqual(['Ann', 'Bo']);
+    expect(va.lines.map((l: chat.ChatLine) => l.sender_id)).toEqual(['a', 'b']);
+    expect(typeof va.lines[0]?.id).toBe('number');
+    expect(va.lines[1]?.id).toBeGreaterThan(va.lines[0]?.id ?? 0);
+    expect(va.lines[0]?.at).toBe('2026-11-28T10:00:00.000Z');
   });
 
   it('CH-6 a non-member and an unknown conversation get ChatNotFound (P0002) and nothing is stored', async () => {
@@ -117,7 +117,7 @@ describe('CH-5..CH-11 fake transport', () => {
     expect(first.status).toBe('waiting');
     const second = await c.open('c1');
     expect(second.status).toBe('ready');
-    expect(second.lines.map((l: any) => l.text)).toEqual(['after']);
+    expect(second.lines.map((l: chat.ChatLine) => l.text)).toEqual(['after']);
   });
 
   it('CH-8 a removed member is refused at once; the others keep history', async () => {
@@ -128,7 +128,7 @@ describe('CH-5..CH-11 fake transport', () => {
     await expect(h.transportFor('b').open('c1')).rejects.toBeInstanceOf(ChatNotFound);
     await expect(h.transportFor('b').send('c1', 'x')).rejects.toMatchObject({ code: 'P0002' });
     const va = await h.transportFor('a').open('c1');
-    expect(va.lines.map((l: any) => l.text)).toEqual(['kept']);
+    expect(va.lines.map((l: chat.ChatLine) => l.text)).toEqual(['kept']);
   });
 
   it('CH-9 send trims; empty or whitespace rejects ChatEmpty; over 4000 chars rejects ChatTooLong; nothing stored', async () => {
@@ -142,7 +142,7 @@ describe('CH-5..CH-11 fake transport', () => {
     await a.send('c1', 'y'.repeat(4000));
     const v = await a.open('c1');
     expect(v.lines).toHaveLength(2);
-    expect(v.lines[0].text).toBe('padded');
+    expect(v.lines[0]?.text).toBe('padded');
   });
 
   it('CH-10 messages at the same clock time keep send order; ids decide', async () => {
@@ -151,8 +151,8 @@ describe('CH-5..CH-11 fake transport', () => {
     await a.open('c1');
     for (const t of ['1', '2', '3', '4']) await a.send('c1', t);
     const v = await a.open('c1');
-    expect(v.lines.map((l: any) => l.text)).toEqual(['1', '2', '3', '4']);
-    const ids = v.lines.map((l: any) => l.id);
+    expect(v.lines.map((l: chat.ChatLine) => l.text)).toEqual(['1', '2', '3', '4']);
+    const ids = v.lines.map((l: chat.ChatLine) => l.id);
     expect([...ids].sort((x: number, y: number) => x - y)).toEqual(ids);
     expect(new Set(ids).size).toBe(4);
   });
@@ -165,19 +165,19 @@ describe('CH-5..CH-11 fake transport', () => {
     expect(JSON.parse(JSON.stringify(snap))).toEqual(snap);
     const h2 = createFakeChatHub({ now: clock, from: snap });
     const v = await h2.transportFor('a').open('c1');
-    expect(v.lines.map((l: any) => l.text)).toEqual(['one']);
+    expect(v.lines.map((l: chat.ChatLine) => l.text)).toEqual(['one']);
     await h2.transportFor('a').send('c1', 'two');
     const v2 = await h2.transportFor('a').open('c1');
-    expect(v2.lines[1].id).toBeGreaterThan(v2.lines[0].id);
-    expect(v2.lines[0].id).toBe(v.lines[0].id);
+    expect(v2.lines[1]?.id).toBeGreaterThan(v2.lines[0]?.id ?? 0);
+    expect(v2.lines[0]?.id).toBe(v.lines[0]?.id);
     // dump is a copy: mutating it must not change the hub
-    (snap as any).mutated = true;
-    expect((h.dump() as any).mutated).toBeUndefined();
+    (snap as unknown as Record<string, unknown>).mutated = true;
+    expect((h.dump() as unknown as Record<string, unknown>).mutated).toBeUndefined();
   });
 
   it('CH-12 makes no network call and uses no randomness', async () => {
     const fetchSpy = jest.fn();
-    const g = globalThis as any;
+    const g = globalThis;
     const realFetch = g.fetch;
     g.fetch = fetchSpy;
     const rnd = jest.spyOn(Math, 'random');
