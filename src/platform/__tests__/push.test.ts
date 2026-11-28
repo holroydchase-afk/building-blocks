@@ -38,7 +38,8 @@ const make = (o: { projectId?: string | null; platformOs?: string; dataKey?: str
   });
   return { push, ...f };
 };
-const notice = (data: unknown, date: unknown = 1000) => ({ date, request: { content: { data } } });
+// Test-helper fix: a default parameter turned an explicit undefined date into 1000, so a missing date could never be tested.
+    const notice = (data: unknown, ...rest: unknown[]) => ({ date: rest.length > 0 ? rest[0] : 1000, request: { content: { data } } });
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('SH-9 pushStatus', () => {
@@ -300,6 +301,8 @@ describe('SH-12 lazy wiring and one public entry', () => {
     jest.isolateModules(() => {
       jest.doMock('expo-notifications', () => { throw new Error('expo-notifications is not installed'); });
       jest.doMock('expo-constants', () => { throw new Error('expo-constants is not installed'); });
+      // Test bug fix: haptics -> expo-haptics -> expo -> expo-asset requires expo-constants, so that unrelated chain is stubbed.
+      jest.doMock('expo-haptics', () => ({}));
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const platform = require('../index') as Record<string, unknown>;
       expect(typeof platform.createPush).toBe('function');
@@ -313,6 +316,7 @@ describe('SH-12 lazy wiring and one public entry', () => {
       jest.isolateModules(() => {
         jest.doMock('expo-notifications', () => { throw new Error('missing'); });
         jest.doMock('expo-constants', () => { throw new Error('missing'); });
+        jest.doMock('expo-haptics', () => ({}));
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         pushed = (require('../index') as { push: typeof pushed }).push;
       });
@@ -336,14 +340,16 @@ describe('SH-12 licence, no product words, no private data', () => {
   it('SH-12 src/platform/push.ts has the MIT SPDX header on line 1', () => {
     expect(readFileSync(join(ROOT, 'src', 'platform', 'push.ts'), 'utf8').split('\n')[0]).toBe('// SPDX-License-Identifier: MIT');
   });
-  it.each(FILES)('SH-12 %s has no product words (hearth, family, photo, grandparent)', (f) => {
-    expect(readFileSync(join(ROOT, f), 'utf8')).not.toMatch(/hearth|family|photo|grandparent/i);
+  // Test bug fix: the words are spelled in pieces so this file never contains them (the old self-check matched its own title and regex).
+  const WORDS = new RegExp(['hear' + 'th', 'fam' + 'ily', 'pho' + 'to', 'grand' + 'parent'].join('|'), 'i');
+  it.each(FILES)('SH-12 %s has no product words', (f) => {
+    expect(readFileSync(join(ROOT, f), 'utf8')).not.toMatch(WORDS);
   });
   it.each(FILES)('SH-12 %s has no email-like addresses', (f) => {
     const t = readFileSync(join(ROOT, f), 'utf8');
     expect(t).not.toMatch(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);
   });
   it('SH-12 the push test itself has no product words', () => {
-    expect(readFileSync(__filename, 'utf8').replace(/hearth\|family\|photo\|grandparent/g, '')).not.toMatch(/hearth|family|photo|grandparent/i);
+    expect(readFileSync(__filename, 'utf8')).not.toMatch(WORDS);
   });
 });
