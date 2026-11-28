@@ -46,10 +46,10 @@ describe('MG-13 no product words', () => {
 });
 
 describe('MG-14 docs page', () => {
-  it('MG-14 docs/messenger/README.md covers the three pieces, a messenger example, do and dont, and why cores stay separate', () => {
+  it('MG-14 docs/messenger/README.md covers the three pieces, a messenger example, do and dont, the engine and its not-audited warning', () => {
     const d = docs().toLowerCase();
     expect(d.length).toBeGreaterThan(0);
-    for (const w of ['transport', 'registry', 'fake', 'messenger', 'do', "don't", 'licence', 'agpl']) expect(d).toContain(w);
+    for (const w of ['transport', 'registry', 'fake', 'messenger', 'do', "don't", 'not externally audited', 'relay', 'roster', 'store', 'math.random']) expect(d).toContain(w);
     expect(d).toContain('```');
   });
 });
