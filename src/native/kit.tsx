@@ -733,56 +733,90 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
 }
 
 /** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 48 pt. With `onPress`
- *  it is a button named `label`; without, it is plain. `extra` above 0 draws a solid dark "+extra" chip bottom-right.
- *  `compact` is a hint for the content the app draws (it does nothing visual here). */
+ *  it is a button named `label`. Without `onPress`, a `label` makes it one image stop (role image, named `label`, the "+N"
+ *  chip is not a separate stop); with neither it is a plain decorative view. `extra` above 0 draws a solid dark "+extra"
+ *  chip bottom-right. `compact` is a hint for the content the app draws (it does nothing visual here). */
 export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
-  children?: ReactNode; onPress?: () => void; label: string; extra?: number; compact?: boolean; testID?: string;
+  children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; testID?: string;
 }) {
   const { c, dark, text: type } = useTheme();
   const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
+  const named = typeof label === 'string' && label !== '' ? label : undefined;
   const body = (
     <>
       {children}
       {more ? (
         <View style={styles.imageChip} pointerEvents="none">
-          <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), styles.imageChipText]}>{`+${more}`}</Text>
+          <Text numberOfLines={1} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), styles.imageChipText]}>{`+${more}`}</Text>
         </View>
       ) : null}
     </>
   );
+  const look = [styles.imageTile, { backgroundColor: c.photo }];
   return (
     <View style={[styles.imageShadow, photoShadow(dark)]}>
       {onPress ? (
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.imageTile, { backgroundColor: c.photo }]}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} style={look}>
           {body}
         </Pressable>
+      ) : named ? (
+        <View testID={testID} accessible accessibilityRole="image" accessibilityLabel={named} style={look}>{body}</View>
       ) : (
-        <View testID={testID} style={[styles.imageTile, { backgroundColor: c.photo }]}>{body}</View>
+        <View testID={testID} style={look}>{body}</View>
       )}
     </View>
   );
 }
 
-class TileBoundary extends React.Component<{ children: ReactNode }, { failed: boolean }> {
+/** Catches a tile whose drawing throws (the tile stays empty), reports it once, and tries again when `resetKey` changes. */
+class TileBoundary extends React.Component<{ children: ReactNode; resetKey: string; index: number; onError?: (index: number, error: unknown) => void }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  override componentDidCatch(error: unknown) { try { this.props.onError?.(this.props.index, error); } catch { /* a broken reporter must not break the tile */ } }
+  override componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false });
+  }
   override render() { return this.state.failed ? null : this.props.children; }
 }
 const Draw = ({ draw }: { draw: () => ReactNode }) => <>{draw()}</>;
+let itemsVersion = 0;
+const isDev = () => typeof __DEV__ !== 'undefined' && __DEV__;
 
 /** A list of images as at most 4 rounded tiles: 1 alone in its own shape, 2 side by side, 3 = one wide and two squares,
  *  4 or more = one wide and three squares, the last with a "+N" chip. The app draws each item (`renderItem`), says each
- *  tile's name (`labelFor`, no default wording; a tile with no name is not a button) and handles the open (`onOpen`). */
-export function Mosaic({ items, renderItem, labelFor, onOpen, testID }: {
+ *  tile's name (`labelFor`, required: it must say the extra count when extra > 0; a tile with no name is inert) and
+ *  handles the open (`onOpen`). `onError(index, error)` hears about a tile that failed to draw. */
+export function Mosaic({ items, renderItem, labelFor, onOpen, onError, testID }: {
   items: { id: string; width?: number; height?: number }[];
   renderItem: (item: { id: string; width?: number; height?: number }, o: { index: number; wide: boolean; compact: boolean }) => ReactNode;
   labelFor: (index: number, total: number, extra: number) => string;
   onOpen: (index: number) => void;
+  onError?: (index: number, error: unknown) => void;
   testID?: string;
 }) {
+  const warned = React.useRef({ count: false, name: false });
+  const version = React.useMemo(() => ++itemsVersion, [items]); // eslint-disable-line react-hooks/exhaustive-deps
   const n = items.length;
-  if (!n) return null;
   const { big, small, more } = mosaicShape(n);
+  const names = items.map((_it: unknown, i: number) => {
+    const extra = more && i === big + small - 1 ? more : 0;
+    let name = '';
+    try { name = labelFor(i, n, extra); } catch { name = ''; }
+    return typeof name === 'string' ? name : '';
+  });
+  const problem: 'name' | 'count' | null = names.some((t: string) => !t) ? 'name'
+    : more > 0 && !(names[big + small - 1] ?? '').includes(String(more)) ? 'count' : null;
+  React.useEffect(() => {
+    if (!isDev() || !problem) return;
+    if (problem === 'name' && !warned.current.name) {
+      warned.current.name = true;
+      console.warn('Mosaic: labelFor returned no text (or threw) for a tile, so that tile is not tappable. Give every tile a spoken name.');
+    } else if (problem === 'count' && !warned.current.count) {
+      warned.current.count = true;
+      console.warn('Mosaic: labelFor must say the extra count when extra is above 0, so a screen reader hears what the "+N" chip shows.');
+    }
+  });
+  if (!n) return null;
   const shapes = mosaicTiles(n, clampAspect(items[0]));
   const seen = new Map<string, number>();
   const tile = (i: number, style: object) => {
@@ -790,13 +824,13 @@ export function Mosaic({ items, renderItem, labelFor, onOpen, testID }: {
     const extra = more && i === big + small - 1 ? more : 0;
     const dup = seen.get(item.id) ?? 0;
     seen.set(item.id, dup + 1);
-    let name = '';
-    try { name = labelFor(i, n, extra); } catch { name = ''; }
+    const name = names[i] ?? '';
     const wide = i < big;
+    const key = dup ? `${item.id}#${dup}` : item.id;
     return (
-      <View key={dup ? `${item.id}#${dup}` : item.id} style={style}>
-        <ImageTile label={name} extra={extra} compact={!wide} {...(typeof name === 'string' && name ? { onPress: () => onOpen(i) } : {})}>
-          <TileBoundary><Draw draw={() => renderItem(item, { index: i, wide, compact: !wide })} /></TileBoundary>
+      <View key={key} style={style}>
+        <ImageTile label={name} extra={extra} compact={!wide} {...(name ? { onPress: () => onOpen(i) } : {})}>
+          <TileBoundary resetKey={`${key}@${version}`} index={i} {...(onError ? { onError } : {})}><Draw draw={() => renderItem(item, { index: i, wide, compact: !wide })} /></TileBoundary>
         </ImageTile>
       </View>
     );
@@ -815,11 +849,12 @@ export function Mosaic({ items, renderItem, labelFor, onOpen, testID }: {
 
 const CHIP_BG = '#1C1C1E';
 const CHIP_INK = '#FFFFFF';
+const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
 const styles = StyleSheet.create({
   imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
   imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
   // A solid dark chip, the same in light and dark; white on it is well over 7:1.
-  imageChip: { position: 'absolute', end: SPACE.sm, bottom: SPACE.sm, backgroundColor: CHIP_BG, borderRadius: RADIUS.medium, paddingHorizontal: 10, paddingVertical: 6 },
+  imageChip: { position: 'absolute', end: SPACE.sm, bottom: SPACE.sm, backgroundColor: CHIP_BG, borderRadius: RADIUS.medium, paddingHorizontal: 10, paddingVertical: 6, maxWidth: '100%', borderWidth: StyleSheet.hairlineWidth, borderColor: CHIP_EDGE },
   imageChipText: { color: CHIP_INK },
   mosaic: { gap: SPACE.sm },
   mosaicRow: { flexDirection: 'row' },

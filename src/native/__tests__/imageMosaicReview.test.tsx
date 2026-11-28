@@ -173,7 +173,7 @@ describe('CL-77 UX-R5 the +N chip stays inside a small tile and reads on dark im
     return n as Node;
   };
   it('+1234 is one line and the chip has a maxWidth that fits a 90 pt tile', () => {
-    render(<P><View style={{ width: 90, height: 90 }}><ImageTile label="x, and 1234 more" extra={1234}><Text>x</Text></ImageTile></View></P>);
+    render(<P><View style={{ width: 90, height: 90 }}><ImageTile label="x, and 1234 more" extra={1234}><Text>x</Text></ImageTile></View></P>); // eslint-disable-line react-native/no-inline-styles
     const t = screen.getByText('+1234') as unknown as Node;
     expect(t.props.numberOfLines).toBe(1);
     expect(t.props.maxFontSizeMultiplier).toBe(LABEL_SCALE_CAP);

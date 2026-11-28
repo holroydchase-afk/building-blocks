@@ -19,3 +19,11 @@ const render = () => (
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
 export const EasyView = { render, globals: EASY };
+
+const oddAspect = () => <Mosaic items={[{ id: 'tall', width: 1000, height: 3000 }]} renderItem={draw} labelFor={labelFor} onOpen={noop} />;
+const longCount = () => <Mosaic items={items(1238)} renderItem={draw} labelFor={labelFor} onOpen={noop} />; // +1234 chip
+const rightToLeft = () => <View style={{ direction: 'rtl' }}><Mosaic items={items(5)} renderItem={draw} labelFor={labelFor} onOpen={noop} /></View>; // eslint-disable-line react-native/no-inline-styles
+
+export const OddAspect = { render: oddAspect, globals: LIGHT };
+export const LongCount = { render: longCount, globals: LIGHT };
+export const RightToLeft = { render: rightToLeft, globals: LIGHT };
