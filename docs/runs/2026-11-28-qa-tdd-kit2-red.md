@@ -17,3 +17,27 @@ kitGaps2: 0 passed, 150 failed, 3 runs (qa-run3), all `Element type is invalid .
 - ScreenHeader: subtitle while folded unspecified; scroll-linked animation on a real device is a manual case.
 - Row/Stack: invalid gap key at runtime unspecified.
 - Real RTL (I18nManager) and a real screen reader need a device; tests check the style and role contracts only.
+
+## Guards
+- kill: ok. only-tests --base 50e1d92: tripped on the skeleton docs, stories and CL lines, which the task explicitly asked for (no product code touched).
+
+```agentrun
+date: 2026-11-28
+agent: qa-tdd
+product: Building Blocks
+tier: supervised
+model: claude-sonnet-5-5
+tokens: 0
+cost_usd: 0
+input: failing tests for Badge, ListRow, Row, Stack, ScreenHeader (CL-55..CL-59)
+tool: agent-memory | ok | badge row header reduce motion
+tool: agent-guard | ok | kill qa-tdd
+tool: agent-guard | failed | only-tests tripped on requested docs and story skeletons
+tool: Bash | ok | qa-run3 kitGaps2 3x red
+verdict: red
+findings: 3
+p0: 0
+artifact: src/native/__tests__/kitGaps2.test.tsx
+escalated: yes
+escalation_reason: harness showed no token or cost count
+```
