@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: hardening open P2s, PR 2 (strictness tests for Screen, large text, dark-mode pairs; SECURITY.md; dependabot.yml); PR 1 merged (#22)
+now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening, in progress: PR 1 merged #22, PR 2 strictness tests + SECURITY.md + dependabot)
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
@@ -27,6 +27,7 @@ blockers: []
 Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (registry plus fake transport), `create-app`, Hearth hand-over intake.
 
 ## Decisions to review
+- STANDING RULE (Chase, Nov 28): Building Blocks is all MIT, and anything from Hearth (currently AGPL-3.0, his own code) can come into Building Blocks in full, relicensed MIT, whenever that is what the job needs. Never build a thinner rewrite, an interface-only version or a fake because of licensing. Licensing audit Nov 28 found two places this had happened: the messenger engine (intake #24; PR #21 is interface plus fake only) and the visibility core (intake #25, "stays separate" below is superseded). Hearth side: Hearth intake #233. Not licensing-driven but not yet queued, to check for the Hearth imports: upload queue, media cleaning pipeline (clean, cleanVideo, captureDate, pick), per-item media crypto, FakeBackend.
 - Name and scope (Chase, Nov 26; issue 4): Building Blocks everywhere, never "component library"; Hearth is the source of truth; nothing generic stays in Hearth. Atlas-side updates (architect rule carve-out in studio-agents, migration plan rename, STUDIO-STATUS row) are done in their own PRs and files.
 - Hand-over queue and gap list from the Hearth assessment: kit gaps PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack; add parseStored(schema), withTimeout; move FakeBackend out of src.
 - One repo (`building-blocks`) with subpath layers, not several; messenger and visibility stay separate packages.
@@ -35,6 +36,8 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 - Done in hardening PR 2: stricter Screen, large-text and dark-mode pair tests (QA-R5..R7), SECURITY.md, dependabot.yml (secret scanning, audit and CodeQL already ran). Still open: device proof of 48 pt (needs a phone), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note.
 
 - Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note. Commit 516dd7b is tagged `[qa:red BUG-41]` by mistake (it is only a run-log commit); history is not rewritten, ignore the tag.
+
+- FINAL LICENSING SCAN (Chase, Nov 28; owner: thread 'Find pieces watered down for licensing'): when the other threads (handover and kit gaps, fake backend, messenger, Hearth imports, create-app, on-device Storybook, hardening) have finished, rescan building-blocks and Hearth for any fake, stub, interface-only or thinned-down copy made to avoid AGPL, and report. Every thread: if you are about to write something fresh because Hearth's code is AGPL, stop and move Hearth's code instead (standing rule above).
 
 ## Blockers
 - None.
