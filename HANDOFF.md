@@ -3,13 +3,14 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-15 merged; this PR: fake backend pieces (`ApiError`, `FakeStore`, `createRateLimiter`, `randomCode`, CL-42..CL-57, built, tests green); earlier: state patterns in app-kit (`createLastSeen`, `createPrefs`, `chooseRuntime`, `chainClears`) and the platform object store (`idbObjects`, `createSplitSaver`, `objectsPresent`). Queue: fake backend pattern, kit gaps, then Hearth imports
-next: tiles (FaceTile, AddTile, AddPhotoCard, PostcardStamp) and photo look helpers, then media and upload platform pieces, then runtime and fake-runtime pattern, error messages, problem log, error report; then Hearth's import PRs after a re-diff
+now: PRs 1-3, 8, 10-16 merged; this PR: fake backend pieces (`ApiError`, `FakeStore`, `createRateLimiter`, `randomCode`, CL-42..CL-57, built, tests green). Queue: kit gaps, Hearth imports (incl. Hearth's FakeBackend extending FakeStore), on-device Storybook (issue #17)
+next: kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
 - Fake backend pieces in app-kit (CL-42..CL-57): ApiError/isApiError/isRetryable, FakeStore, createRateLimiter, randomCode/CODE_ALPHABET/normalizeCode, docs/app-kit/fakes.md (2026-11-28).
+- /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
 - BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` dropped, the strong rule is the only one) moved over from Hearth with docs and stories (2026-11-27).
