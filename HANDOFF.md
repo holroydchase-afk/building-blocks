@@ -3,13 +3,17 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3 merged (/native, /platform, sealed web session, /app-kit first pieces); working Hearth hand-over queue from issue 4, one PR each
-next: neutral components (BackButton, MenuLine, Field underline, FaceTile, AddTile, PostcardStamp, photo look helpers), then media and upload platform pieces, then runtime and fake-runtime pattern, error messages, problem log, error report; then Hearth's import PRs after a re-diff
+now: PRs 1-3, 8, 10-16 merged (state patterns and object store landed). Nothing building. Queue: fake backend pattern, kit gaps, Hearth imports, on-device Storybook (issue #17)
+next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
 - /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
+- AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
+- Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
+- BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` dropped, the strong rule is the only one) moved over from Hearth with docs and stories (2026-11-27).
+- `/app-kit`: format, ErrorBoundary, createNavContext (PR #3, merged).
 - Sealed web session store (AES-256-GCM, non-extractable key, byte sealing) ported from Hearth @3f67242/e89a5a3; legacy names and database name are options (2026-11-27). Hearth's native delta since the seed needed nothing (already lint-clean here).
 - Scaffold, studio sync, strict TypeScript and lint (2026-11-26).
 - `/native` layer (CL-1..CL-20): pure tokens, ten themes, ThemeProvider and IconProvider, 13 components, stories (Light, Dark, EasyView), per-component docs, golden tokens.json and themes.css. qa-tdd green 3x; privacy-security PASS (P2 notes PS-R1..R4).

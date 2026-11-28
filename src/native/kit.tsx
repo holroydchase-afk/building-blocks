@@ -5,14 +5,14 @@
 // 48 pt minimum target.
 import React, { useMemo, useState, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
-import { dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
 import { useTypingField } from './typing';
 
 const CLEAR = 'transparent';
@@ -172,6 +172,155 @@ export function MenuRow({ text, icon, count, value, onPress, testID }: { text: s
   );
 }
 
+const BACK: Icon = { sf: 'chevron.backward', md: 'arrow_back' };
+
+/** A back button, top left above the title: a chevron and the place's word ("< Settings") as a plain text button, 48 pt
+ *  tall (60 pt in Easy view). The screen reader hears "Back to Settings": a labeled way back, no swipe needed. */
+export function BackButton({ to, onPress, label, ink, style }: {
+  to: string; onPress: () => void;
+  /** Spoken name, when not "Back to <to>". */
+  label?: string;
+  /** Draw in the words' own colour, where the screen's one accent belongs to another button. */
+  ink?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c, os, easyView, text: type } = useTheme();
+  const color = ink ? c.ink : c.accent;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label ?? `Back to ${to}`}
+      onPress={onPress}
+      android_ripple={{ color: c.line }}
+      style={({ pressed }) => [styles.back, { minHeight: easyView ? 60 : MIN_TARGET, opacity: pressed && os !== 'android' ? 0.7 : 1 }, style]}
+    >
+      <SystemIcon icon={BACK} color={color} />
+      <Text style={[type('body'), { color }]}>{to}</Text>
+    </Pressable>
+  );
+}
+
+/** The line between two MenuRows, inset to start where the words start (after the 26 pt icon and its 14 pt gap), like
+ *  the phone's own Settings lists. Never full width. */
+export function MenuLine() {
+  const { c } = useTheme();
+  const { fontScale } = useWindowDimensions(); // the icon grows with the text size, so the inset does too
+  return <View testID="menu-line" style={[styles.menuLine, { marginLeft: iconSize(26, fontScale) + 14, backgroundColor: c.line }]} />;
+}
+
+const plural = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`;
+const initialOf = (name: string) => (name.trim().split(/\s+/).pop() ?? '?').charAt(0).toUpperCase() || '?';
+/** On the web a word wider than its box would spill out; phones already break it. */
+const breakLongWords = (Platform.OS === 'web' ? { overflowWrap: 'anywhere' } : {}) as TextStyle;
+
+/** One choosable tile for a group of people: a pill of up to 3 avatars (initials), the group's whole name and its
+ *  count in words. Picked is an accent edge, a tint and a check, and is also in its spoken name ("..., picked"). */
+export function AvatarTile({ name, count, avatars, picked, onPress, across, unit = ['person', 'people'] }: {
+  name: string; count: number; avatars: string[]; picked: boolean; onPress: () => void;
+  /** How many tiles share a row (sets the width). */
+  across: number;
+  /** The count's word, singular and plural. */
+  unit?: readonly [string, string];
+}) {
+  const { c, os, easyView, highContrast, text: type } = useTheme();
+  const edge = picked ? 3 : 2;
+  // The initial is text: ink on the fill, or on the surface or page when the fill is too close to ink (high contrast).
+  const need = highContrast ? 7 : 4.5;
+  const disc = [c.fill, c.surface, c.bg].find((d) => contrast(c.ink, d) >= need) ?? c.bg;
+  const ring = picked ? c.accentSoft : c.bg; // the dots and tick sit on the tile's own fill
+  const words = plural(count, unit);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${words}, ${picked ? 'picked' : 'not picked'}`}
+      {...(os === 'web' ? { 'aria-pressed': picked } : { accessibilityState: { selected: picked } })}
+      onPress={onPress}
+      android_ripple={{ color: c.line }}
+      style={({ pressed }) => [styles.tile, { width: `${(100 / across).toFixed(3)}%` as `${number}%`, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+    >
+      <View style={[styles.tileRing, { borderWidth: edge, borderColor: picked ? c.accent : c.tabLine, backgroundColor: picked ? c.accentSoft : c.bg, paddingVertical: 12 - edge }]}>
+        <View style={styles.tileStack}>
+          {avatars.slice(0, 3).map((a, i) => (
+            <View key={`${a}-${i}`} testID="tile-dot" style={[styles.tileDot, i ? styles.tileOverlap : null, { backgroundColor: disc, borderColor: ring }]}>
+              <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), { color: c.ink }]}>{initialOf(a)}</Text>
+            </View>
+          ))}
+        </View>
+        {picked ? (
+          <View testID="tile-tick" style={[styles.tileTick, { backgroundColor: c.accent, borderColor: ring }]}>
+            <SystemIcon icon={{ sf: 'checkmark', md: 'check' }} color={c.accentInk} size={16} />
+          </View>
+        ) : null}
+      </View>
+      {/* The whole name, never cut; a word too long even for a narrow tile breaks rather than spills out. */}
+      <Text style={[type('headline'), styles.tileName, { color: c.ink }, breakLongWords]}>{name}</Text>
+      <Text testID="tile-count" style={[type(easyView ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
+    </Pressable>
+  );
+}
+
+/** An outlined "add" tile beside small items: a dashed edge and no fill, with the plus and the word in the accent. */
+export function AddTile({ label, text = 'Add', onPress }: { label: string; text?: string; onPress: () => void }) {
+  const { c, os, text: type } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }}
+      style={({ pressed }) => [styles.addTile, { borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}>
+      <SystemIcon icon={{ sf: 'plus', md: 'add' }} color={c.accent} />
+      <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), { color: c.accent }]}>{text}</Text>
+    </Pressable>
+  );
+}
+
+/** An empty card that is one big button: a tap anywhere on it (the 4:3 tinted spot, the lines below, the padding) calls
+ *  `onPress`. A disc with `icon` and the `title` sit in the spot; `inSpot` rides in its corner and `children` go below
+ *  it. A press shrinks the card to 0.98 for 120 ms, unless the phone's Reduce Motion is on. No fixed height, so the
+ *  words never get cut at bigger text sizes. */
+export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardStyle, inSpot, children }: {
+  label: string; title: string; icon: Icon; onPress: () => void; testID?: string; spotTestID?: string;
+  cardStyle?: StyleProp<ViewStyle>; inSpot?: ReactNode; children?: ReactNode;
+}) {
+  const { c, easyView, reduceMotion, text: type } = useTheme();
+  const disc = easyView ? 60 : 52;
+  const [scale] = useState(() => new Animated.Value(1));
+  const to = (toValue: number) => {
+    if (reduceMotion) return;
+    Animated.timing(scale, { toValue, duration: 120, useNativeDriver: Platform.OS !== 'web' }).start();
+  };
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)} style={styles.addCard}>
+        <View testID={testID} style={[styles.addCardBody, cardStyle]}>
+          <View testID={spotTestID} style={[styles.spot, { backgroundColor: c.accentSoft }]}>
+            {/* A fixed symbol in a fixed disc: it does not grow with the text (the words do). */}
+            <View testID="add-card-disc" style={[styles.spotDisc, { width: disc, height: disc, borderRadius: disc / 2, backgroundColor: c.surface }]}>
+              <SystemIcon icon={icon} color={c.accent} size={disc / 2} />
+            </View>
+            <Text style={[type('headline'), styles.centerText, { color: c.accent }]}>{title}</Text>
+            {inSpot}
+          </View>
+          {children}
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+const STAMP_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A small decorative stamp for a card's top-right corner, marked with the month then the day. Not a control:
+ *  hidden from screen readers, and touches pass through it. */
+export function DateStamp({ date: given, testID = 'date-stamp' }: { date?: Date; testID?: string }) {
+  const { c, text: type } = useTheme();
+  const date = given ?? new Date();
+  const mark = [type('headline'), styles.stampMark, { color: c.accent }];
+  return (
+    <View testID={testID} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
+      style={[styles.stamp, { borderColor: c.accent, backgroundColor: c.surface }]}>
+      <Text accessible={false} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={mark}>{STAMP_MONTHS[date.getMonth()]}</Text>
+      <Text accessible={false} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={mark}>{String(date.getDate())}</Text>
+    </View>
+  );
+}
+
 /** A whole-row checkbox, radio or switch: the full row is the 48 pt+ target, a plain grouped row like the phone's own
  *  settings. A picked radio shows an accent check mark at the end; a checkbox shows an empty box that fills with an
  *  accent check. Switches are the phone's own switch with the word On or Off beside it. */
@@ -214,19 +363,26 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
 
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 48 pt tall. */
-export function Field(props: TextInputProps & { label: string; error?: string }) {
+export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean }) {
   const { c, os, text: type } = useTheme();
-  const { label, error, style, onFocus, onBlur, ...rest } = props;
+  const { label, error, style, onFocus, onBlur, underline, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const [focused, setFocused] = useState(false);
   // iPhone and the web: a filled rounded box with no edge. Android: Material's outlined text field.
-  const box: TextStyle = os === 'android'
+  // `underline` writes on the surface it sits on: no fill and one rule under the words, in the stronger edge colour (the
+  // rule is the field's only edge, so it reads at 3:1 against the page and the surface in every theme and mode).
+  const box: TextStyle = underline
+    ? { borderBottomWidth: 1, borderBottomColor: c.tabLine, backgroundColor: CLEAR, paddingHorizontal: 0, paddingTop: 4, paddingBottom: 8 }
+    : os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: CLEAR, borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
   // On the web a rounded field draws its own 2 pt focus edge that follows its corners; at rest the edge is clear so
   // focusing never shifts the words. Phones keep their own focus look.
-  const ring: TextStyle | null = os === 'web' ? { borderWidth: 2, borderColor: focused ? c.accent : CLEAR, outlineStyle: 'none' } as unknown as TextStyle : null;
-  const bad: TextStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
+  // With `underline` only the bottom rule changes, so the field keeps its look and its words never shift.
+  const ring: TextStyle | null = os === 'web'
+    ? ({ ...(underline ? (focused ? { borderBottomWidth: 2, borderBottomColor: c.accent } : {}) : { borderWidth: 2, borderColor: focused ? c.accent : CLEAR }), outlineStyle: 'none' } as unknown as TextStyle)
+    : null;
+  const bad: TextStyle | null = error ? (underline ? { borderBottomWidth: 2, borderBottomColor: c.dangerText } : { borderWidth: 2, borderColor: c.dangerText }) : null;
   return (
     <View style={styles.field}>
       <Txt variant="headline">{label}</Txt>
@@ -356,11 +512,16 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
   const corner = dialogRadius(os);
   return (
     <Modal transparent visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <View style={[styles.sheetScrim, { backgroundColor: c.scrim }]}>
-        <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal {...drag.panHandlers}
+      <View style={styles.sheetScrim}>
+        {/* A tap outside closes it. Not a second Close for screen readers: the visible Close button below is the one. */}
+        <Pressable testID={`${testID}-scrim`} accessible={false} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+        <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal
           style={[styles.menu, { backgroundColor: c.surface, borderTopLeftRadius: corner, borderTopRightRadius: corner }]}>
-          <View style={[styles.grabber, { backgroundColor: c.muted }]} {...hidden} />
-          {children}
+          {/* The swipe lives on the grabber strip, so a swipe inside tall content scrolls it instead of closing. */}
+          <View testID={`${testID}-grab`} style={styles.grabStrip} {...drag.panHandlers}>
+            <View style={[styles.grabber, { backgroundColor: c.muted }]} {...hidden} />
+          </View>
+          <ScrollView testID={`${testID}-scroll`} style={styles.sheetBody} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
           <Button label={closeLabel} variant="quiet" onPress={onClose} />
         </SafeAreaView>
       </View>
@@ -374,7 +535,10 @@ const styles = StyleSheet.create({
   alertRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   alertBtn: { flex: 1, minHeight: MIN_TARGET, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.sm, paddingVertical: 10 },
   sheetScrim: { flex: 1, justifyContent: 'flex-end' },
-  menu: { padding: 20, paddingTop: SPACE.sm, gap: 14 },
+  menu: { width: '100%', maxWidth: 560, maxHeight: '88%', alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 20, gap: 14 },
+  grabStrip: { alignSelf: 'stretch', minHeight: MIN_TARGET, justifyContent: 'center' },
+  sheetBody: { flexShrink: 1 },
+  sheetContent: { gap: 14 },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: RADIUS.pill, opacity: 0.5 },
   menuRow: { minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
   iconBtn: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET + 12, paddingHorizontal: 6, gap: 2 },
@@ -383,6 +547,23 @@ const styles = StyleSheet.create({
   choice: { minHeight: MIN_TARGET + 8, minWidth: MIN_TARGET, paddingVertical: SPACE.sm, flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   switchBox: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   field: { gap: 6 },
+  back: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingVertical: 10 },
+  menuLine: { height: StyleSheet.hairlineWidth },
+  tile: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 6 },
+  tileRing: { alignSelf: 'stretch', minHeight: 64, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  tileOverlap: { marginLeft: -10 },
+  tileName: { alignSelf: 'stretch', textAlign: 'center' },
+  centerText: { textAlign: 'center' },
+  spotDisc: { alignItems: 'center', justifyContent: 'center' },
+  tileStack: { flexDirection: 'row', justifyContent: 'center' },
+  tileDot: { width: 36, height: 36, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  tileTick: { position: 'absolute', top: -6, right: -4, width: 28, height: 28, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  addTile: { minWidth: 64, minHeight: 64, borderRadius: RADIUS.medium, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  addCard: { alignSelf: 'stretch', minHeight: MIN_TARGET },
+  addCardBody: { padding: 12 },
+  spot: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 12 },
+  stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
+  stampMark: { textAlign: 'center' },
   input: { minHeight: 56, paddingHorizontal: 14, paddingVertical: SPACE.md },
   card: { padding: 14, gap: SPACE.md },
   screen: { padding: SPACE.lg, gap: SPACE.lg, paddingBottom: SPACE.xxl },
