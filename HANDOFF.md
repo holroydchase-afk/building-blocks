@@ -3,13 +3,14 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: /messenger (registry, fake transport) in PR 21; next: bring the MLS messenger engine from Hearth into /messenger as MIT (Chase, Nov 28). Queue: fake backend pattern, kit gaps, Hearth imports | hardening open P2s, PR 1 (platform: injective key names, per-item queue, keychainAccessible option, web clear() reset, save timer unref); PR 2 contrast/Screen tests; PR 3 dependency scanning
+now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening) ; on-device Storybook PR 20 (issue #17) open /messenger (registry, fake transport) merged in PR 21; next there: move the MLS messenger engine from Hearth, MIT (Chase, Nov 28).
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
 - `/messenger` (MG-1..MG-14, docs/product/SPEC-MESSENGER-LAYER.md): transport shapes, conversation registry, in-memory fake hub, docs/messenger (2026-11-28).
+- On-device Storybook (issue #17, DC-1..DC-8): `.rnstorybook/` + tiny Expo shell (`index.js`, `metro.config.js`, `app.json`) show the same stories on a phone via `npm run storybook:device` in Expo Go; web catalog unchanged. CI bundles it for iOS. Docs: docs/ON-DEVICE-STORYBOOK.md. Phone check (VoiceOver, haptics, keyboard) still to do by a person (2026-11-28).
 - /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
@@ -28,6 +29,7 @@ blockers: []
 Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/messenger` (registry plus fake transport), `create-app`, Hearth hand-over intake.
 
 ## Decisions to review
+- STANDING RULE (Chase, Nov 28): Building Blocks is all MIT, and anything from Hearth (currently AGPL-3.0, his own code) can come into Building Blocks in full, relicensed MIT, whenever that is what the job needs. Never build a thinner rewrite, an interface-only version or a fake because of licensing. Licensing audit Nov 28 found two places this had happened: the messenger engine (intake #24; PR #21 is interface plus fake only) and the visibility core (intake #25, "stays separate" below is superseded). Hearth side: Hearth intake #233. Not licensing-driven but not yet queued, to check for the Hearth imports: upload queue, media cleaning pipeline (clean, cleanVideo, captureDate, pick), per-item media crypto, FakeBackend.
 - Name and scope (Chase, Nov 26; issue 4): Building Blocks everywhere, never "component library"; Hearth is the source of truth; nothing generic stays in Hearth. Atlas-side updates (architect rule carve-out in studio-agents, migration plan rename, STUDIO-STATUS row) are done in their own PRs and files.
 - Hand-over queue and gap list from the Hearth assessment: kit gaps PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack; add parseStored(schema), withTimeout; move FakeBackend out of src.
 - One repo (`building-blocks`) with subpath layers, not several. Chase, Nov 28: Building Blocks is all MIT, including anything moved from Hearth, so the messenger engine moves into /messenger (name: not "chat", which reads as LLM). The visibility core stays its own package for now.
@@ -37,6 +39,8 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/messenger` (
 - QA P2 follow-ups: QA-R5..R9 (stricter Screen, large-text and dark-mode contrast tests, device proof of 48pt); PS-R2..R4 (pin actions, secret scanning, SECURITY.md).
 
 - Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
+
+- FINAL LICENSING SCAN (Chase, Nov 28; owner: thread 'Find pieces watered down for licensing'): when the other threads (handover and kit gaps, fake backend, messenger, Hearth imports, create-app, on-device Storybook, hardening) have finished, rescan building-blocks and Hearth for any fake, stub, interface-only or thinned-down copy made to avoid AGPL, and report. Every thread: if you are about to write something fresh because Hearth's code is AGPL, stop and move Hearth's code instead (standing rule above).
 
 ## Blockers
 - None.
