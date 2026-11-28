@@ -10,9 +10,11 @@ npm test
 npm start
 ```
 
-`npm install` writes `package-lock.json`; commit it, because CI installs with `npm ci`.
+**First run, in order:**
 
-Before the first install, open `package.json` and replace `REPLACE_WITH_COMMIT_SHA` (and the repository owner) in the `@holroyd/building-blocks` dependency with the commit of the building-blocks repository you want to pin. Until the package is published it comes from git at a commit, never a branch.
+1. Open `package.json` and replace the placeholder owner (`example-org`) and `REPLACE_WITH_COMMIT_SHA` in the `@holroyd/building-blocks` dependency with the real repository owner and the 40-character commit you want to pin. Until the package is published it comes from git at a commit, never a branch. `npm install` and CI fail until you do. A private repository also needs git credentials in CI.
+2. Run `npm install`, then commit the `package-lock.json` it writes.
+3. Once the lockfile is committed, switch both installs in `.github/workflows/ci.yml` from `npm install` to `npm ci` and add `cache: npm` to each `setup-node` step. CI uses `npm install` until then because no lockfile ships with the app.
 
 ## How it's built
 

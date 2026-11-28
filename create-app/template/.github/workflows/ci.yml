@@ -1,3 +1,5 @@
+# No package-lock.json is generated yet. After the first `npm install`, commit package-lock.json,
+# then switch the installs below to `npm ci` and add `cache: npm` to setup-node.
 name: ci
 on:
   pull_request:
@@ -13,8 +15,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+      - run: npm install
       - name: typecheck
         run: npm run typecheck
       - name: lint
@@ -35,8 +36,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+      - run: npm install
       - name: npm audit
         run: npm audit --audit-level=high
   secrets:
