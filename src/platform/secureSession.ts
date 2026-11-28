@@ -16,7 +16,9 @@ export interface KeyStore {
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
-const safe = (k: string) => k.replace(/[^A-Za-z0-9._-]/g, '_');
+// Key names may only hold A-Z a-z 0-9 . - _ (expo-secure-store's rule). A name with none of the odd characters and no `_`
+// keeps its key name; `_` becomes `__` and any other character becomes `_x<hex>_`, so two different item names never share a key.
+const safe = (k: string) => k.replace(/_|[^A-Za-z0-9._-]/gu, (c) => (c === '_' ? '__' : `_x${c.codePointAt(0)!.toString(16)}_`));
 
 export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefix?: string }): KV {
   const { kv, keys } = opts;
@@ -57,8 +59,19 @@ export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefi
     }
   }
 
+  // One operation at a time per item name, so a write and a remove that overlap never leave an orphan key or blob.
+  const queues = new Map<string, Promise<unknown>>();
+  const serial = <T>(key: string, f: () => Promise<T>): Promise<T> => {
+    const prev = queues.get(key) ?? Promise.resolve();
+    const p = prev.then(f, f);
+    const tail = p.then(() => undefined, () => undefined);
+    queues.set(key, tail);
+    void tail.then(() => { if (queues.get(key) === tail) queues.delete(key); });
+    return p;
+  };
+
   return {
-    async getItem(key) {
+    getItem: (key) => serial(key, async () => {
       try {
         const blob = await kv.getItem(blobName(key));
         const k = await keyFor(key, false);
@@ -68,8 +81,8 @@ export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefi
       } catch {
         return null;
       }
-    },
-    async setItem(key, value) {
+    }),
+    setItem: (key, value) => serial(key, async () => {
       const k = (await keyFor(key, true))!;
       const nonce = randomBytes(12);
       const ct = gcm(k, nonce).encrypt(enc.encode(value));
@@ -77,11 +90,11 @@ export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefi
       out.set(nonce);
       out.set(ct, 12);
       await kv.setItem(blobName(key), toBase64(out));
-    },
-    async removeItem(key) {
+    }),
+    removeItem: (key) => serial(key, async () => {
       await kv.removeItem(blobName(key));
       await keys.delete(keyName(key));
-    },
+    }),
   };
 }
 
@@ -95,6 +108,19 @@ const asyncStorage = () => {
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const secureStore = () => require('expo-secure-store') as typeof import('expo-secure-store');
 
+/**
+ * The phone's key store over expo-secure-store. `keychainAccessible` is passed to every call (for example
+ * `SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY` keeps keys out of backups and device transfers); left out, the vendor default applies.
+ */
+export function secureStoreKeys(opts: { keychainAccessible?: number } = {}): KeyStore {
+  const o = opts.keychainAccessible === undefined ? undefined : { keychainAccessible: opts.keychainAccessible };
+  return {
+    get: (n) => (o ? secureStore().getItemAsync(n, o) : secureStore().getItemAsync(n)),
+    set: (n, v) => (o ? secureStore().setItemAsync(n, v, o) : secureStore().setItemAsync(n, v)),
+    delete: (n) => (o ? secureStore().deleteItemAsync(n, o) : secureStore().deleteItemAsync(n)),
+  };
+}
+
 /** Default: blob in AsyncStorage, key in expo-secure-store, prefix `bb_`. */
 export const secureSessionStorage: KV = createSecureSessionStorage({
   kv: {
@@ -102,9 +128,5 @@ export const secureSessionStorage: KV = createSecureSessionStorage({
     setItem: (k, v) => asyncStorage().setItem(k, v),
     removeItem: (k) => asyncStorage().removeItem(k),
   },
-  keys: {
-    get: (n) => secureStore().getItemAsync(n),
-    set: (n, v) => secureStore().setItemAsync(n, v),
-    delete: (n) => secureStore().deleteItemAsync(n),
-  },
+  keys: secureStoreKeys(),
 });

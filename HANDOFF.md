@@ -3,8 +3,8 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-16 merged; this PR: fake backend pieces (`ApiError`, `FakeStore`, `createRateLimiter`, `randomCode`, CL-42..CL-57, built, tests green). Queue: kit gaps, Hearth imports (incl. Hearth's FakeBackend extending FakeStore), on-device Storybook (issue #17)
-next: kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
+now: PRs 1-3, 8, 10-16, 19, 22 merged; this PR: fake backend pieces (`ApiError`, `FakeStore`, `createRateLimiter`, `randomCode`, CL-42..CL-57, green 3x). Hardening PR 2 (contrast/Screen tests) and 3 (dependency scanning) in parallel threads
+next: kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), fake runner (latency and copy wrapper), Hearth import PRs after a re-diff (Hearth's FakeBackend extends FakeStore, MIT in full per Chase Nov 28), then the on-device React Native Storybook (issue #17)
 waiting_on_chase: []
 blockers: []
 -->
@@ -36,7 +36,7 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 - Web session QA P2s: QA-R1 clear() should reset the memory switch and migrated flag; QA-R2 name-swap test; QA-R3 unicode and large-value test.
 - QA P2 follow-ups: QA-R5..R9 (stricter Screen, large-text and dark-mode contrast tests, device proof of 48pt); PS-R2..R4 (pin actions, secret scanning, SECURITY.md).
 
-- Platform follow-ups: PS-R2 keychain accessibility option, PS-R3 whole-operation lock and key-name escaping, PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
+- Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
 
 ## Blockers
 - None.
