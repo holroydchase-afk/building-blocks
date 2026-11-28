@@ -1,0 +1,25 @@
+# ScreenHeader
+
+## What it is for
+The large title at the top of a screen that folds into a compact bar when the screen scrolls.
+
+```tsx
+import { ScreenHeader } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `title` (required), `subtitle`.
+- `folded`: true shows the compact bar (headline style, at least 44 tall, solid page background).
+- `testID`.
+
+## Do and don't
+**Do**
+- Pass `folded` from the scroll position.
+
+**Don't**
+- Don't add a second heading on the same screen.
+
+## Accessibility
+The title is a level-1 header in both states. Folding animates, unless the phone's Reduce Motion is on; then the new state is there at once. Easy view uses the Easy sizes (17 or more). Text scales with the phone's text size; no fixed height.
+
+Stories: `src/native/stories/ScreenHeader.stories.tsx` (Light, Dark, EasyView).
