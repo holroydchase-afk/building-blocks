@@ -16,7 +16,7 @@ const walk = (dir: string, skip: (name: string) => boolean = () => false): strin
   });
 
 /** Every public component the spec names; each needs stories and a docs page (CL-19). */
-const COMPONENTS = ['Txt', 'Button', 'IconButton', 'Field', 'Choice', 'MenuRow', 'Card', 'GroupedSection', 'Screen', 'Loading', 'Notice', 'AlertDialog', 'BottomSheet', 'ErrorState', 'EmptyState', 'Chip', 'SearchField', 'Badge', 'ListRow', 'Row', 'Stack', 'ScreenHeader'];
+const COMPONENTS = ['Txt', 'Button', 'IconButton', 'Field', 'Choice', 'MenuRow', 'Card', 'GroupedSection', 'Screen', 'Loading', 'Notice', 'AlertDialog', 'BottomSheet', 'ErrorState', 'EmptyState', 'Chip', 'SearchField', 'Badge', 'ListRow', 'Row', 'Stack', 'ScreenHeader', 'ImageTile', 'Mosaic'];
 const PUBLIC_NAMES = ['ThemeProvider', 'IconProvider', 'TYPE', 'SPACE', 'RADIUS', 'MIN_TARGET', 'THEME_NAMES', 'paletteFor', 'portableTokens', 'themesCss', ...COMPONENTS];
 
 describe('CL-1 scripts and CI', () => {
