@@ -64,7 +64,7 @@ export function timingReport(
   const pct = (q: number): number | null => (delays.length ? delays[Math.ceil(q * delays.length) - 1]! : null);
   const p50s = pct(0.5);
   const p90s = pct(0.9);
-  const verdict = delays.length < need ? `not enough samples yet (need ${need})` : p90s! <= goal ? 'yes' : 'no';
+  const verdict = delays.length === 0 || delays.length < need ? `not enough samples yet (need ${need})` : p90s! <= goal ? 'yes' : 'no';
   const text = [
     opts.title,
     `Measured: ${delays.length}`,
