@@ -56,7 +56,9 @@ export function timingReport(
   for (const a of arrivals) {
     const at = published.get(a.id);
     if (at === undefined || Number.isNaN(at)) continue;
-    delays.push(Math.max(0, Math.round((a.arrived_at - at) / 1000)));
+    const d = Math.round((a.arrived_at - at) / 1000);
+    if (!Number.isFinite(d)) continue;
+    delays.push(Math.max(0, d));
   }
   delays.sort((x, y) => x - y);
   const pct = (q: number): number | null => (delays.length ? delays[Math.ceil(q * delays.length) - 1]! : null);
