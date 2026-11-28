@@ -32,7 +32,7 @@ export function App() {
 
 ## Components
 
-`Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView.
+`Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView. The same stories also run on a real phone: see [docs/ON-DEVICE-STORYBOOK.md](docs/ON-DEVICE-STORYBOOK.md).
 
 ## Commands
 

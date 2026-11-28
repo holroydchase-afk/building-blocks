@@ -3,12 +3,13 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening)
+now: PRs 1-3, 8, 10-18 merged; this PR: kit gaps batch 1 (ErrorState, EmptyState, Chip, SearchField). Queue: kit gaps batch 2 (ScreenHeader, Badge, ListRow, Row/Stack, ImageTile). Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening) ; on-device Storybook PR 20 (issue #17) open
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
 ## Done
+- On-device Storybook (issue #17, DC-1..DC-8): `.rnstorybook/` + tiny Expo shell (`index.js`, `metro.config.js`, `app.json`) show the same stories on a phone via `npm run storybook:device` in Expo Go; web catalog unchanged. CI bundles it for iOS. Docs: docs/ON-DEVICE-STORYBOOK.md. Phone check (VoiceOver, haptics, keyboard) still to do by a person (2026-11-28).
 - /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
