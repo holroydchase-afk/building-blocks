@@ -28,6 +28,11 @@ Stop rule: nothing product-specific is added (no product words, no product API t
 - CL-18 `ThemeProvider` switches theme, dark mode and Easy view; components re-render with the new colors and sizes.
 - CL-19 Every exported component has a story file with `Light`, `Dark` and `EasyView` stories and a docs page `docs/components/<Name>.md` (what it is for, props, do and don't, accessibility note).
 - CL-20 Every source file starts with the SPDX header and copyright; `NOTICE` records the Hearth seed and date.
+- CL-43 `ErrorState({ title?, line, onRetry, retryLabel = 'Try again', testID? })`: a polite live region, an optional header title, the line and a tinted 48 pt Button; every word is a prop with a plain default.
+- CL-44 `EmptyState({ title, line, button?: { label, onPress, busy?, text? }, testID? })`: a header title, a muted line and an optional tinted 48 pt Button (busy is announced and does not fire).
+- CL-45 `Chip({ icon, label, set, onPress, testID? })`: a quiet pill with icon and words, at least 48 pt (60 in Easy view), label up to 2 lines, headline style when `set`, `accessibilityState.selected` from `set`.
+- CL-46 `SearchField({ label, hint?, onPress, testID? })`: drawn as a field but one 48 pt button that opens search elsewhere (no text input), quiet fill (never the accent), `accessibilityLabel` = label, `accessibilityHint` = hint.
+  CL-43..CL-46 all: role, label and visible word, text scales (never `allowFontScaling={false}`), every style 17 or more in Easy view, readable in every theme, mode and high-contrast set, no product words and no "photo" in new text, a story file (Light, Dark, EasyView) and a docs page.
 
 ## Out of scope here
 `/platform`, `/app-kit`, `/chat`, `create-app`, Hearth's hand-over PR (1f), MVP-o-matic hook (1g).
