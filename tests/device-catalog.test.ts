@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// DC-1..DC-7: the on-device Storybook (issue 17), a second catalog beside the web one. Written first (red), 2026-11-28.
+// DC-1..DC-8: the on-device Storybook (issue 17), a second catalog beside the web one. Written first (red), 2026-11-28.
 import fs from 'fs';
 import path from 'path';
 
@@ -25,8 +25,9 @@ describe('DC on-device catalog', () => {
 
   it('DC-3 it reuses src stories with the same glob as the web catalog (one set of stories)', () => {
     const glob = /stories:\s*\[\s*['"](.+?)['"]/;
-    const web = glob.exec(read('.storybook', 'main.ts'))?.[1]?.replace('../', '');
-    const device = glob.exec(read('.rnstorybook', 'main.ts'))?.[1]?.replace('../', '');
+    const web = glob.exec(read('.storybook', 'main.ts'))?.[1]?.replaceAll('../', '');
+    const device = glob.exec(read('.rnstorybook', 'main.ts'))?.[1]?.replaceAll('../', '');
+    expect(web).toBeDefined();
     expect(device).toBe(web);
   });
 
