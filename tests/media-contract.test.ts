@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Chase Holroyd
 // CL-80, CL-81, CL-82, CL-83, CL-94, CL-97, CL-98, CL-99, CL-100 (docs/product/SPEC-MEDIA-LAYER.md), PR 1 (core + testing fixtures).
 // Contract for the layer: src/media/index.ts is the one entry of the pure core, src/media/testing/index.ts the one entry of
-// the fixtures. The Expo adapters (./media/expo; CL-95, CL-96) land in PR 2 and are listed below as todo.
+// the fixtures. PR 2 adds the Expo adapters (./media/expo; CL-80, CL-81, CL-82, CL-95, CL-96): their behaviour is tested in
+// src/media/expo/__tests__, their package shape and import rules here.
 // Written first (red) by qa-tdd, 2026-11-28.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,7 +41,7 @@ const GONE = ['ApiError', 'processPhoto', 'ProcessedPhoto', 'buildUploadSpec', '
 describe('CL-80 one public entry per layer', () => {
   const pkg = () => JSON.parse(read('package.json')) as { exports: Record<string, { types?: string; default?: string } | string> };
 
-  it.each([['./media', 'src/media/index.ts'], ['./media/testing', 'src/media/testing/index.ts']])('CL-80 package.json exports "%s" with types, pointing at %s', (key, file) => {
+  it.each([['./media', 'src/media/index.ts'], ['./media/expo', 'src/media/expo/index.ts'], ['./media/testing', 'src/media/testing/index.ts']])('CL-80 package.json exports "%s" with types, pointing at %s', (key, file) => {
     const e = pkg().exports[key] as { types?: string; default?: string } | undefined;
     expect(e).toBeTruthy();
     expect(e?.types).toBe(`./${file}`);
@@ -48,10 +49,15 @@ describe('CL-80 one public entry per layer', () => {
     expect(exists(...file.split('/'))).toBe(true);
   });
 
-  it('CL-80 the earlier layers are still exported, and ./media/expo is not reserved before it exists (PR 2 adds it with src/media/expo)', () => {
+  it('CL-80 the earlier layers are still exported', () => {
     for (const k of ['./native', './platform', './app-kit', './messenger', './package.json']) expect({ k, has: Boolean(pkg().exports[k]) }).toEqual({ k, has: true });
-    expect(pkg().exports['./media/expo']).toBeUndefined();
-    expect(exists('src', 'media', 'expo')).toBe(false);
+  });
+
+  it('CL-80 ./media/expo is one entry file: src/media/expo/index.ts re-exports the adapters, and ./media does not re-export it', () => {
+    expect(exists('src', 'media', 'expo', 'index.ts')).toBe(true);
+    const idx = read('src', 'media', 'expo', 'index.ts');
+    for (const m of ['expoManipulator', 'expoPoster', 'pick']) expect({ m, has: new RegExp(`from ['"]\\./${m}['"]`).test(idx) }).toEqual({ m, has: true });
+    expect(/['"][^'"]*\bexpo\b[^'"]*['"]|\bexpo[A-Z]/.test(noComments(read('src', 'media', 'index.ts')))).toBe(false); // the word `export` contains `expo`: match module paths and adapter names only
   });
 
   it('CL-80 src/media/index.ts exports every public name', () => {
@@ -107,7 +113,24 @@ describe('CL-81 jpeg-js', () => {
     expect(Object.keys(j.scripts ?? {}).filter((s) => /^(pre|post)?install$|^prepare$/.test(s))).toEqual([]);
   });
 
-  it.todo('CL-81 (PR 2) expo-image-manipulator, expo-image-picker, expo-media-library and expo-video are optional peers at ~58.0.0 in peerDependenciesMeta and devDependencies');
+  const EXPO4 = ['expo-image-manipulator', 'expo-image-picker', 'expo-media-library', 'expo-video'];
+  const full = () => JSON.parse(read('package.json')) as { peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }>; devDependencies?: Record<string, string>; dependencies?: Record<string, string> };
+
+  it.each(EXPO4)('CL-81 %s is a peer at ~58.0.0, marked optional in peerDependenciesMeta, and a devDependency for the tests', (name) => {
+    expect(full().peerDependencies?.[name]).toBe('~58.0.0');
+    expect(full().peerDependenciesMeta?.[name]).toEqual({ optional: true });
+    expect(full().devDependencies?.[name]).toMatch(/^[~^]?58\.0\.\d+$/);
+  });
+
+  it('CL-81 the four are not runtime dependencies, and the peers that were already optional stay optional', () => {
+    for (const n of EXPO4) expect({ n, dep: full().dependencies?.[n] }).toEqual({ n, dep: undefined });
+    expect(full().peerDependenciesMeta?.['expo-constants']).toEqual({ optional: true });
+    expect(full().peerDependenciesMeta?.['expo-notifications']).toEqual({ optional: true });
+  });
+
+  it('CL-81 every peerDependenciesMeta key is a declared peer (no stray entry)', () => {
+    for (const k of Object.keys(full().peerDependenciesMeta ?? {})) expect({ k, peer: Boolean(full().peerDependencies?.[k]) }).toEqual({ k, peer: true });
+  });
 });
 
 describe('CL-82 the core never needs an Expo package', () => {
@@ -116,6 +139,27 @@ describe('CL-82 the core never needs an Expo package', () => {
     expect(files.length).toBeGreaterThan(8);
     const hits = files.flatMap((f) => importsOf(f).filter((i) => /^(expo($|[-/])|react($|\/)|react-native)/.test(i)).map((i) => `${rel(f)} -> ${i}`));
     expect(hits).toEqual([]);
+  });
+
+  it('CL-82 no file under src/media outside src/media/expo (tests included) imports an expo-* package, and none imports src/media/expo', () => {
+    const files = walk(M, (n) => n === 'expo').filter((f) => /\.(ts|tsx)$/.test(f));
+    expect(files.length).toBeGreaterThan(15);
+    const hits = files.flatMap((f) => importsOf(f).filter((i) => /^expo($|[-/])/.test(i) || /(^|\/)expo(\/|$)/.test(i)).map((i) => `${rel(f)} -> ${i}`));
+    expect(hits).toEqual([]);
+  });
+
+  it('CL-82 the adapters import the library\'s legacy media-library entry (never the bare package) and only the four packages', () => {
+    const files = walk(path.join(M, 'expo'), (n) => n === '__tests__').filter((f) => /\.(ts|tsx)$/.test(f));
+    expect(files.length).toBeGreaterThanOrEqual(4);
+    const ext = files.flatMap((f) => importsOf(f).filter((i) => !i.startsWith('.')).map((i) => ({ f: rel(f), i })));
+    const allowed = ['expo-image-manipulator', 'expo-image-picker', 'expo-media-library/legacy', 'expo-video', 'react-native'];
+    expect(ext.filter((e) => !allowed.includes(e.i))).toEqual([]);
+    expect(ext.some((e) => e.i === 'expo-media-library')).toBe(false);
+    expect(ext.some((e) => e.i === 'expo-media-library/legacy')).toBe(true);
+  });
+
+  it('CL-82 the adapters reach into the core only through its files, never the other way round (the core never names ./expo)', () => {
+    for (const f of core()) for (const i of importsOf(f)) expect({ f: rel(f), i }).toEqual({ f: rel(f), i: i.replace(/expo/g, '') });
   });
 
   it('CL-82 the only import that leaves the layer is the type-only upload store types', () => {
@@ -137,6 +181,16 @@ describe('CL-82 the core never needs an Expo package', () => {
     expect(api).toBeDefined();
     expect(typeof api!.cleanImage).toBe('function');
     expect(typeof api!.prepareItem).toBe('function');
+  });
+
+  it('CL-82 importing ./media never loads src/media/expo (a copy of it that throws on load is never touched)', () => {
+    let api: Record<string, unknown> | undefined;
+    jest.isolateModules(() => {
+      jest.doMock('../src/media/expo/index', () => { throw new Error('the Expo adapters were loaded by ./media'); }, { virtual: true });
+      jest.doMock('../src/media/expo/pick', () => { throw new Error('the Expo adapters were loaded by ./media'); }, { virtual: true });
+      api = require('../src/media') as Record<string, unknown>;
+    });
+    expect(typeof api!.cleanImage).toBe('function');
   });
 });
 
@@ -276,8 +330,53 @@ describe('CL-100 NOTICE and HANDOFF', () => {
   });
 });
 
-describe('CL-95 and CL-96 are PR 2 (the Expo adapters)', () => {
-  it.todo('CL-95 pick adapters take limit, videos and imagesOnly; ask for permission; return { denied: true } when refused (limited access counts as allowed)');
-  it.todo('CL-95 pick never requests EXIF unless asked, drops library location and EXIF after reading the creation time, never prompts twice, swallows every library failure to "no date"');
-  it.todo('CL-96 the Expo adapters release frames, image refs and players on success and on error; makePoster never logs the uri; on web it returns null');
+describe('CL-95 and CL-96 the adapters\' source rules (behaviour: src/media/expo/__tests__)', () => {
+  const adapterFiles = () => walk(path.join(M, 'expo'), (n) => n === '__tests__').filter((f) => /\.(ts|tsx)$/.test(f));
+  const src = (name: string) => (exists('src', 'media', 'expo', `${name}.ts`) ? noComments(read('src', 'media', 'expo', `${name}.ts`)) : '');
+
+  it('CL-95 the three adapters and their entry exist as src/media/expo/{expoManipulator,expoPoster,pick,index}.ts', () => {
+    for (const n of ['expoManipulator', 'expoPoster', 'pick', 'index']) expect({ n, has: exists('src', 'media', 'expo', `${n}.ts`) }).toEqual({ n, has: true });
+  });
+
+  it('CL-95 the pickers take their limit from the caller: no 10, 100 or default constant baked into the source', () => {
+    const p = src('pick');
+    expect(p).toMatch(/\blimit\b/);
+    expect(p).toMatch(/imagesOnly/);
+    expect(p).toMatch(/videos/);
+    expect(p).not.toMatch(/selectionLimit:\s*\d/);
+    expect(p).not.toMatch(/BULK_PICK_LIMIT|=\s*(10|100)\s*[,)]/);
+  });
+
+  it('CL-95 the pickers never prompt for library access themselves: requestPermissionsAsync of the media library is never called', () => {
+    expect(src('pick')).not.toMatch(/MediaLibrary\.requestPermissionsAsync|requestPermissionsAsync\s*\(/);
+  });
+
+  it('CL-95 EXIF is requested only by pickMany: the source names exif: false for pickSome and exif: true for pickMany', () => {
+    const p = src('pick');
+    expect(p).toMatch(/exif:\s*false/);
+    expect(p).toMatch(/exif:\s*true/);
+  });
+
+  it('CL-96 no adapter calls console.*, a logger or a reporter, so a uri cannot be logged', () => {
+    expect(adapterFiles().length).toBeGreaterThanOrEqual(4);
+    const hits = adapterFiles().filter((f) => /\bconsole\s*\.|\blogger\b|reporter|Sentry|captureException|reportError/.test(noComments(fs.readFileSync(f, 'utf8')))).map(rel);
+    expect(hits).toEqual([]);
+  });
+
+  it('CL-98 no adapter calls fetch or holds a web address; the only I/O is the Expo packages', () => {
+    const hits = adapterFiles().filter((f) => /\bfetch\s*\(|XMLHttpRequest|WebSocket|analytics|telemetry|https?:\/\//i.test(noComments(fs.readFileSync(f, 'utf8')))).map(rel);
+    expect(hits).toEqual([]);
+  });
+
+  it('CL-96 makePoster releases in finally blocks (the player, the frame and the image ref), and the manipulator releases the ref it renders', () => {
+    const poster = src('expoPoster');
+    expect((poster.match(/\.release\(\)/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect((poster.match(/\bfinally\b/g) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(src('expoManipulator')).toMatch(/\.release\(\)/);
+  });
+
+  it('CL-96 makePoster says what happens on the web in code: it returns null (a Platform check or a caught player failure)', () => {
+    expect(src('expoPoster')).toMatch(/Platform|catch/);
+    expect(src('expoPoster')).toMatch(/return null/);
+  });
 });
