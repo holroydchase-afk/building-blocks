@@ -3,11 +3,13 @@
 // The queue's own error and the default way to sort a thrown value into "retry later" or "give up". The error carries a
 // code and a fixed message only, so nothing a caller passes (a uri, text, bytes) can ride along into a report.
 
-export type UploadErrorCode = 'BATCH_SIZE' | 'TOO_MANY_RESTARTS';
+export type UploadErrorCode = 'BATCH_SIZE' | 'TOO_MANY_RESTARTS' | 'NO_ITEMS' | 'TOO_MANY_ITEMS';
 
 const MESSAGES: Record<UploadErrorCode, string> = {
   BATCH_SIZE: 'a batch has too few or too many entries',
   TOO_MANY_RESTARTS: 'the upload started over too many times',
+  NO_ITEMS: 'a job needs at least one item',
+  TOO_MANY_ITEMS: 'a job has too many items',
 };
 
 export class UploadError extends Error {

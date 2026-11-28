@@ -1,7 +1,7 @@
 # errors
 
 ## What it is for
-`UploadError` is the queue's own error: a `code` and a fixed message looked up from it, with no way to add a uri, text or bytes. Codes: `BATCH_SIZE` (a batch of none or more than `maxBatch` entries; nothing is written) and `TOO_MANY_RESTARTS` (the job started over `maxRestarts` times).
+`UploadError` is the queue's own error: a `code` and a fixed message looked up from it, with no way to add a uri, text or bytes. Codes: `BATCH_SIZE` (a batch of none or more than `maxBatch` entries; nothing is written) `TOO_MANY_RESTARTS` (the job started over `maxRestarts` times), `NO_ITEMS` (`enqueue` with no items) and `TOO_MANY_ITEMS` (over `MAX_ITEMS_PER_JOB`).
 
 `defaultClassify(e)` sorts any thrown value into `{ code, retryable }`. A value with no `code` string, or with the code `NETWORK`, `UNKNOWN` or `AUTH`, is retryable; any other code is a rule error and ends the job. Pass your own `classify` to change that (for example, to make `AUTH` end the job). The queue checks the code you return: 1 to 20 letters, digits or underscores, else `UNKNOWN`, so a message or a uri can never become a code.
 

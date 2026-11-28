@@ -73,7 +73,7 @@ describe('CL-115 meta is opaque', () => {
     await q.idle();
     const j = q.jobs()[0]! as unknown as Record<string, unknown>;
     for (const k of ['id', 'userId', 'clientId', 'meta', 'items', 'state', 'draftId', 'attempts', 'restarts', 'progress', 'createdAt']) expect({ k, has: k in j }).toEqual({ k, has: true });
-    const allowed = ['id', 'userId', 'clientId', 'meta', 'items', 'state', 'resumeAt', 'draftId', 'signing', 'mediaIds', 'attempts', 'restarts', 'nextAttemptAt', 'progress', 'errorCode', 'createdAt', 'batchId', 'batchSize', 'itemGone'];
+    const allowed = ['id', 'userId', 'clientId', 'meta', 'items', 'state', 'resumeAt', 'draftId', 'signing', 'publishing', 'mediaIds', 'attempts', 'restarts', 'nextAttemptAt', 'progress', 'errorCode', 'createdAt', 'batchId', 'batchSize', 'itemGone'];
     expect(Object.keys(j).filter((k) => !allowed.includes(k))).toEqual([]);
   });
 });

@@ -49,6 +49,8 @@ export interface Job<Item extends QueuedItem = QueuedItem, Meta = unknown> {
   /** Set before `sign` is called: media rows may exist from here on. */
   signing?: boolean;
   mediaIds?: string[];
+  /** Set (and saved) before `publish` is called: the result may exist from here on, so the job never starts over, it only retries publish. */
+  publishing?: boolean;
   attempts: number;
   restarts: number;
   nextAttemptAt?: number;

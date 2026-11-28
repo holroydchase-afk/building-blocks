@@ -29,6 +29,10 @@ export const MAX_RESTARTS = 3;
 export const GRANT_MARGIN_MS = 60_000;
 /** Items sent at once; each one sends its display and thumbnail together. */
 export const SEND_CONCURRENCY = 2;
+/** Most jobs kept from storage; the newest win. A bigger saved list is cut on open. */
+export const MAX_JOBS = 10_000;
+/** Most items in one job. `enqueue` refuses more, and a stored job with more is dropped on open. */
+export const MAX_ITEMS_PER_JOB = 10_000;
 const MAX_BATCH = 100;
 const STATES = ['draft', 'uploading', 'finalizing', 'published', 'failed-retryable', 'failed'];
 const CODE = /^[A-Za-z0-9_]{1,20}$/;
@@ -55,7 +59,58 @@ const looksLikeJob = (x: unknown): boolean => {
   return typeof j.id === 'string' && typeof j.userId === 'string' && typeof j.state === 'string' && STATES.includes(j.state);
 };
 
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const ACTIVE = ['draft', 'uploading', 'finalizing'];
+
+/**
+ * Checks a stored job and makes its numbers safe, or returns null to drop it. Items must be an array of objects with a
+ * string uri, at most MAX_ITEMS_PER_JOB, and an unpublished job needs at least one. Counters and progress become finite.
+ */
+function sanitize<Item extends QueuedItem, Meta>(x: unknown): Job<Item, Meta> | null {
+  if (!looksLikeJob(x)) return null;
+  const j = x as unknown as Job<Item, Meta>;
+  const items: unknown = j.items;
+  if (!Array.isArray(items) || items.length > MAX_ITEMS_PER_JOB) return null;
+  if (items.length === 0 && j.state !== 'published') return null;
+  for (const i of items as unknown[]) if (typeof i !== 'object' || i === null || typeof (i as { uri?: unknown }).uri !== 'string') return null;
+  if (typeof j.clientId !== 'string') return null;
+  j.attempts = finite(j.attempts) && j.attempts >= 0 ? j.attempts : 0;
+  j.restarts = finite(j.restarts) && j.restarts >= 0 ? j.restarts : 0;
+  j.createdAt = finite(j.createdAt) ? j.createdAt : 0;
+  const done = finite(j.progress?.done) ? Math.min(Math.max(j.progress.done, 0), items.length) : 0;
+  j.progress = { done, total: items.length };
+  if (j.nextAttemptAt !== undefined && !finite(j.nextAttemptAt)) j.nextAttemptAt = undefined;
+  if (j.draftId !== undefined && typeof j.draftId !== 'string') j.draftId = undefined;
+  if (j.mediaIds !== undefined && !(Array.isArray(j.mediaIds) && j.mediaIds.every((m) => typeof m === 'string'))) j.mediaIds = undefined;
+  if (j.resumeAt !== undefined && !ACTIVE.includes(j.resumeAt)) j.resumeAt = undefined;
+  return j;
+}
+
+/** A parse that drops every `__proto__` key, however it was written, so stored data can never reach a prototype. */
+const parseStored = (raw: string): unknown => JSON.parse(raw, (k, v: unknown) => (k === '__proto__' ? undefined : v));
+
 class Killed extends Error {}
+/** The job was removed while a step ran; the step stops at its next check. */
+class Cancelled extends Error {}
+/** The grant ran out in the middle of a send. */
+class Expired extends Error {}
+
+/** True when a grant is complete, indexes 0..n-1 once each, and expires in a positive, finite time. */
+function grantOk(g: unknown, n: number): g is UploadGrant {
+  if (typeof g !== 'object' || g === null) return false;
+  const { expires_in: exp, items } = g as { expires_in?: unknown; items?: unknown };
+  if (!finite(exp) || exp <= 0 || !Array.isArray(items) || items.length !== n) return false;
+  const seen = new Set<number>();
+  for (const it of items as unknown[]) {
+    if (typeof it !== 'object' || it === null) return false;
+    const i = it as Record<string, unknown>;
+    if (!Number.isInteger(i.item_index) || (i.item_index as number) < 0 || (i.item_index as number) >= n || seen.has(i.item_index as number)) return false;
+    seen.add(i.item_index as number);
+    if (typeof i.media_id !== 'string' || typeof i.dek !== 'string' || typeof i.display_put_url !== 'string' || typeof i.thumb_put_url !== 'string') return false;
+    if (typeof i.required_headers !== 'object' || i.required_headers === null) return false;
+  }
+  return true;
+}
 
 export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
   private all: Job<Item, Meta>[] = [];
@@ -69,6 +124,8 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
   /** The step a job is in, for a failure report (never saved). */
   private step: Step = 'create';
   private stopped = false;
+  /** Jobs removed while a step was running (by object, since the list no longer holds them). */
+  private removed = new WeakSet<Job<Item, Meta>>();
   private readonly now: () => number;
   private readonly setTimer: (fn: () => void, ms: number) => () => void;
   private readonly newId: () => string;
@@ -93,12 +150,16 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     const q = new UploadQueue<Item, Meta>(d);
     try {
       const raw = await d.kv.getItem(d.storageKey);
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      const parsed: unknown = raw ? parseStored(raw) : [];
       if (Array.isArray(parsed)) {
-        for (const entry of parsed as unknown[]) {
+        for (const entry of (parsed as unknown[]).slice(-MAX_JOBS)) {
           try {
             const job = d.migrate ? d.migrate(entry) : (entry as Job<Item, Meta>);
-            if (looksLikeJob(job)) q.all.push(job as Job<Item, Meta>);
+            const owner = typeof entry === 'object' && entry !== null ? (entry as { userId?: unknown }).userId : undefined;
+            // `migrate` may fix a job's shape, never hand it to another person.
+            if (typeof owner === 'string' && (job as { userId?: unknown } | null)?.userId !== owner) continue;
+            const clean = sanitize<Item, Meta>(job);
+            if (clean) q.all.push(clean);
           } catch { /* one bad entry never costs the others */ }
         }
       }
@@ -107,7 +168,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     }
     // Anything that was mid-flight when the app died is due now.
     for (const j of q.mine()) if (j.state === 'failed-retryable') j.nextAttemptAt = q.now();
-    await q.checkSaved();
+    try { await q.checkSaved(); } catch { /* housekeeping never stops the queue from opening */ }
     q.kick();
     return q;
   }
@@ -125,6 +186,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     let changed = false;
     for (const j of open) {
       if (j.userId !== this.d.userId || j.state === 'failed') continue;
+      try {
       let gone = false;
       for (const i of j.items) {
         if (this.volatile(i.uri)) { gone = true; break; }
@@ -141,6 +203,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
       changed = true;
       await this.dropDraft(j); // the unpublished draft goes, so nothing of this job is left on the server
       this.report('UNKNOWN', 'saved copy', j.id, new Error('UNKNOWN')); // code only
+      } catch { /* one job's check never costs the others */ }
     }
     if (changed) { try { await this.save(); } catch { /* stopped */ } }
   }
@@ -179,7 +242,10 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     };
   }
 
+  /** Throws `UploadError('NO_ITEMS')` for an empty job and `TOO_MANY_ITEMS` over MAX_ITEMS_PER_JOB; nothing is written. */
   async enqueue(input: EnqueueInput<Item, Meta>): Promise<Job<Item, Meta>> {
+    if (input.items.length === 0) throw new UploadError('NO_ITEMS');
+    if (input.items.length > MAX_ITEMS_PER_JOB) throw new UploadError('TOO_MANY_ITEMS');
     const job = this.newJob(input);
     this.all.push(job);
     await this.save();
@@ -194,6 +260,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
   async enqueueBatch(entries: EnqueueInput<Item, Meta>[]): Promise<string> {
     const list = entries.filter((e) => e.items.length > 0);
     if (list.length === 0 || list.length > this.maxBatch) throw new UploadError('BATCH_SIZE');
+    if (list.some((e) => e.items.length > MAX_ITEMS_PER_JOB)) throw new UploadError('TOO_MANY_ITEMS');
     const batchId = this.newId();
     for (const e of list) this.all.push(this.newJob(e, { batchId, batchSize: list.length }));
     await this.save();
@@ -248,6 +315,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
       try { void Promise.resolve(this.d.api.deleteDraft(j.draftId)).catch(() => {}); } catch { /* best effort */ }
     }
     if (j.state !== 'published') this.releaseBytes(j); // a published job's bytes went when it published
+    this.removed.add(j); // a running step stops at its next check and deletes its own draft
     this.all = this.all.filter((x) => x.id !== id);
     this.grants.delete(id);
     this.prepared.delete(id);
@@ -281,6 +349,12 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     await kv.setItem(this.d.storageKey, JSON.stringify(this.all));
     if (this.stopped) throw new Killed();
     this.emit();
+  }
+
+  /** Throws when the job was removed, so a running step never goes on to sign, send or publish it. */
+  private alive(job: Job<Item, Meta>): void {
+    if (this.stopped) throw new Killed();
+    if (this.removed.has(job)) throw new Cancelled();
   }
 
   private due(): Job<Item, Meta> | undefined {
@@ -329,7 +403,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     }
     try {
       while (job.state === 'draft' || job.state === 'uploading' || job.state === 'finalizing') {
-        if (this.stopped) throw new Killed();
+        this.alive(job);
         if (job.state === 'draft') await this.stepDraft(job);
         else if (job.state === 'uploading') await this.stepUpload(job);
         else await this.stepFinalize(job);
@@ -337,6 +411,10 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     } catch (raw) {
       if (raw instanceof Killed) throw raw;
       if (this.stopped) throw new Killed();
+      if (this.removed.has(job) || raw instanceof Cancelled) {
+        await this.dropDraft(job); // removed mid-step: the unpublished draft goes (createDraft is repeated if its id is unknown)
+        return;
+      }
       const c = this.classify(raw);
       const at = job.state as ActiveState;
       job.attempts += 1;
@@ -371,6 +449,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     const draftId = await this.d.api.createDraft(this.draftInput(job));
     if (this.stopped) throw new Killed();
     job.draftId = draftId;
+    this.alive(job);
     job.state = 'uploading';
     await this.save();
   }
@@ -406,12 +485,13 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     if (job.restarts >= this.maxRestarts) throw new UploadError('TOO_MANY_RESTARTS');
     const old = job.draftId;
     if (old) await Promise.resolve().then(() => this.d.api.deleteDraft(old)).catch(() => {});
-    if (this.stopped) throw new Killed();
+    this.alive(job);
     job.restarts += 1;
     job.clientId = this.newId();
     job.draftId = undefined;
     job.mediaIds = undefined;
     job.signing = undefined;
+    job.publishing = undefined;
     job.progress = { done: 0, total: job.items.length };
     job.state = 'draft';
     this.grants.delete(job.id);
@@ -424,18 +504,22 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
 
     this.step = 'prepare';
     const prepared = await this.prepareJob(job);
-    if (this.stopped) throw new Killed();
+    this.alive(job);
     this.prepareAhead(job);
     if (!grant) {
       job.signing = true;
       await this.save();
       this.step = 'sign';
-      grant = await this.d.api.sign(job.draftId!, prepared.map((p) => p.spec));
-      if (this.stopped) throw new Killed();
+      const got: unknown = await this.d.api.sign(job.draftId!, prepared.map((p) => p.spec));
+      this.alive(job);
+      // The server's answer is checked before it is trusted: a bad one starts over (bounded by maxRestarts).
+      if (!grantOk(got, job.items.length)) return this.restart(job);
+      grant = got;
       this.grants.set(job.id, { grant, expiresAt: this.now() + grant.expires_in * 1000 });
       job.mediaIds = [...grant.items].sort((a, b) => a.item_index - b.item_index).map((i) => i.media_id);
       job.progress = { done: 0, total: job.items.length };
       await this.save();
+      this.alive(job);
     }
     // Up to `concurrency` items in flight, each sending its display and thumbnail together.
     // Progress counts only items sent in order, so a resume never skips one.
@@ -448,7 +532,7 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
       const p = prepared[g.item_index]!;
       const put = async (url: string, plain: Uint8Array) => this.d.api.putObject(url, await this.encrypt(plain, g.dek), g.required_headers);
       await Promise.all([put(g.display_put_url, p.display), put(g.thumb_put_url, p.thumb)]);
-      if (this.stopped) throw new Killed();
+      this.alive(job);
       finished.add(g.item_index);
       let done = job.progress.done;
       while (finished.has(done)) done += 1;
@@ -458,35 +542,50 @@ export class UploadQueue<Item extends QueuedItem = QueuedItem, Meta = unknown> {
     const worker = async () => {
       while (failure === null && next < order.length) {
         const g = order[next++]!;
-        try { await send(g); } catch (e) { failure ??= e; }
+        try {
+          this.alive(job);
+          if (!this.grantFor(job)) throw new Expired(); // the links ran out mid-send: never use dead ones
+          await send(g);
+        } catch (e) { failure ??= e; }
       }
     };
     await Promise.all(Array.from({ length: this.concurrency }, worker));
+    if (failure instanceof Expired) return this.restart(job);
     if (failure !== null) throw failure;
+    this.alive(job);
     job.state = 'finalizing';
     await this.save();
   }
 
   private async stepFinalize(job: Job<Item, Meta>): Promise<void> {
+    // A job that never saved one media id per item must not publish a short set: start over.
+    if (!job.publishing && (job.mediaIds?.length ?? 0) !== job.items.length) return this.restart(job);
     const ids = job.mediaIds ?? [];
+    // True when no publish was ever sent for this draft, so a "not ready" answer is a clean refusal and not an ambiguous one.
+    const firstPublish = !job.publishing;
     this.step = 'finalize';
-    if (ids.length) {
+    // Once publish may have been sent, the result may exist: never finalize again, never start over, only retry publish.
+    if (!job.publishing) {
       const res = await this.d.api.finalize(ids);
-      if (this.stopped) throw new Killed();
+      this.alive(job);
       // Rows already finalized in an earlier run are not pending, so finalize skips them.
       if (res.some((r) => !r.ok)) return this.restart(job);
+      job.publishing = true;
+      await this.save();
     }
+    this.alive(job);
     this.step = 'publish';
     try {
       await this.d.api.publish(job.draftId!);
     } catch (e) {
-      // Media not ready (e.g. a row from a run that died mid-sign): start over cleanly.
-      if (this.notReady(e)) return this.restart(job);
+      // Media not ready (e.g. a row from a run that died mid-sign): start over cleanly. Never once publish was sent.
+      if (this.notReady(e) && firstPublish) return this.restart(job);
       throw e;
     }
     if (this.stopped) throw new Killed();
     job.state = 'published';
     job.errorCode = undefined;
+    job.publishing = undefined;
     this.prepared.delete(job.id);
     this.grants.delete(job.id);
     await this.save();

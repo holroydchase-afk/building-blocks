@@ -44,7 +44,7 @@ describe('PS-U1 remove() cancels a running job', () => {
   });
 });
 
-describe('PS-U2 an ambiguous publish never makes a second post', () => {
+describe('PS-U2 an ambiguous publish never makes a second published set', () => {
   const lostAnswer = (api: ReturnType<typeof createFakeUploadApi>) => {
     api.hook('publish', async (real, n) => { await real(); if (n === 1) throw coded('NETWORK', 'answer lost'); });
   };
@@ -104,7 +104,7 @@ describe('PS-U2 an ambiguous publish never makes a second post', () => {
   });
 });
 
-describe('PS-U3 empty and half-saved jobs never publish a short post', () => {
+describe('PS-U3 empty and half-saved jobs never publish a short set', () => {
   it('PS-U3 enqueue with no items throws and calls nothing', async () => {
     const { q, api } = await makeQueue();
     await expect(q.enqueue({ meta: {}, items: [] })).rejects.toThrow();
@@ -116,7 +116,7 @@ describe('PS-U3 empty and half-saved jobs never publish a short post', () => {
   it.each([
     ['mediaIds missing', undefined],
     ['mediaIds shorter than items', 'one'],
-  ])('PS-U3 a stored finalizing job with %s starts over instead of publishing a short post', async (_n, shape) => {
+  ])('PS-U3 a stored finalizing job with %s starts over instead of publishing a short set', async (_n, shape) => {
     const api = createFakeUploadApi();
     const kv = memoryKV();
     const clock = manualClock();
@@ -138,9 +138,9 @@ describe('PS-U3 empty and half-saved jobs never publish a short post', () => {
     await q.idle();
     await tick();
     expect(api.published().filter((d) => d.clientId === 'c-old')).toEqual([]);
-    const posts = api.published();
-    expect(posts).toHaveLength(1);
-    expect(posts[0]!.media).toHaveLength(2);
+    const sets = api.published();
+    expect(sets).toHaveLength(1);
+    expect(sets[0]!.media).toHaveLength(2);
   });
 });
 
