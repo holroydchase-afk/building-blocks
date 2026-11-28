@@ -1,0 +1,12 @@
+# captureDate
+
+Skeleton written first by qa-tdd (2026-11-28); the engineer fills it in. tests/media-contract.test.ts (CL-99) fails while any TODO is left.
+
+## What it is for
+TODO: When an image was taken, read on the phone; only an instant and a day leave.
+
+## Usage
+TODO: a short ts example using takenAtFromAsset.
+
+## Do and don't
+TODO: do and don't lists.

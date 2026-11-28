@@ -1,0 +1,12 @@
+# errors
+
+Skeleton written first by qa-tdd (2026-11-28); the engineer fills it in. tests/media-contract.test.ts (CL-99) fails while any TODO is left.
+
+## What it is for
+TODO: The one error class, MediaError, and its twelve codes.
+
+## Usage
+TODO: a short ts example using MediaError.
+
+## Do and don't
+TODO: do and don't lists.
