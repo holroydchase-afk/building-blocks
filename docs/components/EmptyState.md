@@ -9,7 +9,7 @@ import { EmptyState } from '@holroyd/building-blocks/native';
 
 ## Props
 - `title` (required): a short heading.
-- `line` (required): a muted sentence about what to do.
+- `line` (required): a sentence about what to do (muted; plain ink in Easy view).
 - `button`: `{ label, onPress, busy?, text? }`. `label` is the spoken name, `text` the shorter visible word when it differs, `busy` shows progress and does not fire.
 - `testID`.
 

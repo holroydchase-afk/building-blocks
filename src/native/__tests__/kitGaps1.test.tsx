@@ -197,7 +197,7 @@ describe('CL-46 SearchField', () => {
     expect(flat(screen.getByRole('button').props.style).backgroundColor).toBe(c.fill);
     expect(flat(screen.getByText('Search').props.style).color).toBe(c.muted);
   });
-  it('is 48 pt in Easy view too, with every style 17 or more', () => {
+  it('is at least 48 pt in Easy view too, with every style 17 or more', () => {
     render(<P easyView><SearchField label="Search" onPress={() => {}} /></P>);
     expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
     expect(sizes().filter((x: number) => !(x >= 17))).toEqual([]);

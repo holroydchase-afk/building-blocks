@@ -38,3 +38,5 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 
 ## Blockers
 - None.
+
+- CL-47..CL-54 (UX-R1..R8 for ErrorState, EmptyState, Chip, SearchField) fixed in kit.tsx and docs; all suites green. Not pushed.
