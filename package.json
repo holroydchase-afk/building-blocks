@@ -18,6 +18,14 @@
       "types": "./src/app-kit/index.ts",
       "default": "./src/app-kit/index.ts"
     },
+    "./crypto": {
+      "types": "./src/crypto/index.ts",
+      "default": "./src/crypto/index.ts"
+    },
+    "./media-cache": {
+      "types": "./src/media-cache/index.ts",
+      "default": "./src/media-cache/index.ts"
+    },
     "./messenger": {
       "types": "./src/messenger/index.ts",
       "default": "./src/messenger/index.ts"
