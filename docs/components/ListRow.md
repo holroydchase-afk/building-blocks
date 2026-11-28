@@ -23,6 +23,6 @@ import { ListRow } from '@holroyd/building-blocks/native';
 - Don't use `selected` as the only sign of choice on its own; it also looks different.
 
 ## Accessibility
-With `onPress` it is a button, at least 48 pt tall (60 in Easy view), named "title, subtitle, value, badge label" in that order, missing parts skipped. Without it, no button role and the badge keeps its own label. Text scales and stays 17 or more in Easy view; the row has no fixed height.
+With `onPress` it is a button, at least 48 pt tall (60 in Easy view), named "title, subtitle, value, badge name" in that order (the badge name is "count, label"), missing parts skipped. Only a pressable row forces that height: a static row has no minimum height. Without `onPress` there is no button role and no merged node: title, subtitle, value and badge are separate screen reader stops in that order, and `selected` is spoken on the title. The value has no physical alignment, so it flips with right-to-left. On a selected row the tint is `accentSoft`; the subtitle and value use ink instead of muted in any theme where muted on that tint falls under 4.5:1. Text scales and stays 17 or more in Easy view; the row has no fixed height.
 
 Stories: `src/native/stories/ListRow.stories.tsx` (Light, Dark, EasyView).

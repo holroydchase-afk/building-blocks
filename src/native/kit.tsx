@@ -33,10 +33,12 @@ function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: string; siz
 /** Txt's color, separate from its style: a muted body is body + tone="muted". */
 export type TxtTone = 'ink' | 'muted' | 'accent' | 'danger';
 
-export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, selectable, label }: {
+export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, selectable, label, state }: {
   selectable?: boolean;
   /** What a screen reader says, when it must be the words exactly (a heading built from parts). Defaults to the text. */
   label?: string;
+  /** Screen reader state on the text itself (a selected row's title). */
+  state?: { selected?: boolean };
   /** One of the named text styles (TYPE). */
   variant?: TextStyleName; tone?: TxtTone; emphasized?: boolean;
   /** A header's level when it is not the style's own. */
@@ -53,6 +55,7 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
       // screen reader's heading list reads like an outline.
       {...(role === 'header' ? { 'aria-level': level ?? (variant === 'largeTitle' || variant === 'title1' ? 1 : 2) } : {})}
       accessibilityLabel={label}
+      accessibilityState={state}
       testID={testID}
       numberOfLines={numberOfLines}
       style={[text(variant, emphasized), { color }, style]}
@@ -173,24 +176,25 @@ export function MenuRow({ text, icon, count, value, onPress, testID }: { text: s
 }
 
 export type BadgeProps = {
-  /** Shown as a number; 0, negative, not-a-number or infinite hides the number (a fraction rounds down). Over 99 it reads "99+". */
+  /** Shown as a number; 0, negative, not-a-number or infinite shows the label as a word instead (a fraction rounds down). Over 99 it reads "99+". */
   count?: number;
-  /** The spoken name. Required whenever the badge is shown; there is no default wording. */
+  /** The visible word when there is no number, and the spoken name after the number. Required: without it nothing renders. */
   label?: string;
   tone?: 'accent' | 'neutral' | 'danger';
   testID?: string;
 };
 
-/** What a badge shows: a number (a pill), a dot (a label alone) or nothing. A badge always has a spoken name, so one
- *  without a label is never shown. */
-function badgeSpec({ count, label }: BadgeProps): { shown: string | null; label: string } | null {
+/** What a badge shows: a number (a pill), its label as a word (no number) or nothing. A badge always has a label, so one
+ *  without a label is never shown. `spoken` is the number then the label when a number shows, else the label. */
+function badgeSpec({ count, label }: BadgeProps): { shown: string | null; label: string; spoken: string } | null {
   if (!label) return null;
   const n = typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0;
-  return { shown: n > 0 ? (n > 99 ? '99+' : String(n)) : null, label };
+  const shown = n > 0 ? (n > 99 ? '99+' : String(n)) : null;
+  return { shown, label, spoken: shown === null ? label : `${shown}, ${label}` };
 }
 
-/** A small count pill ("2", "99+") or, with no number, a dot: something is new. Not a control. The label is what a
- *  screen reader says; the number or the label is always the cue, never colour alone. */
+/** A small count pill ("2", "99+") or, with no number, a pill with its label word: something is new. Not a control.
+ *  A screen reader says the number then the label; the number or the word is always the cue, never colour alone. */
 export function Badge(props: BadgeProps) {
   const { tone = 'accent', testID } = props;
   const { c, text: type } = useTheme();
@@ -202,11 +206,11 @@ export function Badge(props: BadgeProps) {
     <View
       accessible
       accessibilityRole="text"
-      accessibilityLabel={spec.label}
+      accessibilityLabel={spec.spoken}
       testID={testID}
-      style={spec.shown === null ? [styles.badgeDot, { backgroundColor: fill }] : [styles.badge, { backgroundColor: fill }]}
+      style={[styles.badge, { backgroundColor: fill }]}
     >
-      {spec.shown === null ? null : <Text style={[type('caption1'), styles.center, styles.bold, { color: ink }]}>{spec.shown}</Text>}
+      <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('caption1'), styles.center, styles.bold, { color: ink }]}>{spec.shown ?? spec.label}</Text>
     </View>
   );
 }
@@ -233,26 +237,27 @@ export function Stack({ gap = 'md', align, children, testID }: { gap?: keyof typ
 const CHECK: Icon = { sf: 'checkmark', md: 'check' };
 
 /** A list row: a leading icon or node, the title (body), a muted subtitle and value, an optional Badge and a chevron.
- *  With `onPress` it is one button (48 pt, 60 in Easy view) named "title, subtitle, value, badge label"; without it,
- *  plain text. The separator line is MenuLine's job. Words wrap, never clip. The chevron defaults on only when the row
- *  can be pressed. `selected` is spoken on the row and also shown with a check and a tint. */
+ *  With `onPress` it is one button (48 pt, 60 in Easy view) named "title, subtitle, value, badge name"; without it,
+ *  plain text, each part its own screen reader stop. Only a pressable row forces the minimum height. The separator line is MenuLine's job. Words wrap, never clip. The chevron defaults on only when the row
+ *  can be pressed. `selected` is spoken on the title and also shown with a check and a tint. */
 export function ListRow({ title, subtitle, leading, value, badge, chevron, onPress, selected, testID }: {
   title: string; subtitle?: string; leading?: Icon | ReactNode; value?: string; badge?: BadgeProps; chevron?: boolean; onPress?: () => void; selected?: boolean; testID?: string;
 }) {
   const { c, os, easyView } = useTheme();
   const spec = badge ? badgeSpec(badge) : null;
-  const name = [title, subtitle, value, spec?.label].filter(Boolean).join(', ');
+  const name = [title, subtitle, value, spec?.spoken].filter(Boolean).join(', ');
   const isIcon = !!leading && typeof leading === 'object' && 'sf' in leading && 'md' in leading;
   const showChevron = chevron ?? !!onPress;
   const minHeight = easyView ? 60 : MIN_TARGET;
+  const textTone = selected && contrast(c.muted, c.accentSoft) < 4.5 ? 'ink' : 'muted';
   const body = (
     <>
       {leading ? (isIcon ? <SystemIcon icon={leading as Icon} color={c.ink} size={26} /> : leading) : null}
       <View style={styles.rowWords}>
-        <Txt>{title}</Txt>
-        {subtitle ? <Txt tone="muted">{subtitle}</Txt> : null}
+        <Txt state={selected === undefined ? undefined : { selected }}>{title}</Txt>
+        {subtitle ? <Txt tone={textTone}>{subtitle}</Txt> : null}
       </View>
-      {value ? <Txt tone="muted" style={styles.rowValue}>{value}</Txt> : null}
+      {value ? <Txt tone={textTone} style={styles.rowValue}>{value}</Txt> : null}
       {badge ? <Badge {...badge} /> : null}
       {selected ? <SystemIcon icon={CHECK} color={c.accent} size={20} /> : null}
       {showChevron ? <SystemIcon icon={CHEVRON} color={c.muted} size={18} /> : null}
@@ -261,11 +266,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
   const look = [styles.listRow, { minHeight }, selected ? { backgroundColor: c.accentSoft } : null];
   if (!onPress) {
     return (
-      <View
-        testID={testID}
-        {...(selected === undefined ? {} : { accessible: true, accessibilityLabel: name, accessibilityState: { selected } })}
-        style={look}
-      >
+      <View testID={testID} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
         {body}
       </View>
     );
@@ -287,7 +288,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
 
 /** A screen's title: Apple's large title with an optional muted subtitle, or, when `folded` (the screen has scrolled),
  *  a compact bar with the title in headline style on a solid page background. The title is the one level-1 header in
- *  both states. Folding fades the bar in, unless the phone's Reduce Motion is on. */
+ *  both states. Folding crossfades the title in (never below half opacity), unless the phone's Reduce Motion is on. */
 export function ScreenHeader({ title, subtitle, folded = false, testID }: { title: string; subtitle?: string; folded?: boolean; testID?: string }) {
   const { c, reduceMotion } = useTheme();
   const [fade] = useState(() => new Animated.Value(1));
@@ -295,7 +296,7 @@ export function ScreenHeader({ title, subtitle, folded = false, testID }: { titl
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     if (reduceMotion) { fade.setValue(1); return; }
-    fade.setValue(0);
+    fade.setValue(0.5);
     Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [folded, reduceMotion, fade]);
   return (
@@ -731,13 +732,12 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
 }
 
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'center', minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
-  badgeDot: { alignSelf: 'center', width: 12, height: 12, borderRadius: RADIUS.pill },
+  badge: { alignSelf: 'center', flexShrink: 0, minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
   bold: { fontWeight: '700' },
   rowWords: { flex: 1, flexShrink: 1 },
-  rowValue: { flexShrink: 1, textAlign: 'right' },
+  rowValue: { flexShrink: 1 },
   listRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 10 },
   headerLarge: { paddingVertical: SPACE.sm, gap: SPACE.xs },
   headerBar: { minHeight: 44, justifyContent: 'center', paddingVertical: SPACE.sm },

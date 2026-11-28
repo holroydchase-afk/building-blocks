@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-18 merged; kit gaps batch 1 merged; this PR: kit gaps batch 2 built (Badge, ListRow, Row, Stack, ScreenHeader; CL-55..CL-59 green). Queue: ImageTile. Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening)
+now: PRs 1-3, 8, 10-18 merged; kit gaps batch 1 merged; this PR: kit gaps batch 2 built (Badge, ListRow, Row, Stack, ScreenHeader; CL-55..CL-59 green; UX review fixes CL-60..CL-69 done: Badge shows its label word and speaks "count, label", ListRow static rows are separate stops with no forced height, value has no physical alignment, ScreenHeader crossfades). Queue: ImageTile. Other items run in their own threads (fake backend, helpers, on-device Storybook, /chat, create-app, Hearth imports, hardening)
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []

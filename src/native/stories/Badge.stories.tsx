@@ -8,9 +8,9 @@ export default { title: 'Native/Badge', component: Badge };
 
 const render = () => (
     <Row gap="md" align="center">
-      <Badge count={2} label="2 unread" />
-      <Badge count={100} label="Over 99 unread" tone="danger" />
-      <Badge count={5} label="5 new" tone="neutral" />
+      <Badge count={2} label="unread" />
+      <Badge count={100} label="unread" tone="danger" />
+      <Badge count={5} label="new" tone="neutral" />
       <Badge label="Unread" />
     </Row>
 );

@@ -19,6 +19,6 @@ import { Stack } from '@holroyd/building-blocks/native';
 - Don't give it a role or a label; it is layout only.
 
 ## Accessibility
-No accessible role of its own. Children keep their reading order.
+`align` takes plain flex values (`alignItems`), such as `flex-start`, `center`, `flex-end`, `space-between`. In right-to-left languages only the direction flips ("flex-start" is the start side). No accessible role of its own. Children keep their reading order.
 
 Stories: `src/native/stories/Stack.stories.tsx` (Light, Dark, EasyView).

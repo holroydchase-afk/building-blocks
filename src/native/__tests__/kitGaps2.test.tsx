@@ -37,8 +37,7 @@ describe('CL-55 Badge', () => {
   it.each([[1, '1'], [2, '2'], [9, '9'], [99, '99'], [100, '99+'], [101, '99+'], [1_000_000, '99+'], [Number.MAX_SAFE_INTEGER, '99+']])('count %s shows "%s" and its label is the spoken name', (count, shown) => {
     render(<P><Badge count={count} label="new messages" testID="b" /></P>);
     expect(screen.getByText(shown)).toBeTruthy();
-    expect(screen.getByTestId('b').props.accessibilityLabel).toBe('new messages');
-    expect(screen.getByLabelText('new messages')).toBeTruthy();
+    expect(screen.getByTestId('b').props.accessibilityLabel).toBe(`${shown}, new messages`);
   });
   it.each([[0], [-1], [-100], [Number.NaN]])('count %s with no label shows nothing at all', (count) => {
     render(<P><Badge count={count} testID="b" /></P>);
@@ -53,11 +52,11 @@ describe('CL-55 Badge', () => {
     render(<P><Badge testID="b" /></P>);
     expect(screen.queryByTestId('b')).toBeNull();
   });
-  it('no count but a label is a small dot with no number, still spoken by its label', () => {
+  it('no count but a label shows the label as a word (UX-R1), spoken by its label', () => {
     render(<P><Badge label="Unread" testID="b" /></P>);
     expect(screen.getByTestId('b')).toBeTruthy();
     expect(screen.getByLabelText('Unread')).toBeTruthy();
-    expect(texts()).toHaveLength(0);
+    expect(texts()).toHaveLength(1);
   });
   it('is not interactive: no button role, no press handler', () => {
     render(<P><Badge count={3} label="3 new" testID="b" /></P>);
@@ -67,12 +66,12 @@ describe('CL-55 Badge', () => {
   });
   it('has no default English: the label is exactly what was given, never "N new"', () => {
     render(<P><Badge count={5} label="cinq nouveaux" testID="b" /></P>);
-    expect(screen.getByTestId('b').props.accessibilityLabel).toBe('cinq nouveaux');
+    expect(screen.getByTestId('b').props.accessibilityLabel).toBe('5, cinq nouveaux');
     expect(screen.queryByLabelText('5 new')).toBeNull();
   });
   it('a very long label is the spoken name and does not change what is shown', () => {
     render(<P><Badge count={7} label={LONG} testID="b" /></P>);
-    expect(screen.getByLabelText(LONG)).toBeTruthy();
+    expect(screen.getByLabelText(`7, ${LONG}`)).toBeTruthy();
     expect(screen.getByText('7')).toBeTruthy();
   });
   it('an empty-string label with a count is treated as no label (the number alone is not a spoken name, so nothing is shown)', () => {
@@ -157,14 +156,14 @@ describe('CL-56 ListRow', () => {
   });
   it('speaks title, subtitle, value and badge label in that order, joined by commas', () => {
     render(<P><ListRow title="Messages" subtitle="From today" value="Mom" badge={{ count: 2, label: '2 unread' }} onPress={() => {}} /></P>);
-    expect(screen.getByRole('button', { name: 'Messages, From today, Mom, 2 unread' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Messages, From today, Mom, 2, 2 unread' })).toBeTruthy();
   });
   it.each([
     [{ title: 'A' }, 'A'],
     [{ title: 'A', subtitle: 'B' }, 'A, B'],
     [{ title: 'A', value: 'C' }, 'A, C'],
-    [{ title: 'A', badge: { count: 1, label: 'D' } }, 'A, D'],
-    [{ title: 'A', subtitle: 'B', badge: { count: 1, label: 'D' } }, 'A, B, D'],
+    [{ title: 'A', badge: { count: 1, label: 'D' } }, 'A, 1, D'],
+    [{ title: 'A', subtitle: 'B', badge: { count: 1, label: 'D' } }, 'A, B, 1, D'],
     [{ title: 'A', subtitle: '', value: '' }, 'A'],
   ])('label for %j is "%s" (missing and empty parts are skipped)', (props, name) => {
     render(<P><ListRow {...(props as { title: string })} onPress={() => {}} /></P>);
@@ -176,7 +175,7 @@ describe('CL-56 ListRow', () => {
   });
   it('without onPress the badge is still reachable by its own label', () => {
     render(<P><ListRow title="Inbox" badge={{ count: 3, label: '3 unread' }} /></P>);
-    expect(screen.getByLabelText('3 unread')).toBeTruthy();
+    expect(screen.getByLabelText('3, 3 unread')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
   });
   it('title is body style, subtitle and value are muted', () => {
