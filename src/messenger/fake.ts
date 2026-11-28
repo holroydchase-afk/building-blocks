@@ -1,49 +1,49 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-import { ChatEmpty, ChatNotFound, ChatTooLong, type ChatTransport, type ChatView } from './types';
+import { MessengerEmpty, MessengerNotFound, MessengerTooLong, type MessengerTransport, type MessengerView } from './types';
 
 /** Longest message text, after trimming. */
-export const MAX_CHAT_TEXT = 4000;
+export const MAX_MESSENGER_TEXT = 4000;
 
 interface StoredLine { id: number; sender_id: string; name: string; text: string; at: string }
 interface Member { name: string; after: number; opened: boolean }
 interface Conversation { members: Record<string, Member>; lines: StoredLine[] }
 
-/** JSON-safe state of a fake hub, for `createFakeChatHub({ from })`. */
-export interface FakeChatDump { next: number; conversations: Record<string, Conversation> }
+/** JSON-safe state of a fake hub, for `createFakeMessengerHub({ from })`. */
+export interface FakeMessengerDump { next: number; conversations: Record<string, Conversation> }
 
-export interface FakeChatHubOptions {
+export interface FakeMessengerHubOptions {
   now: () => string;
-  from?: FakeChatDump;
+  from?: FakeMessengerDump;
 }
 
-export interface FakeChatHub {
-  transportFor(userId: string): ChatTransport;
+export interface FakeMessengerHub {
+  transportFor(userId: string): MessengerTransport;
   addMember(conversation: string, userId: string, name: string): void;
   removeMember(conversation: string, userId: string): void;
-  dump(): FakeChatDump;
+  dump(): FakeMessengerDump;
 }
 
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 /**
- * An in-memory chat for demos, web smoke tests and screen tests.
+ * An in-memory messenger for demos, web smoke tests and screen tests.
  * Not encrypted and not private: never for real messages. No network, no randomness.
  */
-export function createFakeChatHub(options: FakeChatHubOptions): FakeChatHub {
-  const state: FakeChatDump = options.from ? copy(options.from) : { next: 1, conversations: {} };
+export function createFakeMessengerHub(options: FakeMessengerHubOptions): FakeMessengerHub {
+  const state: FakeMessengerDump = options.from ? copy(options.from) : { next: 1, conversations: {} };
 
   const member = (conversation: string, userId: string): { conv: Conversation; me: Member } => {
     const conv = Object.hasOwn(state.conversations, conversation) ? state.conversations[conversation] : undefined;
     const me = conv && Object.hasOwn(conv.members, userId) ? conv.members[userId] : undefined;
-    if (!conv || !me) throw new ChatNotFound();
+    if (!conv || !me) throw new MessengerNotFound();
     return { conv, me };
   };
 
   return {
     transportFor(userId) {
       return {
-        open(conversation): Promise<ChatView> {
+        open(conversation): Promise<MessengerView> {
           try {
             const { conv, me } = member(conversation, userId);
             if (!me.opened) {
@@ -62,8 +62,8 @@ export function createFakeChatHub(options: FakeChatHubOptions): FakeChatHub {
           try {
             const { conv, me } = member(conversation, userId);
             const t = String(text).trim();
-            if (t === '') throw new ChatEmpty();
-            if (t.length > MAX_CHAT_TEXT) throw new ChatTooLong();
+            if (t === '') throw new MessengerEmpty();
+            if (t.length > MAX_MESSENGER_TEXT) throw new MessengerTooLong();
             conv.lines.push({ id: state.next++, sender_id: userId, name: me.name, text: t, at: options.now() });
             return Promise.resolve();
           } catch (e) {

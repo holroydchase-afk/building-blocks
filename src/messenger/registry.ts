@@ -14,21 +14,21 @@ export interface ResolvedConversation {
   title: (conversation: string, viewer: string) => string;
 }
 
-export interface ChatRegistryOptions {
+export interface MessengerRegistryOptions {
   /** Maps a conversation id to its kind name; undefined for an unknown conversation. */
   kindOf?: (conversation: string) => string | undefined;
   /** Maps a person id to a name, used by the title fallback. */
   names?: Record<string, string>;
 }
 
-export interface ChatRegistry {
+export interface MessengerRegistry {
   register(kind: ConversationKind): void;
   get(kind: string): ConversationKind | undefined;
   kinds(): string[];
   resolve(conversation: string): ResolvedConversation | null;
 }
 
-export function createChatRegistry(options: ChatRegistryOptions = {}): ChatRegistry {
+export function createMessengerRegistry(options: MessengerRegistryOptions = {}): MessengerRegistry {
   const map = new Map<string, ConversationKind>();
   const names = options.names ?? {};
 

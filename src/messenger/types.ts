@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// Shapes a chat screen talks to. Structurally the same as common encrypted messenger libraries, so one plugs in with no adapter.
+// Shapes a messenger screen talks to. Structurally the same as common encrypted messenger libraries, so one plugs in with no adapter.
 
-export interface ChatLine {
+export interface MessengerLine {
   id: number;
   sender_id: string;
   name: string;
@@ -12,33 +12,33 @@ export interface ChatLine {
   mine: boolean;
 }
 
-export interface ChatView {
+export interface MessengerView {
   status: 'ready' | 'waiting';
-  lines: ChatLine[];
+  lines: MessengerLine[];
 }
 
-export interface ChatTransport {
-  open(conversation: string): Promise<ChatView>;
+export interface MessengerTransport {
+  open(conversation: string): Promise<MessengerView>;
   send(conversation: string, text: string): Promise<void>;
 }
 
 /** A refusal that behaves as "not found": same for a stranger, a removed member and an unknown conversation. */
-export class ChatNotFound extends Error {
+export class MessengerNotFound extends Error {
   readonly code = 'P0002';
   constructor() {
     super('Conversation not found');
-    this.name = 'ChatNotFound';
+    this.name = 'MessengerNotFound';
   }
 }
-export class ChatEmpty extends Error {
+export class MessengerEmpty extends Error {
   constructor() {
     super('Message is empty');
-    this.name = 'ChatEmpty';
+    this.name = 'MessengerEmpty';
   }
 }
-export class ChatTooLong extends Error {
+export class MessengerTooLong extends Error {
   constructor() {
     super('Message is too long');
-    this.name = 'ChatTooLong';
+    this.name = 'MessengerTooLong';
   }
 }

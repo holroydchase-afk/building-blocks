@@ -18,9 +18,9 @@
       "types": "./src/app-kit/index.ts",
       "default": "./src/app-kit/index.ts"
     },
-    "./chat": {
-      "types": "./src/chat/index.ts",
-      "default": "./src/chat/index.ts"
+    "./messenger": {
+      "types": "./src/messenger/index.ts",
+      "default": "./src/messenger/index.ts"
     },
     "./package.json": "./package.json"
   },
