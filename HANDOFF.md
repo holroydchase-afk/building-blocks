@@ -19,6 +19,7 @@ blockers: []
 - Licence MIT (Chase, Nov 25); seeded files authored only by Chase and Claude on his behalf.
 
 ## In progress
+- create-app M1.2 (docs/product/SPEC-CREATE-APP.md): createApp, `create-app/bin/create-app.mjs` and `create-app/template` built; tests/create-app 58 of 58 green (CA-1..CA-16, CA-18). Merged-not-phone-proved: CA-17 (M1.3) waits on Chase. prettier 3.10.1 added as an exact-pinned devDependency (QA-R2).
 - Nothing building; waiting for a base branch on GitHub.
 - /platform (PL-1..PL-15, docs/product/SPEC-PLATFORM-LAYER.md): storage, secure session (AES-256-GCM), haptics, bytes, base64, random. qa-tdd found and the engineer fixed 2 P1 and 2 P2 defects; privacy-security PASS.
 

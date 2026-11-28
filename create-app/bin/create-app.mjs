@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// create-app <name> [--out-dir <dir>] [--slug <slug>] [--lib-dependency <spec>]
+// Thin CLI over createApp (src/create-app/createApp.ts, run by Node's type stripping; Node 22.18 or newer). No prompts.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createApp, writeApp } from '../../src/create-app/createApp.ts';
+
+const USAGE = 'Usage: create-app <name> [--out-dir <dir>] [--slug <slug>] [--lib-dependency <spec>]';
+const fail = (msg) => { process.stderr.write(`${msg}\n`); process.exit(1); };
+
+const flags = { '--out-dir': 'outDir', '--slug': 'slug', '--lib-dependency': 'libDependency' };
+const opts = {};
+let name;
+const args = process.argv.slice(2);
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '--help' || a === '-h') { process.stdout.write(`${USAGE}\n`); process.exit(0); }
+  if (a in flags) {
+    const v = args[++i];
+    if (v === undefined) fail(`Missing value for ${a}. ${USAGE}`);
+    opts[flags[a]] = v;
+  } else if (a.startsWith('--')) fail(`Unknown option ${a}. ${USAGE}`);
+  else if (name === undefined) name = a;
+  else fail(`Unexpected argument ${JSON.stringify(a)}. ${USAGE}`);
+}
+if (name === undefined) fail(`Missing the app name. ${USAGE}`);
+
+const templateDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'template');
+try {
+  const result = createApp({ name, ...opts, templateDir });
+  const slug = result.files['app.json'] ? JSON.parse(result.files['app.json']).expo.slug : '';
+  const outDir = path.resolve(opts.outDir ?? slug);
+  writeApp(result, outDir);
+  process.stdout.write(`Created ${name} in ${outDir}\n\nNext steps:\n  cd ${JSON.stringify(outDir)}\n  npm install\n  npx expo start\nThen scan the code with Expo Go on your phone.\n`);
+} catch (e) {
+  fail(e instanceof Error ? e.message : String(e));
+}
