@@ -3,7 +3,7 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-16 merged (state patterns and object store landed). Nothing building. Queue: fake backend pattern, kit gaps, Hearth imports, on-device Storybook (issue #17)
+now: hardening open P2s, PR 1 (platform: injective key names, per-item queue, keychainAccessible option, web clear() reset, save timer unref); PR 2 contrast/Screen tests; PR 3 dependency scanning
 next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
@@ -35,7 +35,7 @@ Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (regis
 - Web session QA P2s: QA-R1 clear() should reset the memory switch and migrated flag; QA-R2 name-swap test; QA-R3 unicode and large-value test.
 - QA P2 follow-ups: QA-R5..R9 (stricter Screen, large-text and dark-mode contrast tests, device proof of 48pt); PS-R2..R4 (pin actions, secret scanning, SECURITY.md).
 
-- Platform follow-ups: PS-R2 keychain accessibility option, PS-R3 whole-operation lock and key-name escaping, PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
+- Platform follow-ups (PS-R2 keychain option, PS-R3 lock and key-name escaping, web QA-R1..R3, save timer: done in the hardening PR 1; key names with `_` changed, accepted at 0.0.0), PS-R4 rename or warn for the web twin, PS-R5 bytes doc note, CI dependency scanning.
 
 ## Blockers
 - None.
