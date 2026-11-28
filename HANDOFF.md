@@ -3,8 +3,8 @@
 stage: review
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3 merged (/native, /platform, sealed web session, /app-kit first pieces); working Hearth hand-over queue from issue 4, one PR each
-next: neutral components (BackButton, MenuLine, Field underline, FaceTile, AddTile, PostcardStamp, photo look helpers), then media and upload platform pieces, then runtime and fake-runtime pattern, error messages, problem log, error report; then Hearth's import PRs after a re-diff
+now: Lane A step 1: create-app built (CA-1..CA-16, 505 tests green 3x), PR open; privacy-security review in
+next: kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored, withTimeout, fake-backend pattern, then /chat
 waiting_on_chase: []
 blockers: []
 -->
@@ -15,6 +15,7 @@ blockers: []
 - Licence MIT (Chase, Nov 25); seeded files authored only by Chase and Claude on his behalf.
 
 ## In progress
+- create-app (docs/product/SPEC-CREATE-APP.md; Lane A of pm-tools PLAN-STANDARD-STACK): `create-app/index.mjs` plus template and `--supabase` overlay; both variants install and pass their own typecheck, lint, format and test. Follow-ups: QA-R3 (studio check-handoff-status.sh should accept waiting_on_owner), QA-R4 (git URL owner and SHA placeholder until the package is published or pinned), CA-15 real CI run of a generated app.
 - Nothing building; waiting for a base branch on GitHub.
 - /platform (PL-1..PL-15, docs/product/SPEC-PLATFORM-LAYER.md): storage, secure session (AES-256-GCM), haptics, bytes, base64, random. qa-tdd found and the engineer fixed 2 P1 and 2 P2 defects; privacy-security PASS.
 
