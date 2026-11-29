@@ -4,7 +4,7 @@ Source: Chase's Nov 28 brief. First cut was registry plus fake transport; the sa
 
 Job: the messenger pieces a product needs around any encrypted messenger, imported from `@holroyd/building-blocks/messenger`: a **transport** interface (what a messenger screen talks to), the **engine** (MLS, with Relay, Roster, Store, plus a Supabase relay SQL template),, a **registry** of conversation kinds (what makes a conversation, who is in it, what it is called to each viewer), and a **fake transport** (an in-memory messenger for demos, web smoke tests and screen tests).
 Done when: every CH criterion has a passing test, suite green 3x, strict lint and typecheck clean, docs page written.
-Stop rule: no visibility rules (own package), no screens, no product words, no network code of our own (the product supplies Relay, Roster and Store).
+Stop rule: no visibility rules (they live in `/visibility`), no screens, no product words, no network code of our own (the product supplies Relay, Roster and Store).
 
 ## Shapes
 - `MessengerLine { id, sender_id, name, text, at, mine }`, `MessengerView { status: 'ready' | 'waiting', lines }`, `MessengerTransport { open(conversation): Promise<MessengerView>; send(conversation, text): Promise<void> }`. These are structurally the same as the messenger's, so a `Messenger` instance is a valid `MessengerTransport` with no adapter (`send` returns the sent `MessengerLine`, which the transport type allows).

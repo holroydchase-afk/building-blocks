@@ -80,4 +80,4 @@ A person who is not in a conversation, a removed member and an unknown conversat
 - Don't pass `Math.random` or any non-secure source as `random`.
 
 ## Scope
-This layer holds the engine, relay template, registry, transport shapes and the fake. It holds no visibility rules, no screens and no network code of its own: the product supplies the `Relay`, `Roster` and `Store`. The visibility core is its own package for now.
+This layer holds the engine, relay template, registry, transport shapes and the fake. It holds no visibility rules (those live in `/visibility`, see `docs/visibility/README.md`), no screens and no network code of its own: the product supplies the `Relay`, `Roster` and `Store`.

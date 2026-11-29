@@ -50,6 +50,12 @@
       "types": "./src/upload/testing/index.ts",
       "default": "./src/upload/testing/index.ts"
     },
+    "./visibility": {
+      "types": "./src/visibility/index.ts",
+      "default": "./src/visibility/index.ts"
+    },
+    "./visibility/supabase.sql": "./src/visibility/supabase.sql",
+    "./visibility/test.sql": "./src/visibility/test.sql",
     "./package.json": "./package.json"
   },
   "engines": {
