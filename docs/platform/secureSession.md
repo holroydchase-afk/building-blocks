@@ -45,3 +45,6 @@ const store = createSecureSessionStorage({ keys: indexedDbKeyStore(undefined, 'm
 - The `hs.` prefix is kept for compatibility with data an earlier build already wrote.
 - A value that will not open (tampered, wrong name, key gone) reads as `null`.
 - Not protected: a page script that can already call WebCrypto with the key while the page is open.
+
+## Web entries
+The root `@holroyd/building-blocks/platform` entry is typed as the phone build. An app's own `.web.ts` file imports the web twin from `@holroyd/building-blocks/platform/secure-session.web` (`createSecureSessionStorage({ keys, legacyKeys })`, `indexedDbKeyStore(idb?, dbName?)`, the `SessionKeyStore` and `SecureSessionStorage` types) and the web upload store from `@holroyd/building-blocks/platform/upload-store.web`.

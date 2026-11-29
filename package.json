@@ -14,6 +14,14 @@
       "types": "./src/platform/index.ts",
       "default": "./src/platform/index.ts"
     },
+    "./platform/secure-session.web": {
+      "types": "./src/platform/secureSession.web.ts",
+      "default": "./src/platform/secureSession.web.ts"
+    },
+    "./platform/upload-store.web": {
+      "types": "./src/platform/uploadStore.web.ts",
+      "default": "./src/platform/uploadStore.web.ts"
+    },
     "./app-kit": {
       "types": "./src/app-kit/index.ts",
       "default": "./src/app-kit/index.ts"
