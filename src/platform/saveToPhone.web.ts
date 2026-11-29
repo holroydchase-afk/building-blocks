@@ -16,7 +16,8 @@ export function createSaveToPhone({ extension = 'jpg', mime = 'image/jpeg' }: { 
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const timer = setTimeout(() => URL.revokeObjectURL(url), 10_000) as unknown as { unref?: () => void };
+    timer.unref?.(); // a Node or test process is not kept alive for this clean-up; browsers return a number and skip it
     return 'saved';
   };
 }

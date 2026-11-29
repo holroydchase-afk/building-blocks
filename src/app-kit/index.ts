@@ -4,6 +4,8 @@
 export { ErrorBoundary, type SafeError } from './ErrorBoundary';
 export { andList, count, initialOf, longDay, LONG_MONTHS, relativeTime, shortDate, SHORT_MONTHS } from './format';
 export { createNavContext } from './nav';
+export { parseStored, type Schema } from './parseStored';
+export { TimeoutError, withTimeout, type Timer } from './withTimeout';
 export { buildErrorReport, describeOs, type ErrorReport } from './errorReport';
 export { classifyError, loadFailedWords, loadFailure, type LoadFailure } from './errors';
 export { createProblemLog, type ProblemEntry, type ProblemLogOptions } from './problemLog';
@@ -11,3 +13,11 @@ export { hasPhone, safeMessage, scrubPhone } from './scrub';
 export { createLastSeen, type LastSeen } from './lastSeen';
 export { createPrefs, pickBoolean, pickOneOf, type Prefs, type PrefsOptions } from './prefs';
 export { chainClears, chooseRuntime } from './runtime';
+export { DEFAULT_EMAIL_DOMAINS, suggestEmail } from './emailSuggest';
+export { greeting, type GreetingWords } from './greeting';
+export {
+  dayLabel, isoDay, isoOf, monthGrid, monthTitle, parseIso, quickDays, shiftMonth, shortDayLabel, WEEKDAY_INITIALS,
+} from './dayPicker';
+export { autoplayOn, createDataPrefs, defaultDataPrefs, type DataPrefs } from './dataPrefs';
+export { createLastPicks, type LastPicks } from './lastPicks';
+export { createArrivalLog, timingReport, type Arrival, type ArrivalLog, type TimingReport } from './arrivalLog';

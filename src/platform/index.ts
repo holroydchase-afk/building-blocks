@@ -4,7 +4,7 @@
 export { memoryKV, type KV } from './kv';
 export { webKV, webStorage } from './webStorage';
 export { asyncStorageKV } from './storage';
-export { createSecureSessionStorage, secureSessionStorage, type KeyStore } from './secureSession';
+export { createSecureSessionStorage, secureSessionStorage, secureStoreKeys, type KeyStore } from './secureSession';
 export { haptic, type HapticKind } from './haptics';
 export { readBytes } from './bytes';
 export { fromBase64, toBase64 } from './base64';
@@ -14,3 +14,4 @@ export { createFileFolder, type FolderStore } from './fileFolder';
 export { createBlobUrls, type BlobUrls } from './blobUrls';
 export { createSaveToPhone, type MediaLibraryLike, type SaveResult } from './saveToPhone';
 export { createSplitSaver, idbObjects, objectsPresent, type ObjectStore, type SplitSaver } from './objectStore';
+export { createPush, push, type NotificationsLike, type Push, type PushOptions, type PushStatus } from './push';

@@ -9,7 +9,9 @@ import { BIN, FLAG_LIB, FLAG_OUT, ROOT, TEMPLATE_DIR, rootPkg, tmp } from './hel
 
 describe('architect-R1 peer dependencies', () => {
   it('architect-R1 every peerDependency of this repo appears in the template package.json', () => {
-    const peers = Object.keys(rootPkg().peerDependencies ?? {});
+    const root = rootPkg() as { peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> };
+    // optional peers (media, notifications, constants) are opt-in pieces; a starter only needs the required ones
+    const peers = Object.keys(root.peerDependencies ?? {}).filter((k) => root.peerDependenciesMeta?.[k]?.optional !== true);
     expect(peers.length).toBeGreaterThan(0);
     const t = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, 'package.json'), 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
     const have = { ...t.devDependencies, ...t.dependencies };
