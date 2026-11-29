@@ -30,6 +30,10 @@ export function App() {
 
 `@holroyd/building-blocks/platform` holds the small device pieces every app needs, each with a phone version, a web twin and a test fake: key/value storage, encrypted session storage, haptics, `readBytes`, base64 and secure random. Peers: `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-file-system`, `expo-crypto`. One page per module in `docs/platform/`.
 
+## Visibility
+
+`@holroyd/building-blocks/visibility` is the "who can see what" core for Supabase products: a SQL template (`visibility/supabase.sql`: registry of kinds, `can_see`, narrowing hooks, `vis.attach`) plus a conformance kit (`visibility/test.sql`). MIT. See `docs/visibility/README.md`.
+
 ## Components
 
 `Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView. The same stories also run on a real phone: see [docs/ON-DEVICE-STORYBOOK.md](docs/ON-DEVICE-STORYBOOK.md).
