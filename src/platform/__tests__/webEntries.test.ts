@@ -16,11 +16,9 @@ describe('WEB-ENTRY web twins have their own entries', () => {
     expect(pkg.exports['./platform/upload-store.web']).toEqual({ types: './src/platform/uploadStore.web.ts', default: './src/platform/uploadStore.web.ts' });
   });
   it('WEB-ENTRY-3 the web files export the web-only parts', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const s = require('../secureSession.web') as Record<string, unknown>;
     expect(typeof s.indexedDbKeyStore).toBe('function');
     expect(typeof s.createSecureSessionStorage).toBe('function');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const u = require('../uploadStore.web') as Record<string, unknown>;
     expect(typeof u.createUploadStore).toBe('function');
     expect(typeof u.indexedDbUploadDb).toBe('function');
