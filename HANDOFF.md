@@ -4,10 +4,17 @@ stage: building
 goal: building-blocks
 milestone: CL-M1
 now: PRs 1-3, 8, 10-32 merged (kit gaps batches 1 and 2 landed); this PR: kit gaps batch 3 (ImageTile, Mosaic, mosaic helpers; CL-70..CL-78 green). Other items run in their own threads (fake backend, /chat, create-app, Hearth imports, hardening). /messenger: PR 21 merged; engine moved in from Hearth in PR 32 (MIT, licence finish is Chase's).
-next: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
+next: Lane A builds /chat (see Who has what); old list kept for history: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
 -->
+## Who has what (claim note, Nov 29, Lane A thread)
+- Open PRs owned by Hearth threads: #27 create-app, #28 fake backend (FakeStore, rate limiter, codes). Lane A does not touch either.
+- Already merged, nothing left to build: kit gaps (Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row, Stack, ImageTile, Mosaic; PhotoTile is ImageTile), parseStored, withTimeout, /messenger, /media, /upload, /crypto, /media-cache, push.
+- Lane A claims `/chat` (agent chat: message list, composer, streaming, a registry of components the agent may render with validated payloads, a fake transport; docs/product/SPEC-CHAT-LAYER.md). Different from `/messenger`, which is the end-to-end encrypted person-to-person engine.
+- Lane A follow-up after #27 merges: `--supabase` option for create-app and the privacy P2s (URL credentials, control characters in names, `persist-credentials: false`, signing files in the generated .gitignore); closed duplicate #30 holds the work.
+- Still unowned: visibility core (#25), Hearth's own import PRs (Hearth side), the saved-copy upload tests (CL-116/117).
+
 ## Done
 - Nov 29 agent runs: `scripts/agent-prompt.sh` logs the run itself (`<agent> via-general-purpose`) because the repo hook never loads in cloud threads; AGENTRUN-7 test in scripts/tests/agent_runs_test.sh (copied from Hearth). Root cause and intake in Hearth HANDOFF.
 - Security review fixes on the `/upload` layer (PS-U1..U6, `securityReview.test.ts`): `remove` cancels a running job and deletes its draft; a `publishing` flag stops any second post after an ambiguous publish; empty jobs refused and short `finalizing` jobs restart; the grant is validated and expiry rechecked per item; hostile stored state is sanitised (caps `MAX_JOBS`, `MAX_ITEMS_PER_JOB` 10000); `migrate` cannot re-label another user's job. Accepted/scheduled: PS-U7 (`onFailure` gets the raw error; apps must not forward `.message`), PS-U8 (no purge of a signed-out user's saved jobs) in docs/upload/queue.md. One existing test edited: meta.test.ts allowed-field list gains `publishing` (2026-11-28).
