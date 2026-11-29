@@ -4,12 +4,12 @@ A new Expo and TypeScript app made with create-app. It uses `@holroyd/building-b
 
 ## Run it on a phone
 
-1. Install Expo Go on your phone.
+1. Install Expo Go on your phone from the App Store (iPhone) or Google Play (Android).
 2. `npm install`
 3. `npx expo start`
 4. Scan the code with your phone's camera (iPhone) or inside Expo Go (Android).
 
-The first screen has an Easy view button that switches the text size.
+The first screen has an Easy view button that switches the text size. Easy view starts off each time the app launches; it is not remembered.
 
 ## Checks
 

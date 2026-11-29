@@ -19,7 +19,7 @@ for (let i = 0; i < args.length; i++) {
   if (a === '--help' || a === '-h') { process.stdout.write(`${USAGE}\n`); process.exit(0); }
   if (a in flags) {
     const v = args[++i];
-    if (v === undefined) fail(`Missing value for ${a}. ${USAGE}`);
+    if (v === undefined || v.startsWith('--')) fail(`Missing value for ${a}. ${USAGE}`);
     opts[flags[a]] = v;
   } else if (a.startsWith('--')) fail(`Unknown option ${a}. ${USAGE}`);
   else if (name === undefined) name = a;

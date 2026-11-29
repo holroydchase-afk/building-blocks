@@ -4,7 +4,7 @@
 stage: idea
 goal: {{slug}}
 milestone: first screen
-now: created with create-app, merged state not yet checked on CI, not phone-proved
+now: created, not yet pushed or opened on a phone
 next: push to a new repo, watch the checks run, open it in Expo Go
 waiting_on_chase: []
 blockers: []

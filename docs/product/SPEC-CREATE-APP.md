@@ -111,3 +111,11 @@ handoff: architect | confirm git dependency default and template layout | one li
 lane: logic
 touches: non-live
 ```
+
+## Decisions
+
+- Git dependency default: the generated app depends on `github:holroydchase-afk/building-blocks` (moving main). Pin a tag once the first exists (privacy-security-R1, architect-R5).
+- Template layout: plain files in `create-app/template/`, tokens `{{name}}`, `{{slug}}`, `{{libDependency}}` only; an unknown token throws. Default path resolves through `import.meta.url`.
+- Node floor: 22.18 or newer for the CLI (type stripping); the generated app says `>=22.12`.
+- `npm install` without a lockfile in generated CI: accepted for now, deferred (privacy-security-R2).
+- react, react-native and expo are root dependencies here, not peers; deferred (architect-R2). CA-6 already compares the pins. The five real peers are listed in the template (architect-R1).

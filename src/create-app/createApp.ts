@@ -5,6 +5,7 @@
 // Kept to syntax Node can run with type stripping, because create-app/bin/create-app.mjs imports this file directly.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export interface CreateAppOptions { name: string; slug?: string; outDir?: string; libDependency?: string; templateDir?: string }
 export interface CreateAppResult { files: Record<string, string> }
@@ -25,6 +26,10 @@ function walk(dir: string, base = ''): string[] {
     .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name), `${base}${e.name}/`) : [`${base}${e.name}`]));
 }
 
+function unknownToken(k: string, rel: string): string {
+  throw new Error(`Unknown token {{${k}}} in template file ${rel}. Known tokens: name, slug, libDependency.`);
+}
+
 /** Validates every option first and throws an error naming the bad one, so a bad call returns (and writes) nothing. */
 export function createApp(opts: CreateAppOptions): CreateAppResult {
   const name = typeof opts?.name === 'string' ? opts.name.trim() : '';
@@ -35,12 +40,12 @@ export function createApp(opts: CreateAppOptions): CreateAppResult {
   const libDependency = opts.libDependency ?? DEFAULT_LIB_DEPENDENCY;
   if (!libDependency.trim() || /["\\\n\r]/.test(libDependency)) throw new Error('Bad option "libDependency": give a path, a version or a git spec.');
 
-  const dir = opts.templateDir ?? (typeof __dirname === 'string' ? path.join(__dirname, '..', '..', 'create-app', 'template') : '');
+  const dir = opts.templateDir ?? (path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'create-app', 'template'));
   if (!dir || !fs.existsSync(dir)) throw new Error('The create-app template folder was not found. Pass templateDir.');
   const tokens: Record<string, string> = { name, slug, libDependency };
   const files: Record<string, string> = {};
   for (const rel of walk(dir)) {
-    files[rel] = fs.readFileSync(path.join(dir, rel), 'utf8').replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => tokens[k] ?? '');
+    files[rel] = fs.readFileSync(path.join(dir, rel), 'utf8').replace(/\{\{\s*(\w+)\s*\}\}/g, (_m, k: string) => tokens[k] ?? unknownToken(k, rel));
   }
   return { files };
 }

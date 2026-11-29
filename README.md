@@ -51,4 +51,4 @@ MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's firs
 
 ## Start a new app
 
-`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). Not yet checked on a phone.
+`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). Run it from a clone of this repo; there is no `bin` entry, so `npx` and global installs do not work. Not yet checked on a phone.
