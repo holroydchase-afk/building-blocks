@@ -8,6 +8,9 @@ next: Lane A builds /chat (see Who has what); old list kept for history: fake ba
 waiting_on_chase: []
 blockers: []
 -->
+## First release (Nov 30, thread 'Make Building Blocks ready for other projects')
+- Version 0.1.0, tag `v0.1.0` (cut from main after the release PR merges). create-app now pins the generated app's library dependency to the tag of the generating version (CA-19), writes a lockfile (CA-22, `--no-lockfile` to skip) so generated CI uses `npm ci` (CA-21), and react, react-native, expo and friends are peers (CA-20; devDependencies keep the same ranges). Getting-started guide and the web boot proof (CI smoke job) are in their own threads. Left for a person: CA-17 phone proof. Publishing to npm still waits for Chase's go.
+
 ## Who has what (claim note, Nov 29, Lane A thread)
 - Open PRs owned by Hearth threads: #27 create-app, #28 fake backend (FakeStore, rate limiter, codes). Lane A does not touch either.
 - Already merged, nothing left to build: kit gaps (Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row, Stack, ImageTile, Mosaic; PhotoTile is ImageTile), parseStored, withTimeout, /messenger, /media, /upload, /crypto, /media-cache, push.
