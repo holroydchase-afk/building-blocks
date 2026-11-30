@@ -16,6 +16,7 @@ blockers: []
 - Still unowned: Hearth's own import PRs (Hearth side), the saved-copy upload tests (CL-116/117).
 
 ## Done
+- SPEC-BB-THEME BB-A (BBT-1..BBT-5, docs/design/THEME-HELPERS.md): `/native` gains `pinchZoom`, `textStyle`, `STAMP_MARK`, `EMOJI_GLYPH`, `ScreenLook`/`SCREEN_LOOKS`/`isDark`/`statusBarStyle`/`nativeScheme`, `useWebFocusRing`, `noWebOutline`, Field `strongLine`; `portableTokens({ name, description, font })` and `themesCss({ attribute, header, fontFamily })` take product words as options (defaults unchanged byte for byte). QA-R2 decided: Hearth is the source, so an unflagged underline is `c.line` and `strongLine` is `c.tabLine` (kitMore tests edited to match; the earlier `strongLine` drop is reversed). QA-R1: CSS font option added. Next: BB-B (Hearth switches to these) in Hearth's own PR (2026-11-30).
 - Fake runner (CL-126..CL-140, docs/product/SPEC-FAKE-RUNNER.md): `createFakeRunner` in app-kit (`run` waits, delays, deep-copies; `runRaw` does not), docs/app-kit/fakeRunner.md and a section in fakes.md. Branch claude/fake-runner, not pushed. TO DO: Hearth PR switches `FakeApi.run` onto it (2026-11-30).
 - Fake backend pieces in app-kit (CL-42..CL-57): ApiError/isApiError/isRetryable, FakeStore, createRateLimiter, randomCode/CODE_ALPHABET/normalizeCode, docs/app-kit/fakes.md (2026-11-28).
 - Web entries (WEB-ENTRY-1..3): `./platform/secure-session.web` and `./platform/upload-store.web`, so an app's `.web.ts` file gets the web twins with web types (Hearth's secure session and upload store need `indexedDbKeyStore` and the web store; the root entry is typed as the phone build). Package exports only, no code change (2026-11-29).
@@ -35,7 +36,7 @@ blockers: []
 - /app-kit helpers parseStored(schema) and withTimeout (+TimeoutError, injectable timer), STORE-1..5, TIME-1..5; qa-tdd red then green 3x (2026-11-28). P2 QA-R1 (ms over 2^31-1), QA-R2 (thenable work) open.
 - AvatarTile, AddTile, AddCard, DateStamp (CL-24..CL-27) moved over from Hearth's FaceTile, AddTile, AddPhotoCard, PostcardStamp, with product words turned into props (2026-11-28).
 - Security CI (intake #7): gitleaks full-history scan, npm audit (prod, high+), CodeQL; every Action pinned to a commit SHA (2026-11-27). Dependency review stays off until the repo's dependency graph is on. React Native a11y lint rules not added: eslint-plugin-react-native-a11y 3.5.1 peers ESLint 3-8, repo is on 9; the 48 pt, label and text-scale contract stays covered by tests and the Storybook a11y addon.
-- BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` dropped, the strong rule is the only one) moved over from Hearth with docs and stories (2026-11-27).
+- BackButton, MenuLine and Field `underline` (CL-21..CL-23; `strongLine` later restored by BB-A) moved over from Hearth with docs and stories (2026-11-27).
 - `/app-kit`: format, ErrorBoundary, createNavContext (PR #3, merged).
 - Sealed web session store (AES-256-GCM, non-extractable key, byte sealing) ported from Hearth @3f67242/e89a5a3; legacy names and database name are options (2026-11-27). Hearth's native delta since the seed needed nothing (already lint-clean here).
 - Scaffold, studio sync, strict TypeScript and lint (2026-11-26).
