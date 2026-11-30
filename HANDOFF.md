@@ -3,7 +3,7 @@
 stage: building
 goal: building-blocks
 milestone: CL-M1
-now: PRs 1-3, 8, 10-32 merged (kit gaps batches 1 and 2 landed); this PR: kit gaps batch 3 (ImageTile, Mosaic, mosaic helpers; CL-70..CL-78 green). Other items run in their own threads (fake backend, /chat, create-app, Hearth imports, hardening). /messenger: PR 21 merged; engine moved in from Hearth in PR 32 (MIT, licence finish is Chase's).
+now: PRs 1-3, 8, 10-32 merged (kit gaps batches 1 and 2 landed); this PR (#28): kit gaps batch 3 (ImageTile, Mosaic, mosaic helpers; CL-70..CL-78 green). Other items run in their own threads (fake backend, /chat, create-app, Hearth imports, hardening). /messenger: PR 21 merged; engine moved in from Hearth in PR 32 (MIT, licence finish is Chase's).
 next: Lane A builds /chat (see Who has what); old list kept for history: fake backend pattern, then kit gaps (PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack), parseStored and withTimeout, Hearth import PRs after a re-diff, then the on-device React Native Storybook as a second catalog (issue #17, Chase Nov 28: do not lose track)
 waiting_on_chase: []
 blockers: []
@@ -16,6 +16,7 @@ blockers: []
 - Still unowned: Hearth's own import PRs (Hearth side), the saved-copy upload tests (CL-116/117).
 
 ## Done
+- Fake backend pieces in app-kit (CL-42..CL-57): ApiError/isApiError/isRetryable, FakeStore, createRateLimiter, randomCode/CODE_ALPHABET/normalizeCode, docs/app-kit/fakes.md (2026-11-28).
 - Web entries (WEB-ENTRY-1..3): `./platform/secure-session.web` and `./platform/upload-store.web`, so an app's `.web.ts` file gets the web twins with web types (Hearth's secure session and upload store need `indexedDbKeyStore` and the web store; the root entry is typed as the phone build). Package exports only, no code change (2026-11-29).
 - `/visibility` (VIS-BB-1..8, docs/visibility/README.md): Hearth's visibility core ported in full as MIT (`src/visibility/supabase.sql`, `test.sql` conformance kit, `no-product-words.sh`, exports `./visibility`, `./visibility/supabase.sql`, `./visibility/test.sql`) (2026-11-29). TO DO on the Hearth side: a Hearth PR deletes `packages/visibility` and imports this copy instead. Comments reworded only; SQL behaviour and identifiers unchanged; kit gained a `vis.viewer_sees_item` assertion.
 - Nov 29 agent runs: `scripts/agent-prompt.sh` logs the run itself (`<agent> via-general-purpose`) because the repo hook never loads in cloud threads; AGENTRUN-7 test in scripts/tests/agent_runs_test.sh (copied from Hearth). Root cause and intake in Hearth HANDOFF.
