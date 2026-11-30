@@ -1,0 +1,90 @@
+# Getting started with Building Blocks
+
+Building Blocks (`@holroyd/building-blocks`) is the studio's shared base for React Native apps: accessible components, a theme, device pieces, and the heavier parts a real app needs (media cleaning, uploads, encrypted media, an encrypted messenger, a "who can see what" core). One package, many subpath layers. Take only the layers you need.
+
+Licence: **MIT**, copyright Chase Holroyd (`LICENSE`). Everything in the repo is MIT, including code that came from Hearth.
+
+## 1. Install
+
+Building Blocks is not on npm. It installs from GitHub. Use a tag once one exists, a commit before that.
+
+```
+npm install github:holroydchase-afk/building-blocks#v0.1.0
+```
+
+`v0.1.0` is **pending**: the first tag is being cut. Until it exists, pin a commit (`#<full sha>`), as Hearth does. Do not track the moving `main` in a real app.
+
+Needs Node 22.18 or newer, Expo SDK 58, React Native 0.88, React 19.3. The package ships TypeScript source (no build step), so your bundler and jest must transform it: in jest add `@holroyd/building-blocks` to `transformIgnorePatterns`' allow-list (see `create-app/template/jest.config.cjs`).
+
+**Peers.** Each layer needs only the Expo modules it touches, and they are declared as peer dependencies: `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-file-system`, `expo-crypto` (platform and crypto), `expo-constants` and `expo-notifications` (push), `expo-image-manipulator`, `expo-image-picker`, `expo-media-library`, `expo-video` (`/media/expo`). Install the ones your layers use, at the SDK 58 versions in `package.json`.
+
+Always import from a layer entry (`@holroyd/building-blocks/native`), never from `src/...`.
+
+## 2. Pick your blocks
+
+| Import | What it gives you | Docs |
+|---|---|---|
+| `/native` | Tokens (pure data), ten themes (Paper plus nine fruits, light and dark), `ThemeProvider`, Easy view, and accessible components: `Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `MenuLine`, `Card`, `GroupedSection`, `Screen`, `ScreenHeader`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`, `BackButton`, `Chip`, `Badge`, `ListRow`, `SearchField`, `EmptyState`, `ErrorState`, `Row`, `Stack`, `AvatarTile`, `AddTile`, `AddCard`, `DateStamp`, `ImageTile`, `Mosaic`. Every control has a label, a visible word and a 48 pt target. | `docs/components/`, `docs/design/` |
+| `/platform` | Key/value storage, encrypted session storage, haptics, bytes, base64, secure random, file folder, push, save to phone, upload byte store. Each has a phone version, a web twin and a test fake. Web-only entries: `/platform/secure-session.web`, `/platform/upload-store.web`. | `docs/platform/` |
+| `/app-kit` | App plumbing: `format`, `ErrorBoundary`, nav context, error scrubbing, error report and problem log, `parseStored`, `withTimeout`, saved prefs and last-seen, runtime choice, and fake-backend pieces (`FakeStore`, `createFakeRunner`, rate limiter, short codes). | `docs/app-kit/` |
+| `/media` (`/media/expo`, `/media/testing`) | The on-device photo and video pipeline: strips location and camera data, re-encodes, makes thumbnails, reads capture date. Expo adapters for the manipulator, poster and pickers. | `docs/media/` |
+| `/crypto` | AES-256-GCM providers and the chunked media seal format. | `docs/crypto/` |
+| `/media-cache` | View encrypted media: fetch, decrypt in memory, optional encrypted copy kept on the phone. | `docs/media-cache/` |
+| `/upload` (`/upload/testing`) | A restart-safe upload queue: saved before every step, retries with backoff, never duplicates. In-memory server for tests. | `docs/upload/` |
+| `/messenger` | End-to-end encrypted group messenger (MLS, RFC 9420) with relay, roster and store ports, a Supabase relay SQL template and a fake hub. Not externally audited. | `docs/messenger/README.md` |
+| `/visibility` | "Who can see what" for Supabase: SQL template (registry of kinds, `can_see`, narrowing hooks) plus a conformance kit. SQL you copy into migrations. | `docs/visibility/README.md` |
+
+Not built yet: `/chat` (agent chat, tracked in issue #42).
+
+A minimal screen:
+
+```tsx
+import { ThemeProvider, Screen, Txt, Button } from '@holroyd/building-blocks/native';
+
+export function App() {
+  return (
+    <ThemeProvider theme="paper" dark={false} easyView={false}>
+      <Screen footer={<Button label="Save changes" text="Save" onPress={save} />}>
+        <Txt variant="largeTitle" role="header">Settings</Txt>
+      </Screen>
+    </ThemeProvider>
+  );
+}
+```
+
+Fonts: the default is the system font. Bundle your own and pass `fonts={{ regular, medium?, semibold }}`. Nothing is fetched at runtime. Icons: pass `{ sf, md }` names, or wrap in `IconProvider` to render your own set.
+
+Browse every component with `npm run storybook` (web) or `npm run storybook:device` (Expo Go; see `docs/ON-DEVICE-STORYBOOK.md`).
+
+## 3. Start a new app with create-app
+
+From a clone of this repo (Node 22.18 or newer; there is no `bin` entry, so `npx` and global installs do not work):
+
+```
+git clone https://github.com/holroydchase-afk/building-blocks.git
+node building-blocks/create-app/bin/create-app.mjs "My App" --out-dir ../my-app
+# pin the library, or use your local clone while developing:
+#   --lib-dependency github:holroydchase-afk/building-blocks#v0.1.0
+#   --lib-dependency file:../building-blocks
+```
+
+It refuses a non-empty `--out-dir`, never overwrites, and makes no network calls. The new app is Expo plus strict TypeScript, imports only `/native`, `/platform` and `/app-kit`, has an Easy-view first screen, one passing test, a `HANDOFF.md`, and CI (typecheck, lint and tests three times, gitleaks, CodeQL, `npm audit`, `expo-doctor`, Actions pinned to SHAs). Then `cd my-app && npm install && npx expo start` and scan the code in Expo Go. Spec: `docs/product/SPEC-CREATE-APP.md`.
+
+**Status:** generation is tested (58 of 58). It has **not been proved on a phone** (CA-17); until that is recorded in `HANDOFF.md`, treat the first boot as a check, not a promise.
+
+## 4. Worked example: how Hearth uses it
+
+Hearth (a private family photo app) is the source of truth for Building Blocks: generic code moves here, and Hearth imports it back. Hearth pins one commit of this repo in `app/package.json` and imports:
+
+- `/native` everywhere: its theme, tokens and every screen's components, with Hearth's own font, icons (`HearthIcons`) and a thin `ErrorBoundary` wrapper passed in as options.
+- `/platform`: storage, haptics, bytes, the sealed web session, push.
+- `/app-kit`: greeting, email suggest, day picker, prefs and arrival log as thin wrappers that only choose Hearth's storage keys.
+- `/media`, `/media/expo`, `/crypto`, `/media-cache`, `/upload`: cleaning photos on the device, per-item keys, and the upload queue.
+- `/messenger`: Hearth's messenger is an adapter that maps its own database functions onto the `Relay` and `Roster` ports.
+- `/visibility`: Hearth's migrations instantiate the SQL template, and its backend tests run this repo's conformance kit.
+
+The pattern to copy: product words (names, storage-key prefixes, database names, reporters, copy) are **options you pass in**, never reasons to fork the library. If your app needs something generic that is missing, add it here.
+
+## 5. Working on the library itself
+
+`npm run typecheck`, `npm run lint`, `npm test` before every push. No product words, network calls or telemetry in `src/`. Accessibility is the contract (see `CLAUDE.md` hard rules). Handoff and open items: `HANDOFF.md`.
