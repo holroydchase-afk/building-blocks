@@ -9,8 +9,8 @@ import path from 'path';
 import { portableTokens, themesCss } from '..';
 
 type Font = { description: string; rules: string };
-const tokens = portableTokens as unknown as (o?: { name?: string; font?: Font }) => Record<string, any>;
-const css = themesCss as unknown as (o?: { attribute?: string; header?: string }) => string;
+const tokens = portableTokens;
+const css = themesCss;
 
 const DESIGN = path.join(__dirname, '..', '..', '..', 'docs', 'design');
 const FONT: Font = { description: 'Acme Sans (bundled)', rules: 'Regular for reading; semibold for titles.' };
@@ -40,7 +40,7 @@ describe('BBT-3 portableTokens options', () => {
   it('BBT-3 options change only the words: type, space, radius, target, colours and themes are the same', () => {
     const a = tokens();
     const b = tokens({ name: 'Acme', font: FONT });
-    for (const k of ['type', 'space', 'radius', 'target', 'color', 'roles', 'themes']) expect(b[k]).toEqual(a[k]);
+    for (const k of ['type', 'space', 'radius', 'target', 'color', 'roles', 'themes'] as const) expect(b[k]).toEqual(a[k]);
     expect(Object.keys(b.font.weight ? b.font : {})).toEqual(expect.arrayContaining(['weight']));
     expect(b.font.weight).toEqual({ regular: 400, medium: 500, semibold: 600 });
   });
