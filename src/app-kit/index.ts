@@ -21,3 +21,8 @@ export {
 export { autoplayOn, createDataPrefs, defaultDataPrefs, type DataPrefs } from './dataPrefs';
 export { createLastPicks, type LastPicks } from './lastPicks';
 export { createArrivalLog, timingReport, type Arrival, type ArrivalLog, type TimingReport } from './arrivalLog';
+export { ApiError, isApiError, isRetryable } from './apiError';
+export { FakeStore } from './fakeStore';
+export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from './rateLimit';
+export { CODE_ALPHABET, normalizeCode, randomCode } from './randomCode';
+export { createFakeRunner, type FakeRunner, type FakeRunnerOptions, type FakeRunnerStore } from './fakeRunner';
