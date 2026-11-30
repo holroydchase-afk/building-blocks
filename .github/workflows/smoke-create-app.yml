@@ -1,0 +1,15 @@
+name: smoke-create-app
+# CA-17a: a generated app installs, passes its own checks, exports for the web and renders its first screen.
+on:
+  pull_request:
+    paths: ['create-app/**', 'src/**', 'package.json', 'package-lock.json', 'scripts/smoke-create-app.sh', '.github/workflows/smoke-create-app.yml']
+  push:
+    branches: [main]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: bash scripts/smoke-create-app.sh "$RUNNER_TEMP/smoke"
