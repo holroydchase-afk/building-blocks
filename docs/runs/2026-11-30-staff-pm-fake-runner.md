@@ -1,5 +1,7 @@
 Spec for SPEC-FAKE-RUNNER.md: handed back in the reply (spec block below).
 
+lint-ok: SL-7 no README or landing claim changes; only docs/app-kit/fakes.md gains a section, checked by CL-140
+
 ```spec
 verdict: ready
 bet: Hearth's fake API and any new product reuse one tested wait-delay-copy wrapper; it worked when Hearth's FakeApi.run is replaced with no test change
