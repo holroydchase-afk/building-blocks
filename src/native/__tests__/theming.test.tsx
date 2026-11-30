@@ -72,10 +72,14 @@ describe('CL-13 Txt scales with the phone\'s text size and takes a TYPE style', 
     for (const w of ['Body', 'Small', 'Big']) expect({ w, off: screen.getByText(w).props.allowFontScaling === false }).toEqual({ w, off: false });
   });
 
-  it('CL-13 the source never mentions allowFontScaling={false}', () => {
+  it('CL-13 the source never mentions allowFontScaling={false} except the two fixed stamp marks (TYPE-8)', () => {
     const fs = require('fs') as typeof import('fs'); const path = require('path') as typeof import('path');
     const dir = path.join(__dirname, '..');
-    const hits = fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).filter((f) => /allowFontScaling=\{false\}|allowFontScaling: false/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
+    const hits = fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).filter((f) => {
+      const t = fs.readFileSync(path.join(dir, f), 'utf8');
+      const off = t.match(/allowFontScaling=\{false\}|allowFontScaling: false/g) ?? [];
+      return f === 'kit.tsx' ? off.length !== 2 : off.length > 0;
+    });
     expect(hits).toEqual([]);
     expect(fs.readdirSync(dir).filter((f) => /\.tsx$/.test(f)).length).toBeGreaterThan(0);
   });

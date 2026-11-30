@@ -128,10 +128,10 @@ describe('CL-28 tiles review round (UX-R1..R7)', () => {
     const style = (pr.props.style as (p: { pressed: boolean }) => unknown)({ pressed: true });
     expect(flat(style).opacity).toBe(1);
   });
-  it('UX-R7 the stamp text uses the headline style and scales at most 1.5x', () => {
+  it('UX-R7 (superseded by TYPE-8) the stamp text is the fixed 17/18 mark and does not scale', () => {
     render(<P><DateStamp date={new Date(2026, 10, 3)} /></P>);
     const t = screen.getByText('Nov', { includeHiddenElements: true });
-    expect(t.props.maxFontSizeMultiplier).toBe(1.5);
+    expect(t.props.allowFontScaling).toBe(false);
     expect(flat(t.props.style).fontSize).toBe(17);
   });
 });

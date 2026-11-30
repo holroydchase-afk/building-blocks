@@ -26,6 +26,7 @@ Small pure helpers and generator options in `@holroyd/building-blocks/native`. A
 | `name` | `portableTokens` | The start of the description: `"<name> design tokens, generated from ..."` (default `Studio`). |
 | `description` | `portableTokens` | The whole description line, replacing the generated one. |
 | `font` `{ description, rules }` | `portableTokens` | The `font` block becomes `{ family: description, weight, rules }` instead of the system stack words. |
+| `fonts` `{ regular, semibold }` | `portableTokens` | Each text style in `type` carries `fontFamily` (semibold styles get the semibold name, the rest the regular one) instead of `weight`, as a product that bundles its fonts writes them. |
 | `attribute` | `themesCss` | The attribute that picks a theme on `<html>` in every selector (default `data-theme`). |
 | `header` | `themesCss` | The opening comment block, as one string. |
 | `fontFamily` | `themesCss` | The `--font-body` value (default the system stack). |

@@ -23,6 +23,6 @@ import { Badge } from '@holroyd/building-blocks/native';
 - Don't make it a button.
 
 ## Accessibility
-Not interactive. The spoken name is "count, label" when a count shows ("3, unread") and the label alone otherwise; a `ListRow` appends it to its own name. The pill text scales with the phone's text size but is capped at `LABEL_SCALE_CAP`, so the pill cannot push the row title off the screen; the title wraps. Text size is the caption style in standard view and 17 or more in Easy view. Text on the fill reaches 4.5:1 in every theme, mode and high-contrast set.
+Not interactive. The spoken name is "count, label" when a count shows ("3, unread") and the label alone otherwise; a `ListRow` appends it to its own name. The pill text is the caption style in the semibold font (no `fontWeight`), and scales with the phone's text size but is capped at `LABEL_SCALE_CAP`, so the pill cannot push the row title off the screen; the title wraps. Text size is the caption style in standard view and 17 or more in Easy view. Text on the fill reaches 4.5:1 in every theme, mode and high-contrast set.
 
 Stories: `src/native/stories/Badge.stories.tsx` (Light, Dark, EasyView).
