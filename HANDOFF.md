@@ -11,6 +11,18 @@ blockers: []
 ## First release (Nov 30, thread 'Make Building Blocks ready for other projects')
 - Version 0.1.0, tag `v0.1.0` (cut from main after the release PR merges). create-app now pins the generated app's library dependency to the tag of the generating version (CA-19), writes a lockfile (CA-22, `--no-lockfile` to skip) so generated CI uses `npm ci` (CA-21), and react, react-native, expo and friends are peers (CA-20; devDependencies keep the same ranges). Getting-started guide and the web boot proof (CI smoke job) are in their own threads. Left for a person: CA-17 phone proof. Publishing to npm still waits for Chase's go.
 
+## Stopping point (2026-11-30): ready for other projects to pick up
+Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can now install, pick layers and generate an app without help from this repo's threads.
+- **Done and merged:** `/native` (theme, ten themes, 30+ components), `/platform`, `/app-kit` (incl. fake backend pieces and fake runner), `/media` and `/media/expo`, `/crypto`, `/media-cache`, `/upload`, `/messenger` (real MLS engine, MIT), `/visibility` (SQL core and kit), on-device Storybook, security CI, `create-app` (58 of 58 tests). Hearth already imports `/native`, `/platform`, `/app-kit`, `/media`, `/crypto`, `/media-cache`, `/upload` and `/messenger`.
+- **Version:** v0.1.0 (pending). Cut by the thread "Make Building Blocks ready for other projects", along with create-app's lockfile and peer dependencies. Until the tag exists, consumers pin a commit.
+- **Deferred (not blocking anyone):** `/chat` agent-chat layer (issue #42); `--supabase` option for create-app and its privacy P2s (URL credentials, control characters in names, `persist-credentials: false`, signing files in the generated .gitignore); saved-copy upload tests (CL-116/117); Hearth's remaining switch-over PRs (upload queue, `FakeApi.run` onto `createFakeRunner`, `packages/visibility` deletion); final licensing rescan (owner: thread "Find pieces watered down for licensing"); QA-R1/R2 on `withTimeout`; publishing to npm (waits for Chase).
+- **Known open items:**
+  - CA-17: create-app has not booted on a phone. Chase must open a generated app in Expo Go and say so; only then may docs claim it.
+  - Device proof of the 48 pt targets and the on-device Storybook (VoiceOver, haptics, keyboard) need a person with a phone.
+  - studio-agents intake #187 (agent-run logging in cloud threads: the repo hook never loads above the repo, so `agent-prompt.sh` logs the run itself) still needs the template change in studio-agents.
+  - PS-R4 (rename or warn for the web twin), PS-R5 (bytes doc note), dependency review (needs the repo's dependency graph on), `/messenger` not externally audited.
+  - Row for Building Blocks in pm-tools STUDIO-STATUS.md: filed as an intake issue (Product Studio owns that repo).
+
 ## Who has what (claim note, Nov 29, Lane A thread)
 - Open PRs owned by Hearth threads: #27 create-app, #28 fake backend (FakeStore, rate limiter, codes). Lane A does not touch either.
 - Already merged, nothing left to build: kit gaps (Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row, Stack, ImageTile, Mosaic; PhotoTile is ImageTile), parseStored, withTimeout, /messenger, /media, /upload, /crypto, /media-cache, push.
@@ -49,11 +61,11 @@ blockers: []
 
 ## In progress
 - create-app M1.2 (docs/product/SPEC-CREATE-APP.md): createApp, `create-app/bin/create-app.mjs` and `create-app/template` built; tests/create-app 58 of 58 green (CA-1..CA-16, CA-18). Merged-not-phone-proved: CA-17 (M1.3) waits on Chase. prettier 3.10.1 added as an exact-pinned devDependency (QA-R2).
-- Nothing building; waiting for a base branch on GitHub.
+- Nothing building from this thread; see the stopping point above.
 - /platform (PL-1..PL-15, docs/product/SPEC-PLATFORM-LAYER.md): storage, secure session (AES-256-GCM), haptics, bytes, base64, random. qa-tdd found and the engineer fixed 2 P1 and 2 P2 defects; privacy-security PASS.
 
 ## Exact next step
-Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/messenger` (registry plus fake transport), `create-app`, Hearth hand-over intake.
+Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). After that, `/chat` (issue #42) and Hearth's switch-over PRs.
 
 ## Decisions to review
 - STANDING RULE (Chase, Nov 28): Building Blocks is all MIT, and anything from Hearth (currently AGPL-3.0, his own code) can come into Building Blocks in full, relicensed MIT, whenever that is what the job needs. Never build a thinner rewrite, an interface-only version or a fake because of licensing. Licensing audit Nov 28 found two places this had happened: the messenger engine (intake #24; PR #21 is interface plus fake only) and the visibility core (intake #25, "stays separate" below is superseded). Hearth side: Hearth intake #233. Not licensing-driven but not yet queued, to check for the Hearth imports: upload queue, media cleaning pipeline (clean, cleanVideo, captureDate, pick), per-item media crypto, FakeBackend.
