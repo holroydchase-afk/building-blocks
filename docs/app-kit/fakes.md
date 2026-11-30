@@ -34,6 +34,14 @@ try { api.join('abcd2345'); } catch (e) { if (isRetryable(e)) showTryAgain(); }
 ```
 `ApiError(code, message?, detail?)` defaults the message to the code. `isApiError` also accepts a copy from another module instance. `isRetryable(e, codes?)` is true for non-ApiErrors and for the codes `NETWORK`, `UNKNOWN` and `54000` (passing `codes` replaces that list).
 
+## Fake runner
+`createFakeRunner(store, { latencyMs })` returns `run` and `runRaw`. Wrap every call of a fake in `run(() => ...)` so it waits for `store.whenReady()`, takes `latencyMs`, and resolves a deep copy; use `runRaw` for bytes you copy yourself. A cyclic value, a function or a symbol rejects with a plain `Error`; a bad `latencyMs` throws a `RangeError` at creation. Full page: [fakeRunner.md](fakeRunner.md).
+```ts
+const { run, runRaw } = createFakeRunner(store, { latencyMs: 30 });
+const list = () => run(() => store.state.items);
+```
+Rule: a fake, and so its runner, is never shipped in a real build.
+
 ## Rules
 - A fake is not a security boundary. It only makes screens work; never trust it to protect anything.
 - A fake is never shipped in a real build. Choose between the demo/fake and the real backend with `chooseRuntime`.

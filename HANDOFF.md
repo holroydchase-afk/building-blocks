@@ -16,6 +16,7 @@ blockers: []
 - Still unowned: Hearth's own import PRs (Hearth side), the saved-copy upload tests (CL-116/117).
 
 ## Done
+- Fake runner (CL-126..CL-140, docs/product/SPEC-FAKE-RUNNER.md): `createFakeRunner` in app-kit (`run` waits, delays, deep-copies; `runRaw` does not), docs/app-kit/fakeRunner.md and a section in fakes.md. Branch claude/fake-runner, not pushed. TO DO: Hearth PR switches `FakeApi.run` onto it (2026-11-30).
 - Fake backend pieces in app-kit (CL-42..CL-57): ApiError/isApiError/isRetryable, FakeStore, createRateLimiter, randomCode/CODE_ALPHABET/normalizeCode, docs/app-kit/fakes.md (2026-11-28).
 - Web entries (WEB-ENTRY-1..3): `./platform/secure-session.web` and `./platform/upload-store.web`, so an app's `.web.ts` file gets the web twins with web types (Hearth's secure session and upload store need `indexedDbKeyStore` and the web store; the root entry is typed as the phone build). Package exports only, no code change (2026-11-29).
 - `/visibility` (VIS-BB-1..8, docs/visibility/README.md): Hearth's visibility core ported in full as MIT (`src/visibility/supabase.sql`, `test.sql` conformance kit, `no-product-words.sh`, exports `./visibility`, `./visibility/supabase.sql`, `./visibility/test.sql`) (2026-11-29). TO DO on the Hearth side: a Hearth PR deletes `packages/visibility` and imports this copy instead. Comments reworded only; SQL behaviour and identifiers unchanged; kit gained a `vis.viewer_sees_item` assertion.
