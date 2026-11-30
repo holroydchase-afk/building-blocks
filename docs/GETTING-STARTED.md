@@ -12,7 +12,7 @@ Building Blocks is not on npm. It installs from GitHub. Use a tag once one exist
 npm install github:holroydchase-afk/building-blocks#v0.1.0
 ```
 
-`v0.1.0` is **pending**: the first tag is being cut. Until it exists, pin a commit (`#<full sha>`), as Hearth does. Do not track the moving `main` in a real app.
+`v0.1.0` is the first release. Pin a tag (`#v0.1.0`) or a full commit (`#<full sha>`), as Hearth does. Do not track the moving `main` in a real app.
 
 Needs Node 22.18 or newer, Expo SDK 58, React Native 0.88, React 19.3. The package ships TypeScript source (no build step), so your bundler and jest must transform it: in jest add `@holroyd/building-blocks` to `transformIgnorePatterns`' allow-list (see `create-app/template/jest.config.cjs`).
 
