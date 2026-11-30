@@ -2,9 +2,10 @@
 // Copyright (C) 2026 Chase Holroyd
 // The one public entry of the /native layer: import from '@holroyd/building-blocks/native', never a deep path.
 export {
-  contrast, dialogRadius, FONT_STACK, iconSize, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, paletteFor, photoShadow, portableTokens, RADIUS,
-  SPACE, TEXT_STYLES, THEME_NAMES, themesCss, TYPE,
-  type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName,
+  contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+  pinchZoom, portableTokens, RADIUS, SCREEN_LOOKS, SPACE, STAMP_MARK, statusBarStyle, TEXT_STYLES, textStyle, THEME_NAMES, themesCss, TYPE,
+  type Colors, type FontWeightName, type OS, type PortableTokensOptions, type ScreenLook, type TextStyleName, type TextStyleSpec, type ThemeName, type ThemesCssOptions,
+  type TokenFont,
 } from './tokens';
 export { useTheme, type Fonts, type Theme, type ThemeOptions } from './theme';
 export { ThemeProvider } from './ThemeProvider';
@@ -12,7 +13,7 @@ export { IconProvider, type Icon, type IconOpts, type IconRender } from './IconP
 export { TAB_BAR_FLOAT_SPACE, TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
 export { SHOW_AGAIN_MS, useTyping, useTypingField } from './typing';
 export {
-  AddCard, AddTile, AlertDialog, AvatarTile, Badge, BackButton, BottomSheet, Button, Card, Chip, Choice, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, ImageTile, ListRow, Loading, MenuLine, MenuRow, Mosaic, Notice, Row, Screen, ScreenHeader, SearchField, Stack, Txt,
+  AddCard, AddTile, AlertDialog, AvatarTile, Badge, BackButton, BottomSheet, Button, Card, Chip, Choice, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, ImageTile, ListRow, Loading, MenuLine, MenuRow, Mosaic, noWebOutline, Notice, Row, Screen, ScreenHeader, SearchField, Stack, Txt, useWebFocusRing,
   type BadgeProps, type ButtonVariant, type TxtTone,
 } from './kit';
 export { clampAspect, mosaicShape, mosaicTiles } from './mosaic';

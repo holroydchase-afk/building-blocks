@@ -53,11 +53,11 @@ describe('CL-23 Field underline', () => {
 // ===== review round 1 (ux-reviewer UX-R1..R3, qa-tdd QA-R2): written first, red =====
 import { contrast, iconSize, paletteFor, THEME_NAMES } from '..';
 
-describe('UX-R1 the underline is the field\'s only edge, so it reads at 3:1 in every theme and mode', () => {
+describe('UX-R1 the strongLine underline is the field\'s only edge, so it reads at 3:1 in every theme and mode', () => {
   const AnyField = Field as unknown as React.ComponentType<Record<string, unknown>>;
   const cases = THEME_NAMES.flatMap((theme) => [false, true].flatMap((dark) => [false, true].map((high) => ({ theme, dark, high }))));
   it.each(cases.map((x) => [`${x.theme} ${x.dark ? 'dark' : 'light'}${x.high ? ' high-contrast' : ''}`, x] as const))('%s', (_n, { theme, dark, high }) => {
-    render(<P theme={theme} dark={dark} highContrast={high}><AnyField label="Note" underline testID="u" /></P>);
+    render(<P theme={theme} dark={dark} highContrast={high}><AnyField label="Note" underline strongLine testID="u" /></P>);
     const s = flat(screen.getByTestId('u').props.style);
     const c = paletteFor('ios', dark, theme, high);
     expect(Number(s.borderBottomWidth)).toBeGreaterThanOrEqual(1);
@@ -87,7 +87,7 @@ describe('UX-R2 underline keeps its look on the web when focused or in error', (
     fireEvent(screen.getByTestId('u'), 'blur');
     const after = flat(screen.getByTestId('u').props.style);
     expect(after.borderBottomWidth).toBe(1);
-    expect(after.borderBottomColor).toBe(paletteFor('web', false, 'paper', false).tabLine);
+    expect(after.borderBottomColor).toBe(paletteFor('web', false, 'paper', false).line);
   });
 });
 

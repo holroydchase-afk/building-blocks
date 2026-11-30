@@ -499,26 +499,40 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
   );
 }
 
+/** On the web a rounded field draws its own focus ring: a 2 pt accent edge that follows its corners (the browser's square
+ *  outline is turned off on the input; see `noWebOutline`). At rest the edge is clear, so focusing never shifts the
+ *  words. Phones keep their own focus look, so this is empty there. */
+export function useWebFocusRing(focused: boolean): ViewStyle | null {
+  const { c, os } = useTheme();
+  return os === 'web' ? { borderWidth: 2, borderColor: focused ? c.accent : CLEAR } : null;
+}
+
+/** The browser's own outline off, for a text input inside a field that draws `useWebFocusRing`. Empty on phones. */
+export function noWebOutline(): TextStyle {
+  return (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as TextStyle;
+}
+
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 48 pt tall. */
-export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean }) {
+export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean }) {
   const { c, os, text: type } = useTheme();
-  const { label, error, style, onFocus, onBlur, underline, ...rest } = props;
+  const { label, error, style, onFocus, onBlur, underline, strongLine, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const [focused, setFocused] = useState(false);
   // iPhone and the web: a filled rounded box with no edge. Android: Material's outlined text field.
-  // `underline` writes on the surface it sits on: no fill and one rule under the words, in the stronger edge colour (the
-  // rule is the field's only edge, so it reads at 3:1 against the page and the surface in every theme and mode).
+  // `underline` writes on the surface it sits on: no fill and one rule under the words, in the quiet line colour;
+  // `strongLine` draws that rule in the stronger edge colour (3:1 against the page and the surface in every theme and mode).
   const box: TextStyle = underline
-    ? { borderBottomWidth: 1, borderBottomColor: c.tabLine, backgroundColor: CLEAR, paddingHorizontal: 0, paddingTop: 4, paddingBottom: 8 }
+    ? { borderBottomWidth: 1, borderBottomColor: strongLine ? c.tabLine : c.line, backgroundColor: CLEAR, paddingHorizontal: 0, paddingTop: 4, paddingBottom: 8 }
     : os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: CLEAR, borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
   // On the web a rounded field draws its own 2 pt focus edge that follows its corners; at rest the edge is clear so
   // focusing never shifts the words. Phones keep their own focus look.
   // With `underline` only the bottom rule changes, so the field keeps its look and its words never shift.
-  const ring: TextStyle | null = os === 'web'
-    ? ({ ...(underline ? (focused ? { borderBottomWidth: 2, borderBottomColor: c.accent } : {}) : { borderWidth: 2, borderColor: focused ? c.accent : CLEAR }), outlineStyle: 'none' } as unknown as TextStyle)
+  const webRing = useWebFocusRing(focused);
+  const ring: TextStyle | null = webRing
+    ? ({ ...(underline ? (focused ? { borderBottomWidth: 2, borderBottomColor: c.accent } : {}) : webRing), ...noWebOutline() } as TextStyle)
     : null;
   const bad: TextStyle | null = error ? (underline ? { borderBottomWidth: 2, borderBottomColor: c.dangerText } : { borderWidth: 2, borderColor: c.dangerText }) : null;
   return (
