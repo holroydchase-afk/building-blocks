@@ -1,5 +1,7 @@
 name: smoke-create-app
 # CA-17a: a generated app installs, passes its own checks, exports for the web and renders its first screen.
+permissions:
+  contents: read
 on:
   pull_request:
     paths: ['create-app/**', 'src/**', 'package.json', 'package-lock.json', 'scripts/smoke-create-app.sh', '.github/workflows/smoke-create-app.yml']
