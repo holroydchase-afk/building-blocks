@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
-import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
 import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
@@ -211,7 +211,7 @@ export function Badge(props: BadgeProps) {
       testID={testID}
       style={[styles.badge, { backgroundColor: fill }]}
     >
-      <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('caption1'), styles.center, styles.bold, { color: ink }]}>{spec.shown ?? spec.label}</Text>
+      <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('caption1', true), styles.center, { color: ink }]}>{spec.shown ?? spec.label}</Text>
     </View>
   );
 }
@@ -443,32 +443,34 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   );
 }
 
+/** The corner of the big empty-state spot card. */
+const SPOT_CORNER = 14;
 const STAMP_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** A small decorative stamp for a card's top-right corner, marked with the month then the day. Not a control:
  *  hidden from screen readers, and touches pass through it. */
 export function DateStamp({ date: given, testID = 'date-stamp' }: { date?: Date; testID?: string }) {
-  const { c, text: type } = useTheme();
+  const { c, font } = useTheme();
   const date = given ?? new Date();
-  const mark = [type('headline'), styles.stampMark, { color: c.accent }];
+  const ink = { color: c.accent, ...font('semibold') };
   return (
     <View testID={testID} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
       style={[styles.stamp, { borderColor: c.accent, backgroundColor: c.surface }]}>
-      <Text accessible={false} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={mark}>{STAMP_MONTHS[date.getMonth()]}</Text>
-      <Text accessible={false} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={mark}>{String(date.getDate())}</Text>
+      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{STAMP_MONTHS[date.getMonth()]}</Text>
+      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{String(date.getDate())}</Text>
     </View>
   );
 }
 
 /** A whole-row checkbox, radio or switch: the full row is the 48 pt+ target, a plain grouped row like the phone's own
- *  settings. A picked radio shows an accent check mark at the end; a checkbox shows an empty box that fills with an
- *  accent check. Switches are the phone's own switch with the word On or Off beside it. */
+ *  settings. A radio shows a ring at the end, empty and muted, then a filled accent ring when picked; a checkbox shows an
+ *  empty round mark that gets an accent check. Switches are the phone's own switch with the word On or Off beside it. */
 export function Choice({ label, title, detail, checked, onPress, kind, disabled }: {
   label: string; title: string; detail?: string; checked: boolean; onPress: () => void; kind: 'checkbox' | 'radio' | 'switch';
   /** Can't be tapped, but stays fully readable (never faded); the detail line says why. */
   disabled?: boolean;
 }) {
   const { c, os, text: type } = useTheme();
-  const box: Icon = checked ? { sf: 'checkmark.square.fill', md: 'check_box' } : { sf: 'square', md: 'check_box_outline_blank' };
+  const box: Icon = checked ? { sf: 'checkmark.circle', md: 'check_box' } : { sf: 'circle', md: 'check_box_outline_blank' };
   return (
     <Pressable
       accessibilityRole={kind}
@@ -486,7 +488,9 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
         <Txt variant="headline">{title}</Txt>
         {detail ? <Txt tone="muted">{detail}</Txt> : null}
       </View>
-      {kind === 'radio' && checked ? <SystemIcon icon={{ sf: 'checkmark', md: 'check' }} color={c.accent} size={26} /> : null}
+      {kind === 'radio' ? (
+        <SystemIcon icon={checked ? { sf: 'checkmark.circle.fill', md: 'radio_button_checked' } : { sf: 'circle', md: 'radio_button_unchecked' }} color={checked ? c.accent : c.muted} size={26} />
+      ) : null}
       {kind === 'switch' ? (
         <View style={styles.switchBox} pointerEvents="none" {...hidden}>
           <Text style={[type('headline'), { color: c.ink }]}>{checked ? 'On' : 'Off'}</Text>
@@ -875,7 +879,6 @@ const styles = StyleSheet.create({
   badge: { alignSelf: 'center', flexShrink: 0, minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
-  bold: { fontWeight: '700' },
   rowWords: { flex: 1, flexShrink: 1 },
   rowValue: { flexShrink: 1 },
   listRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 10 },
@@ -912,7 +915,7 @@ const styles = StyleSheet.create({
   addTile: { minWidth: 64, minHeight: 64, borderRadius: RADIUS.medium, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   addCard: { alignSelf: 'stretch', minHeight: MIN_TARGET },
   addCardBody: { padding: 12 },
-  spot: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 12 },
+  spot: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: SPOT_CORNER, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 12 },
   stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
   stampMark: { textAlign: 'center' },
   input: { minHeight: 56, paddingHorizontal: 14, paddingVertical: SPACE.md },

@@ -308,11 +308,18 @@ export interface PortableTokensOptions {
   /** The whole description line, when the name alone is not enough. */
   description?: string;
   font?: TokenFont;
+  /** The font family names the product bundles. When given, each text style in the `type` table carries `fontFamily`
+   *  (semibold styles the semibold name, the rest the regular one) instead of `weight`. */
+  fonts?: { regular: string; semibold: string };
 }
 
 /** The tokens as plain data, for docs/design/tokens.json. With no options the output is the studio default. */
 export function portableTokens(o: PortableTokensOptions = {}) {
-  const { name = 'Studio', description, font } = o;
+  const { name = 'Studio', description, font, fonts } = o;
+  const styles = (set: typeof TYPE.standard) =>
+    fonts
+      ? Object.fromEntries(Object.entries(set).map(([n, { weight, fontSize, lineHeight }]) => [n, { fontFamily: weight === 'semibold' ? fonts.semibold : fonts.regular, fontSize, lineHeight }]))
+      : { ...set };
   return {
     $description: description ?? `${name} design tokens, generated from src/native/tokens.ts. Do not edit by hand (UPDATE_TOKENS=1 npx jest tokens).`,
     font: font
@@ -322,7 +329,7 @@ export function portableTokens(o: PortableTokensOptions = {}) {
         weight: { regular: 400, medium: 500, semibold: 600 },
         rules: 'Regular for reading; semibold for titles, buttons and the picked tab. No bold, light, italics or all caps. A product may pass its own font through ThemeProvider.',
       },
-    type: { standard: { ...TYPE.standard }, easy: { ...TYPE.easy } },
+    type: { standard: styles(TYPE.standard), easy: styles(TYPE.easy) },
     space: { ...SPACE },
     radius: { ...RADIUS, dialogIos: 14, dialogAndroid: 28 },
     target: { min: MIN_TARGET },

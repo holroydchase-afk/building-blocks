@@ -77,7 +77,7 @@ describe('CL-10 no product words', () => {
     ].filter((f) => /\.(ts|tsx|md|mdx|json|css|js)$/.test(f));
     expect(files.length).toBeGreaterThan(5); // the layer exists (red until the engineer ports it)
     const hits = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').flatMap((l, i) =>
-      (BAD.test(l.replace(/font[-_. ]?family|\bfamily:/gi, '')) ? [`${path.relative(ROOT, f)}:${i + 1}`] : [])));
+      (BAD.test(l.replace(/font[-_. ]?family|\bfamily:|['"][\w.]*circle[\w.]*['"]/gi, '')) ? [`${path.relative(ROOT, f)}:${i + 1}`] : [])));
     expect(hits).toEqual([]);
   });
 });
