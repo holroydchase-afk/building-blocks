@@ -18,6 +18,8 @@ npm run typecheck
 STUDIO_LINT_STRICT=1 npm run lint
 npm run format
 npm test
+# The starter targets phones, and the library lists the web pair as optional peers, so add them for this smoke test only (not saved to package.json).
+npm install --no-save --install-links --no-audit --no-fund react-dom@19.3.0 react-native-web@~0.21.0
 CI=1 npx expo export --platform web
 
 port=8765
