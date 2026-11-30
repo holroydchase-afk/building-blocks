@@ -3,7 +3,7 @@
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
 // 48 pt minimum target.
-import React, { useMemo, useState, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -12,7 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
-import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, type TextStyleName } from './tokens';
+import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
 const CLEAR = 'transparent';
@@ -33,10 +34,12 @@ function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: string; siz
 /** Txt's color, separate from its style: a muted body is body + tone="muted". */
 export type TxtTone = 'ink' | 'muted' | 'accent' | 'danger';
 
-export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, selectable, label }: {
+export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, selectable, label, state }: {
   selectable?: boolean;
   /** What a screen reader says, when it must be the words exactly (a heading built from parts). Defaults to the text. */
   label?: string;
+  /** Screen reader state on the text itself (a selected row's title). */
+  state?: { selected?: boolean };
   /** One of the named text styles (TYPE). */
   variant?: TextStyleName; tone?: TxtTone; emphasized?: boolean;
   /** A header's level when it is not the style's own. */
@@ -53,6 +56,7 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
       // screen reader's heading list reads like an outline.
       {...(role === 'header' ? { 'aria-level': level ?? (variant === 'largeTitle' || variant === 'title1' ? 1 : 2) } : {})}
       accessibilityLabel={label}
+      accessibilityState={state}
       testID={testID}
       numberOfLines={numberOfLines}
       style={[text(variant, emphasized), { color }, style]}
@@ -169,6 +173,140 @@ export function MenuRow({ text, icon, count, value, onPress, testID }: { text: s
       {value ? <Text style={[type('body'), { color: c.muted }]}>{value}</Text> : null}
       <SystemIcon icon={CHEVRON} color={c.muted} size={18} />
     </Pressable>
+  );
+}
+
+export type BadgeProps = {
+  /** Shown as a number; 0, negative, not-a-number or infinite shows the label as a word instead (a fraction rounds down). Over 99 it reads "99+". */
+  count?: number;
+  /** The visible word when there is no number, and the spoken name after the number. Required: without it nothing renders. */
+  label?: string;
+  tone?: 'accent' | 'neutral' | 'danger';
+  testID?: string;
+};
+
+/** What a badge shows: a number (a pill), its label as a word (no number) or nothing. A badge always has a label, so one
+ *  without a label is never shown. `spoken` is the number then the label when a number shows, else the label. */
+function badgeSpec({ count, label }: BadgeProps): { shown: string | null; label: string; spoken: string } | null {
+  if (!label) return null;
+  const n = typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0;
+  const shown = n > 0 ? (n > 99 ? '99+' : String(n)) : null;
+  return { shown, label, spoken: shown === null ? label : `${shown}, ${label}` };
+}
+
+/** A small count pill ("2", "99+") or, with no number, a pill with its label word: something is new. Not a control.
+ *  A screen reader says the number then the label; the number or the word is always the cue, never colour alone. */
+export function Badge(props: BadgeProps) {
+  const { tone = 'accent', testID } = props;
+  const { c, text: type } = useTheme();
+  const spec = badgeSpec(props);
+  if (!spec) return null;
+  const fill = { accent: c.accent, neutral: c.ink, danger: c.danger }[tone];
+  const ink = { accent: c.accentInk, neutral: c.bg, danger: c.onDanger }[tone];
+  return (
+    <View
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={spec.spoken}
+      testID={testID}
+      style={[styles.badge, { backgroundColor: fill }]}
+    >
+      <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('caption1'), styles.center, styles.bold, { color: ink }]}>{spec.shown ?? spec.label}</Text>
+    </View>
+  );
+}
+
+const spaceKey = (gap: keyof typeof SPACE): keyof typeof SPACE => (Object.prototype.hasOwnProperty.call(SPACE, gap) ? gap : 'md');
+
+/** Children side by side with a SPACE-token gap. Start to end with flexDirection row, so it flips in right-to-left. No
+ *  role of its own. An unknown gap falls back to "md". */
+export function Row({ gap = 'md', align, justify, wrap, children, testID }: {
+  gap?: keyof typeof SPACE; align?: ViewStyle['alignItems']; justify?: ViewStyle['justifyContent']; wrap?: boolean; children?: ReactNode; testID?: string;
+}) {
+  return (
+    <View testID={testID} style={[styles.row, { gap: SPACE[spaceKey(gap)] }, align ? { alignItems: align } : null, justify ? { justifyContent: justify } : null, wrap ? styles.wrap : null]}>
+      {children}
+    </View>
+  );
+}
+
+/** Children one under the other with a SPACE-token gap. No role of its own. An unknown gap falls back to "md". */
+export function Stack({ gap = 'md', align, children, testID }: { gap?: keyof typeof SPACE; align?: ViewStyle['alignItems']; children?: ReactNode; testID?: string }) {
+  return <View testID={testID} style={[{ gap: SPACE[spaceKey(gap)] }, align ? { alignItems: align } : null]}>{children}</View>;
+}
+
+const CHECK: Icon = { sf: 'checkmark', md: 'check' };
+
+/** A list row: a leading icon or node, the title (body), a muted subtitle and value, an optional Badge and a chevron.
+ *  With `onPress` it is one button (48 pt, 60 in Easy view) named "title, subtitle, value, badge name"; without it,
+ *  plain text, each part its own screen reader stop. Only a pressable row forces the minimum height. The separator line is MenuLine's job. Words wrap, never clip. The chevron defaults on only when the row
+ *  can be pressed. `selected` is spoken on the title and also shown with a check and a tint. */
+export function ListRow({ title, subtitle, leading, value, badge, chevron, onPress, selected, testID }: {
+  title: string; subtitle?: string; leading?: Icon | ReactNode; value?: string; badge?: BadgeProps; chevron?: boolean; onPress?: () => void; selected?: boolean; testID?: string;
+}) {
+  const { c, os, easyView } = useTheme();
+  const spec = badge ? badgeSpec(badge) : null;
+  const name = [title, subtitle, value, spec?.spoken].filter(Boolean).join(', ');
+  const isIcon = !!leading && typeof leading === 'object' && 'sf' in leading && 'md' in leading;
+  const showChevron = chevron ?? !!onPress;
+  const minHeight = easyView ? 60 : MIN_TARGET;
+  const textTone = selected && contrast(c.muted, c.accentSoft) < 4.5 ? 'ink' : 'muted';
+  const body = (
+    <>
+      {leading ? (isIcon ? <SystemIcon icon={leading as Icon} color={c.ink} size={26} /> : leading) : null}
+      <View style={styles.rowWords}>
+        <Txt state={selected === undefined ? undefined : { selected }}>{title}</Txt>
+        {subtitle ? <Txt tone={textTone}>{subtitle}</Txt> : null}
+      </View>
+      {value ? <Txt tone={textTone} style={styles.rowValue}>{value}</Txt> : null}
+      {badge ? <Badge {...badge} /> : null}
+      {selected ? <SystemIcon icon={CHECK} color={c.accent} size={20} /> : null}
+      {showChevron ? <SystemIcon icon={CHEVRON} color={c.muted} size={18} /> : null}
+    </>
+  );
+  const look = [styles.listRow, { minHeight }, selected ? { backgroundColor: c.accentSoft } : null];
+  if (!onPress) {
+    return (
+      <View testID={testID} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
+        {body}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      onPress={onPress}
+      testID={testID}
+      android_ripple={{ color: c.line }}
+      style={({ pressed }) => [...look, { opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+/** A screen's title: Apple's large title with an optional muted subtitle, or, when `folded` (the screen has scrolled),
+ *  a compact bar with the title in headline style on a solid page background. The title is the one level-1 header in
+ *  both states. Folding crossfades the title in (never below half opacity), unless the phone's Reduce Motion is on. */
+export function ScreenHeader({ title, subtitle, folded = false, testID }: { title: string; subtitle?: string; folded?: boolean; testID?: string }) {
+  const { c, reduceMotion } = useTheme();
+  const [fade] = useState(() => new Animated.Value(1));
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduceMotion) { fade.setValue(1); return; }
+    fade.setValue(0.5);
+    Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [folded, reduceMotion, fade]);
+  return (
+    <View testID={testID} style={folded ? [styles.headerBar, { backgroundColor: c.bg }] : styles.headerLarge}>
+      <Animated.View style={{ opacity: fade }}>
+        <Txt variant={folded ? 'headline' : 'largeTitle'} role="header" level={1}>{title}</Txt>
+        {!folded && subtitle ? <Txt tone="muted">{subtitle}</Txt> : null}
+      </Animated.View>
+    </View>
   );
 }
 
@@ -462,6 +600,71 @@ export function Notice({ text, onClose, tone = 'info' }: { text: string; onClose
   );
 }
 
+/** The list could not load: words and a "Try again" button, nothing to dismiss. A polite live region, so a screen reader
+ *  announces it. Leave `title` out for the one-line version above a list that is still on the phone. Every word is a prop. */
+export function ErrorState({ title, line, onRetry, retryLabel = 'Try again', testID }: { title?: string; line: string; onRetry: () => void; retryLabel?: string; testID?: string }) {
+  return (
+    <View testID={testID} accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.state}>
+      <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.state}>
+        {title ? <Txt variant="title2" role="header">{title}</Txt> : null}
+        <Txt>{line}</Txt>
+      </View>
+      <Button variant="tinted" label={retryLabel} onPress={onRetry} />
+    </View>
+  );
+}
+
+/** A list with nothing in it says what to do next, with at most one verb button. */
+export function EmptyState({ title, line, button, testID }: { title: string; line: string; button?: { label: string; onPress: () => void; busy?: boolean; text?: string }; testID?: string }) {
+  const { easyView } = useTheme();
+  return (
+    <View testID={testID} style={styles.state}>
+      <Txt variant="title2" role="header">{title}</Txt>
+      <Txt tone={easyView ? undefined : 'muted'}>{line}</Txt>
+      {button ? <Button variant="tinted" label={button.label} text={button.text} busy={button.busy} onPress={button.onPress} /> : null}
+    </View>
+  );
+}
+
+/** A quiet pill with an icon and words; once `set`, the words are stronger. 48 pt tall (60 in Easy view); the label may
+ *  take two lines (any number in Easy view) and is clipped with an ellipsis after that. */
+export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string }) {
+  const { c, os, easyView } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: set }}
+      onPress={onPress}
+      android_ripple={{ color: c.line }}
+      style={({ pressed }) => [styles.chip, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+    >
+      <SystemIcon icon={icon} color={c.accent} />
+      <Txt variant={set ? 'headline' : 'body'} numberOfLines={easyView ? undefined : 2} style={styles.grow}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+/** Drawn as a field, but one button (48 pt, 60 in Easy view): a tap opens search on another screen, where the typing happens. A quiet gray
+ *  fill, never the accent. `hint` is read after the name; leave it out when the name says enough. */
+export function SearchField({ label, hint, onPress, testID }: { label: string; hint?: string; onPress: () => void; testID?: string }) {
+  const { c, easyView } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.searchField, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
+    >
+      <SystemIcon icon={{ sf: 'magnifyingglass', md: 'search' }} color={c.muted} />
+      <Txt tone="muted" style={styles.grow}>{label}</Txt>
+    </Pressable>
+  );
+}
+
 /** An iOS-style alert over the screen: a short title, then two plain text buttons side by side with no fill. The safe
  *  choice (`keep`) is semibold and is what the phone's back action does; the destructive one is red regular words. */
 export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
@@ -529,7 +732,141 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
   );
 }
 
+/** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 48 pt. With `onPress`
+ *  it is a button named `label`. Without `onPress`, a `label` makes it one image stop (role image, named `label`, the "+N"
+ *  chip is not a separate stop); with neither it is a plain decorative view. `extra` above 0 draws a solid dark "+extra"
+ *  chip bottom-right. `compact` is a hint for the content the app draws (it does nothing visual here). */
+export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
+  children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; testID?: string;
+}) {
+  const { c, dark, text: type } = useTheme();
+  const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
+  const named = typeof label === 'string' && label !== '' ? label : undefined;
+  const body = (
+    <>
+      {children}
+      {more ? (
+        <View style={styles.imageChip} pointerEvents="none">
+          <Text numberOfLines={1} maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), styles.imageChipText]}>{`+${more}`}</Text>
+        </View>
+      ) : null}
+    </>
+  );
+  const look = [styles.imageTile, { backgroundColor: c.photo }];
+  return (
+    <View style={[styles.imageShadow, photoShadow(dark)]}>
+      {onPress ? (
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} style={look}>
+          {body}
+        </Pressable>
+      ) : named ? (
+        <View testID={testID} accessible accessibilityRole="image" accessibilityLabel={named} style={look}>{body}</View>
+      ) : (
+        <View testID={testID} style={look}>{body}</View>
+      )}
+    </View>
+  );
+}
+
+/** Catches a tile whose drawing throws (the tile stays empty), reports it once, and tries again when `resetKey` changes. */
+class TileBoundary extends React.Component<{ children: ReactNode; resetKey: string; index: number; onError?: (index: number, error: unknown) => void }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override componentDidCatch(error: unknown) { try { this.props.onError?.(this.props.index, error); } catch { /* a broken reporter must not break the tile */ } }
+  override componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false });
+  }
+  override render() { return this.state.failed ? null : this.props.children; }
+}
+const Draw = ({ draw }: { draw: () => ReactNode }) => <>{draw()}</>;
+let itemsVersion = 0;
+const isDev = () => typeof __DEV__ !== 'undefined' && __DEV__;
+
+/** A list of images as at most 4 rounded tiles: 1 alone in its own shape, 2 side by side, 3 = one wide and two squares,
+ *  4 or more = one wide and three squares, the last with a "+N" chip. The app draws each item (`renderItem`), says each
+ *  tile's name (`labelFor`, required: it must say the extra count when extra > 0; a tile with no name is inert) and
+ *  handles the open (`onOpen`). `onError(index, error)` hears about a tile that failed to draw. */
+export function Mosaic({ items, renderItem, labelFor, onOpen, onError, testID }: {
+  items: { id: string; width?: number; height?: number }[];
+  renderItem: (item: { id: string; width?: number; height?: number }, o: { index: number; wide: boolean; compact: boolean }) => ReactNode;
+  labelFor: (index: number, total: number, extra: number) => string;
+  onOpen: (index: number) => void;
+  onError?: (index: number, error: unknown) => void;
+  testID?: string;
+}) {
+  const warned = React.useRef({ count: false, name: false });
+  const version = React.useMemo(() => ++itemsVersion, [items]); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = items.length;
+  const { big, small, more } = mosaicShape(n);
+  const names = items.map((_it: unknown, i: number) => {
+    const extra = more && i === big + small - 1 ? more : 0;
+    let name = '';
+    try { name = labelFor(i, n, extra); } catch { name = ''; }
+    return typeof name === 'string' ? name : '';
+  });
+  const problem: 'name' | 'count' | null = names.some((t: string) => !t) ? 'name'
+    : more > 0 && !(names[big + small - 1] ?? '').includes(String(more)) ? 'count' : null;
+  React.useEffect(() => {
+    if (!isDev() || !problem) return;
+    if (problem === 'name' && !warned.current.name) {
+      warned.current.name = true;
+      console.warn('Mosaic: labelFor returned no text (or threw) for a tile, so that tile is not tappable. Give every tile a spoken name.');
+    } else if (problem === 'count' && !warned.current.count) {
+      warned.current.count = true;
+      console.warn('Mosaic: labelFor must say the extra count when extra is above 0, so a screen reader hears what the "+N" chip shows.');
+    }
+  });
+  if (!n) return null;
+  const shapes = mosaicTiles(n, clampAspect(items[0]));
+  const seen = new Map<string, number>();
+  const tile = (i: number, style: object) => {
+    const item = items[i]!;
+    const extra = more && i === big + small - 1 ? more : 0;
+    const dup = seen.get(item.id) ?? 0;
+    seen.set(item.id, dup + 1);
+    const name = names[i] ?? '';
+    const wide = i < big;
+    const key = dup ? `${item.id}#${dup}` : item.id;
+    return (
+      <View key={key} style={style}>
+        <ImageTile label={name} extra={extra} compact={!wide} {...(name ? { onPress: () => onOpen(i) } : {})}>
+          <TileBoundary resetKey={`${key}@${version}`} index={i} {...(onError ? { onError } : {})}><Draw draw={() => renderItem(item, { index: i, wide, compact: !wide })} /></TileBoundary>
+        </ImageTile>
+      </View>
+    );
+  };
+  return (
+    <View testID={testID} style={styles.mosaic}>
+      {big ? tile(0, { width: '100%', aspectRatio: shapes[0]!.aspect }) : null}
+      {small ? (
+        <View style={[styles.mosaicRow, styles.mosaic]}>
+          {Array.from({ length: small }, (_v: unknown, k: number) => tile(big + k, { flex: 1, aspectRatio: shapes[big + k]!.aspect }))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const CHIP_BG = '#1C1C1E';
+const CHIP_INK = '#FFFFFF';
+const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
 const styles = StyleSheet.create({
+  imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
+  imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
+  // A solid dark chip, the same in light and dark; white on it is well over 7:1.
+  imageChip: { position: 'absolute', end: SPACE.sm, bottom: SPACE.sm, backgroundColor: CHIP_BG, borderRadius: RADIUS.medium, paddingHorizontal: 10, paddingVertical: 6, maxWidth: '100%', borderWidth: StyleSheet.hairlineWidth, borderColor: CHIP_EDGE },
+  imageChipText: { color: CHIP_INK },
+  mosaic: { gap: SPACE.sm },
+  mosaicRow: { flexDirection: 'row' },
+  badge: { alignSelf: 'center', flexShrink: 0, minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row' },
+  wrap: { flexWrap: 'wrap' },
+  bold: { fontWeight: '700' },
+  rowWords: { flex: 1, flexShrink: 1 },
+  rowValue: { flexShrink: 1 },
+  listRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 10 },
+  headerLarge: { paddingVertical: SPACE.sm, gap: SPACE.xs },
+  headerBar: { minHeight: 44, justifyContent: 'center', paddingVertical: SPACE.sm },
   alert: { alignSelf: 'center', width: '100%', maxWidth: 320, overflow: 'hidden' },
   alertWords: { paddingHorizontal: SPACE.lg, paddingTop: 20, paddingBottom: SPACE.lg, gap: SPACE.xs },
   alertRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
@@ -569,6 +906,9 @@ const styles = StyleSheet.create({
   screen: { padding: SPACE.lg, gap: SPACE.lg, paddingBottom: SPACE.xxl },
   footer: { paddingHorizontal: SPACE.lg, paddingTop: SPACE.md, gap: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
   loading: { alignItems: 'center', justifyContent: 'center', padding: SPACE.xxl, gap: SPACE.md },
+  state: { gap: SPACE.md },
+  chip: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+  searchField: { alignSelf: 'stretch', minHeight: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.medium, paddingHorizontal: SPACE.md, paddingVertical: 10 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, borderRadius: RADIUS.medium, borderWidth: 1, padding: SPACE.md },
   scrim: { flex: 1, justifyContent: 'center', padding: SPACE.lg },
   fill: { flex: 1 },

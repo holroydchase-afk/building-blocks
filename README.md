@@ -30,9 +30,13 @@ export function App() {
 
 `@holroyd/building-blocks/platform` holds the small device pieces every app needs, each with a phone version, a web twin and a test fake: key/value storage, encrypted session storage, haptics, `readBytes`, base64 and secure random. Peers: `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-file-system`, `expo-crypto`. One page per module in `docs/platform/`.
 
+## Visibility
+
+`@holroyd/building-blocks/visibility` is the "who can see what" core for Supabase products: a SQL template (`visibility/supabase.sql`: registry of kinds, `can_see`, narrowing hooks, `vis.attach`) plus a conformance kit (`visibility/test.sql`). MIT. See `docs/visibility/README.md`.
+
 ## Components
 
-`Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView.
+`Txt`, `Button`, `IconButton`, `Field`, `Choice`, `MenuRow`, `Card`, `GroupedSection`, `Screen`, `Loading`, `Notice`, `AlertDialog`, `BottomSheet`. Each has a page in `docs/components/` and a Storybook story with Light, Dark and EasyView. The same stories also run on a real phone: see [docs/ON-DEVICE-STORYBOOK.md](docs/ON-DEVICE-STORYBOOK.md).
 
 ## Commands
 
@@ -48,3 +52,7 @@ UPDATE_TOKENS=1 npx jest tokens   # regenerate docs/design after a token change
 ## Licence
 
 MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's first app; see `NOTICE`.
+
+## Start a new app
+
+`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). Run it from a clone of this repo; there is no `bin` entry, so `npx` and global installs do not work. Not yet checked on a phone.

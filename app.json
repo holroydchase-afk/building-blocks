@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Building Blocks catalog",
+    "slug": "building-blocks-catalog",
+    "version": "0.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.holroyd.buildingblocks.catalog" },
+    "android": { "package": "dev.holroyd.buildingblocks.catalog" },
+    "plugins": []
+  }
+}

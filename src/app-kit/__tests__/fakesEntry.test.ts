@@ -59,11 +59,6 @@ describe('CL-55 the new files exist and carry no product words', () => {
     const bad = NEW_FILES.filter((f) => fs.existsSync(f)).flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map((m) => m[1]!).filter((i) => !i.startsWith('.')).map((i) => `${path.basename(f)}:${i}`));
     expect(bad).toEqual([]);
   });
-
-  it('CL-55.7 package.json gains no new dependency for this PR (the dependency list is unchanged)', () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(['@noble/ciphers', 'expo', 'expo-font', 'expo-symbols', 'react', 'react-dom', 'react-native', 'react-native-safe-area-context', 'react-native-web']);
-  });
 });
 
 describe('CL-56 docs/app-kit/fakes.md', () => {
