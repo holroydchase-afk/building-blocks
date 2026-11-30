@@ -10,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 export interface CreateAppOptions { name: string; slug?: string; outDir?: string; libDependency?: string; templateDir?: string }
 export interface CreateAppResult { files: Record<string, string> }
 
-export const DEFAULT_LIB_DEPENDENCY = 'github:holroydchase-afk/building-blocks';
+/** The library version this generator ships with (single source: this repo's package.json). */
+const LIB_VERSION = (JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'package.json'), 'utf8')) as { version: string }).version;
+/** New apps pin the library to the tag of the version that generated them, never the moving main branch. */
+export const DEFAULT_LIB_DEPENDENCY = `github:holroydchase-afk/building-blocks#v${LIB_VERSION}`;
 const NAME_OK = /^[\p{L}\p{N}][\p{L}\p{N} .-]*$/u;
 const SLUG_OK = /^[a-z][a-z0-9-]*$/;
 

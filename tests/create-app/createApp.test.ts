@@ -44,8 +44,8 @@ describe('CA-1 file list and purity', () => {
 });
 
 describe('CA-2 library dependency', () => {
-  it('CA-2 the default is github:holroydchase-afk/building-blocks', () => {
-    expect(pkgOf(gen()).dependencies?.[LIB]).toBe('github:holroydchase-afk/building-blocks');
+  it('CA-2 the default is the library tag of this repo version, never the moving main branch (CA-19)', () => {
+    expect(pkgOf(gen()).dependencies?.[LIB]).toBe(`github:holroydchase-afk/building-blocks#v${rootPkg().version as unknown as string}`);
   });
   it('CA-2 libDependency "file:../bb" is exactly that and nothing else changes', () => {
     const a = gen(); const b = gen({ ...SAMPLE, libDependency: 'file:../bb' });
@@ -91,9 +91,9 @@ describe('CA-6 pinned from source', () => {
   });
   it('CA-6 the spec values are still what this repo pins (guards the spec, not the template)', () => {
     const root = rootPkg();
-    expect(root.dependencies?.expo).toBe('~58.0.19');
-    expect(root.dependencies?.['react-native']).toBe('0.88.0');
-    expect(root.dependencies?.react).toBe('19.3.0');
+    expect(root.devDependencies?.expo).toBe('~58.0.19');
+    expect(root.devDependencies?.['react-native']).toBe('0.88.0');
+    expect(root.devDependencies?.react).toBe('19.3.0');
   });
 });
 

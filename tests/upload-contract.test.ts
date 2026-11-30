@@ -110,7 +110,7 @@ describe('CL-103 one public entry per layer', () => {
   it('CL-103 no new runtime dependency was added for the layer', () => {
     const p = JSON.parse(read('package.json')) as { dependencies?: Record<string, string> };
     // The list as it stood before this layer (jpeg-js came with /media); a new entry here means the layer added a dependency.
-    const before = ['@noble/ciphers', '@noble/curves', '@noble/hashes', 'expo', 'expo-font', 'expo-symbols', 'jpeg-js', 'react', 'react-dom', 'react-native', 'react-native-safe-area-context', 'react-native-web', 'ts-mls'];
+    const before = ['@noble/ciphers', '@noble/curves', '@noble/hashes', 'jpeg-js', 'ts-mls']; // react, react-native and expo moved to peers in 0.1.0 (CA-20)
     expect(Object.keys(p.dependencies ?? {}).sort()).toEqual(before);
   });
 });

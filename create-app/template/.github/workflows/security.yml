@@ -34,6 +34,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      - run: npm install
+      - run: npm ci
       - name: npm audit (production dependencies, high and above)
         run: npm audit --omit=dev --audit-level=high

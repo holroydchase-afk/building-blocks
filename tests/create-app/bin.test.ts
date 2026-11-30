@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { BIN, FLAG_LIB, FLAG_OUT, tmp } from './helpers';
 
-const bin = (args: string[]) => spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8', timeout: 30000 });
+const bin = (args: string[]) => spawnSync(process.execPath, [BIN, ...args, '--no-lockfile'], { encoding: 'utf8', timeout: 30000 });
 const snapshot = (d: string): Record<string, string> => Object.fromEntries(fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => { const p = path.join(e.parentPath, e.name); return [path.relative(d, p), fs.readFileSync(p, 'utf8')]; }));
 
 describe('CA-14 existing folder', () => {

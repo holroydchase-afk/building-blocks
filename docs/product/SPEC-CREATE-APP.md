@@ -114,8 +114,8 @@ touches: non-live
 
 ## Decisions
 
-- Git dependency default: the generated app depends on `github:holroydchase-afk/building-blocks` (moving main). Pin a tag once the first exists (privacy-security-R1, architect-R5).
+- Git dependency default (0.1.0, CA-19): the generated app depends on `github:holroydchase-afk/building-blocks#v<version>`, the tag of the version that generated it (version read from this repo's package.json). Closes privacy-security-R1, architect-R5.
 - Template layout: plain files in `create-app/template/`, tokens `{{name}}`, `{{slug}}`, `{{libDependency}}` only; an unknown token throws. Default path resolves through `import.meta.url`.
 - Node floor: 22.18 or newer for the CLI (type stripping); the generated app says `>=22.12`.
-- `npm install` without a lockfile in generated CI: accepted for now, deferred (privacy-security-R2).
-- react, react-native and expo are root dependencies here, not peers; deferred (architect-R2). CA-6 already compares the pins. The five real peers are listed in the template (architect-R1).
+- Lockfile (0.1.0, CA-21, CA-22): the bin runs `npm install --package-lock-only` after writing (skip with `--no-lockfile`; a failure is a warning) and generated CI uses `npm ci`. Closes privacy-security-R2.
+- Peers (0.1.0, CA-20): react, react-dom, react-native, expo, expo-font, expo-symbols, react-native-safe-area-context and react-native-web are peer dependencies (same ranges kept in devDependencies); react-dom and react-native-web are optional. An app now never gets a second copy of React. Closes architect-R2.

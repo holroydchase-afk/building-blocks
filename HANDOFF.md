@@ -8,6 +8,9 @@ next: Lane A builds /chat (see Who has what); old list kept for history: fake ba
 waiting_on_chase: []
 blockers: []
 -->
+## First release (Nov 30, thread 'Make Building Blocks ready for other projects')
+- Version 0.1.0, tag `v0.1.0` (cut from main after the release PR merges). create-app now pins the generated app's library dependency to the tag of the generating version (CA-19), writes a lockfile (CA-22, `--no-lockfile` to skip) so generated CI uses `npm ci` (CA-21), and react, react-native, expo and friends are peers (CA-20; devDependencies keep the same ranges). Getting-started guide and the web boot proof (CI smoke job) are in their own threads. Left for a person: CA-17 phone proof. Publishing to npm still waits for Chase's go.
+
 ## Stopping point (2026-11-30): ready for other projects to pick up
 Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can now install, pick layers and generate an app without help from this repo's threads.
 - **Done and merged:** `/native` (theme, ten themes, 30+ components), `/platform`, `/app-kit` (incl. fake backend pieces and fake runner), `/media` and `/media/expo`, `/crypto`, `/media-cache`, `/upload`, `/messenger` (real MLS engine, MIT), `/visibility` (SQL core and kit), on-device Storybook, security CI, `create-app` (58 of 58 tests). Hearth already imports `/native`, `/platform`, `/app-kit`, `/media`, `/crypto`, `/media-cache`, `/upload` and `/messenger`.
