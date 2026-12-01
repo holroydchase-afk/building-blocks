@@ -12,6 +12,7 @@ import { RADIUS, SPACE } from '../tokens';
 const DOT = 8;
 const DOT_ACTIVE = 24; // the current dot is wider, so it is told apart by shape and not by color alone
 
+const LTR = { direction: 'ltr' } as const; // a plain object: on the web a StyleSheet would reject `direction`
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 export interface CarouselProps<T> {
@@ -63,7 +64,7 @@ export function Carousel<T>({
   items, renderItem, keyExtractor, label, index, onIndexChange, showArrows = true,
   previousLabel = 'Previous', nextLabel = 'Next', positionText = defaultPosition, testID,
 }: CarouselProps<T>) {
-  const { c, text, reduceMotion } = useTheme();
+  const { c, text, reduceMotion, os } = useTheme();
   const total = items.length;
   const rtl = I18nManager.isRTL;
   const [own, setOwn] = useState(0);
@@ -128,8 +129,10 @@ export function Carousel<T>({
         keyboardShouldPersistTaps="handled"
         onLayout={(e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width))}
         onMomentumScrollEnd={onEnd}
-        style={rtl ? styles.ltr : undefined}
-        contentContainerStyle={rtl ? styles.ltr : undefined}
+        // The browser takes a dir attribute (it rejects a direction style); phones take the style.
+        {...(rtl && os === 'web' ? { dir: 'ltr' as const } : null)}
+        style={rtl && os !== 'web' ? LTR : undefined}
+        contentContainerStyle={rtl && os !== 'web' ? LTR : undefined}
       >
         {order.map((i) => {
           const item = items[i] as T;
@@ -172,7 +175,6 @@ export function Carousel<T>({
 
 const styles = StyleSheet.create({
   root: { gap: SPACE.sm },
-  ltr: { direction: 'ltr' },
   slideFlex: { flexGrow: 1 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   middle: { flex: 1, alignItems: 'center', gap: SPACE.sm },
