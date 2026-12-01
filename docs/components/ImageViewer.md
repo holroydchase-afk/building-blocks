@@ -1,0 +1,32 @@
+# ImageViewer
+
+## What it is for
+A full-screen look at one picture of several, with Previous and Next, zoom and Close. Swipe, pinch, double tap and drag down all work, and each has a visible button beside it. gluestack has no image viewer; it is the usual "lightbox" of a gallery app.
+
+```tsx
+import { ImageViewer } from '@holroyd/building-blocks/native';
+
+<ImageViewer visible={open} items={pictures} index={i} onIndexChange={setI} onClose={() => setOpen(false)} />
+```
+
+## Props
+- `visible`, `onClose`.
+- `items`: `{ id, source, label }[]`. `label` is required: it is what a screen reader says the picture shows.
+- `index`, `onIndexChange(i)`: the app owns which picture is open. An out-of-range index is clamped.
+- `closeLabel`, `previousLabel`, `nextLabel`, `zoomInLabel`, `zoomOutLabel`: the words (defaults "Close", "Previous", "Next", "Zoom in", "Zoom out").
+- `counterText(position, total)`: default "2 of 5".
+- `testID` (default `viewer`).
+
+## Do and don't
+**Do**
+- Write a label that describes the picture, not its file name.
+
+**Don't**
+- Don't rely on the gestures: the buttons are the guaranteed way.
+
+## Accessibility
+The viewer is a modal `dialog` (`accessibilityViewIsModal`, `aria-modal`) named by the current picture's label; Android back and Escape (web) close it. The picture is an `image` with its label. Close, Previous, Next, Zoom in and Zoom out are visible buttons of at least `theme.minTarget`; Previous and Next at the ends, and the zoom button that would change nothing, are marked disabled but stay fully readable. Controls use the dark palette of the theme on a dark backdrop (at least 4.5:1) in light and dark alike. Zoom is two steps through `pinchZoom`. On iPhone a change of picture is announced ("Green hill, 3 of 3"), because VoiceOver ignores live regions. With Reduce Motion the viewer opens without a fade.
+
+Built on react-native's own `Modal` for now; it should move to our `Modal` after that lands.
+
+Stories: `src/native/stories/ImageViewer.stories.tsx` (Light, Dark).

@@ -26,6 +26,6 @@ import { Menu } from '@holroyd/building-blocks/native';
 - Don't use it for choosing a value (use Select).
 
 ## Accessibility
-The trigger is a button named by its label, with the hint "menu" and the expanded state. Items are buttons (menu items on the web), at least `theme.minTarget` tall, each with its word; a disabled item stays readable and does nothing. A danger item is drawn in the theme's `dangerText`, which is 4.5:1 on the surface in every theme and mode, and by its word, not colour alone. Separators are hidden from screen readers. The list always has a visible Close; Escape or a press outside closes it and, on the web, focus returns to the trigger. ArrowDown, ArrowUp, Home, End move between enabled items, Enter runs one and typing a letter jumps to a match.
+The trigger is a button named by its label, with the hint "menu" and the expanded state. Items are buttons (menu items on the web), at least `theme.minTarget` tall, each with its word; a disabled item stays readable and does nothing. A danger item is drawn in the theme's `dangerText`, which is 4.5:1 on the surface in every theme and mode, and by its word, not colour alone. Separators are the Divider component, hidden from screen readers. The list always has a visible Close; Escape or a press outside closes it and, on the web, focus returns to the trigger. ArrowDown, ArrowUp, Home, End move between enabled items, Enter runs one and typing a letter jumps to a match.
 
 Stories: `src/native/stories/Menu.stories.tsx` (Light, Dark).

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// Shared by Select and Menu (and later Popover): where to put a layer next to its anchor, when a layer is anchored at all, and
+// Shared by Select, Menu and Popover: where to put a layer next to its anchor, when a layer is anchored at all, and
 // how to move focus. Not exported from the package.
 import { useWindowDimensions } from 'react-native';
 import { useTheme } from '../../theme';
@@ -9,7 +9,7 @@ import { SPACE } from '../../tokens';
 export interface Rect { x: number; y: number; width: number; height: number }
 export interface Size { width: number; height: number }
 export type Placement = 'below' | 'above';
-export type FocusTarget = 'trigger' | 'option' | 'search';
+export type FocusTarget = 'trigger' | 'option' | 'search' | 'panel';
 
 /** From this window width a tablet gets the anchored layer; narrower phones get a bottom sheet. */
 export const ANCHORED_MIN_WIDTH = 768;
@@ -21,6 +21,8 @@ export interface LayerOptions {
   margin?: number;
   /** Right-to-left: the layer's right edge lines up with the anchor's right edge. */
   rtl?: boolean;
+  /** Which side to try first (default below). It still flips when that side has no room and the other has more. */
+  prefer?: Placement;
 }
 export interface LayerPosition { left: number; top: number; placement: Placement; maxHeight: number }
 
@@ -32,7 +34,10 @@ export function positionLayer(anchor: Rect, layer: Size, screen: Size, o: LayerO
   const margin = o.margin ?? SPACE.sm;
   const roomBelow = Math.max(0, screen.height - (anchor.y + anchor.height) - gap - margin);
   const roomAbove = Math.max(0, anchor.y - gap - margin);
-  const placement: Placement = layer.height <= roomBelow || roomBelow >= roomAbove ? 'below' : 'above';
+  const fits = (room: number, other: number) => layer.height <= room || room >= other;
+  const placement: Placement = o.prefer === 'above'
+    ? (fits(roomAbove, roomBelow) ? 'above' : 'below')
+    : (fits(roomBelow, roomAbove) ? 'below' : 'above');
   const maxHeight = placement === 'below' ? roomBelow : roomAbove;
   const top = placement === 'below' ? anchor.y + anchor.height + gap : anchor.y - gap - Math.min(layer.height, maxHeight);
   const start = o.rtl ? anchor.x + anchor.width - layer.width : anchor.x;
