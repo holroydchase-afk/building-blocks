@@ -8,6 +8,9 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+## v0.2.0 prepared (Dec 1, branch claude/release-v0.2.0)
+- Version 0.2.0 (manifest, lockfile, getting-started pin), notes in docs/RELEASE-0.2.0.md. `npm pack --dry-run` lists 760 files incl. the `datepicker-native` subpath; create-app tests (77) pass at 0.2.0. NOT tagged or published: waits for Chase. After merge, tag `v0.2.0` on the merge commit.
+
 ## First release (Nov 30, thread 'Make Building Blocks ready for other projects')
 - Version 0.1.0, tag `v0.1.0` (cut from main after the release PR merges). create-app now pins the generated app's library dependency to the tag of the generating version (CA-19), writes a lockfile (CA-22, `--no-lockfile` to skip) so generated CI uses `npm ci` (CA-21), and react, react-native, expo and friends are peers (CA-20; devDependencies keep the same ranges). Getting-started guide and the web boot proof (CI smoke job) are in their own threads. Left for a person: CA-17 phone proof. Publishing to npm still waits for Chase's go.
 

@@ -1,6 +1,6 @@
 {
   "name": "@holroyd/building-blocks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Building Blocks: the studio's React Native tokens, theme and components (and the device and app pieces behind them): tokens, theme and accessible building blocks, with a Storybook catalog.",
   "license": "MIT",
