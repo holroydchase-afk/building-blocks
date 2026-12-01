@@ -22,7 +22,9 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, number | string | undefined>;
 const input = () => screen.getByTestId('otp');
-const box = (i: number) => screen.getByTestId(`otp-box-${i}`);
+// the boxes are hidden from screen readers on purpose, so queries must ask for hidden elements
+const H = { includeHiddenElements: true };
+const box = (i: number) => screen.getByTestId(`otp-box-${i}`, H);
 const noop = () => {};
 const change = (t: string) => fireEvent.changeText(input(), t);
 
@@ -35,17 +37,17 @@ eachTheme('CG-20.1/20.3/20.4 OtpInput: one named input, hidden boxes, hints, 44 
   expect(field.props.autoComplete).toBe('sms-otp');
   expect(field.props.keyboardType).toBe('number-pad');
   for (let i = 0; i < 6; i++) {
-    const b = tree.getByTestId(`otp-box-${i}`);
+    const b = tree.getByTestId(`otp-box-${i}`, H);
     expect(b.props.accessibilityElementsHidden).toBe(true);
     expect(b.props.importantForAccessibility).toBe('no-hide-descendants');
     expect(b.props['aria-hidden']).toBe(true);
     expect(flat(b.props.style).minHeight).toBe(theme.minTarget);
   }
-  const edge = flat(tree.getByTestId('otp-box-5').props.style).borderColor as string;
+  const edge = flat(tree.getByTestId('otp-box-5', H).props.style).borderColor as string;
   expect(edge).toBe(theme.c.tabLine);
   expect(contrast(edge, theme.c.bg)).toBeGreaterThanOrEqual(3);
   expect(contrast(edge, theme.c.surface)).toBeGreaterThanOrEqual(3);
-  const digit = tree.getByText('1');
+  const digit = tree.getByText('1', H);
   expect(flat(digit.props.style).color).toBe(theme.c.ink);
   expect(contrast(theme.c.ink, theme.c.bg)).toBeGreaterThanOrEqual(4.5);
   expect(contrast(theme.c.ink, theme.c.surface)).toBeGreaterThanOrEqual(4.5);
@@ -59,7 +61,7 @@ eachTheme('CG-20.3/20.4 OtpInput error ring: danger edge on every box, alert wor
   expect(tree.getByText('That code is wrong')).toBeTruthy();
   expect(tree.getByTestId('otp').props['aria-invalid']).toBe(true);
   for (let i = 0; i < 6; i++) {
-    const s = flat(tree.getByTestId(`otp-box-${i}`).props.style);
+    const s = flat(tree.getByTestId(`otp-box-${i}`, H).props.style);
     expect(s.borderColor).toBe(theme.c.dangerText);
     expect(s.borderWidth).toBe(2);
   }
@@ -69,15 +71,15 @@ eachTheme('CG-20.3/20.4 OtpInput error ring: danger edge on every box, alert wor
 describe('CG-20.1 structure', () => {
   it('draws `length` boxes (default 6) and the digits of value, one per box', () => {
     render(<P><OtpInput label="Code" value="123" onChange={noop} testID="otp" /></P>);
-    expect(screen.queryByTestId('otp-box-5')).toBeTruthy();
-    expect(screen.queryByTestId('otp-box-6')).toBeNull();
-    expect(screen.getByText('1')).toBeTruthy();
-    expect(screen.getByText('3')).toBeTruthy();
+    expect(screen.queryByTestId('otp-box-5', H)).toBeTruthy();
+    expect(screen.queryByTestId('otp-box-6', H)).toBeNull();
+    expect(screen.getByText('1', H)).toBeTruthy();
+    expect(screen.getByText('3', H)).toBeTruthy();
   });
   it('length 4 draws 4 boxes and says "4 digits"', () => {
     render(<P><OtpInput label="PIN" length={4} value="" onChange={noop} testID="otp" /></P>);
-    expect(screen.queryByTestId('otp-box-3')).toBeTruthy();
-    expect(screen.queryByTestId('otp-box-4')).toBeNull();
+    expect(screen.queryByTestId('otp-box-3', H)).toBeTruthy();
+    expect(screen.queryByTestId('otp-box-4', H)).toBeNull();
     expect(input().props.accessibilityLabel).toBe('PIN, 4 digits');
   });
   it('without an error there is no alert and aria-invalid is false', () => {

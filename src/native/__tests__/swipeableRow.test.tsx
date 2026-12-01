@@ -4,9 +4,10 @@
 //
 // ===== CONTRACT for the engineer =====
 // SwipeableRow({ children, actions: { label, onPress, tone?: 'danger' }[], moreLabel? = 'More', showMore?, testID? }).
-//   Core only: PanResponder + Animated. Parts: `${testID}-row` (the sliding foreground that holds children; it carries the custom
-//   actions), `${testID}-action-${i}` (revealed buttons), `${testID}-more` (the "More" button).
-//   Custom actions: `${testID}-row` has accessibilityActions = actions.map(a => ({ name: a.label, label: a.label })) and
+//   Core only: PanResponder + Animated. Parts: `${testID}-row` (the sliding foreground, translateX), `${testID}-content` (inside it:
+//   holds the children, accessible, and carries the custom actions so the More button beside it stays its own element),
+//   `${testID}-action-${i}` (revealed buttons), `${testID}-more` (the "More" button).
+//   Custom actions: `${testID}-content` has accessibilityActions = actions.map(a => ({ name: a.label, label: a.label })) and
 //   onAccessibilityAction({nativeEvent:{actionName}}) calls that action's onPress once and closes. Always present, no swipe needed.
 //   "More": a Pressable (role button, label moreLabel, accessibilityState.expanded = open), minHeight theme.minTarget, shown when a
 //   screen reader is on (AccessibilityInfo.isScreenReaderEnabled, kept up to date by the "screenReaderChanged" event), when os is
@@ -50,11 +51,11 @@ function mount(actions = mkActions(), p: Record<string, unknown> = { reduceMotio
 }
 const swipeOpen = (cfg: () => Cfg, dx = -200) => act(() => { cfg().onPanResponderMove?.({}, { dx, dy: 0 }); cfg().onPanResponderRelease?.({}, { dx, dy: 0 }); });
 const action = (i: number) => screen.getByTestId(`sw-action-${i}`);
-const doAction = (name: string) => fireEvent(screen.getByTestId('sw-row'), 'accessibilityAction', { nativeEvent: { actionName: name } });
+const doAction = (name: string) => fireEvent(screen.getByTestId('sw-content'), 'accessibilityAction', { nativeEvent: { actionName: name } });
 
 eachTheme('CG-26.1/26.2/26.3 SwipeableRow: children, custom actions, 44 pt, contrast', () => <SwipeableRow actions={[{ label: 'Archive', onPress: noop }, { label: 'Delete', onPress: noop, tone: 'danger' }]} testID="sw"><Text>Row words</Text></SwipeableRow>, (tree, theme) => {
   expect(tree.getByText('Row words')).toBeTruthy();
-  expect(tree.getByTestId('sw-row').props.accessibilityActions).toEqual([{ name: 'Archive', label: 'Archive' }, { name: 'Delete', label: 'Delete' }]);
+  expect(tree.getByTestId('sw-content').props.accessibilityActions).toEqual([{ name: 'Archive', label: 'Archive' }, { name: 'Delete', label: 'Delete' }]);
   expect(tree.queryByTestId('sw-action-0')).toBeNull();
   expectLabelled(tree);
   expectScalable(tree);
@@ -105,7 +106,7 @@ describe('CG-26.1 every action is reachable without a swipe (CGX-8)', () => {
   it('no accessibilityActions are lost when the actions change', () => {
     const { tree, actions } = mount();
     tree.rerender(<P reduceMotion><SwipeableRow actions={[...actions, { label: 'Pin', onPress: noop }]} testID="sw"><Text>x</Text></SwipeableRow></P>);
-    expect(screen.getByTestId('sw-row').props.accessibilityActions).toHaveLength(3);
+    expect(screen.getByTestId('sw-content').props.accessibilityActions).toHaveLength(3);
   });
   it('More is hidden for a sighted user on a phone with no screen reader', async () => {
     jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false);
@@ -208,7 +209,7 @@ describe('CG-26.2 swipe reveals actions with words; press calls once and closes'
     swipeOpen(cfg);
     expect(screen.getByText('Row words')).toBeTruthy();
     expect(screen.queryByTestId('sw-action-0')).toBeNull();
-    expect(screen.getByTestId('sw-row').props.accessibilityActions).toEqual([]);
+    expect(screen.getByTestId('sw-content').props.accessibilityActions).toEqual([]);
   });
   it('the row follows the finger: translateX is the drag distance, never past the revealed width, never to the right', () => {
     const { cfg } = mount();
