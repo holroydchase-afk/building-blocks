@@ -5,7 +5,8 @@
 // defaults below (Paper, light, standard text, system font).
 import { createContext, useContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
-import { paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { BASE_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { elevationFor, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
 
 /** Fonts a product bundles. Weight comes from the font, never fontWeight: Android can't synthesize a weight
  *  from one font. Without this map the library uses the system font. */
@@ -31,6 +32,14 @@ export interface Theme {
   theme: ThemeName;
   easyView: boolean; dark: boolean; os: OS; highContrast: boolean; reduceMotion: boolean;
   fonts: Fonts | undefined;
+  /** The smallest tap target for new components: always 44 (BASE_TARGET). */
+  minTarget: number;
+  /** The extra colours (raised, overlay, warning, info, focus ring...), derived for this theme, mode and contrast setting. */
+  extras: Extras;
+  /** Duration and easing for a kind of motion; every duration is 0 when the phone's Reduce Motion is on. */
+  motion: (kind: MotionKind) => { duration: number; easing: readonly number[] };
+  /** The shadow for an elevation level 0 to 4 in this theme's mode and platform, or null. */
+  elevation: (level: number) => { boxShadow: string; elevation?: number } | null;
   /** The text style for a name: size, leading and the font (the named font if the product passed fonts, else the system weight). */
   text: (name: TextStyleName, emphasized?: boolean) => TextStyle;
   /** Just the font part of a style, for a weight. */
@@ -55,7 +64,14 @@ export function buildTheme(o: ThemeOptions = {}): Theme {
     const s = type[name];
     return { ...font(emphasized ? 'semibold' : s.weight), fontSize: s.fontSize, lineHeight: s.lineHeight };
   };
-  return { c: paletteFor(os, dark, theme, highContrast), type, theme, easyView, dark, os, highContrast, reduceMotion, fonts, text, font };
+  const c = paletteFor(os, dark, theme, highContrast);
+  return {
+    c, type, theme, easyView, dark, os, highContrast, reduceMotion, fonts, text, font,
+    minTarget: BASE_TARGET,
+    extras: paletteExtrasFor(os, dark, theme, highContrast),
+    motion: (kind) => motionFor(reduceMotion, kind),
+    elevation: (level) => elevationFor(level, dark, c.ink, os),
+  };
 }
 
 export const ThemeContext = createContext<Theme | null>(null);

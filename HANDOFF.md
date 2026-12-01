@@ -23,6 +23,13 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
   - PS-R4 (rename or warn for the web twin), PS-R5 (bytes doc note), dependency review (needs the repo's dependency graph on), `/messenger` not externally audited.
   - Row for Building Blocks in pm-tools STUDIO-STATUS.md: filed as an intake issue (Product Studio owns that repo).
 
+## Who has what (claim note, Dec 1, thread 'Fill Building Blocks component gaps')
+- This thread leads `/native`: tokens, themes and every general component in docs/product/SPEC-COMPONENT-GAPS.md (foundation PR first, then Tier 1, Tier 2, extras). Foundation review: docs/design/FOUNDATION-REVIEW-2026-12-01.md.
+- `/chat` thread owns only its own chat folder and rebases on the foundation PR. The eval and MVP-o-matic threads do not edit this repo.
+- Easy view is set aside for this work (Chase, Dec 1) and comes back later; new components read sizes from `theme.minTarget` only.
+- Done (foundation PR): BASE_TARGET and theme.minTarget (44), tokensExtra (MOTION, STATE, FOCUS, Z, elevationFor, paletteExtrasFor, 27 keys) wired into the theme, `src/native/components/` and its marker line, NOTICE credit, docs/design/TOKENS-EXTRA.md, review doc scrubbed of product words. The seed token golden (`tests/fixtures/seed-tokens.json`) now carries `target.base` 44: a seed sync will show that one-line diff.
+- Next: Tier 1 components (docs/product/SPEC-COMPONENT-GAPS.md). Easy view deferred.
+
 ## Who has what (claim note, Nov 29, Lane A thread)
 - Open PRs owned by Hearth threads: #27 create-app, #28 fake backend (FakeStore, rate limiter, codes). Lane A does not touch either.
 - Already merged, nothing left to build: kit gaps (Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row, Stack, ImageTile, Mosaic; PhotoTile is ImageTile), parseStored, withTimeout, /messenger, /media, /upload, /crypto, /media-cache, push.

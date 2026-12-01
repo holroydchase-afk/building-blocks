@@ -7,7 +7,7 @@
 // read from the golden files themselves, so no product word is written in this file. Written by qa-tdd, 2026-11-30.
 import fs from 'fs';
 import path from 'path';
-import { MATERIAL_ROLES, MIN_TARGET, paletteFor, portableTokens, RADIUS, SPACE, themesCss, THEME_NAMES, TYPE, type Colors, type ThemeName } from '..';
+import { BASE_TARGET, MATERIAL_ROLES, MIN_TARGET, paletteFor, portableTokens, RADIUS, SPACE, themesCss, THEME_NAMES, TYPE, type Colors, type ThemeName } from '..';
 import FRUIT from '../../../tests/fixtures/fruit-palettes.json';
 
 const FIX = path.join(__dirname, '..', '..', '..', 'tests', 'fixtures');
@@ -17,7 +17,7 @@ const GOLD = JSON.parse(TOKENS_TEXT) as {
   $description: string;
   font: { family: string; weight: Record<string, number>; rules: string };
   type: Record<'standard' | 'easy', Record<string, { fontFamily: string; fontSize: number; lineHeight: number }>>;
-  space: Record<string, number>; radius: Record<string, number>; target: { min: number };
+  space: Record<string, number>; radius: Record<string, number>; target: { min: number; base: number };
   color: { light: Colors; dark: Colors };
   roles: Record<string, string>;
   themes: Record<string, { light: Colors; dark: Colors }>;
@@ -93,7 +93,7 @@ describe('BBT-3 / BBT-16 the other token tables equal the golden', () => {
   it('space, radius, target and the Material role map equal tokens.json', () => {
     expect(GOLD.space).toEqual({ ...SPACE });
     expect(GOLD.radius).toEqual({ ...RADIUS, dialogIos: 14, dialogAndroid: 28 });
-    expect(GOLD.target).toEqual({ min: MIN_TARGET });
+    expect(GOLD.target).toEqual({ min: MIN_TARGET, base: BASE_TARGET });
     expect(GOLD.roles).toEqual({ ...MATERIAL_ROLES });
   });
 
