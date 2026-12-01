@@ -9,10 +9,10 @@ Licence: **MIT**, copyright Chase Holroyd (`LICENSE`). Everything in the repo is
 Building Blocks is not on npm. It installs from GitHub. Use a tag once one exists, a commit before that.
 
 ```
-npm install github:holroydchase-afk/building-blocks#v0.1.0
+npm install github:holroydchase-afk/building-blocks#v0.2.0
 ```
 
-`v0.1.0` is the first release. Pin a tag (`#v0.1.0`) or a full commit (`#<full sha>`), as Hearth does. Do not track the moving `main` in a real app.
+`v0.2.0` adds 30 components (see docs/RELEASE-0.2.0.md); `v0.1.0` was the first release. Pin a tag (`#v0.2.0`) or a full commit (`#<full sha>`), as Hearth does. Do not track the moving `main` in a real app.
 
 Needs Node 22.18 or newer, Expo SDK 58, React Native 0.88, React 19.3. The package ships TypeScript source (no build step), so your bundler and jest must transform it: in jest add `@holroyd/building-blocks` to `transformIgnorePatterns`' allow-list (see `create-app/template/jest.config.cjs`).
 
@@ -63,7 +63,7 @@ From a clone of this repo (Node 22.18 or newer; there is no `bin` entry, so `npx
 git clone https://github.com/holroydchase-afk/building-blocks.git
 node building-blocks/create-app/bin/create-app.mjs "My App" --out-dir ../my-app
 # pin the library, or use your local clone while developing:
-#   --lib-dependency github:holroydchase-afk/building-blocks#v0.1.0
+#   --lib-dependency github:holroydchase-afk/building-blocks#v0.2.0
 #   --lib-dependency file:../building-blocks
 ```
 
