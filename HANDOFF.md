@@ -13,6 +13,9 @@ blockers: []
 - Decision to review: the npx form only works from a tag that carries the `bin` entry; v0.2.0 does not, so the next release (v0.2.1 or v0.3.0) is needed before the docs line is true for a tag. Not tagged or published.
 - Web export proof (Dec 1, re-verified by the thread): `scripts/smoke-create-app.sh` generates an app, installs, passes typecheck/lint/format/test, runs `npm run export:web` (415 modules, 862KB bundle) and renders the first screen. create-app tests 90/90 green 3x; typecheck and lint clean. check-expo-go proved with saved fixtures only (api.expo.dev is not reachable from the cloud sandbox).
 
+## v0.2.0 tagged (Dec 1, Chase, at c94ac59; tag not visible from the cloud session, confirmed by Chase)
+- Tag `v0.2.0` covers all 30 new components, the optional DatePicker native subpath and create-app's npx entry, export:web, web deps and check-expo-go.sh (#72). New apps pin it; other projects may now pin `#v0.2.0`.
+
 ## v0.2.0 prepared (Dec 1, branch claude/release-v0.2.0)
 - Version 0.2.0 (manifest, lockfile, getting-started pin), notes in docs/RELEASE-0.2.0.md. `npm pack --dry-run` lists 760 files incl. the `datepicker-native` subpath; create-app tests (77) pass at 0.2.0. NOT tagged or published: waits for Chase. After merge, tag `v0.2.0` on the merge commit.
 

@@ -13,3 +13,6 @@ Device checks (VoiceOver, TalkBack, a real phone, the native date picker, right-
 
 ## Upgrading from 0.1.0
 No breaking changes expected: additions only. `package-lock.json` gains the optional peer as a devDependency of this repo only.
+
+## Tagged
+Tagged `v0.2.0` by Chase on Dec 1 at c94ac59 (main after #72), so the tag also includes create-app's npx entry, `export:web`, the web dependencies and `scripts/check-expo-go.sh` (#72).
