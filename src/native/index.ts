@@ -26,6 +26,7 @@ export { Divider, type DividerProps } from './components/Divider';
 export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
 export { Modal, type ModalProps } from './components/Modal';
+export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
 export { Spinner, type SpinnerProps } from './components/Spinner';
