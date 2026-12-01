@@ -1,0 +1,2 @@
+$ npx jest --ci (run 3)
+/bin/bash: line 2: /usr/bin/time: No such file or directory
