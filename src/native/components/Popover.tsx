@@ -63,7 +63,7 @@ export function Popover({ trigger, children, title, label, closeLabel = 'Close',
 
   const body = (
     <View ref={panel} tabIndex={-1} style={styles.body}>
-      {title ? <Txt variant="headline">{title}</Txt> : null}
+      {title ? <Txt variant="headline" role="header">{title}</Txt> : null}
       {children}
     </View>
   );
