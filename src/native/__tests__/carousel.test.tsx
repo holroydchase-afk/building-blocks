@@ -277,3 +277,19 @@ eachTheme('CG-25.4 dots against their background 3:1 in every theme and mode', (
   expect(flat(tree.getByTestId('c-dot-0', ALL).props.style).backgroundColor).toBe(theme.c.accent);
   expect(flat(tree.getByTestId('c-dot-1', ALL).props.style).backgroundColor).not.toBe(theme.c.accent);
 });
+
+describe('UX-R1 on the web, right-to-left uses the dir attribute, not an invalid direction style', () => {
+  it('web: dir="ltr" on the scroller and no direction style; phone: direction style and no dir', () => {
+    (I18nManager as { isRTL: boolean }).isRTL = true;
+    mount({}, { os: 'web' });
+    const sv = screen.getByTestId('c-scroll').props;
+    expect(sv.dir).toBe('ltr');
+    expect(flat(sv.style).direction).toBeUndefined();
+    expect(flat(sv.contentContainerStyle).direction).toBeUndefined();
+    screen.unmount();
+    mount();
+    const ph = screen.getByTestId('c-scroll').props;
+    expect(ph.dir).toBeUndefined();
+    expect(flat(ph.contentContainerStyle).direction).toBe('ltr');
+  });
+});
