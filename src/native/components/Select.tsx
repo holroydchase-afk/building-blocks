@@ -32,6 +32,10 @@ export interface SelectProps {
   testID?: string;
 }
 
+const filterOptions = (options: SelectOption[], query: string): SelectOption[] => {
+  const w = query.trim().toLowerCase();
+  return w ? options.filter((o) => o.label.toLowerCase().includes(w)) : options;
+};
 const defaultResults = (n: number) => (n === 1 ? '1 result' : `${n} results`);
 const CHEVRON = '▾';
 const CHECK = '✓';
@@ -54,10 +58,7 @@ export function Select({
   const rows = useRef<Record<number, ViewNode | null>>({});
   const ring = useWebFocusRing(focused);
 
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
-  }, [options, query]);
+  const shown = useMemo(() => filterOptions(options, query), [options, query]);
   const labels = useMemo(() => shown.map((o) => o.label), [shown]);
   const disabled = useMemo(() => shown.map((o) => !!o.disabled), [shown]);
   const current = options.find((o) => o.value === value);
@@ -73,6 +74,8 @@ export function Select({
     setOpen(true);
     measureAnchor(trigger.current, setRect);
   };
+  // The active row follows the filter, so Enter after a search picks the first match.
+  const search = (q: string) => { setQuery(q); setActive(startIndex(filterOptions(options, q))); };
   const close = useCallback(() => {
     setOpen(false);
     setQuery('');
@@ -103,7 +106,7 @@ export function Select({
     <>
       {searchable ? (
         <View style={styles.search}>
-          <Field label={searchLabel} value={query} onChangeText={setQuery} testID={`${testID}-search`} autoFocus={anchored} />
+          <Field label={searchLabel} value={query} onChangeText={search} testID={`${testID}-search`} autoFocus={anchored} />
           <View testID={`${testID}-count`} accessibilityLiveRegion="polite">
             <Txt variant="subheadline" tone="muted">{resultsLabel(shown.length)}</Txt>
           </View>
