@@ -34,7 +34,7 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const NOW = new Date(2026, 2, 3, 9, 30); // Tuesday 3 March 2026
-const flat = (s: unknown) => (StyleSheet.flatten(typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : (s as never)) ?? {}) as Record<string, number | string | undefined>;
+const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, number | string | undefined>;
 type N = { props: Record<string, unknown>; type: unknown; children: unknown[]; findAll: (f: (n: N) => boolean) => N[] };
 const el = (id: string) => screen.getByTestId(id) as unknown as N;
 const textOf = (id: string) => el(id).findAll((n) => n.type === 'Text').map((t) => (t.children as unknown[]).join('')).join('');

@@ -19,7 +19,7 @@
 //   addMinutes(hour, minute, delta): { hour, minute }   wraps inside one day (23:55 + 5 = 0:00).
 //   to12Hour(hour): { hour12: 1..12, pm: boolean }; from12Hour(hour12, pm): 0..23.
 import {
-  addMinutes, clampDate, daysInMonth, dateFromParts, formatDate, from12Hour, isDayDisabled, isoAddDays, isoAddMonths, moveDay, partsOf, spokenDate,
+  addMinutes, clampDate, daysInMonth, formatDate, from12Hour, isDayDisabled, isoAddDays, isoAddMonths, moveDay, partsOf, spokenDate,
   spokenValue, to12Hour,
 } from '../dateMath';
 
