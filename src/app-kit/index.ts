@@ -26,3 +26,7 @@ export { FakeStore } from './fakeStore';
 export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from './rateLimit';
 export { CODE_ALPHABET, normalizeCode, randomCode } from './randomCode';
 export { createFakeRunner, type FakeRunner, type FakeRunnerOptions, type FakeRunnerStore } from './fakeRunner';
+export {
+  addMinutes, clampDate, dateFromParts, daysInMonth, formatDate, from12Hour, isDayDisabled, isoAddDays, isoAddMonths, moveDay, partsOf, spokenDate, spokenValue, to12Hour,
+  type FormatOptions, type PickerMode,
+} from './dateMath';

@@ -378,7 +378,7 @@ A11y: trigger names label and value; native picker keeps platform accessibility;
 
 Total about 31 agent-days plus the foundation. Tier 1 is P1 to P4, Tier 2 is P5 to P8, Tier 3 is P9 to P12, then P13. Batches with only "P0" can run in parallel lanes; each one rebases cleanly because `index.ts` has one line per component. Every PR updates `HANDOFF.md`, names qa-tdd on the `Agents:` line and merges on green, oldest first. None changes what an existing component renders, so none waits for a consuming app's go; a consuming app picks them up on its next library bump.
 
-Dependencies: no new runtime dependency in P0 to P12. P13 uses the native picker through `@react-native-community/datetimepicker` (Expo bundles it), as an OPTIONAL peer with a calendar fallback; `architect` decides before P13 starts. gesture-handler and reanimated stay devDependencies and are not used.
+Dependencies: no new runtime dependency in P0 to P12. P13 (architect decision, Dec 1, Option A): `@react-native-community/datetimepicker` is an OPTIONAL peer (`~9.2.2`, the version Expo SDK 58 bundles per its bundledNativeModules.json, checked Dec 1; the architect note said 9.2.1), with `peerDependenciesMeta` optional and a devDependency pinned to 9.2.2. It is loaded only through the separate subpath entry `@holroyd/building-blocks/datepicker-native` (the only file that names the package, a guarded `require`); the main entries never import it (a test walks the import graph). An in-kit calendar and time steppers ship in the same PR as the web implementation and the fallback. Dependency reason for the PR: the phone's own picker is the better experience on iOS and Android, and the peer costs apps that skip it nothing. gesture-handler and reanimated stay devDependencies and are not used.
 
 ## Open questions resolved with a default (Chase can overturn)
 
@@ -387,7 +387,7 @@ Dependencies: no new runtime dependency in P0 to P12. P13 uses the native picker
 3. Switch beside Choice: kept both; Switch is standalone, Choice's row form unchanged.
 4. Textarea and Password wrap Field; Banner shares Notice's look through an internal; Select and Menu use BottomSheet on phones.
 5. Slider, Swipeable row and Carousel use core only; no gesture-handler or reanimated peers.
-6. Date picker comes last and needs the architect's call on the optional peer.
+6. Date picker comes last; the architect's call (optional peer through a subpath, in-kit fallback) is recorded under Dependencies.
 
 ```spec
 verdict: ready

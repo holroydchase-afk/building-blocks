@@ -26,6 +26,7 @@ export { Accordion, type AccordionItem, type AccordionProps } from './components
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
 export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
 export { Banner, type BannerProps, type BannerTone } from './components/Banner';
+export { DatePicker, type DatePickerProps, type NativePickerComponent, type NativePickerProps } from './components/DatePicker';
 export { Divider, type DividerProps } from './components/Divider';
 export { FAB, type FABProps } from './components/FAB';
 export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
