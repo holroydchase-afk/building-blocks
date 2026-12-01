@@ -44,15 +44,13 @@ eachTheme('CG-13.1/13.3 Accordion headers: button, name, expanded, 44 pt, labell
 });
 
 describe('CG-13.1 header semantics', () => {
-  it('is a button named by the title with expanded false, and mirrors aria-expanded on web', () => {
+  it('is a button named by the title with expanded false, then true (react-native-web turns it into aria-expanded)', () => {
     ui({}, { os: 'web' });
     expect(head('a').props.accessibilityRole).toBe('button');
     expect(head('a').props.accessibilityLabel).toBe('First');
     expect(head('a').props.accessibilityState).toMatchObject({ expanded: false });
-    expect(head('a').props['aria-expanded']).toBe(false);
     fireEvent.press(head('a'));
     expect(head('a').props.accessibilityState).toMatchObject({ expanded: true });
-    expect(head('a').props['aria-expanded']).toBe(true);
   });
   it('draws the title and the detail as text; the chevron is hidden from screen readers', () => {
     ui();
@@ -154,9 +152,11 @@ describe('CG-13.4 keyboard (web)', () => {
     fireEvent(head(from), 'keyDown', { key: k, preventDefault });
     return preventDefault;
   };
+  /** The header's ref is the mock View instance; give each one a focus() spy. */
   const spyFocus = () => Object.fromEntries(['a', 'b', 'c'].map((k) => {
     const f = jest.fn();
-    (head(k) as unknown as { instance: { focus: () => void } }).instance.focus = f;
+    const node = screen.UNSAFE_root.findAll((n: { props: Record<string, unknown>; instance: unknown }) => n.props.testID === `a-header-${k}` && !!n.instance)[0] as unknown as { instance: { focus: () => void } };
+    node.instance.focus = f;
     return [k, f];
   })) as Record<string, jest.Mock>;
   it('Arrow Down and Up move between headers and wrap', () => {

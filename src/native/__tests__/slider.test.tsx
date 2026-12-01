@@ -31,6 +31,7 @@ afterEach(() => { jest.restoreAllMocks(); (I18nManager as { isRTL: boolean }).is
 
 type Cfg = { onStartShouldSetPanResponder?: () => boolean; onPanResponderGrant?: (e: unknown, g: unknown) => void; onPanResponderMove?: (e: unknown, g: unknown) => void; onPanResponderRelease?: (e: unknown, g: unknown) => void };
 function mount(props: Record<string, unknown> = {}, p: Record<string, unknown> = {}) {
+  jest.restoreAllMocks();
   const configs: Cfg[] = [];
   const real = PanResponder.create.bind(PanResponder);
   jest.spyOn(PanResponder, 'create').mockImplementation((c) => { configs.push(c as Cfg); return real(c); });

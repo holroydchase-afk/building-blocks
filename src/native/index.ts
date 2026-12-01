@@ -22,6 +22,8 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
+export { Slider, type SliderProps } from './components/Slider';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
