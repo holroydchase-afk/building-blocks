@@ -1,0 +1,9 @@
+$ find src create-app -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.js" -o -name "*.mjs" \) -not -path "*/node_modules/*" | xargs wc -l | awk "\$1>400 && \$2!=\"total\""
+    940 src/native/kit.tsx
+    703 src/app-kit/__tests__/fakeRunner.test.ts
+    648 src/upload/__tests__/queue.test.ts
+    599 src/upload/queue.ts
+    465 src/native/__tests__/kitGaps2.test.tsx
+    451 src/media/cleanVideo.ts
+    432 src/platform/__tests__/uploadStore.web.test.ts
+    408 src/native/__tests__/datePicker.test.tsx

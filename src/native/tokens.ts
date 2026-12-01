@@ -28,9 +28,15 @@ export const THEME_NAMES: readonly ThemeName[] = ['paper', 'avocado', 'pomegrana
 export const SOFT = { light: 0.93, dark: 0.82 } as const;
 
 const SAFE = { light: '#1C6E31', dark: '#7DD394' } as const;
+/** Dark danger fill: a solid red, never lighter than the accent, with black words on it (UX-R14). `build` lightens it per theme
+ *  until it is 4.5:1 on the page, surface and fill. */
+const DANGER_DARK = '#E8605A';
+
+/** One dimmer behind every dialog, light and dark (UX-R11). */
+const SCRIM = 'rgba(0,0,0,0.45)';
 const STATUS = {
-  light: { safe: SAFE.light, danger: '#B3261E', dangerText: '#B3261E', onDanger: '#FFFFFF', scrim: 'rgba(0,0,0,0.4)' },
-  dark: { safe: SAFE.dark, danger: '#F2B8B5', dangerText: '#FF453A', onDanger: '#601410', scrim: 'rgba(0,0,0,0.6)' },
+  light: { safe: SAFE.light, danger: '#B3261E', dangerText: '#B3261E', onDanger: '#FFFFFF', scrim: SCRIM },
+  dark: { safe: SAFE.dark, danger: DANGER_DARK, dangerText: '#FF453A', onDanger: '#000000', scrim: SCRIM },
 };
 
 /** Mix two #RRGGBB colors: t = 0 is a, 1 is b. */
@@ -121,6 +127,7 @@ function build(b: Base, dark: boolean, name: ThemeName): Colors {
   return {
     ...STATUS[mode],
     ...(dark && name !== 'paper' ? { dangerText: DANGER_TEXT_DARK_FRUIT } : {}),
+    ...(dark ? { danger: nudge(DANGER_DARK, '#FFFFFF', b.fill, 4.5) } : {}),
     ...b,
     photo: b.fill,
     safeSoft: mix(SAFE[mode], b.bg, SOFT[mode]),

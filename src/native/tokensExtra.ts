@@ -3,7 +3,7 @@
 // Extra tokens for new components (docs/design/TOKENS-EXTRA.md): motion, elevation, interaction state, focus, layering
 // and a second palette ("extras") derived from the existing one. Pure data and pure functions: no React, no React Native.
 // Nothing here changes Colors, SPACE, RADIUS or MATERIAL_ROLES, so the default tokens.json and themes.css are untouched.
-import { contrast, mix, paletteFor, SOFT, type OS, type ThemeName } from './tokens';
+import { contrast, mix, paletteFor, SOFT, type Colors, type OS, type ThemeName } from './tokens';
 
 export const MOTION = {
   duration: { instant: 0, fast: 120, base: 200, slow: 320 },
@@ -110,4 +110,13 @@ export function paletteExtrasFor(os: OS, dark: boolean, theme: ThemeName = 'pape
     trackOn: reach(c.accent, c.ink, [c.bg], 3),
     edge: c.tabLine,
   };
+}
+
+/** The switch's thumb and tracks. Light keeps the surface thumb on the 3:1 tracks. In dark the thumb is the ink colour and each
+ *  track is eased toward the page until it is 3:1 against the thumb, still 3:1 against the page, so the thumb shows on both. */
+export function switchColors(c: Pick<Colors, 'bg' | 'surface' | 'ink' | 'line' | 'accent'>, dark: boolean): { thumb: string; on: string; off: string } {
+  const on = reach(c.accent, c.ink, [c.bg], 3);
+  const off = reach(c.line, c.ink, [c.bg], 3);
+  if (!dark) return { thumb: c.surface, on, off };
+  return { thumb: c.ink, on: reach(on, c.bg, [c.ink], 3), off: reach(off, c.bg, [c.ink], 3) };
 }

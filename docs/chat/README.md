@@ -124,16 +124,16 @@ registry.register<{ city: string }>({
 
 | Kind | Payload | Behaviour |
 |---|---|---|
-| `ChoiceButtons` | `{ prompt, choices: [{ id, label }] }`, 2 to 6 choices, label 1 to 40 characters | Tapping a choice sends its label once, then the buttons are disabled. |
-| `InfoCard` | `{ title, body, tone? }`, title up to 80, body up to 600, tone `info`, `warning` or `success` | An unknown tone becomes `info`. A leading word (Note, Warning, Done) carries the tone, and a warning is dashed ink, never red alone. |
-| `SimpleForm` | `{ title, fields: [{ id, label, type: 'text' \| 'choice', options? }], submitLabel }`, 1 to 6 fields | Every field is marked Required. Sends one message of `label: value` lines; an empty field blocks submit with an error beside it. Shows the fixed line "Your answers are sent to the assistant" (the answers go to your model, so the person is told). Read only afterwards, and the button says Sent. |
+| `ChoiceButtons` | `{ prompt, choices: [{ id, label, variant? }] }`, 2 to 6 choices, label 1 to 40 characters; `variant: 'quiet'` draws a button with no fill (for Skip) | Tapping a choice sends its label once, then the buttons are disabled. |
+| `InfoCard` | `{ title, body, tone?, label? }`, title up to 80, body up to 600, `label` up to 40 characters replaces the tone word (an empty string hides it), tone `info`, `warning` or `success` | An unknown tone becomes `info`. A leading word (Note, Warning, Done) carries the tone, and a warning is dashed ink, never red alone. |
+| `SimpleForm` | `{ title, fields: [{ id, label, type: 'text' \| 'choice', options?, defaultValue?, required? }], submitLabel }`, 1 to 6 fields | `defaultValue` (1 to 200 characters, and one of the options on a choice field, else the payload is refused) prefills a field. A field is Required unless `required: false`; only required fields say Required and block submit when empty. An empty optional field sends its default, or an empty answer. Sends one message of `label: value` lines. Shows the fixed line "Your answers are sent to the assistant" (the answers go to your model, so the person is told). Read only afterwards, and the button says Sent. |
 
 Validators reject payloads with `render`, `html`, `onPress` or `__proto__` keys (and a few more such keys). Components in older messages, or while the chat is busy, are look-only.
 
 ## The pieces
 
 - `ChatScreen { chat, registry?, title? }`: list, composer, Retry, New chat (asks "Clear this chat?" with Clear and Keep first, and is off while a reply is on its way), announcements. Uses the built-ins if you pass no registry. `title` draws a large header; leave it out when your navigation already shows one.
-- `MessageList { messages, registry?, send?, interactive? }`: bubbles, newest in view unless the reader scrolled up, and an empty state.
+- `MessageList { messages, registry?, send?, interactive? }`: bubbles, newest in view unless the reader scrolled up (a newest message taller than the screen is scrolled to its start, never its tail), and an empty state. `ChatScreen` forwards `emptyTitle` and `emptyLine` to it.
 - `Composer { status, onSend, onStop, maxLength? }`: Send is disabled, never hidden, when empty; it becomes Stop while a reply is on its way. The box has a 1 pt edge (2 pt accent when focused), grows to 6 lines, and shows "4,000 character limit" near the end.
 
 ## The fake adapter: never for real use

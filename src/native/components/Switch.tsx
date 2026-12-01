@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch as NativeSwitch, View } from 'react-native';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
+import { switchColors } from '../tokensExtra';
 import { Txt, useWebFocusRing } from '../kit';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
@@ -28,7 +29,8 @@ export interface SwitchProps {
 
 /** A labelled switch. The whole row (label, word and control) is one tap target at least `theme.minTarget` tall. */
 export function Switch({ label, value, onValueChange, disabled, showWord = true, testID }: SwitchProps) {
-  const { c, extras, minTarget } = useTheme();
+  const { c, dark, minTarget } = useTheme();
+  const sw = switchColors(c, dark);
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
   const tone = disabled ? 'muted' : 'ink';
@@ -48,7 +50,7 @@ export function Switch({ label, value, onValueChange, disabled, showWord = true,
       <View style={styles.grow}><Txt tone={tone}>{label}</Txt></View>
       {showWord ? <Txt variant="headline" tone={tone}>{value ? 'On' : 'Off'}</Txt> : null}
       <View pointerEvents="none" {...hidden}>
-        <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: extras.trackOn, false: extras.track }} thumbColor={c.surface} />
+        <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />
       </View>
     </Pressable>
   );

@@ -1,0 +1,14 @@
+$ du -sb /tmp/claude-0/sb-out; du -sh; find -type f | wc -l; du -sb gz js
+9313849	/tmp/claude-0/sb-out
+9.2M	/tmp/claude-0/sb-out
+92
+assets
+favicon-wrapper.svg
+favicon.svg
+iframe.html
+index.html
+index.json
+nunito-sans-bold-italic.woff2
+nunito-sans-bold.woff2
+nunito-sans-italic.woff2
+nunito-sans-regular.woff2

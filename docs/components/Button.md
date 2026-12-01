@@ -18,6 +18,7 @@ import { Button } from '@holroyd/building-blocks/native';
 
 ## Do and don't
 **Do**
+- In dark, `danger` is a solid red no lighter than `primary` (black words at 4.5:1, and the red itself 4.5:1 on the page), so it never reads as the softer action.
 - Use `primary` and `danger` for the few big, deliberate actions on a screen.
 - Use `softDisabled` when a tap should explain what is missing.
 - Give a link-like button `role="link"`.

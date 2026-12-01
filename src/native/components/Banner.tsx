@@ -3,7 +3,7 @@
 // CG-28 Banner: a full-width message that stays until the app removes it. Notice's box look, plus a title, four tones and one action.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, NoticeBox, Txt } from '../kit';
+import { boxButtonStyle, Button, NoticeBox, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 
@@ -27,6 +27,7 @@ export interface BannerProps {
 
 export function Banner({ title, text, tone = 'info', toneLabel, action, onClose, closeLabel = 'Close', testID }: BannerProps) {
   const { c, extras } = useTheme();
+  const shape = boxButtonStyle(c.muted);
   const fill = { info: c.accentSoft, good: c.safeSoft, warning: extras.warningSoft, danger: extras.dangerSoft }[tone];
   return (
     <NoticeBox testID={testID} fill={fill} style={styles.box}>
@@ -37,8 +38,8 @@ export function Banner({ title, text, tone = 'info', toneLabel, action, onClose,
       </View>
       {action || onClose ? (
         <View style={styles.buttons}>
-          {action ? <Button variant="secondary" label={action.label} onPress={action.onPress} /> : null}
-          {onClose ? <Button variant="quiet" ink label={closeLabel} onPress={onClose} /> : null}
+          {action ? <Button variant="secondary" label={action.label} style={shape} onPress={action.onPress} /> : null}
+          {onClose ? <Button variant="secondary" label={closeLabel} style={shape} onPress={onClose} /> : null}
         </View>
       ) : null}
     </NoticeBox>

@@ -1,0 +1,40 @@
+$ rg -n "allowFontScaling=\{false\}" src create-app
+src/native/kit.tsx:458:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{STAMP_MONTHS[date.getMonth()]}</Text>
+src/native/kit.tsx:459:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{String(date.getDate())}</Text>
+src/native/__tests__/parityScans.test.ts:58:  it('TYPE-8 allowFontScaling={false} only on the two STAMP_MARK texts', () => {
+src/native/__tests__/foundation.test.tsx:109:  it('CG-0.3 expectScalable fails allowFontScaling={false} and passes normal text', () => {
+src/native/__tests__/foundation.test.tsx:111:    expect(() => expectScalable(render(<Text allowFontScaling={false}>fixed</Text>))).toThrow();
+src/native/__tests__/theming.test.tsx:75:  it('CL-13 the source never mentions allowFontScaling={false} except the two fixed stamp marks (TYPE-8)', () => {
+src/chat/__tests__/package.test.ts:50:  it('CH-22 no allowFontScaling={false} anywhere in src/chat', () => {
+exit=0
+$ rg -n "allowFontScaling" src create-app (any)
+src/native/kit.tsx:458:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{STAMP_MONTHS[date.getMonth()]}</Text>
+src/native/kit.tsx:459:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{String(date.getDate())}</Text>
+src/native/__tests__/tiles.test.tsx:134:    expect(t.props.allowFontScaling).toBe(false);
+src/native/__tests__/avatar.test.tsx:161:    expect(t.props.allowFontScaling).not.toBe(false);
+src/native/__tests__/parityScans.test.ts:58:  it('TYPE-8 allowFontScaling={false} only on the two STAMP_MARK texts', () => {
+src/native/__tests__/parityScans.test.ts:59:    const all = find(/allowFontScaling=\{false\}/);
+src/native/__tests__/parityScans.test.ts:60:    const stamp = find(/<Text\b[^>]*?allowFontScaling=\{false\}[^>]*?STAMP_MARK[^>]*>|<Text\b[^>]*?STAMP_MARK[^>]*?allowFontScaling=\{fa
+src/native/__tests__/parityScans.test.ts:62:    expect(find(/allowFontScaling\s*[:=]\s*\{?\s*false/, stories())).toEqual([]);
+src/native/__tests__/appTabBar.test.tsx:69:      expect(screen.getByText(w).props.allowFontScaling).not.toBe(false);
+src/native/__tests__/foundation.test.tsx:109:  it('CG-0.3 expectScalable fails allowFontScaling={false} and passes normal text', () => {
+src/native/__tests__/foundation.test.tsx:111:    expect(() => expectScalable(render(<Text allowFontScaling={false}>fixed</Text>))).toThrow();
+src/native/__tests__/kitGaps1.test.tsx:57:    for (const n of screen.UNSAFE_root.findAll((x: { type: unknown }) => typeof x.type === 'string' && x.type === 'Text')) expect(n.props.
+src/native/__tests__/kitGaps1.test.tsx:157:    expect(screen.getByText('Day').props.allowFontScaling === false).toBe(false);
+src/native/__tests__/kitGaps1.test.tsx:208:    expect(screen.getByText(LONG).props.allowFontScaling === false).toBe(false);
+src/native/__tests__/modes.tsx:59:  expect(hosts(tree).filter((n) => n.props.allowFontScaling === false).map(name)).toEqual([]);
+src/native/__tests__/stepper.test.tsx:17://   Without onStepPress nothing is a button. Text never sets allowFontScaling false.
+src/native/__tests__/parityKit.test.tsx:181:  it.each(MODES)('TYPE-8 the stamp\'s month and day are 17 pt with 18 leading, allowFontScaling off, hidden from screen readers (Easy vi
+src/native/__tests__/parityKit.test.tsx:186:      expect({ size: flat(m.props.style).fontSize, line: flat(m.props.style).lineHeight, scaling: m.props.allowFontScaling }).toEqual({ 
+src/native/__tests__/theming.test.tsx:70:  it('CL-13 never sets allowFontScaling to false', () => {
+src/native/__tests__/theming.test.tsx:72:    for (const w of ['Body', 'Small', 'Big']) expect({ w, off: screen.getByText(w).props.allowFontScaling === false }).toEqual({ w, off: fa
+src/native/__tests__/theming.test.tsx:75:  it('CL-13 the source never mentions allowFontScaling={false} except the two fixed stamp marks (TYPE-8)', () => {
+src/native/__tests__/theming.test.tsx:80:      const off = t.match(/allowFontScaling=\{false\}|allowFontScaling: false/g) ?? [];
+src/native/__tests__/strictness.test.tsx:89:      expect(t.props.allowFontScaling).not.toBe(false);
+src/native/__tests__/accordion.test.tsx:123:  it('the title uses a text style that scales (no allowFontScaling false) at fontScale 2', () => {
+src/native/__tests__/imageMosaic.test.tsx:92:    expect(t.props.allowFontScaling).not.toBe(false);
+src/native/__tests__/kitGaps2.test.tsx:127:    for (const n of texts()) expect(n.props.allowFontScaling === false).toBe(false);
+src/native/__tests__/kitGaps2.test.tsx:242:    for (const n of texts()) expect(n.props.allowFontScaling === false).toBe(false);
+src/native/__tests__/kitGaps2.test.tsx:402:    for (const n of texts()) expect(n.props.allowFontScaling === false).toBe(false);
+src/chat/__tests__/package.test.ts:50:  it('CH-22 no allowFontScaling={false} anywhere in src/chat', () => {
+src/chat/__tests__/package.test.ts:52:    for (const f of sources()) expect({ f, bad: /allowFontScaling\s*=\s*\{\s*false\s*\}/.test(fs.readFileSync(f, 'utf8')) }).toEqual({ f, bad:

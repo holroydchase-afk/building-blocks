@@ -1,0 +1,8 @@
+
+> @holroyd/building-blocks@0.2.0 typecheck
+> tsc --noEmit
+
+
+real	0m7.396s
+user	0m14.555s
+sys	0m0.536s

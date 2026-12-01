@@ -1,0 +1,195 @@
+
+T  Building storybook v10.6.9
+|
+o  Cleaning outputDir: ../../../tmp/claude-0/sb-out
+|
+o  Loading presets
+|
+o  Building manager..
+|
+•  Building open services..
+|
+•  Building preview..
+|  Vite vite v7.3.8 building client environment for production...
+|  Vite transforming...
+|  Vite ✓ 596 modules transformed.
+|  Vite rendering chunks...
+|  Vite computing gzip size...
+|  Vite ../../../tmp/claude-0/sb-out/iframe.html
+|  18.75 kB │ gzip:   5.25 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/formatter-L2YTDE3Q-z--MlMeO.js
+|  0.26 kB │ gzip:   0.22 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/helpers-BsPOF-4v.js
+|  0.47 kB │ gzip:   0.33 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Switch.stories-CimbAIJ3.js
+|  0.74 kB │ gzip:   0.42 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Spinner.stories-B6CLUq3V.js
+|  0.75 kB │ gzip:   0.41 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Divider.stories-D_63V5mE.js
+|  0.77 kB │ gzip:   0.40 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Link.stories-CZYUO-VR.js
+|  0.77 kB │ gzip:   0.43 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Skeleton.stories-Dl26nKfT.js
+|  0.79 kB │ gzip:   0.42 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Modal.stories-M4HGKLRa.js
+|  0.83 kB │ gzip:   0.46 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Loading.stories-Cl8E5KOR.js
+|  0.85 kB │ gzip:   0.40 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/BackButton.stories-BNOFL_g6.js
+|  0.86 kB │ gzip:   0.40 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/OtpInput.stories-3BEE7Kye.js
+|  0.87 kB │ gzip:   0.48 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Popover.stories-CpNA1eK8.js
+|  0.88 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/PasswordField.stories-zNbnQg2m.js
+|  0.89 kB │ gzip:   0.48 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Stepper.stories-DmuTZJWt.js
+|  0.90 kB │ gzip:   0.50 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Textarea.stories-CEGIaVEl.js
+|  0.91 kB │ gzip:   0.51 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Progress.stories-BWbAlLn7.js
+|  0.92 kB │ gzip:   0.47 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/PullToRefresh.stories-BQkvjw94.js
+|  0.93 kB │ gzip:   0.50 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Rating.stories-hmiyD60h.js
+|  0.93 kB │ gzip:   0.49 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Menu.stories-KFU83Dfp.js
+|  0.93 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/AlertDialog.stories-464uwqJL.js
+|  0.94 kB │ gzip:   0.45 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Stack.stories-DI0hBijK.js
+|  0.94 kB │ gzip:   0.44 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/SearchField.stories-BLTFIVCD.js
+|  0.95 kB │ gzip:   0.44 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/ScreenHeader.stories-B9mdpVD8.js
+|  0.95 kB │ gzip:   0.45 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/SwipeableRow.stories-3toCJtWt.js
+|  0.96 kB │ gzip:   0.50 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Notice.stories-ChsUlsUL.js
+|  0.97 kB │ gzip:   0.47 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Select.stories-CPuuv0nj.js
+|  0.98 kB │ gzip:   0.52 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Slider.stories-BYrMqSUf.js
+|  0.99 kB │ gzip:   0.52 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/GroupedSection.stories-X0vMEFGO.js
+|  0.99 kB │ gzip:   0.48 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Card.stories-BF4TE9yA.js
+|  1.00 kB │ gzip:   0.48 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/ErrorState.stories-Bgn1VN_R.js
+|  1.01 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/StickySectionList.stories-DjjRwiRC.js
+|  1.01 kB │ gzip:   0.54 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Tabs.stories-Bxe0uKW4.js
+|  1.01 kB │ gzip:   0.54 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/IconButton.stories-dsbGYmXe.js
+|  1.01 kB │ gzip:   0.48 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Badge.stories-CODO2vTe.js
+|  1.02 kB │ gzip:   0.47 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/KeyboardAvoidingForm.stories-BnBV8mRY.js
+|  1.04 kB │ gzip:   0.55 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Banner.stories-sAK4anNT.js
+|  1.06 kB │ gzip:   0.56 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Avatar.stories-CBX245If.js
+|  1.09 kB │ gzip:   0.52 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Screen.stories-DvSXp7oS.js
+|  1.09 kB │ gzip:   0.52 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Chip.stories-ClwRJOT1.js
+|  1.11 kB │ gzip:   0.53 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/MenuRow.stories-D-iyiQXo.js
+|  1.11 kB │ gzip:   0.52 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Toast.stories-DydMw4Uu.js
+|  1.11 kB │ gzip:   0.55 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Carousel.stories-CdThNC7P.js
+|  1.12 kB │ gzip:   0.60 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Field.stories-CQoD4z9L.js
+|  1.16 kB │ gzip:   0.55 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/DatePicker.stories-D8UTUawd.js
+|  1.18 kB │ gzip:   0.60 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/ListRow.stories-CsQw8bOX.js
+|  1.21 kB │ gzip:   0.58 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/FAB.stories-CbLthOV5.js
+|  1.22 kB │ gzip:   0.55 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/preload-helper-Zf8nSx-t.js
+|  1.23 kB │ gzip:   0.71 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Button.stories-rhcQ8FIa.js
+|  1.29 kB │ gzip:   0.56 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/ImageTile.stories-BioFobrr.js
+|  1.31 kB │ gzip:   0.55 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Choice.stories-Bbw38MXA.js
+|  1.36 kB │ gzip:   0.60 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/EmptyState.stories-BV2jfVAR.js
+|  1.37 kB │ gzip:   0.56 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Accordion.stories-C_ox17bo.js
+|  1.37 kB │ gzip:   0.64 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Txt.stories-CyElrOSP.js
+|  1.38 kB │ gzip:   0.60 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/AppTabBar.stories-D-_dBW7P.js
+|  1.42 kB │ gzip:   0.67 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Row.stories-Dpv9T9oN.js
+|  1.78 kB │ gzip:   0.80 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/BottomSheet.stories-DXu_tp9Y.js
+|  1.84 kB │ gzip:   0.80 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Mosaic.stories-CAJABUzh.js
+|  2.08 kB │ gzip:   0.78 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Tiles.stories-DmEjXpkg.js
+|  3.35 kB │ gzip:   1.23 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Chat.stories-DSgCLFrA.js
+|  22.86 kB │ gzip:   8.45 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/ImageViewer.stories-81MQgc_n.js
+|  25.70 kB │ gzip:  18.89 kB
+|  Vite ../../../tmp/claude-0/sb-out/vite-inject-mocker-entry.js
+|  28.11 kB │ gzip:   9.82 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/matchers-JIUQ3HVY-DlNLBI1h.js
+|  29.29 kB │ gzip:  10.10 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/Color-6AOWCN3U-fEinPvyS.js
+|  30.18 kB │ gzip:  11.48 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/WithTooltip-CDUNV5IS-4SIk05Et.js
+|  33.11 kB │ gzip:  11.67 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/syntaxhighlighter-4REYKNEV-CYmwzXzO.js
+|  77.96 kB │ gzip:  27.29 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/react-18-BJGxx4Zb.js
+|  209.74 kB │ gzip:  65.52 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/axe-Kr56_LJ8.js
+|  677.70 kB │ gzip: 194.42 kB
+|  Vite
+|  ../../../tmp/claude-0/sb-out/assets/DocsRenderer-JROSPFPF-Bxjc8Ozp.js
+|  845.22 kB │ gzip: 270.76 kB
+|  Vite ../../../tmp/claude-0/sb-out/assets/iframe-CbI6_8sy.js
+|  1,573.64 kB │ gzip: 453.36 kB
+|
+!  Vite
+|  (!) Some chunks are larger than 500 kB after minification. Consider:
+|  - Using dynamic import() to code-split the application
+|  - Use build.rollupOptions.output.manualChunks to improve chunking:
+|  ]8;;https://rollupjs.org/configuration-options/#output-manualchunkshttps://rollupjs.org/configuration-options/#output-manualchunks]8;;
+|  - Adjust chunk size limit for this warning via
+|  build.chunkSizeWarningLimit.
+|  Vite ✓ built in 12.21s
+|
+o  Output directory: /tmp/claude-0/sb-out
+|
+—  Storybook build completed successfully
+
+
+real	0m13.993s
+user	0m19.573s
+sys	0m1.114s

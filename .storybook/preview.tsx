@@ -4,6 +4,7 @@
 // `globals` (the Light, Dark and EasyView stories do).
 import React, { useEffect, type ComponentType, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, THEME_NAMES, useTheme, type OS, type ThemeName } from '../src/native';
 
 const item = (value: string, title: string) => ({ value, title });
@@ -32,15 +33,18 @@ export default {
   },
   decorators: [
     (Story: ComponentType, { globals }: { globals: Globals }) => (
-      <ThemeProvider
-        theme={(globals.theme ?? 'paper') as ThemeName}
-        dark={globals.mode === 'dark'}
-        easyView={globals.easy === 'on'}
-        highContrast={globals.contrast === 'more'}
-        os={(globals.os ?? 'web') as OS}
-      >
-        <Backdrop><Story /></Backdrop>
-      </ThemeProvider>
+      // Components that read the safe area (FAB, Modal, Screen, tab bar, sheets) throw without a provider; the web canvas has no notch.
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+        <ThemeProvider
+          theme={(globals.theme ?? 'paper') as ThemeName}
+          dark={globals.mode === 'dark'}
+          easyView={globals.easy === 'on'}
+          highContrast={globals.contrast === 'more'}
+          os={(globals.os ?? 'web') as OS}
+        >
+          <Backdrop><Story /></Backdrop>
+        </ThemeProvider>
+      </SafeAreaProvider>
     ),
   ],
 };

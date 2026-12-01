@@ -8,6 +8,15 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+## v1-to-v2 cycle (Dec 1, thread 'Take Building Blocks from v1 to v2')
+- Cycle file: docs/cycles/building-blocks/CYCLE.md (rubric of 8 lines, 63 units: 41 dev, 22 held-out by a sha rule). v1 pinned to main 8b242d8; v1 tag push is blocked from the cloud (record the sha, tag by a release link). Inputs frozen: `node scripts/eval-protocol.mjs verify docs/cycles/building-blocks/frozen.json` exits 0.
+- Done: Gap 1 of the cycle doc, `scripts/component-packet.mjs` (pack and tally, blind X/Y with a key, sign test), CP-1..CP-40 (53 node:test cases, red then green 3x), wired as `npm run test:scripts` inside `npm test`. QA-R1..R6 in docs/runs/2026-12-01-qa-tdd-component-packet-red.md (units file format, skip rules and verdict rules are assumptions recorded there).
+- Done since: capture tool `scripts/component-capture.mjs` (CC-1..CC-31; found and fixed 3 harness defects: static Storybook build crashed on `require` from expo-symbols so every shot was blank, dark shots were the light story, no SafeAreaProvider); v1 hard counts `docs/cycles/building-blocks/v1/counts.md`; v1 reviewer record for 34 dev units `v1/ux-review-dev.md` (mean 6.7/10, UX-R5..R15; 7 dev units not captured: AddTile, AvatarTile, DateStamp, MenuLine, chat, create-app, tokens-themes).
+- Round 1 (UX-R6, R7, R8, R9, R11, R14 and issue #76 items 1 to 5): red 156 tests, fixed, 4 older pins updated to the new contracts (parityKit A11Y-2/3, parityPalettes RD-3; FRUIT-5 4.5:1 kept). Jest 7732 pass, test:scripts 84 pass, lint, typecheck, check-private clean. Open: UX-R10, R12, R13, R15, QA-R2 (light Off thumb 2.9:1 avocado), web outline fix not seen in a capture. UX-R5 is a harness artifact (expo-symbols web stub draws letters).
+- Hearth sync note: seed goldens now differ (dark danger per theme, onDanger, scrim 0.45), so Hearth sees a token diff on its next bump.
+- Next: re-capture v2 into /tmp/.../v2, blind pairwise on dev units (packet builder), round 2 on the remaining findings and the 44/48 target regime (risk 1), then held-out once and the card docs/cycles/building-blocks/V1-V2.md.
+- Not yet verified: real phone, VoiceOver, TalkBack (confirm on device).
+
 ## create-app DEPS.md (Dec 1, MV-6)
 - Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.
 - Lands before the v0.2.1 tag.

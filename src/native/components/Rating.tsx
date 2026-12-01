@@ -10,6 +10,17 @@ import { SPACE } from '../tokens';
 /** Sizes a preset might raise, in one place. The touch area is theme.minTarget square or more around each mark. */
 const MARK_SIZE = 28;
 const MARK_EDGE = 2;
+/** Most marks in one row: six 44 pt targets are 264 pt, which fits a 320 pt phone with its page margins. */
+const PER_ROW = 6;
+
+/** Splits the marks into the fewest rows of at most PER_ROW, as even as possible, so there is never a lone mark on the last row. */
+function inRows(marks: number[]): number[][] {
+  const rows = Math.max(1, Math.ceil(marks.length / PER_ROW));
+  const base = Math.floor(marks.length / rows);
+  const extra = marks.length % rows;
+  let at = 0;
+  return Array.from({ length: rows }, (_, i) => { const size = base + (i < extra ? 1 : 0); const row = marks.slice(at, at + size); at += size; return row; });
+}
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
@@ -70,8 +81,12 @@ export function Rating({ label, value, onChange, max = 5, readOnly, allowClear, 
     return (
       <View testID={testID} accessible accessibilityRole="image" accessibilityLabel={`${label}, ${text}`} style={styles.root}>
         {header}
-        <View style={styles.row} {...hidden}>
-          {marks.map((n) => <Dot key={n} filled={n <= now} testID={testID ? `${testID}-dot-${n}` : undefined} />)}
+        <View {...hidden}>
+          {inRows(marks).map((row) => (
+            <View key={row[0]} style={styles.row}>
+              {row.map((n) => <Dot key={n} filled={n <= now} testID={testID ? `${testID}-dot-${n}` : undefined} />)}
+            </View>
+          ))}
         </View>
       </View>
     );
@@ -93,9 +108,13 @@ export function Rating({ label, value, onChange, max = 5, readOnly, allowClear, 
       style={[styles.root, { minHeight: minTarget }]}
     >
       {header}
-      <View style={styles.row}>
-        {marks.map((n) => (
-          <Mark key={n} n={n} max={max} filled={n <= now} selected={n === now} testID={testID} onPress={() => (n === now ? (allowClear ? onChange(0) : undefined) : onChange(n))} />
+      <View>
+        {inRows(marks).map((row) => (
+          <View key={row[0]} style={styles.row}>
+            {row.map((n) => (
+              <Mark key={n} n={n} max={max} filled={n <= now} selected={n === now} testID={testID} onPress={() => (n === now ? (allowClear ? onChange(0) : undefined) : onChange(n))} />
+            ))}
+          </View>
         ))}
       </View>
     </View>
@@ -105,7 +124,7 @@ export function Rating({ label, value, onChange, max = 5, readOnly, allowClear, 
 const styles = StyleSheet.create({
   root: { gap: SPACE.xs },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACE.md },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center' },
   mark: { alignItems: 'center', justifyContent: 'center' },
   dot: { width: MARK_SIZE, height: MARK_SIZE, borderRadius: MARK_SIZE / 2, borderWidth: MARK_EDGE, marginHorizontal: SPACE.xs },
 });

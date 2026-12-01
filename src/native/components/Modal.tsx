@@ -90,7 +90,7 @@ export function Modal({ visible, onClose, title, closeLabel = 'Close', children,
             aria-modal
             accessibilityLabel={title}
             {...(web ? { tabIndex: -1, onKeyDown } : {})}
-            style={[full ? styles.full : styles.md, { backgroundColor: surface }, corner]}
+            style={[full ? styles.full : styles.md, { backgroundColor: surface }, corner, web ? ({ outlineStyle: 'none' } as object) : null]}
           >
             <View style={styles.header}>
               <Text ref={heading as never} accessibilityRole="header" aria-level={2} style={[type('title3'), styles.title, { color: c.ink }]}>{title}</Text>

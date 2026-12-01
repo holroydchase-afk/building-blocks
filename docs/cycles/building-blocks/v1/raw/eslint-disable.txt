@@ -1,0 +1,44 @@
+$ rg -c "eslint-disable" src create-app
+src/native/kit.tsx:1
+src/chat/ChatScreen.tsx:1
+src/native/__tests__/imageMosaicReview.test.tsx:1
+src/native/__tests__/toast.test.tsx:2
+src/chat/__tests__/review1.test.tsx:1
+src/native/datepickerNative.tsx:1
+src/chat/__tests__/controller.test.ts:1
+src/native/stories/helpers.tsx:1
+src/native/components/Accordion.tsx:2
+src/platform/storage.ts:1
+src/native/components/Carousel.tsx:1
+src/native/stories/Mosaic.stories.tsx:3
+src/native/stories/Carousel.stories.tsx:1
+src/native/components/Spinner.tsx:1
+src/platform/secureSession.ts:2
+src/platform/push.ts:3
+total lines:
+23
+
+$ rg -n "eslint-disable" src create-app
+src/native/kit.tsx:822:  const version = React.useMemo(() => ++itemsVersion, [items]); // eslint-disable-line react-hooks/exhaustive-deps
+src/native/__tests__/imageMosaicReview.test.tsx:176:    render(<P><View style={{ width: 90, height: 90 }}><ImageTile label="x, and 1234 more" extra={1234}><Text>x</Text></ImageTile></View></P>); // eslint-disable-line react-native/no-inline-styles
+src/native/__tests__/toast.test.tsx:27:// eslint-disable-next-line react-hooks/globals
+src/native/__tests__/toast.test.tsx:41:  useEffect(() => { t.show({ text: 'Saved', action: { label: 'Undo', onPress: onPress ?? (() => {}) } }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+src/native/datepickerNative.tsx:21:    // eslint-disable-next-line @typescript-eslint/no-require-imports
+src/native/stories/helpers.tsx:14:  return <View style={{ height: 420 }}>{children}</View>; // eslint-disable-line react-native/no-inline-styles
+src/native/stories/Mosaic.stories.tsx:11:const draw = (item: { id: string }) => <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text>{item.id}</Text></View>; // eslint-disable-line react-native/no-inline-styles
+src/native/stories/Mosaic.stories.tsx:14:  <View style={{ gap: 16 }}>{/* eslint-disable-line react-native/no-inline-styles */}
+src/native/stories/Mosaic.stories.tsx:25:const rightToLeft = () => <View style={{ direction: 'rtl' }}><Mosaic items={items(5)} renderItem={draw} labelFor={labelFor} onOpen={noop} /></View>; // eslint-disable-line react-native/no-inline-styles
+src/native/stories/Carousel.stories.tsx:24:        <View style={{ padding: 16, gap: 8 }}>{/* eslint-disable-line react-native/no-inline-styles */}
+src/native/components/Accordion.tsx:82:  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+src/native/components/Accordion.tsx:126:  }, [measured]); // eslint-disable-line react-hooks/exhaustive-deps
+src/native/components/Carousel.tsx:97:    // eslint-disable-next-line react-hooks/exhaustive-deps
+src/native/components/Spinner.tsx:32:  useEffect(() => { if (os !== 'android') AccessibilityInfo.announceForAccessibility(label); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
+src/chat/ChatScreen.tsx:42:  /* eslint-disable react-hooks/set-state-in-effect */
+src/chat/__tests__/review1.test.tsx:122:  // eslint-disable-next-line require-yield
+src/chat/__tests__/controller.test.ts:292:    // eslint-disable-next-line require-yield
+src/platform/storage.ts:8:// eslint-disable-next-line @typescript-eslint/no-require-imports
+src/platform/secureSession.ts:104:  // eslint-disable-next-line @typescript-eslint/no-require-imports
+src/platform/secureSession.ts:108:// eslint-disable-next-line @typescript-eslint/no-require-imports
+src/platform/push.ts:133:    // eslint-disable-next-line @typescript-eslint/no-require-imports
+src/platform/push.ts:135:    // eslint-disable-next-line @typescript-eslint/no-require-imports
+src/platform/push.ts:139:    // eslint-disable-next-line @typescript-eslint/no-require-imports

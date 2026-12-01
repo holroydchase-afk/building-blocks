@@ -18,7 +18,7 @@ const str = (v: unknown, min: number, max: number): string | undefined => (typeo
 const bad = (error: string): { ok: false; error: string } => ({ ok: false, error });
 
 // ChoiceButtons
-export interface ChoiceButtonsValue { prompt: string; choices: { id: string; label: string }[] }
+export interface ChoiceButtonsValue { prompt: string; choices: { id: string; label: string; variant?: 'quiet' }[] }
 function validateChoices(p: unknown): Validation<ChoiceButtonsValue> {
   const o = rec(p);
   if (!o || !clean(p)) return bad('not a ChoiceButtons payload');
@@ -30,7 +30,7 @@ function validateChoices(p: unknown): Validation<ChoiceButtonsValue> {
     const id = r && str(r.id, 1, 64);
     const label = r && str(r.label, 1, 40);
     if (!id || !label) return bad('a choice needs an id and a label of 1 to 40 characters');
-    choices.push({ id, label });
+    choices.push(r.variant === 'quiet' ? { id, label, variant: 'quiet' } : { id, label });
   }
   return { ok: true, value: { prompt, choices } };
 }
@@ -45,7 +45,7 @@ function ChoiceButtons({ value, ctx }: { value: ChoiceButtonsValue; ctx: ChatCom
         <Button
           key={i}
           label={c.label}
-          variant="tinted"
+          variant={c.variant === 'quiet' ? 'quiet' : 'tinted'}
           selected={chosen === i}
           disabled={off}
           onPress={() => { if (sent.current || ctx.readOnly) return; sent.current = true; setChosen(i); ctx.send(c.label); }}
@@ -57,7 +57,7 @@ function ChoiceButtons({ value, ctx }: { value: ChoiceButtonsValue; ctx: ChatCom
 
 // InfoCard
 type Tone = 'info' | 'warning' | 'success';
-export interface InfoCardValue { title: string; body: string; tone: Tone }
+export interface InfoCardValue { title: string; body: string; tone: Tone; label?: string }
 function validateInfo(p: unknown): Validation<InfoCardValue> {
   const o = rec(p);
   if (!o || !clean(p)) return bad('not an InfoCard payload');
@@ -65,7 +65,8 @@ function validateInfo(p: unknown): Validation<InfoCardValue> {
   const body = str(o.body, 1, 600);
   if (title === undefined || body === undefined) return bad('needs a title up to 80 and a body up to 600 characters');
   const tone: Tone = o.tone === 'warning' || o.tone === 'success' ? o.tone : 'info';
-  return { ok: true, value: { title, body, tone } };
+  const label = typeof o.label === 'string' && o.label.length <= 40 ? o.label : undefined;
+  return { ok: true, value: label === undefined ? { title, body, tone } : { title, body, tone, label } };
 }
 const TONE_WORD: Record<Tone, string> = { info: 'Note', warning: 'Warning', success: 'Done' };
 const CARD_EDGE = { borderWidth: 2, borderRadius: RADIUS.medium, borderStyle: 'solid' } as const;
@@ -77,7 +78,7 @@ function InfoCard({ value }: { value: InfoCardValue }) {
   const edge = value.tone === 'success' ? c.safe : value.tone === 'warning' ? c.ink : c.accent;
   return (
     <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : CARD_EDGE) }}>
-      <Txt emphasized>{TONE_WORD[value.tone]}</Txt>
+      {(value.label ?? TONE_WORD[value.tone]) === '' ? null : <Txt emphasized>{value.label ?? TONE_WORD[value.tone]}</Txt>}
       <Txt variant="headline" role="header">{value.title}</Txt>
       <Txt>{value.body}</Txt>
     </Card>
@@ -85,7 +86,7 @@ function InfoCard({ value }: { value: InfoCardValue }) {
 }
 
 // SimpleForm
-export interface FormField { id: string; label: string; type: 'text' | 'choice'; options: string[] }
+export interface FormField { id: string; label: string; type: 'text' | 'choice'; options: string[]; defaultValue?: string; required: boolean }
 export interface SimpleFormValue { title: string; submitLabel: string; fields: FormField[] }
 function validateForm(p: unknown): Validation<SimpleFormValue> {
   const o = rec(p);
@@ -104,12 +105,18 @@ function validateForm(p: unknown): Validation<SimpleFormValue> {
       if (!Array.isArray(r.options) || r.options.length < 2 || r.options.length > 8) return bad('a choice field needs 2 to 8 options');
       for (const x of r.options as unknown[]) { const s = str(x, 1, 40); if (s === undefined) return bad('an option is 1 to 40 characters'); options.push(s); }
     } else options = [];
-    fields.push({ id, label, type: r.type, options });
+    let defaultValue: string | undefined;
+    if (r.defaultValue !== undefined) {
+      defaultValue = str(r.defaultValue, 1, 200);
+      if (defaultValue === undefined || (r.type === 'choice' && !options.includes(defaultValue))) return bad('a defaultValue is 1 to 200 characters and, on a choice field, one of its options');
+    }
+    if (r.required !== undefined && typeof r.required !== 'boolean') return bad('required is true or false');
+    fields.push({ id, label, type: r.type, options, ...(defaultValue === undefined ? {} : { defaultValue }), required: r.required !== false });
   }
   return { ok: true, value: { title, submitLabel, fields } };
 }
 function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponentContext }) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(value.fields.flatMap((f) => (f.defaultValue === undefined ? [] : [[f.id, f.defaultValue]]))));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const sent = useRef(false);
@@ -121,11 +128,11 @@ function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponent
   const submit = () => {
     if (sent.current || ctx.readOnly) return;
     const next: Record<string, string> = {};
-    for (const f of value.fields) if ((answers[f.id] ?? '').trim() === '') next[f.id] = f.type === 'text' ? `Please fill in ${f.label}` : `Pick one for ${f.label}`;
+    for (const f of value.fields) if (f.required && (answers[f.id] ?? '').trim() === '') next[f.id] = f.type === 'text' ? `Please fill in ${f.label}` : `Pick one for ${f.label}`;
     if (Object.keys(next).length > 0) { setErrors(next); return; }
     sent.current = true;
     setDone(true);
-    ctx.send(value.fields.map((f) => `${f.label}: ${(answers[f.id] ?? '').trim()}`).join('\n'));
+    ctx.send(value.fields.map((f) => `${f.label}: ${(answers[f.id] ?? '').trim() || f.defaultValue || ''}`).join('\n'));
   };
   // Field announces its own error. One alert is enough: a choice error is an alert only when no text field has one.
   const textAlert = value.fields.some((f) => f.type === 'text' && errors[f.id]);
@@ -135,12 +142,12 @@ function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponent
       {value.fields.map((f) => f.type === 'text' ? (
         <Stack key={f.id} gap="xs">
           <Field label={f.label} value={answers[f.id] ?? ''} editable={!off} maxLength={200} error={errors[f.id]} onChangeText={(t) => set(f.id, t)} />
-          <Txt tone="muted">Required</Txt>
+          {f.required ? <Txt tone="muted">Required</Txt> : null}
         </Stack>
       ) : (
         <Stack key={f.id} gap="xs">
           <Txt variant="headline">{f.label}</Txt>
-          <Txt tone="muted">Required</Txt>
+          {f.required ? <Txt tone="muted">Required</Txt> : null}
           {f.options.map((opt) => (
             <Choice key={opt} kind="radio" label={`${f.label}: ${opt}`} title={opt} checked={answers[f.id] === opt} disabled={off} onPress={() => set(f.id, opt)} />
           ))}

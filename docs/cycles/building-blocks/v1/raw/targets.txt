@@ -1,0 +1,75 @@
+$ rg -n "MIN_TARGET" src create-app --glob "!**/__tests__/**"
+src/native/kit.tsx:15:import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
+src/native/kit.tsx:252:  const minHeight = easyView ? 60 : MIN_TARGET;
+src/native/kit.tsx:333:      style={({ pressed }) => [styles.back, { minHeight: easyView ? 60 : MIN_TARGET, opacity: pressed && os !== 'android' ? 0.7 : 1 }, style]}
+src/native/kit.tsx:665:      style={({ pressed }) => [styles.chip, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+src/native/kit.tsx:684:      style={({ pressed }) => [styles.searchField, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
+src/native/kit.tsx:878:  imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
+src/native/kit.tsx:879:  imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
+src/native/kit.tsx:896:  alertBtn: { flex: 1, minHeight: MIN_TARGET, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.sm, paddingVertical: 10 },
+src/native/kit.tsx:899:  grabStrip: { alignSelf: 'stretch', minHeight: MIN_TARGET, justifyContent: 'center' },
+src/native/kit.tsx:903:  menuRow: { minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
+src/native/kit.tsx:904:  iconBtn: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET + 12, paddingHorizontal: 6, gap: 2 },
+src/native/kit.tsx:906:  btn: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: SPACE.sm },
+src/native/kit.tsx:907:  choice: { minHeight: MIN_TARGET + 8, minWidth: MIN_TARGET, paddingVertical: SPACE.sm, flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+src/native/kit.tsx:910:  back: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingVertical: 10 },
+src/native/kit.tsx:912:  tile: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 6 },
+src/native/kit.tsx:922:  addCard: { alignSelf: 'stretch', minHeight: MIN_TARGET },
+src/native/kit.tsx:933:  chip: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+src/native/kit.tsx:934:  searchField: { alignSelf: 'stretch', minHeight: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.medium, paddingHorizontal: SPACE.md, paddingVertical: 10 },
+src/native/tokens.ts:178:export const MIN_TARGET = 48;
+src/native/tokens.ts:180:/** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */
+src/native/tokens.ts:338:    target: { min: MIN_TARGET, base: BASE_TARGET },
+src/chat/Composer.tsx:5:import { Button, MIN_TARGET, RADIUS, SPACE, Txt, useTheme, useTypingField } from '../native';
+src/chat/Composer.tsx:60:  input: { flex: 1, minHeight: MIN_TARGET, borderRadius: RADIUS.medium },
+src/native/index.ts:5:  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+
+$ rg -c "minTarget" src create-app --glob "!**/__tests__/**"
+src/native/components/DatePicker.tsx:2
+src/native/components/Accordion.tsx:2
+src/native/components/Stepper.tsx:2
+src/native/components/Menu.tsx:3
+src/native/components/Rating.tsx:5
+src/native/components/_internal/CalendarGrid.tsx:2
+src/native/components/Slider.tsx:3
+src/native/components/FAB.tsx:2
+src/native/components/Avatar.tsx:2
+src/native/components/OtpInput.tsx:3
+src/native/components/Toast.tsx:2
+src/native/components/Tabs.tsx:2
+src/native/components/Skeleton.tsx:3
+src/native/components/README.md:1
+src/native/components/Carousel.tsx:2
+src/native/components/Link.tsx:3
+src/native/components/SwipeableRow.tsx:5
+src/native/components/ImageViewer.tsx:2
+src/native/components/Select.tsx:3
+src/native/components/Popover.tsx:2
+src/native/components/Switch.tsx:4
+src/native/components/AppTabBar.tsx:2
+src/native/theme.ts:2
+
+$ rg -n "\b(44|48)\b" src create-app --glob "!**/__tests__/**" --glob "!**/stories/**" (literal numbers 44/48)
+src/native/kit.tsx:5:// 48 pt minimum target.
+src/native/kit.tsx:70: *  capsule for a screen's main tap word; secondary the grey capsule; quiet a text button or link. Every one stays 48 pt
+src/native/kit.tsx:133: *  17 pt or more and the target 48 pt. */
+src/native/kit.tsx:157: *  the whole row is one 48 pt+ target. The screen reader hears the word, then the count and value ("Messages, 2 new"). */
+src/native/kit.tsx:241: *  With `onPress` it is one button (48 pt, 60 in Easy view) named "title, subtitle, value, badge name"; without it,
+src/native/kit.tsx:315:/** A back button, top left above the title: a chevron and the place's word ("< Settings") as a plain text button, 48 pt
+src/native/kit.tsx:464:/** A whole-row checkbox, radio or switch: the full row is the 48 pt+ target, a plain grouped row like the phone's own
+src/native/kit.tsx:520: *  announced by screen readers, and marks the input invalid. At least 48 pt tall. */
+src/native/kit.tsx:653:/** A quiet pill with an icon and words; once `set`, the words are stronger. 48 pt tall (60 in Easy view); the label may
+src/native/kit.tsx:673:/** Drawn as a field, but one button (48 pt, 60 in Easy view): a tap opens search on another screen, where the typing happens. A quiet gray
+src/native/kit.tsx:759:/** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 48 pt. With `onPress`
+src/native/kit.tsx:892:  headerBar: { minHeight: 44, justifyContent: 'center', paddingVertical: SPACE.sm },
+src/native/kit.tsx:925:  stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
+src/native/tokens.ts:178:export const MIN_TARGET = 48;
+src/native/tokens.ts:180:/** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */
+src/native/tokens.ts:181:export const BASE_TARGET = 44;
+src/app-kit/scrub.ts:6:/** A phone number anywhere in a piece of text: US style, international (+44 …) or a bare 7-digit one (555-1234). */
+src/native/components/Avatar.tsx:11:const SIZES = { sm: 32, md: 44, lg: 64 } as const;
+src/native/theme.ts:35:  /** The smallest tap target for new components: always 44 (BASE_TARGET). */
+src/upload/words.ts:8:  /** What one unit is called, for "Sent 1 item" and "Sent 48 items". */
+src/upload/words.ts:31:/** "Sending 12 of 48 items…" across a whole batch; "Sent 48 items" when done. */
+src/media/cleanVideo.ts:216:/** Fields in a sample entry before its child boxes: 78 bytes for a picture; 28, 44 or 64 for sound (version 0, 1, 2). */
+src/media/cleanVideo.ts:221:  return version === 0 ? 28 : version === 1 ? 44 : version === 2 ? 64 : fail();
