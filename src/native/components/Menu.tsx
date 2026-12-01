@@ -10,6 +10,7 @@ import { BottomSheet, Txt, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
+import { Divider } from './Divider';
 import { AnchoredLayer } from './_internal/AnchoredLayer';
 import { focusNode, measureAnchor, useAnchored, type Rect } from './_internal/anchor';
 import { GlyphIcon } from './_internal/GlyphIcon';
@@ -72,7 +73,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
 
   const list = items.map((it, i) => {
     if (it === 'separator') {
-      return <View key={`sep-${i}`} testID={`${testID}-separator-${i}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={[styles.line, { backgroundColor: c.line }]} />;
+      return <View key={`sep-${i}`} style={styles.line}><Divider testID={`${testID}-separator-${i}`} /></View>;
     }
     const on = anchored && i === active;
     return (
@@ -130,5 +131,5 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
 const styles = StyleSheet.create({
   trigger: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.sm, paddingHorizontal: SPACE.md, borderRadius: RADIUS.medium },
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.sm },
-  line: { height: StyleSheet.hairlineWidth, marginVertical: SPACE.xs },
+  line: { marginVertical: SPACE.xs },
 });
