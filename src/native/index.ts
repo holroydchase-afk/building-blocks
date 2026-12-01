@@ -23,7 +23,9 @@ export {
 } from './tokensExtra';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
+export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
 export { Divider, type DividerProps } from './components/Divider';
+export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
 export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
 export { Modal, type ModalProps } from './components/Modal';
