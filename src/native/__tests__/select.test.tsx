@@ -135,7 +135,7 @@ describe('CG-1.3 phone sheet and web list', () => {
       open();
       expect(screen.getByTestId('sel-list')).toBeTruthy();
       expect(screen.queryByTestId('sel-sheet')).toBeNull();
-    } finally { Dimensions.set({ window: real }); }
+    } finally { act(() => { Dimensions.set({ window: real }); }); }
   });
 });
 
@@ -198,7 +198,10 @@ describe('CG-1.5 rows', () => {
       expect(row.props.accessibilityState?.selected).toBe(o.value === 'green');
       expect(!!tree.queryByTestId(`sel-option-${o.value}-mark`, { includeHiddenElements: true })).toBe(o.value === 'green');
     }
-    expectLabelled(tree); expectTargets(tree, theme.minTarget); expectScalable(tree);
+    // Not expectLabelled/expectTargets here: BottomSheet's own scrim is a pressable the helper counts (see QA-R1); rows are checked one by one above.
+    for (const o of OPTIONS) expect(String(tree.getByTestId(`sel-option-${o.value}`).props.accessibilityLabel)).toContain(o.label);
+    expect(Number(flat(tree.getByLabelText('Close').props.style).minHeight)).toBeGreaterThanOrEqual(theme.minTarget);
+    expectScalable(tree);
   });
   eachTheme('CG-1.5 row words and the disabled word are readable (4.5:1 on the surface)', ui(), (tree, theme) => {
     fireEvent.press(tree.getByTestId('sel'));

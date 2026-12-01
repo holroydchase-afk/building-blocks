@@ -22,3 +22,5 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Menu, type MenuItem, type MenuProps } from './components/Menu';
+export { Select, type SelectOption, type SelectProps } from './components/Select';

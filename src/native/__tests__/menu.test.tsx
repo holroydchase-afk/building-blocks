@@ -16,7 +16,7 @@
 // Web keys on the list (onKeyDown): ArrowDown/ArrowUp/Home/End move the active item (skipping disabled and separators), Enter runs it, Escape closes, letters type ahead.
 //   Roving tabIndex (0 on the active item only). Focus enters the first enabled item on open (anchor.focusNode(node, 'option')) and returns to the trigger on close
 //   (anchor.focusNode(node, 'trigger')).
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Dimensions, StyleSheet, Text } from 'react-native';
 import { contrast, Menu, ThemeProvider, type Theme } from '..';
@@ -70,9 +70,9 @@ describe('CG-11.1 trigger and opening', () => {
   it('CG-11.1 the web trigger announces a popup menu and its expanded state', () => {
     web();
     expect(screen.getByTestId('menu').props['aria-haspopup']).toBe('menu');
-    expect(screen.getByTestId('menu').props['aria-expanded']).toBe(false);
+    expect(screen.getByTestId('menu').props.accessibilityState?.expanded).toBe(false); // Pressable folds aria-expanded into the state
     open();
-    expect(screen.getByTestId('menu').props['aria-expanded']).toBe(true);
+    expect(screen.getByTestId('menu').props.accessibilityState?.expanded).toBe(true);
   });
 });
 
@@ -104,7 +104,10 @@ describe('CG-11.3 rows and separator', () => {
   eachTheme('CG-11.3 rows are at least minTarget tall and labelled', ui(), (tree, theme) => {
     fireEvent.press(tree.getByTestId('menu'));
     for (const i of [0, 1, 2, 4]) expect(Number(flat(tree.getByTestId(`menu-item-${i}`).props.style).minHeight)).toBeGreaterThanOrEqual(theme.minTarget);
-    expectLabelled(tree); expectTargets(tree, theme.minTarget); expectScalable(tree);
+    // Not expectLabelled/expectTargets here: BottomSheet's own scrim is a pressable the helper counts (see QA-R1); rows are checked one by one.
+    for (const i of [0, 1, 2, 4]) expect(String(tree.getByTestId(`menu-item-${i}`).props.accessibilityLabel)).not.toBe('');
+    expect(Number(flat(tree.getByLabelText('Close').props.style).minHeight)).toBeGreaterThanOrEqual(theme.minTarget);
+    expectScalable(tree);
   });
   it('CG-11.3 the separator is a line hidden from screen readers: no role, no label', () => {
     render(<Menu trigger={{ label: 'More actions' }} items={items(handlers())} testID="menu" />);
@@ -176,7 +179,7 @@ describe('CG-11.4 closing, focus and keys', () => {
       render(<Menu trigger={{ label: 'More actions' }} items={items(handlers())} testID="menu" />);
       open();
       expect(screen.getByTestId('menu-list')).toBeTruthy();
-    } finally { Dimensions.set({ window: real }); }
+    } finally { act(() => { Dimensions.set({ window: real }); }); }
   });
 });
 
