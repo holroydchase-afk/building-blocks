@@ -203,3 +203,26 @@ describe('CG-4.4 Field look is unchanged (no new colours)', () => {
     for (const k of ['color', 'backgroundColor', 'borderRadius', 'borderWidth', 'paddingHorizontal', 'paddingVertical', 'fontSize', 'lineHeight']) expect(t[k]).toBe(f[k]);
   });
 });
+
+// UX-R1 (P1, ux-reviewer 2026-12-01): iPhone's VoiceOver ignores accessibilityLiveRegion, so the near-limit and limit words
+// would never be spoken there. On iOS only (Android and web read the live region) the words are also announced, once per change.
+describe('UX-R1 iPhone announces the near-limit and limit words once', () => {
+  const { AccessibilityInfo, Platform } = require('react-native') as typeof import('react-native');
+  const t = (n: number) => <P><Textarea label="Notes" maxLength={100} value={'a'.repeat(n)} onChangeText={() => {}} /></P>;
+  it('says nothing under 90 percent, the near words on entering the band (once), the limit words at max', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const r = render(t(50));
+    expect(say).not.toHaveBeenCalled();
+    r.rerender(t(90)); r.rerender(t(95)); r.rerender(t(99));
+    expect(say.mock.calls).toEqual([['Almost at the limit']]);
+    r.rerender(t(100));
+    expect(say.mock.calls).toEqual([['Almost at the limit'], ['Limit reached']]);
+  });
+  it.each([['android'], ['web']] as const)('does not double up on %s, where the live region is read', (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    render(t(95));
+    expect(say).not.toHaveBeenCalled();
+  });
+});

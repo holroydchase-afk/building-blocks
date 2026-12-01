@@ -310,3 +310,25 @@ describe('CG-6.6 unmount clears timers; nothing is set after unmount', () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 });
+
+// UX-R1 (P1, ux-reviewer 2026-12-01): iPhone's VoiceOver ignores accessibilityLiveRegion, so a toast would be silent there.
+// On iOS only (Android and web read the live region) the words are also announced, once per toast.
+describe('UX-R1 iPhone announces each toast once', () => {
+  const { AccessibilityInfo, Platform } = require('react-native') as typeof import('react-native');
+  it('announces the text of each toast when it shows, including a queued one when its turn comes', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    mount();
+    const a = show({ text: 'First' }); show({ text: 'Second' });
+    expect(say.mock.calls).toEqual([['First']]);
+    dismiss(a);
+    expect(say.mock.calls).toEqual([['First'], ['Second']]);
+  });
+  it.each([['android'], ['web']] as const)('does not double up on %s, where the live region is read', (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    mount();
+    show({ text: 'Saved' });
+    expect(say).not.toHaveBeenCalled();
+  });
+});
