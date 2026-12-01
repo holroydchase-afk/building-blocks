@@ -33,6 +33,7 @@ export { KeyboardAvoidingForm, type KeyboardAvoidingFormProps } from './componen
 export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
 export { Modal, type ModalProps } from './components/Modal';
+export { OtpInput, type OtpInputProps } from './components/OtpInput';
 export { PasswordField, type PasswordFieldProps } from './components/PasswordField';
 export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
@@ -44,6 +45,7 @@ export { Slider, type SliderProps } from './components/Slider';
 export { Spinner, type SpinnerProps } from './components/Spinner';
 export { Stepper, type StepperProps } from './components/Stepper';
 export { StickySectionList, type StickySection, type StickySectionListProps } from './components/StickySectionList';
+export { SwipeableRow, type SwipeableRowProps, type SwipeAction } from './components/SwipeableRow';
 export { Switch, type SwitchProps } from './components/Switch';
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
