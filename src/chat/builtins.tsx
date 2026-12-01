@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// The three built-in kinds: ChoiceButtons, InfoCard, SimpleForm. Hand-written validators, no dependency. Only known
+// fields are copied into the validated value; keys that could carry code or markup reject the whole payload.
+import React, { useRef, useState } from 'react';
+import { Button, Card, Choice, Field, RADIUS, Stack, Txt, useTheme } from '../native';
+import type { ChatComponentContext, ComponentRegistry, Validation } from './types';
+
+const FORBIDDEN = new Set(['render', 'html', 'onPress', '__proto__', 'constructor', 'prototype', 'dangerouslySetInnerHTML']);
+function clean(v: unknown, depth = 0): boolean {
+  if (depth > 6) return false;
+  if (Array.isArray(v)) return v.every((x) => clean(x, depth + 1));
+  if (v !== null && typeof v === 'object') return Object.keys(v).every((k) => !FORBIDDEN.has(k) && clean((v as Record<string, unknown>)[k], depth + 1));
+  return true;
+}
+const rec = (v: unknown): Record<string, unknown> | undefined => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined);
+const str = (v: unknown, min: number, max: number): string | undefined => (typeof v === 'string' && v.trim().length >= min && v.length <= max ? v : undefined);
+const bad = (error: string): { ok: false; error: string } => ({ ok: false, error });
+
+// ChoiceButtons
+export interface ChoiceButtonsValue { prompt: string; choices: { id: string; label: string }[] }
+function validateChoices(p: unknown): Validation<ChoiceButtonsValue> {
+  const o = rec(p);
+  if (!o || !clean(p)) return bad('not a ChoiceButtons payload');
+  const prompt = str(o.prompt, 1, 300);
+  if (prompt === undefined || !Array.isArray(o.choices) || o.choices.length < 2 || o.choices.length > 6) return bad('needs a prompt and 2 to 6 choices');
+  const choices: ChoiceButtonsValue['choices'] = [];
+  for (const c of o.choices as unknown[]) {
+    const r = rec(c);
+    const id = r && str(r.id, 1, 64);
+    const label = r && str(r.label, 1, 40);
+    if (!id || !label) return bad('a choice needs an id and a label of 1 to 40 characters');
+    choices.push({ id, label });
+  }
+  return { ok: true, value: { prompt, choices } };
+}
+function ChoiceButtons({ value, ctx }: { value: ChoiceButtonsValue; ctx: ChatComponentContext }) {
+  const [chosen, setChosen] = useState<number | undefined>(undefined);
+  const sent = useRef(false);
+  const off = chosen !== undefined || !!ctx.readOnly;
+  return (
+    <Stack gap="sm">
+      <Txt variant="headline">{value.prompt}</Txt>
+      {value.choices.map((c, i) => (
+        <Button
+          key={i}
+          label={c.label}
+          variant="tinted"
+          selected={chosen === i}
+          disabled={off}
+          onPress={() => { if (sent.current || ctx.readOnly) return; sent.current = true; setChosen(i); ctx.send(c.label); }}
+        />
+      ))}
+    </Stack>
+  );
+}
+
+// InfoCard
+type Tone = 'info' | 'warning' | 'success';
+export interface InfoCardValue { title: string; body: string; tone: Tone }
+function validateInfo(p: unknown): Validation<InfoCardValue> {
+  const o = rec(p);
+  if (!o || !clean(p)) return bad('not an InfoCard payload');
+  const title = str(o.title, 1, 80);
+  const body = str(o.body, 1, 600);
+  if (title === undefined || body === undefined) return bad('needs a title up to 80 and a body up to 600 characters');
+  const tone: Tone = o.tone === 'warning' || o.tone === 'success' ? o.tone : 'info';
+  return { ok: true, value: { title, body, tone } };
+}
+const TONE_WORD: Record<Tone, string> = { info: 'Note', warning: 'Warning', success: 'Done' };
+const CARD_EDGE = { borderWidth: 2, borderRadius: RADIUS.medium, borderStyle: 'solid' } as const;
+const CARD_DASHED = { ...CARD_EDGE, borderStyle: 'dashed' } as const;
+function InfoCard({ value }: { value: InfoCardValue }) {
+  const { c } = useTheme();
+  // Page colour under the words keeps ink at 7:1 in every theme; the edge and the leading word carry the tone.
+  // A warning is never red alone: its word says so and its edge is dashed ink.
+  const edge = value.tone === 'success' ? c.safe : value.tone === 'warning' ? c.ink : c.accent;
+  return (
+    <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : CARD_EDGE) }}>
+      <Txt emphasized>{TONE_WORD[value.tone]}</Txt>
+      <Txt variant="headline" role="header">{value.title}</Txt>
+      <Txt>{value.body}</Txt>
+    </Card>
+  );
+}
+
+// SimpleForm
+export interface FormField { id: string; label: string; type: 'text' | 'choice'; options: string[] }
+export interface SimpleFormValue { title: string; submitLabel: string; fields: FormField[] }
+function validateForm(p: unknown): Validation<SimpleFormValue> {
+  const o = rec(p);
+  if (!o || !clean(p)) return bad('not a SimpleForm payload');
+  const title = str(o.title, 1, 80);
+  const submitLabel = str(o.submitLabel, 1, 40);
+  if (title === undefined || submitLabel === undefined || !Array.isArray(o.fields) || o.fields.length < 1 || o.fields.length > 6) return bad('needs a title, a submit label and 1 to 6 fields');
+  const fields: FormField[] = [];
+  for (const f of o.fields as unknown[]) {
+    const r = rec(f);
+    const id = r && str(r.id, 1, 40);
+    const label = r && str(r.label, 1, 60);
+    if (!r || !id || !label || (r.type !== 'text' && r.type !== 'choice')) return bad('a field needs an id, a label and a type of text or choice');
+    let options: string[] = [];
+    if (r.type === 'choice') {
+      if (!Array.isArray(r.options) || r.options.length < 2 || r.options.length > 8) return bad('a choice field needs 2 to 8 options');
+      for (const x of r.options as unknown[]) { const s = str(x, 1, 40); if (s === undefined) return bad('an option is 1 to 40 characters'); options.push(s); }
+    } else options = [];
+    fields.push({ id, label, type: r.type, options });
+  }
+  return { ok: true, value: { title, submitLabel, fields } };
+}
+function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponentContext }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [done, setDone] = useState(false);
+  const sent = useRef(false);
+  const off = done || !!ctx.readOnly;
+  const set = (id: string, v: string) => {
+    setAnswers((a) => ({ ...a, [id]: v }));
+    setErrors((e) => { if (!(id in e)) return e; const n = { ...e }; delete n[id]; return n; });
+  };
+  const submit = () => {
+    if (sent.current || ctx.readOnly) return;
+    const next: Record<string, string> = {};
+    for (const f of value.fields) if ((answers[f.id] ?? '').trim() === '') next[f.id] = f.type === 'text' ? `Please fill in ${f.label}` : `Pick one for ${f.label}`;
+    if (Object.keys(next).length > 0) { setErrors(next); return; }
+    sent.current = true;
+    setDone(true);
+    ctx.send(value.fields.map((f) => `${f.label}: ${(answers[f.id] ?? '').trim()}`).join('\n'));
+  };
+  // Field announces its own error. One alert is enough: a choice error is an alert only when no text field has one.
+  const textAlert = value.fields.some((f) => f.type === 'text' && errors[f.id]);
+  return (
+    <Stack gap="md">
+      <Txt variant="headline" role="header">{value.title}</Txt>
+      {value.fields.map((f) => f.type === 'text' ? (
+        <Stack key={f.id} gap="xs">
+          <Field label={f.label} value={answers[f.id] ?? ''} editable={!off} maxLength={200} error={errors[f.id]} onChangeText={(t) => set(f.id, t)} />
+          <Txt tone="muted">Required</Txt>
+        </Stack>
+      ) : (
+        <Stack key={f.id} gap="xs">
+          <Txt variant="headline">{f.label}</Txt>
+          <Txt tone="muted">Required</Txt>
+          {f.options.map((opt) => (
+            <Choice key={opt} kind="radio" label={`${f.label}: ${opt}`} title={opt} checked={answers[f.id] === opt} disabled={off} onPress={() => set(f.id, opt)} />
+          ))}
+          {errors[f.id] ? <Txt tone="danger" role={textAlert ? undefined : 'alert'}>{errors[f.id]}</Txt> : null}
+        </Stack>
+      ))}
+      <Txt tone="muted">Your answers are sent to the assistant</Txt>
+      <Button label={value.submitLabel} text={done ? 'Sent' : undefined} disabled={off} onPress={submit} />
+    </Stack>
+  );
+}
+
+/** Adds ChoiceButtons, InfoCard and SimpleForm. Call it once per registry. */
+export function registerBuiltIns(registry: ComponentRegistry): void {
+  registry.register<ChoiceButtonsValue>({ kind: 'ChoiceButtons', validate: validateChoices, render: (value, ctx) => <ChoiceButtons value={value} ctx={ctx} />, fallbackText: (p) => { const o = rec(p); return typeof o?.prompt === 'string' ? o.prompt.slice(0, 300) : '(choices not shown)'; } });
+  registry.register<InfoCardValue>({ kind: 'InfoCard', validate: validateInfo, render: (value) => <InfoCard value={value} />, fallbackText: (p) => { const o = rec(p); return [o?.title, o?.body].filter((x): x is string => typeof x === 'string').join('. ').slice(0, 700) || '(card not shown)'; } });
+  registry.register<SimpleFormValue>({ kind: 'SimpleForm', validate: validateForm, render: (value, ctx) => <SimpleForm value={value} ctx={ctx} />, fallbackText: (p) => { const o = rec(p); return typeof o?.title === 'string' ? o.title.slice(0, 80) : '(form not shown)'; } });
+}

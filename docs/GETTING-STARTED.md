@@ -32,9 +32,8 @@ Always import from a layer entry (`@holroyd/building-blocks/native`), never from
 | `/media-cache` | View encrypted media: fetch, decrypt in memory, optional encrypted copy kept on the phone. | `docs/media-cache/` |
 | `/upload` (`/upload/testing`) | A restart-safe upload queue: saved before every step, retries with backoff, never duplicates. In-memory server for tests. | `docs/upload/` |
 | `/messenger` | End-to-end encrypted group messenger (MLS, RFC 9420) with relay, roster and store ports, a Supabase relay SQL template and a fake hub. Not externally audited. | `docs/messenger/README.md` |
+| `/chat` | A chat screen for talking to an assistant: pure controller with streaming, stop, retry and caps; a `ChatAdapter` port (your model call lives behind your own server); a registry of validated components the assistant may show (ChoiceButtons, InfoCard, SimpleForm); accessible `ChatScreen`, `MessageList`, `Composer`; a fake adapter for tests. | `docs/chat/README.md` |
 | `/visibility` | "Who can see what" for Supabase: SQL template (registry of kinds, `can_see`, narrowing hooks) plus a conformance kit. SQL you copy into migrations. | `docs/visibility/README.md` |
-
-Not built yet: `/chat` (agent chat, tracked in issue #42).
 
 A minimal screen:
 
