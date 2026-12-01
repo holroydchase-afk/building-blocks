@@ -11,6 +11,7 @@
 //   When the keyboard shows (Keyboard 'keyboardDidShow') the focused text input (TextInput.State.currentlyFocusedInput()) is measured
 //   relative to the scroll content (measureLayout) and the ScrollView scrollTo({ y }) puts it in view: y no more than the input's top and
 //   no less than its top minus its height minus one SPACE.xl; animated unless Reduce Motion. The listener is removed on unmount.
+//   The footer's wrapper View has testID `${testID}-footer`, no flex and no absolute position.
 //   No new roles; children keep their order (footer last).
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
@@ -78,12 +79,10 @@ describe('CG-22.2 the footer stays above the keyboard', () => {
     expect(inKav).toBe(true);
   });
   it('a keyboard of any height shrinks only the scroll area: the scroll area flexes and the footer has no fixed offset', () => {
-    render(<P><KeyboardAvoidingForm footer={<Text testID="foot">Footer</Text>}><Text>One</Text></KeyboardAvoidingForm></P>);
+    render(<P><KeyboardAvoidingForm testID="form" footer={<Text>Footer</Text>}><Text>One</Text></KeyboardAvoidingForm></P>);
     const sv = screen.UNSAFE_getByType(ScrollView);
     expect(flat(sv.props.style).flex).toBe(1);
-    let p = screen.getByTestId('foot') as unknown as N | null;
-    while (p && p.parent && (p.parent.type as unknown) !== KeyboardAvoidingView) p = p.parent;
-    const s = flat((p as N).props.style);
+    const s = flat(screen.getByTestId('form-footer').props.style);
     expect(s.position).not.toBe('absolute');
     expect(s.flex).toBeUndefined();
   });
