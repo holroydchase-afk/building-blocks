@@ -145,6 +145,29 @@ describe('CG-2.4 keyboard (web)', () => {
   });
 });
 
+describe('UX-R1 a visible focus ring on the web (rule 8)', () => {
+  it('UX-R1 a focused tab on the web draws the focus-ring colour as an outline; blur removes it; phones never draw one', () => {
+    const web = render(<PT os="web">{mk()}</PT>);
+    const [, b] = screen.getAllByRole('tab');
+    expect(flat(b!.props.style).outlineWidth).toBeUndefined();
+    fireEvent(b!, 'focus');
+    const s = flat(screen.getAllByRole('tab')[1]!.props.style);
+    expect(s.outlineStyle).toBe('solid');
+    expect(Number(s.outlineWidth)).toBeGreaterThanOrEqual(2);
+    expect(typeof s.outlineColor).toBe('string');
+    fireEvent(screen.getAllByRole('tab')[1]!, 'blur');
+    expect(flat(screen.getAllByRole('tab')[1]!.props.style).outlineWidth).toBeUndefined();
+    web.unmount();
+    render(<PT os="ios">{mk()}</PT>);
+    fireEvent(screen.getAllByRole('tab')[1]!, 'focus');
+    expect(flat(screen.getAllByRole('tab')[1]!.props.style).outlineWidth).toBeUndefined();
+  });
+  eachTheme('UX-R1 the ring colour is the theme focus-ring colour (3:1 on the page is proven by the foundation tests)', () => <PT os="web">{mk()}</PT>, (tree, theme) => {
+    fireEvent(tree.getAllByRole('tab')[0]!, 'focus');
+    expect(flat(tree.getAllByRole('tab')[0]!.props.style).outlineColor).toBe(theme.extras.focusRing);
+  });
+});
+
 describe('CG-2.5 contrast of active and inactive words on their fill', () => {
   for (const variant of VARIANTS) {
     eachTheme(`CG-2.5 ${variant}: 4.5:1 for the active and inactive words`, () => mk({ variant }), (tree, theme) => {

@@ -51,13 +51,10 @@ describe('CG-5.1 visible, titled, dialog, modal', () => {
     expect(full.maxWidth).toBeUndefined();
     expect(full.flex === 1 || full.height === '100%').toBe(true);
   });
-  it('CG-5.1 the backdrop dims in the ink colour at a fixed opacity and is hidden from screen readers', () => {
-    render(<PT>{mk()}</PT>);
-    const b = flat(screen.getByTestId('m-backdrop').props.style);
-    expect(typeof b.backgroundColor).toBe('string');
-    expect(b.opacity).toBeGreaterThan(0);
-    expect(b.opacity).toBeLessThan(1);
-    expect(screen.getByTestId('m-backdrop').props.accessible).toBe(false);
+  eachTheme('CG-5.1 and UX-R2 the backdrop dims with the theme scrim (a dark veil in dark mode, never a light wash) and is hidden from screen readers', () => mk(), (tree, theme) => {
+    const b = tree.getByTestId('m-backdrop');
+    expect(flat(b.props.style).backgroundColor).toBe(theme.c.scrim);
+    expect(b.props.accessible).toBe(false);
   });
 });
 
