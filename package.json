@@ -83,7 +83,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "jest --ci",
+    "test": "jest --ci && npm run test:scripts",
+    "test:scripts": "node --test scripts/tests/*.test.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "storybook:device": "expo start",

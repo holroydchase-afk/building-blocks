@@ -8,6 +8,12 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+## v1-to-v2 cycle (Dec 1, thread 'Take Building Blocks from v1 to v2')
+- Cycle file: docs/cycles/building-blocks/CYCLE.md (rubric of 8 lines, 63 units: 41 dev, 22 held-out by a sha rule). v1 pinned to main 8b242d8; v1 tag push is blocked from the cloud (record the sha, tag by a release link). Inputs frozen: `node scripts/eval-protocol.mjs verify docs/cycles/building-blocks/frozen.json` exits 0.
+- Done: Gap 1 of the cycle doc, `scripts/component-packet.mjs` (pack and tally, blind X/Y with a key, sign test), CP-1..CP-40 (53 node:test cases, red then green 3x), wired as `npm run test:scripts` inside `npm test`. QA-R1..R6 in docs/runs/2026-12-01-qa-tdd-component-packet-red.md (units file format, skip rules and verdict rules are assumptions recorded there).
+- Next: screenshot and props capture per arm (Storybook builds in ~15 s; globals mode:dark via URL), v1 hard counts and reviewer scores in docs/cycles/building-blocks/v1/, then review rounds on dev units.
+- Not yet verified: real phone, VoiceOver, TalkBack (confirm on device).
+
 ## create-app DEPS.md (Dec 1, MV-6)
 - Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.
 - Lands before the v0.2.1 tag.

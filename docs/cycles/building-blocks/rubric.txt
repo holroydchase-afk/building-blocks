@@ -1,0 +1,9 @@
+# Rubric for cycle building-blocks-1 (frozen). Each line is checked by a command, a test or a blind grader. Units scored per unit; counts reported per unit.
+1. Target size: every tappable control reads its minimum size from theme.minTarget (44 pt baseline); no literal or MIN_TARGET 48 in a new or changed component. Check: grep plus the per-component target test. Easy view is set aside (Chase, Dec 1) and not scored.
+2. Accessibility labels: every tappable control has an accessibility label and a visible word (or a spoken name for the icon-only exceptions the docs page lists). Check: per-component a11y test across the 40 theme sets.
+3. Text scaling: no allowFontScaling false (only DateStamp's STAMP_MARK is allowed), and text renders at large font scale without clipping. Check: grep plus scaling test.
+4. Contrast: text on page and accent text at 4.5:1 or better in every theme, mode and high-contrast set. Check: contrast pair tests (tokens helper contrast()).
+5. No product words: no Hearth, family, photo-of-people or grandparent wording in src, stories or docs; tokens.ts imports nothing from React or React Native. Check: the repo's words scan and tokens import test.
+6. Strict TypeScript and lint: typecheck and lint exit 0, zero eslint-disable added, no any, public API exported from the layer's one entry. Check: npm run typecheck, npm run lint, grep counts.
+7. Tests and docs present: a unit has a story (Light, Dark), a docs page, and tests that pass 3 runs in a row with no flake. Check: npm test x3, file existence.
+8. Blind grader question (pairwise, Opus, both orders, arm and version stripped): "Which of these two renderings of this component would a senior product engineer rather ship, and why?" Packets: Storybook screenshots at 320, 390 and 1280 in light and dark plus public props. No blind packet builder exists yet (cycle doc Gap 1): until built, lines 1 to 7 and reviewer scores only, and the card says "no blind pairwise yet".

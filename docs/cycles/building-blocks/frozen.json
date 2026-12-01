@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "prompts": {
+    "file": "units.txt",
+    "sha256": "4a0e7558d918aba77f23874d05f3eb9be1fc7d24a79a8b543b7e501850cd7f0b"
+  },
+  "rubric": {
+    "file": "rubric.txt",
+    "sha256": "b4d2adbe93db4430ce16d4247b9be634bd44b21c828752be728370f39bcc4c4c"
+  }
+}
