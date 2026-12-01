@@ -116,6 +116,20 @@ describe('CG-14.3 status adds its word to the label, never colour only', () => {
     expect(screen.getByLabelText('Ada Lovelace, Online')).toBeTruthy();
     expect(screen.getByTestId('a-status', { includeHiddenElements: true })).toBeTruthy();
   });
+  it('UX-R1 the dot is not clipped: it is not inside the clipping disc, and its parent does not clip', () => {
+    render(<P><Avatar name="Ada Lovelace" status="Online" testID="a" /></P>);
+    const dot = screen.getByTestId('a-status', { includeHiddenElements: true });
+    type N = { parent: N | null; props: Record<string, unknown> };
+    for (let n = dot.parent as unknown as N | null; n; n = n.parent) {
+      expect(n.props.testID).not.toBe('a-fill');
+      expect(flat(n.props.style).overflow).not.toBe('hidden');
+    }
+    expect(flat(dot.props.style).position).toBe('absolute');
+  });
+  it('UX-R1 the dot is big enough to see on a medium avatar (at least 12 pt)', () => {
+    render(<P><Avatar name="Ada Lovelace" status="Online" testID="a" /></P>);
+    expect(Number(flat(screen.getByTestId('a-status', { includeHiddenElements: true }).props.style).width)).toBeGreaterThanOrEqual(12);
+  });
   it('no status, no dot', () => {
     render(<P><Avatar name="Ada Lovelace" testID="a" /></P>);
     expect(screen.queryByTestId('a-status', { includeHiddenElements: true })).toBeNull();
