@@ -28,6 +28,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 - `/chat` thread owns only its own chat folder and rebases on the foundation PR. The eval and MVP-o-matic threads do not edit this repo.
 - Easy view is set aside for this work (Chase, Dec 1) and comes back later; new components read sizes from `theme.minTarget` only.
 - Done (foundation PR): BASE_TARGET and theme.minTarget (44), tokensExtra (MOTION, STATE, FOCUS, Z, elevationFor, paletteExtrasFor, 27 keys) wired into the theme, `src/native/components/` and its marker line, NOTICE credit, docs/design/TOKENS-EXTRA.md, review doc scrubbed of product words. The seed token golden (`tests/fixtures/seed-tokens.json`) now carries `target.base` 44: a seed sync will show that one-line diff.
+- Done (P1, branch claude/cg-tier1-a, not yet a PR): Switch, Divider, Link, Spinner (CG-3, CG-9, CG-10, CG-8) in `src/native/components`, one export line each, stories (Light, Dark), docs/components pages; jest 4508 green 3x, typecheck and lint clean; ux-reviewer UX-R1 and UX-R2 (Switch web focus ring, disabled look) fixed test-first, UX-R3..R7 are P2 (docs/runs/2026-12-01-ux-reviewer-tier1-p1.md); QA-R1 P2: one unidentified flaky jest run under load (docs/runs/2026-12-01-qa-tdd-tier1-p1-green.md). No new dependency. Next: open the P1 PR (merge after P0); P2 Textarea, Progress, Toast.
 - Next: Tier 1 components (docs/product/SPEC-COMPONENT-GAPS.md). Easy view deferred.
 
 ## Who has what (claim note, Nov 29, Lane A thread)
