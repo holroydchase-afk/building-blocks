@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // CG-20 OTP input: ONE real text input (autofill and paste work) drawn as `length` boxes, one digit each.
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { I18nManager, StyleSheet, TextInput, View } from 'react-native';
 import { noWebOutline, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE, RADIUS } from '../tokens';
@@ -55,7 +55,7 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
     <View style={styles.field}>
       <Txt variant="headline">{label}</Txt>
       <View style={styles.wrap}>
-        <View style={styles.boxes} pointerEvents="none">
+        <View style={[styles.boxes, I18nManager.isRTL ? styles.reversed : null]} pointerEvents="none">
           {Array.from({ length: count }, (_, i) => {
             const ring = error ? { borderColor: c.dangerText, borderWidth: EDGE_ACTIVE }
               : focused && i === active ? { borderColor: c.accent, borderWidth: EDGE_ACTIVE } : { borderColor: c.tabLine, borderWidth: EDGE };
@@ -95,7 +95,9 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
 const styles = StyleSheet.create({
   field: { alignSelf: 'stretch', gap: SPACE.xs },
   wrap: { alignSelf: 'stretch' },
-  boxes: { flexDirection: 'row', gap: SPACE.xs, direction: 'ltr' },
+  // A code reads left to right in every language; in a right-to-left layout the row flips, so flip it back.
+  boxes: { flexDirection: 'row', gap: SPACE.xs },
+  reversed: { flexDirection: 'row-reverse' },
   box: { flex: 1, maxWidth: BOX_MAX_WIDTH, alignItems: 'center', justifyContent: 'center' },
   // Over the boxes, invisible, full size: every tap and paste lands in the one real input.
   input: { ...StyleSheet.absoluteFill },
