@@ -21,9 +21,9 @@ import { Rating } from '@holroyd/building-blocks/native';
 - Keep the label short; the value is always drawn as words ("4 of 5") beside the marks.
 
 **Don't**
-- Don't use it for more than about ten marks; they wrap, but a Slider is a better fit.
+- Don't use it for more than about ten marks; more than six split into even rows (10 marks are two rows of five, never a lone mark), but a Slider is a better fit.
 
 ## Accessibility
-Read-only is one element, role `image`, named "label, 4 of 5". Interactive is an `adjustable` group (increment and decrement actions, value "4 of 5") whose marks are each a button named "3 of 5" and at least `theme.minTarget` square. Filled and empty differ by fill and by outline (the outline is always drawn at 3:1 on the page), never by color alone. Marks wrap on a narrow screen. On web each mark takes the focus ring and Enter or Space.
+Read-only is one element, role `image`, named "label, 4 of 5". Interactive is an `adjustable` group (increment and decrement actions, value "4 of 5") whose marks are each a button named "3 of 5" and at least `theme.minTarget` square. Filled and empty differ by fill and by outline (the outline is always drawn at 3:1 on the page), never by color alone. Marks sit in at most six per row and split into even rows past that, so a 320 pt phone never orphans a mark. On web each mark takes the focus ring and Enter or Space.
 
 Stories: `src/native/stories/Rating.stories.tsx` (Light, Dark).

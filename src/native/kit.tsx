@@ -13,6 +13,7 @@ import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
 import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
+import { switchColors } from './tokensExtra';
 import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
@@ -469,7 +470,8 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
   /** Can't be tapped, but stays fully readable (never faded); the detail line says why. */
   disabled?: boolean;
 }) {
-  const { c, os, text: type } = useTheme();
+  const { c, os, dark, text: type } = useTheme();
+  const sw = switchColors(c, dark);
   const box: Icon = checked ? { sf: 'checkmark.circle', md: 'check_box' } : { sf: 'circle', md: 'check_box_outline_blank' };
   return (
     <Pressable
@@ -496,7 +498,7 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
           <Text style={[type('headline'), { color: c.ink }]}>{checked ? 'On' : 'Off'}</Text>
           {/* The web's default On thumb is teal (phones ignore activeThumbColor); the Off track is muted, not line,
               so the switch shows at 3:1 (WCAG 1.4.11). */}
-          <Switch value={checked} disabled={disabled} trackColor={{ true: c.accent, false: c.muted }} {...({ activeThumbColor: c.surface } as object)} />
+          <Switch value={checked} disabled={disabled} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} {...({ activeThumbColor: sw.thumb } as object)} />
         </View>
       ) : null}
     </Pressable>
@@ -613,9 +615,15 @@ export function Notice({ text, onClose, tone = 'info' }: { text: string; onClose
       <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.grow}>
         <Txt style={{ color: tone === 'good' ? c.safe : c.ink }}>{text}</Txt>
       </View>
-      {onClose ? <Button label="OK, hide this message" text="OK" variant="secondary" onPress={onClose} /> : null}
+      {onClose ? <Button label="OK, hide this message" text="OK" variant="secondary" style={boxButtonStyle(c.muted)} onPress={onClose} /> : null}
     </NoticeBox>
   );
+}
+
+/** A button that sits inside a soft message box: no fill (the box shows through) and a muted outline, 3:1 or better against
+ *  the box, so action and Close both read as buttons in every theme and mode. Internal, shared by Notice and Banner. */
+export function boxButtonStyle(muted: string): ViewStyle {
+  return { backgroundColor: CLEAR, borderColor: muted, borderWidth: 1 };
 }
 
 /** Notice's box (soft fill, quiet edge, rounded, padded). Shared with Banner; internal, not exported from the index. */

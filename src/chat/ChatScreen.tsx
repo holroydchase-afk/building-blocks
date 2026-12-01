@@ -61,10 +61,13 @@ export interface ChatScreenProps {
   registry?: ComponentRegistry;
   /** A large title above the conversation. Leave it out when the screen already has a header (a navigation bar). */
   title?: string;
+  /** The empty state's words before the first message. Defaults: "Start a conversation" and a line about typing below. */
+  emptyTitle?: string;
+  emptyLine?: string;
 }
 
 /** A whole chat screen: list, error with Retry, composer, New chat (asks first), and the screen reader announcements. */
-export function ChatScreen({ chat, registry, title }: ChatScreenProps) {
+export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: ChatScreenProps) {
   const { c, text: type } = useTheme();
   const s = useChat(chat);
   const reg = useMemo(() => registry ?? defaultRegistry(), [registry]);
@@ -96,7 +99,7 @@ export function ChatScreen({ chat, registry, title }: ChatScreenProps) {
           <Row justify="flex-end"><Button label="New chat" variant="quiet" disabled={busy} onPress={() => setAsking(true)} /></Row>
         )
       ) : null}
-      <MessageList messages={s.messages} registry={reg} send={send} interactive={s.status === 'idle'} />
+      <MessageList messages={s.messages} registry={reg} send={send} interactive={s.status === 'idle'} emptyTitle={emptyTitle} emptyLine={emptyLine} />
       {s.status === 'sending' ? (
         <View testID="chat-waiting" accessibilityLiveRegion="polite" style={styles.waiting}><Txt tone="muted">Waiting for a reply</Txt></View>
       ) : null}

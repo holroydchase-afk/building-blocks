@@ -142,7 +142,7 @@ src/app-kit/__tests__/fakeRunner.test.ts:635:  it('CL-140.1 src/app-kit/fakeRunn
 src/app-kit/__tests__/emailSuggest.test.ts:5://   DEFAULT_EMAIL_DOMAINS: readonly string[] (the 17 domains). Behaviour ported from Hearth's ui/emailSuggest.ts.
 src/app-kit/__tests__/errors.test.ts:17:  it('removes urls, tokens, emails, paths, file names, quoted text, coordinates and photo metadata, and the words the app names', 
 src/app-kit/__tests__/errors.test.ts:87:    log.record(new Error(leaky), 'photos: load', { scrub: ['Mia at the park'] });
-src/app-kit/__tests__/errors.test.ts:178:    ['C:\\Users\\Betty\\Pictures\\x.png', 'Betty'], ['see www.example.com/photo?id=3', 'example'], ['\\\\server\\share\\Betty', '
+src/app-kit/__tests__/errors.test.ts:178:    ['<windows-path>', 'Betty'], ['see www.example.com/photo?id=3', 'example'], ['\\\\server\\share\\Betty', '
 src/media/expo/__tests__/index.test.ts:23:  it('CL-80 the product limit and share helpers did not come across (no BULK_PICK_LIMIT, planBatch, pickPhotos, pickBulk)', () =
 src/media/expo/__tests__/index.test.ts:25:    for (const gone of ['BULK_PICK_LIMIT', 'planBatch', 'pickPhotos', 'pickBulk']) expect({ gone, has: api[gone] !== undefined }
 src/app-kit/__tests__/withTimeout.test.ts:139:    expect(`${e.name} ${e.message}`).not.toMatch(/hearth|family|photo|grandparent/i);

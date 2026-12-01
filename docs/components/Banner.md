@@ -16,7 +16,7 @@ import { Banner } from '@holroyd/building-blocks/native';
 - `onClose`: shows a Close button that calls it. The banner does not remove itself.
 - `closeLabel`: the Close word (default "Close").
 
-It uses `Notice`'s box (soft fill, quiet edge, rounded corners) through a shared internal, so the two always look related.
+The action and Close are the same outlined button (no fill, a muted outline at 3:1 against the box), so both read as buttons in every theme and mode. It uses `Notice`'s box (soft fill, quiet edge, rounded corners) through a shared internal, so the two always look related.
 
 ## Do and don't
 **Do**

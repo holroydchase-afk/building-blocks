@@ -77,19 +77,24 @@ describe('A11Y-1 the screen title is the only level-1 heading', () => {
 });
 
 describe('A11Y-2 / A11Y-3 the switch', () => {
-  it.each(MODES)('A11Y-2 an On switch has a thumb in the theme\'s surface colour, not the web default teal (dark %s)', (dark) => {
+  // Before UX-R7: A11Y-2 pinned the On thumb to c.surface in both modes; A11Y-3 pinned the Off track to c.muted (and On to c.accent).
+  // Now (UX-R7): the thumb must show against the page (3:1) in dark, and every track is 3:1 against the page and, in dark, the thumb.
+  it.each(MODES)('A11Y-2 / UX-R7 an On switch thumb is not the web default teal, is the surface in light and shows 3:1 against the page in dark (dark %s)', (dark) => {
     const c = paletteFor('web', dark);
     renderThemed(<Choice kind="switch" label="Bigger text" title="Bigger text" checked onPress={noop} />, { dark });
-    expect(screen.UNSAFE_getByType(Switch).props.activeThumbColor).toBe(c.surface);
+    const thumb = screen.UNSAFE_getByType(Switch).props.activeThumbColor as string;
+    expect(thumb).not.toBe('#009688');
+    if (dark) expect(contrast(thumb, c.bg)).toBeGreaterThanOrEqual(3);
+    else expect(thumb).toBe(c.surface);
   });
 
-  it.each(MODES)('A11Y-3 an Off switch shows its track at 3:1 or better against its row (dark %s)', (dark) => {
+  it.each(MODES)('A11Y-3 / UX-R7 both switch tracks are 3:1 against the page, and in dark 3:1 against the thumb too (dark %s)', (dark) => {
     const c = paletteFor('web', dark);
     renderThemed(<Choice kind="switch" label="Bigger text" title="Bigger text" checked={false} onPress={noop} />, { dark });
     const sw = screen.UNSAFE_getByType(Switch);
-    expect(sw.props.trackColor).toEqual({ true: c.accent, false: c.muted });
-    expect(contrast(sw.props.trackColor.false as string, c.surface)).toBeGreaterThanOrEqual(3);
-    expect(sw.props.trackColor.true).toBe(c.accent);
+    const { true: on, false: off } = sw.props.trackColor as { true: string; false: string };
+    for (const t of [on, off]) expect(contrast(t, c.bg)).toBeGreaterThanOrEqual(3);
+    if (dark) for (const t of [on, off]) expect(contrast(t, sw.props.thumbColor as string)).toBeGreaterThanOrEqual(3);
   });
 
   it('A11Y-2 the switch shows the words On and Off beside it (never colour alone)', () => {

@@ -25,7 +25,7 @@ import { Switch } from '@holroyd/building-blocks/native';
 - Don't hide the label.
 
 ## Accessibility
-On the web it draws a focus ring. Role `switch`, name = label, `checked` state (and `aria-checked` on web). Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode.
+On the web it draws a focus ring. Role `switch`, name = label, `checked` state (and `aria-checked` on web). Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode, and the thumb is 3:1 against both tracks (in dark it is the ink colour, so it also shows against the page).
 
 What gluestack calls it: Switch.
 

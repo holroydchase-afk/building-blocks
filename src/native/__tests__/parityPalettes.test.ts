@@ -170,12 +170,21 @@ describe('RD-96 FRUIT-4 contrast in every theme x light/dark x normal/high (40 s
     expect({ bg: h.bg, muted7: contrast(h.muted, h.bg) >= 7, accentUp: contrast(h.accent, h.bg) > contrast(a.accent, a.bg) }).toEqual({ bg: a.bg, muted7: true, accentUp: true });
   });
 
-  it('RD-3 status colors (safe, danger, onDanger, scrim) are shared by every theme; dark dangerText is #FF6961 on every fruit and #FF453A on Paper', () => {
+  // Before UX-R14: RD-3 pinned danger (and safe, onDanger, scrim) to Paper's value on every theme in both modes.
+  // Now: scrim is shared everywhere; safe, danger and onDanger are shared in light; dark safe and onDanger stay shared; dark danger may
+  // differ per theme but must meet FRUIT-5 (4.5:1 on page, surface, fill) and UX-R14 (not lighter than the accent). dangerText unchanged.
+  it('RD-3 / UX-R14 scrim and light status colors are shared by every theme; dark danger may differ per theme but keeps 4.5:1 and is not lighter than the accent; dark dangerText is #FF6961 on every fruit and #FF453A on Paper', () => {
+    const L = (hex: string) => contrast(hex, '#000000'); // monotonic in luminance
     for (const dark of MODES) {
       const base = pal(dark, 'paper');
       for (const n of THEME_ORDER) {
         const c = pal(dark, n);
-        for (const k of ['safe', 'danger', 'onDanger', 'scrim'] as const) expect({ n, dark, k, v: c[k] }).toEqual({ n, dark, k, v: base[k] });
+        const shared = dark ? ['safe', 'onDanger', 'scrim'] as const : ['safe', 'danger', 'onDanger', 'scrim'] as const;
+        for (const k of shared) expect({ n, dark, k, v: c[k] }).toEqual({ n, dark, k, v: base[k] });
+        if (dark) {
+          for (const on of ['bg', 'surface', 'fill'] as const) expect({ n, on, ok: contrast(c.danger, c[on]) >= 4.5 }).toEqual({ n, on, ok: true });
+          expect({ n, notLighter: L(c.danger) <= L(c.accent) }).toEqual({ n, notLighter: true });
+        }
       }
     }
     expect(Object.fromEntries(THEME_ORDER.map((n) => [n, pal(true, n).dangerText]))).toEqual(Object.fromEntries(THEME_ORDER.map((n) => [n, n === 'paper' ? '#FF453A' : '#FF6961'])));

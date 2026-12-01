@@ -24,6 +24,8 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
   const { c, reduceMotion } = useTheme();
   const ref = useRef<ScrollViewInstance>(null);
   const atEnd = useRef(true);
+  const viewport = useRef(0);
+  const lastBubble = useRef<{ id: string; y: number; height: number } | null>(null);
   const lastIndex = messages.length - 1;
   return (
     <ScrollView
@@ -36,7 +38,14 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
         const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
         atEnd.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) < 80;
       }}
-      onContentSizeChange={() => { if (atEnd.current) ref.current?.scrollToEnd?.({ animated: !reduceMotion }); }}
+      onLayout={(e) => { viewport.current = e.nativeEvent.layout.height; }}
+      onContentSizeChange={() => {
+        if (!atEnd.current) return;
+        // A newest message taller than the screen is read from its start, never from its tail.
+        const last = lastBubble.current;
+        if (last && last.id === messages[lastIndex]?.id && viewport.current > 0 && last.height > viewport.current) ref.current?.scrollTo?.({ y: last.y, animated: !reduceMotion });
+        else ref.current?.scrollToEnd?.({ animated: !reduceMotion });
+      }}
     >
       {messages.length === 0 ? <EmptyState testID="chat-empty" title={emptyTitle} line={emptyLine} /> : null}
       {messages.map((m, mi) => {
@@ -46,6 +55,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
         return (
           <View
             key={m.id}
+            onLayout={mi === lastIndex ? (e) => { const { y, height } = e.nativeEvent.layout; lastBubble.current = { id: m.id, y, height }; } : undefined}
             testID={mine ? 'chat-bubble-user' : 'chat-bubble-assistant'}
             style={[styles.bubble, mine ? styles.mine : styles.theirs, m.parts.some((p) => p.type === 'component') ? styles.wide : null, { backgroundColor: c.bg, borderColor: c.accent }]}
           >
