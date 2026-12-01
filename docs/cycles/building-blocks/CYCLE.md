@@ -1,5 +1,5 @@
 # Cycle: building-blocks (2026-12-01)
-Status: scope
+Status: card done (Dec 1); v1 and v2 tags pending a release link
 Target: holroydchase-afk/building-blocks at origin/main 8b242d8591c087699c71a4c9e7933ce436ae73de (branch claude/project-thread-51l710). Owner thread: the coordinator's v1-to-v2 thread. Cycle id: building-blocks-1.
 
 Process: studio-agents `docs/v1-to-v2-cycle.md`. Reviews start only after the current threads finish (Chase, Dec 1); this file starts none.

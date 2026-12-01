@@ -1,0 +1,10 @@
+$ npm run typecheck
+
+> @holroyd/building-blocks@0.2.0 typecheck
+> tsc --noEmit
+
+
+real	0m7.794s
+user	0m15.228s
+sys	0m0.568s
+exit 0

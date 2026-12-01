@@ -1,0 +1,4 @@
+$ du -sb <tmp>; find -type f | wc -l
+9331593	<tmp>
+9.2M	<tmp>
+97

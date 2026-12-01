@@ -1,0 +1,61 @@
+$ npx jest --ci (run 1)
+FAIL tests/create-app/repo.test.ts
+  ● CA-16 this repo › CA-16 check-private.mjs exits 0 with create-app and src/create-app present
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "out": Any<String>,
+    -   "status": 0,
+    +   "status": 1,
+      }
+
+      43 |     expect(fs.existsSync(TEMPLATE_DIR)).toBe(true);
+      44 |     const r = spawnSync(process.execPath, ['scripts/check-private.mjs'], { cwd: ROOT, encoding: 'utf8' });
+    > 45 |     expect({ status: r.status, out: r.stdout.slice(0, 500) }).toEqual({ status: 0, out: expect.any(String) });
+         |                                                               ^
+      46 |   });
+      47 | });
+      48 |
+
+      at Object.toEqual (tests/create-app/repo.test.ts:45:63)
+
+
+Summary of all failing tests
+FAIL tests/create-app/repo.test.ts
+  ● CA-16 this repo › CA-16 check-private.mjs exits 0 with create-app and src/create-app present
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "out": Any<String>,
+    -   "status": 0,
+    +   "status": 1,
+      }
+
+      43 |     expect(fs.existsSync(TEMPLATE_DIR)).toBe(true);
+      44 |     const r = spawnSync(process.execPath, ['scripts/check-private.mjs'], { cwd: ROOT, encoding: 'utf8' });
+    > 45 |     expect({ status: r.status, out: r.stdout.slice(0, 500) }).toEqual({ status: 0, out: expect.any(String) });
+         |                                                               ^
+      46 |   });
+      47 | });
+      48 |
+
+      at Object.toEqual (tests/create-app/repo.test.ts:45:63)
+
+
+Test Suites: 1 failed, 178 passed, 179 total
+Tests:       1 failed, 8515 passed, 8516 total
+Snapshots:   0 total
+Time:        34.03 s, estimated 35 s
+Ran all test suites.
+
+real	0m34.973s
+user	1m44.257s
+sys	0m8.553s

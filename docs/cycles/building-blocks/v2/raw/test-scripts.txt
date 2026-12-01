@@ -1,0 +1,535 @@
+$ npm run test:scripts
+
+> @holroyd/building-blocks@0.2.0 test:scripts
+> node --test scripts/tests/*.test.mjs
+
+TAP version 13
+# Subtest: CC-1 parseUnits reads id | split | scope and strips the component: prefix
+ok 1 - CC-1 parseUnits reads id | split | scope and strips the component: prefix
+  ---
+  duration_ms: 24.85768
+  type: 'test'
+  ...
+# Subtest: CC-2 parseUnits skips comments, blank lines and CRLF
+ok 2 - CC-2 parseUnits skips comments, blank lines and CRLF
+  ---
+  duration_ms: 0.414705
+  type: 'test'
+  ...
+# Subtest: CC-3 parseUnits rejects an id that is not a plain name (path traversal)
+ok 3 - CC-3 parseUnits rejects an id that is not a plain name (path traversal)
+  ---
+  duration_ms: 0.396251
+  type: 'test'
+  ...
+# Subtest: CC-4 parseUnits rejects a repeated unit id
+ok 4 - CC-4 parseUnits rejects a repeated unit id
+  ---
+  duration_ms: 0.27656
+  type: 'test'
+  ...
+# Subtest: CC-5 resolveStories prefers the Light story over earlier ones
+ok 5 - CC-5 resolveStories prefers the Light story over earlier ones
+  ---
+  duration_ms: 0.354095
+  type: 'test'
+  ...
+# Subtest: CC-6 resolveStories falls back to the first non-docs story when there is no Light
+ok 6 - CC-6 resolveStories falls back to the first non-docs story when there is no Light
+  ---
+  duration_ms: 0.232806
+  type: 'test'
+  ...
+# Subtest: CC-7 resolveStories reports a unit whose only entry is docs, and one not in the index
+ok 7 - CC-7 resolveStories reports a unit whose only entry is docs, and one not in the index
+  ---
+  duration_ms: 0.266495
+  type: 'test'
+  ...
+# Subtest: CC-8 resolveStories matches the title exactly, so Avatar does not pick AvatarItem
+ok 8 - CC-8 resolveStories matches the title exactly, so Avatar does not pick AvatarItem
+  ---
+  duration_ms: 0.276225
+  type: 'test'
+  ...
+# Subtest: CC-9 resolveStories tolerates an empty or entry-less index
+ok 9 - CC-9 resolveStories tolerates an empty or entry-less index
+  ---
+  duration_ms: 0.467027
+  type: 'test'
+  ...
+# Subtest: CC-10 VIEWPORTS has the three sizes the packet needs
+ok 10 - CC-10 VIEWPORTS has the three sizes the packet needs
+  ---
+  duration_ms: 0.447041
+  type: 'test'
+  ...
+# Subtest: CC-11 buildIframeUrl sets id, viewMode and the light globals
+ok 11 - CC-11 buildIframeUrl sets id, viewMode and the light globals
+  ---
+  duration_ms: 0.467275
+  type: 'test'
+  ...
+# Subtest: CC-12 buildIframeUrl sets mode:dark for dark
+ok 12 - CC-12 buildIframeUrl sets mode:dark for dark
+  ---
+  duration_ms: 0.232866
+  type: 'test'
+  ...
+# Subtest: CC-13 buildIframeUrl tolerates a trailing slash on base and encodes the id
+ok 13 - CC-13 buildIframeUrl tolerates a trailing slash on base and encodes the id
+  ---
+  duration_ms: 0.216547
+  type: 'test'
+  ...
+# Subtest: CC-14 buildIframeUrl rejects a mode other than light or dark
+ok 14 - CC-14 buildIframeUrl rejects a mode other than light or dark
+  ---
+  duration_ms: 0.141829
+  type: 'test'
+  ...
+# Subtest: CC-15 extractProps lists name, type and optional flag from an exported interface
+ok 15 - CC-15 extractProps lists name, type and optional flag from an exported interface
+  ---
+  duration_ms: 1.135381
+  type: 'test'
+  ...
+# Subtest: CC-16 extractProps keeps a function type containing a colon and parens whole
+ok 16 - CC-16 extractProps keeps a function type containing a colon and parens whole
+  ---
+  duration_ms: 0.415023
+  type: 'test'
+  ...
+# Subtest: CC-17 extractProps drops comments from names and types
+ok 17 - CC-17 extractProps drops comments from names and types
+  ---
+  duration_ms: 0.236802
+  type: 'test'
+  ...
+# Subtest: CC-18 extractProps reads an exported type alias (type BadgeProps = { ... })
+ok 18 - CC-18 extractProps reads an exported type alias (type BadgeProps = { ... })
+  ---
+  duration_ms: 0.646865
+  type: 'test'
+  ...
+# Subtest: CC-19 extractProps falls back to the kit source when the component file has no props type
+ok 19 - CC-19 extractProps falls back to the kit source when the component file has no props type
+  ---
+  duration_ms: 0.271207
+  type: 'test'
+  ...
+# Subtest: CC-20 extractProps reports a unit with no props type instead of guessing
+ok 20 - CC-20 extractProps reports a unit with no props type instead of guessing
+  ---
+  duration_ms: 0.362861
+  type: 'test'
+  ...
+# Subtest: CC-21 extractProps does not take another unit's props type (ButtonProps for Button only)
+ok 21 - CC-21 extractProps does not take another unit's props type (ButtonProps for Button only)
+  ---
+  duration_ms: 0.216082
+  type: 'test'
+  ...
+# Subtest: CC-22 safeOutPath joins inside the out dir and refuses ../, absolute and symlink escapes
+ok 22 - CC-22 safeOutPath joins inside the out dir and refuses ../, absolute and symlink escapes
+  ---
+  duration_ms: 0.979209
+  type: 'test'
+  ...
+# Subtest: CC-23 --dry-run never calls takeShots, writes no screenshots, and reports units with no story
+ok 23 - CC-23 --dry-run never calls takeShots, writes no screenshots, and reports units with no story
+  ---
+  duration_ms: 1.222169
+  type: 'test'
+  ...
+# Subtest: CC-24 a real run calls takeShots once per resolved unit, writes props.md and docs.md, and refuses --out equal to the source root
+ok 24 - CC-24 a real run calls takeShots once per resolved unit, writes props.md and docs.md, and refuses --out equal to the source root
+  ---
+  duration_ms: 3.636666
+  type: 'test'
+  ...
+# Subtest: CC-25 isBlankPng is true for a flat image and false for one with text-like content
+ok 25 - CC-25 isBlankPng is true for a flat image and false for one with text-like content
+  ---
+  duration_ms: 6.416061
+  type: 'test'
+  ...
+# Subtest: CC-26 isBlankPng treats two colours as blank (page and one border), reads sub-filtered rows, and rejects non-PNG
+ok 26 - CC-26 isBlankPng treats two colours as blank (page and one border), reads sub-filtered rows, and rejects non-PNG
+  ---
+  duration_ms: 5.487388
+  type: 'test'
+  ...
+# Subtest: CC-27 run reports `blank: <Unit> <shot>` and exits 1 when a shot is blank
+ok 27 - CC-27 run reports `blank: <Unit> <shot>` and exits 1 when a shot is blank
+  ---
+  duration_ms: 5.388402
+  type: 'test'
+  ...
+# Subtest: CC-28 run flags a dark shot identical to its light shot, and passes when they differ
+ok 28 - CC-28 run flags a dark shot identical to its light shot, and passes when they differ
+  ---
+  duration_ms: 5.45059
+  type: 'test'
+  ...
+# Subtest: CC-29 run surfaces page errors returned by takeShots as `error:` lines and exits 1
+ok 29 - CC-29 run surfaces page errors returned by takeShots as `error:` lines and exits 1
+  ---
+  duration_ms: 2.439224
+  type: 'test'
+  ...
+# Subtest: CC-30 resolveStories also returns each unit's Dark story (absent when it has none)
+ok 30 - CC-30 resolveStories also returns each unit's Dark story (absent when it has none)
+  ---
+  duration_ms: 0.386627
+  type: 'test'
+  ...
+# Subtest: CC-31 run hands takeShots the dark story id with each job
+ok 31 - CC-31 run hands takeShots the dark story id with each job
+  ---
+  duration_ms: 2.221346
+  type: 'test'
+  ...
+# Subtest: CC-32 resolveStories maps the unit `chat` to the Chat/ChatScreen stories (Light preferred, Dark returned)
+ok 32 - CC-32 resolveStories maps the unit `chat` to the Chat/ChatScreen stories (Light preferred, Dark returned)
+  ---
+  duration_ms: 0.212632
+  type: 'test'
+  ...
+# Subtest: CC-32 the chat mapping does not make an unrelated unit resolve to ChatScreen
+ok 33 - CC-32 the chat mapping does not make an unrelated unit resolve to ChatScreen
+  ---
+  duration_ms: 0.188546
+  type: 'test'
+  ...
+# Subtest: CP-1 no arguments or an unknown command exits 2 with a one-line reason, no stack
+ok 34 - CP-1 no arguments or an unknown command exits 2 with a one-line reason, no stack
+  ---
+  duration_ms: 91.952221
+  type: 'test'
+  ...
+# Subtest: CP-2 pack writes OUT/packets/<pair>/{X,Y}/ with props.md, docs.md and shots copied byte for byte
+ok 35 - CP-2 pack writes OUT/packets/<pair>/{X,Y}/ with props.md, docs.md and shots copied byte for byte
+  ---
+  duration_ms: 69.255373
+  type: 'test'
+  ...
+# Subtest: CP-3 pair ids are opaque p-01.. and never carry a unit name or arm
+ok 36 - CP-3 pair ids are opaque p-01.. and never carry a unit name or arm
+  ---
+  duration_ms: 59.213546
+  type: 'test'
+  ...
+# Subtest: CP-4 key.json maps pair to {X,Y} arms, one of each; same seed same key, other seed other key, both arms land on X
+ok 37 - CP-4 key.json maps pair to {X,Y} arms, one of each; same seed same key, other seed other key, both arms land on X
+  ---
+  duration_ms: 170.370655
+  type: 'test'
+  ...
+# Subtest: CP-5 key sits beside packets, and nothing under packets names an arm, a version or the key
+ok 38 - CP-5 key sits beside packets, and nothing under packets names an arm, a version or the key
+  ---
+  duration_ms: 45.503863
+  type: 'test'
+  ...
+# Subtest: CP-6 a unit missing from one arm is reported by name, skipped, and the others are still packed
+ok 39 - CP-6 a unit missing from one arm is reported by name, skipped, and the others are still packed
+  ---
+  duration_ms: 44.451164
+  type: 'test'
+  ...
+# Subtest: CP-7 a unit missing props.md or docs.md in one arm is reported, not silently packed
+ok 40 - CP-7 a unit missing props.md or docs.md in one arm is reported, not silently packed
+  ---
+  duration_ms: 41.786671
+  type: 'test'
+  ...
+# Subtest: CP-8 differing shot-name sets between arms are reported, the unit is skipped
+ok 41 - CP-8 differing shot-name sets between arms are reported, the unit is skipped
+  ---
+  duration_ms: 39.38362
+  type: 'test'
+  ...
+# Subtest: CP-9 if every unit is skipped there is nothing to grade: exit 2 and no packets
+ok 42 - CP-9 if every unit is skipped there is nothing to grade: exit 2 and no packets
+  ---
+  duration_ms: 36.152458
+  type: 'test'
+  ...
+# Subtest: CP-10 units in the arm dirs but not in the units file are ignored; units file comments and blank lines are skipped
+ok 43 - CP-10 units in the arm dirs but not in the units file are ignored; units file comments and blank lines are skipped
+  ---
+  duration_ms: 46.579115
+  type: 'test'
+  ...
+# Subtest: CP-11 only props.md, docs.md and shots/*.png are copied; extra files stay behind
+ok 44 - CP-11 only props.md, docs.md and shots/*.png are copied; extra files stay behind
+  ---
+  duration_ms: 49.944002
+  type: 'test'
+  ...
+# Subtest: CP-12 a symlink anywhere in an arm is refused, nothing written
+ok 45 - CP-12 a symlink anywhere in an arm is refused, nothing written
+  ---
+  duration_ms: 118.179398
+  type: 'test'
+  ...
+# Subtest: CP-13 a symlinked arm dir, units file or out dir is refused
+ok 46 - CP-13 a symlinked arm dir, units file or out dir is refused
+  ---
+  duration_ms: 83.794884
+  type: 'test'
+  ...
+# Subtest: CP-14 a secret in props.md or docs.md is refused, the value is never echoed, nothing written
+ok 47 - CP-14 a secret in props.md or docs.md is refused, the value is never echoed, nothing written
+  ---
+  duration_ms: 140.175962
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: v1
+ok 48 - CP-15 leak word refused in props.md: v1
+  ---
+  duration_ms: 44.940578
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: V2
+ok 49 - CP-15 leak word refused in props.md: V2
+  ---
+  duration_ms: 49.932038
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a version tag
+ok 50 - CP-15 leak word refused in props.md: a version tag
+  ---
+  duration_ms: 51.101564
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a semver tag
+ok 51 - CP-15 leak word refused in props.md: a semver tag
+  ---
+  duration_ms: 52.760177
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: sonnet
+ok 52 - CP-15 leak word refused in props.md: sonnet
+  ---
+  duration_ms: 53.936343
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: opus
+ok 53 - CP-15 leak word refused in props.md: opus
+  ---
+  duration_ms: 48.385355
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: before
+ok 54 - CP-15 leak word refused in props.md: before
+  ---
+  duration_ms: 44.173497
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: after
+ok 55 - CP-15 leak word refused in props.md: after
+  ---
+  duration_ms: 38.644856
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: old
+ok 56 - CP-15 leak word refused in props.md: old
+  ---
+  duration_ms: 38.900506
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: new
+ok 57 - CP-15 leak word refused in props.md: new
+  ---
+  duration_ms: 42.302444
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a full sha
+ok 58 - CP-15 leak word refused in props.md: a full sha
+  ---
+  duration_ms: 43.458883
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a short sha
+ok 59 - CP-15 leak word refused in props.md: a short sha
+  ---
+  duration_ms: 41.224948
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a case variant
+ok 60 - CP-15 leak word refused in props.md: a case variant
+  ---
+  duration_ms: 50.285377
+  type: 'test'
+  ...
+# Subtest: CP-15 leak word refused in props.md: a fullwidth variant
+ok 61 - CP-15 leak word refused in props.md: a fullwidth variant
+  ---
+  duration_ms: 41.451804
+  type: 'test'
+  ...
+# Subtest: CP-16 leak words are refused in docs.md of either arm, too
+ok 62 - CP-16 leak words are refused in docs.md of either arm, too
+  ---
+  duration_ms: 88.2129
+  type: 'test'
+  ...
+# Subtest: CP-17 a leak word in a shot file name is refused
+ok 63 - CP-17 a leak word in a shot file name is refused
+  ---
+  duration_ms: 52.592871
+  type: 'test'
+  ...
+# Subtest: CP-18 whole words only: renew, newsletter, afterglow, holder and boldest are not leaks
+ok 64 - CP-18 whole words only: renew, newsletter, afterglow, holder and boldest are not leaks
+  ---
+  duration_ms: 45.984633
+  type: 'test'
+  ...
+# Subtest: CP-19 a refusal is atomic: a bad second unit leaves no partial packets or key
+ok 65 - CP-19 a refusal is atomic: a bad second unit leaves no partial packets or key
+  ---
+  duration_ms: 56.799298
+  type: 'test'
+  ...
+# Subtest: CP-20 --both-orders writes each unit twice with X and Y swapped and the same content
+ok 66 - CP-20 --both-orders writes each unit twice with X and Y swapped and the same content
+  ---
+  duration_ms: 59.553874
+  type: 'test'
+  ...
+# Subtest: CP-21 without --both-orders each unit is packed once
+ok 67 - CP-21 without --both-orders each unit is packed once
+  ---
+  duration_ms: 61.876091
+  type: 'test'
+  ...
+# Subtest: CP-22 existing key.json or packets in OUT is never overwritten silently
+ok 68 - CP-22 existing key.json or packets in OUT is never overwritten silently
+  ---
+  duration_ms: 111.123818
+  type: 'test'
+  ...
+# Subtest: CP-23 usage errors: missing flag, unknown flag, flag without value, bad or negative seed, missing dirs
+ok 69 - CP-23 usage errors: missing flag, unknown flag, flag without value, bad or negative seed, missing dirs
+  ---
+  duration_ms: 217.089804
+  type: 'test'
+  ...
+# Subtest: CP-24 unit ids that climb out of the arm dir are refused
+ok 70 - CP-24 unit ids that climb out of the arm dir are refused
+  ---
+  duration_ms: 44.7877
+  type: 'test'
+  ...
+# Subtest: CP-25 the tool never calls a model, the network or another process
+ok 71 - CP-25 the tool never calls a model, the network or another process
+  ---
+  duration_ms: 0.896812
+  type: 'test'
+  ...
+# Subtest: CP-26 tally Better: v2 wins 8 of 8 decisive
+ok 72 - CP-26 tally Better: v2 wins 8 of 8 decisive
+  ---
+  duration_ms: 48.749612
+  type: 'test'
+  ...
+# Subtest: CP-27 tally Worse: v1 wins 9, v2 wins 1 (p 0.0215)
+ok 73 - CP-27 tally Worse: v1 wins 9, v2 wins 1 (p 0.0215)
+  ---
+  duration_ms: 35.048423
+  type: 'test'
+  ...
+# Subtest: CP-28 tally No difference: equal wins at N>=6
+ok 74 - CP-28 tally No difference: equal wins at N>=6
+  ---
+  duration_ms: 39.767348
+  type: 'test'
+  ...
+# Subtest: CP-29 tally Not proven when N<6, even at 5 to 0
+ok 75 - CP-29 tally Not proven when N<6, even at 5 to 0
+  ---
+  duration_ms: 39.357234
+  type: 'test'
+  ...
+# Subtest: CP-30 tally Not proven when p>=0.05 at N>=6: 5 to 1 (p 0.219) and 8 to 2 (p 0.109)
+ok 76 - CP-30 tally Not proven when p>=0.05 at N>=6: 5 to 1 (p 0.219) and 8 to 2 (p 0.109)
+  ---
+  duration_ms: 70.357279
+  type: 'test'
+  ...
+# Subtest: CP-31 the smallest proven result: 6 to 0 is Better (p 0.031), 6 to 0 for v1 is Worse
+ok 77 - CP-31 the smallest proven result: 6 to 0 is Better (p 0.031), 6 to 0 for v1 is Worse
+  ---
+  duration_ms: 78.50231
+  type: 'test'
+  ...
+# Subtest: CP-32 ties are dropped from the sign test and counted apart: 6 v2 wins plus 5 ties is still Better with N 6
+ok 78 - CP-32 ties are dropped from the sign test and counted apart: 6 v2 wins plus 5 ties is still Better with N 6
+  ---
+  duration_ms: 39.390622
+  type: 'test'
+  ...
+# Subtest: CP-33 all ties is Not proven with N 0
+ok 79 - CP-33 all ties is Not proven with N 0
+  ---
+  duration_ms: 35.241062
+  type: 'test'
+  ...
+# Subtest: CP-34 tally names the grader line count (ties included)
+ok 80 - CP-34 tally names the grader line count (ties included)
+  ---
+  duration_ms: 45.215686
+  type: 'test'
+  ...
+# Subtest: CP-35 tally maps X and Y through the key, not by label: swapping the key swaps the verdict
+ok 81 - CP-35 tally maps X and Y through the key, not by label: swapping the key swaps the verdict
+  ---
+  duration_ms: 86.167631
+  type: 'test'
+  ...
+# Subtest: CP-36 grades are case and space tolerant (`p-01|x`, `p-02 |  TIE`), blank lines skipped
+ok 82 - CP-36 grades are case and space tolerant (`p-01|x`, `p-02 |  TIE`), blank lines skipped
+  ---
+  duration_ms: 37.403653
+  type: 'test'
+  ...
+# Subtest: CP-37 tally refuses bad input: unknown pair, graded twice, bad grade, no bar, ungraded pair in the key
+ok 83 - CP-37 tally refuses bad input: unknown pair, graded twice, bad grade, no bar, ungraded pair in the key
+  ---
+  duration_ms: 226.078884
+  type: 'test'
+  ...
+# Subtest: CP-38 tally refuses a malformed key and a missing or symlinked file
+ok 84 - CP-38 tally refuses a malformed key and a missing or symlinked file
+  ---
+  duration_ms: 183.833571
+  type: 'test'
+  ...
+# Subtest: CP-39 pack then tally round trip, both orders: 12 grader lines, and a grader who always says X is a tie in effect
+ok 85 - CP-39 pack then tally round trip, both orders: 12 grader lines, and a grader who always says X is a tie in effect
+  ---
+  duration_ms: 85.718597
+  type: 'test'
+  ...
+# Subtest: CP-40 tally writes nothing and prints no stack
+ok 86 - CP-40 tally writes nothing and prints no stack
+  ---
+  duration_ms: 35.803583
+  type: 'test'
+  ...
+1..86
+# tests 86
+# suites 0
+# pass 86
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3739.284295
+
+real	0m3.879s
+user	0m3.022s
+sys	0m1.118s

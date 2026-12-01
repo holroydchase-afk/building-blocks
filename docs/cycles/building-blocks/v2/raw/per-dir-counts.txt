@@ -1,0 +1,6 @@
+src/native/kit.tsx | style={{ occurrences=5 | Pressable word occurrences=29 | <Pressable elements=14
+src/native/components | style={{ occurrences=11 | Pressable word occurrences=61 | <Pressable elements=22
+src/chat | style={{ occurrences=1 | Pressable word occurrences=0 | <Pressable elements=0
+src/native/components/_internal | style={{ occurrences=1 | Pressable word occurrences=5 | <Pressable elements=2
+create-app | style={{ occurrences=0 | Pressable word occurrences=0 | <Pressable elements=0
+src/app-kit | style={{ occurrences=0 | Pressable word occurrences=0 | <Pressable elements=0
