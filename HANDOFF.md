@@ -8,6 +8,10 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+## create-app DEPS.md (Dec 1, MV-6)
+- Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.
+- Lands before the v0.2.1 tag.
+
 ## npx peer-range fix (Dec 1, MV-5)
 - `npx github:holroydchase-afk/building-blocks#v0.2.0` failed with ERESOLVE: exact peers (`react` 19.3.0, `react-dom` 19.3.0, `react-native` 0.88.0) clashed with the newer patch npm picked for other peers. Peers are now `^19.3.0`, `^19.3.0`, `~0.88.0` (dev pins unchanged). The fix ships in the next tag; v0.2.0 itself still needs `npm_config_legacy_peer_deps=true` for npx (with it, create-app generated the app).
 - Proved by a real run: `npx github:...#claude/npx-peer-ranges` generated an app with no flag. qa-tdd green 3x (7478 tests); QA-R1 (caret React peer) matches React Native 0.88.1's own `react ^19.3.0` peer; QA-R2 closed by that run.
