@@ -24,6 +24,7 @@ const withFontScale = (fontScale: number) => {
   const dims = require('react-native/Libraries/Utilities/useWindowDimensions') as { default: () => unknown };
   jest.spyOn(dims, 'default').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
 };
+beforeEach(() => withFontScale(1));
 afterEach(() => { jest.restoreAllMocks(); });
 type N = { parent: N | null; props: Record<string, unknown>; findAll: (f: (n: N) => boolean) => N[]; type: unknown; children: unknown[] };
 const textOf = (n: N) => n.findAll((x) => x.type === 'Text').map((t) => (t.children as unknown[]).join('')).join('');

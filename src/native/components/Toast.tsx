@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// CG-6 Toast: a short message over the screen, one at a time with a queue. ToastProvider goes once at the app root;
+// useToast() gives show and dismiss. A toast is never the only place information lives.
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Txt } from '../kit';
+import { useTabBarSpace } from '../tabBarSpace';
+import { useTheme } from '../theme';
+import { RADIUS, SPACE } from '../tokens';
+import { FOCUS, STATE, Z } from '../tokensExtra';
+
+const DEFAULT_MS = 5000;
+
+export type ToastTone = 'info' | 'good' | 'danger';
+export interface ToastOptions {
+  text: string;
+  /** `danger` is announced at once (assertive); the others politely. */
+  tone?: ToastTone;
+  action?: { label: string; onPress: () => void };
+  /** Milliseconds on screen (default 5000). 0 stays until dismissed. */
+  durationMs?: number;
+}
+export interface ToastApi { show: (o: ToastOptions) => string; dismiss: (id: string) => void }
+
+interface Item extends ToastOptions { id: string }
+const ToastContext = createContext<ToastApi | null>(null);
+
+export function useToast(): ToastApi {
+  const api = useContext(ToastContext);
+  if (!api) throw new Error('useToast needs a ToastProvider');
+  return api;
+}
+
+export function ToastProvider({ children, closeLabel = 'Close' }: { children?: ReactNode; closeLabel?: string }) {
+  const [queue, setQueue] = useState<Item[]>([]);
+  const alive = useRef(true);
+  const count = useRef(0);
+  const space = useTabBarSpace();
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const show = useCallback((o: ToastOptions) => {
+    const id = `toast-${++count.current}`;
+    if (alive.current) setQueue((q) => [...q, { ...o, id }]);
+    return id;
+  }, []);
+  const dismiss = useCallback((id: string) => { if (alive.current) setQueue((q) => q.filter((i) => i.id !== id)); }, []);
+  const api = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+  const current = queue[0];
+  return (
+    <ToastContext.Provider value={api}>
+      {children}
+      {current ? (
+        <SafeAreaView edges={['bottom']} testID="toast-layer" pointerEvents="box-none" style={[styles.layer, { paddingBottom: space + SPACE.md }]}>
+          <ToastView key={current.id} item={current} closeLabel={closeLabel} dismiss={dismiss} />
+        </SafeAreaView>
+      ) : null}
+    </ToastContext.Provider>
+  );
+}
+
+function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: string; dismiss: (id: string) => void }) {
+  const { extras } = useTheme();
+  const { id, text, tone = 'info', action } = item;
+  const total = item.durationMs !== undefined && Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : DEFAULT_MS;
+  const left = useRef(total);
+  const since = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = useCallback(() => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } }, []);
+  const run = useCallback(() => {
+    stop();
+    if (total === 0) return;
+    since.current = Date.now();
+    timer.current = setTimeout(() => dismiss(id), left.current);
+  }, [dismiss, id, stop, total]);
+  const pause = useCallback(() => {
+    if (!timer.current) return;
+    left.current = Math.max(0, left.current - (Date.now() - since.current));
+    stop();
+  }, [stop]);
+  useEffect(() => { run(); return stop; }, [run, stop]);
+  return (
+    <View
+      testID="toast"
+      onFocus={pause}
+      onBlur={run}
+      onPointerEnter={pause}
+      onPointerLeave={run}
+      style={[styles.toast, { backgroundColor: extras.inverseSurface }]}
+    >
+      <View accessible accessibilityRole={tone === 'danger' ? 'alert' : undefined} accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}>
+        <Txt style={{ color: extras.inverseInk }}>{text}</Txt>
+      </View>
+      <View style={styles.buttons}>
+        {action ? <ToastButton label={action.label} color={extras.inverseAccent} onPress={() => { action.onPress(); dismiss(id); }} /> : null}
+        <ToastButton label={closeLabel} color={extras.inverseInk} onPress={() => dismiss(id)} />
+      </View>
+    </View>
+  );
+}
+
+function ToastButton({ label, color, onPress }: { label: string; color: string; onPress: () => void }) {
+  const { minTarget, os, extras } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const ring = os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? extras.inverseAccent : 'transparent' } : null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [styles.button, { minHeight: minTarget, minWidth: minTarget }, ring, pressed ? { opacity: STATE.pressedOpacity } : null]}
+    >
+      <Txt emphasized style={{ color }}>{label}</Txt>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.toast, paddingHorizontal: SPACE.md },
+  toast: { borderRadius: RADIUS.medium, padding: SPACE.md, gap: SPACE.sm },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm },
+  button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.md, borderRadius: RADIUS.small },
+});

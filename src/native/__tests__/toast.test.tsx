@@ -24,6 +24,7 @@ const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown
 const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, number | string | undefined>;
 type Api = ReturnType<typeof useToast>;
 let api: Api;
+// eslint-disable-next-line react-hooks/globals
 function Probe() { api = useToast(); return null; }
 const mount = (props: Record<string, unknown> = {}, wrap: (x: React.ReactElement) => React.ReactElement = (x) => x) =>
   render(<P>{wrap(<ToastProvider {...props}><Probe /></ToastProvider>)}</P>);

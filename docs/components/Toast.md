@@ -1,0 +1,30 @@
+# Toast
+
+## What it is for
+A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action. One shows at a time; the rest wait in order. gluestack calls it `Toast`; Material calls it a snackbar.
+
+```tsx
+import { ToastProvider, useToast } from '@holroyd/building-blocks/native';
+```
+Put `ToastProvider` once near the app root. To sit above a tab bar, put it inside the `TabBarSpaceContext` provider.
+
+## API
+- `ToastProvider`: `closeLabel` (default "Close").
+- `useToast()` returns `show({ text, tone?, action?: { label, onPress }, durationMs? })`, which returns an id, and `dismiss(id)`.
+- `tone`: `info` (default), `good`, or `danger` (announced at once).
+- `durationMs`: default 5000; `0` stays until dismissed. Hover or focus (web) pauses the timer.
+- Calling `useToast` outside a `ToastProvider` throws.
+
+## Do and don't
+**Do**
+- Keep the message to one short sentence.
+- Keep the real state in the screen too; a toast goes away.
+
+**Don't**
+- Don't put the only way to do something in a toast action.
+- Don't show a toast for every small thing.
+
+## Accessibility
+The words sit in a live region (polite; assertive for `danger`) read once; the buttons are outside it. Close is always there and so is the action when given, each a labelled button with a visible word and a target of at least 44 pt. Ink on the toast fill is 4.5:1 in every theme and mode. Unmounting the provider clears every timer.
+
+Stories: `src/native/stories/Toast.stories.tsx` (Light, Dark).

@@ -73,7 +73,7 @@ describe('CG-7.2 bar vs track and text, not only colour', () => {
   it('tones colour the bar: accent, good, danger', () => {
     const { buildTheme } = require('../theme') as typeof import('../theme');
     const c = buildTheme().c;
-    const col = (tone?: string) => { const r = render(<P><Progress label="U" value={0.5} tone={tone} testID="p" /></P>); const v = flat(bar().props.style).backgroundColor; r.unmount(); return v; };
+    const col = (tone?: 'good' | 'danger') => { const r = render(<P><Progress label="U" value={0.5} tone={tone} testID="p" /></P>); const v = flat(bar().props.style).backgroundColor; r.unmount(); return v; };
     expect(col()).toBe(c.accent);
     expect(col('good')).toBe(c.safe);
     expect(col('danger')).toBe(c.danger);
