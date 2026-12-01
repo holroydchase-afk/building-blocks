@@ -26,7 +26,6 @@ export { Divider, type DividerProps } from './components/Divider';
 export { Link, type LinkProps } from './components/Link';
 export { Modal, type ModalProps } from './components/Modal';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
-export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Spinner, type SpinnerProps } from './components/Spinner';
 export { Switch, type SwitchProps } from './components/Switch';
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
