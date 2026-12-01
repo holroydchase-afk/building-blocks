@@ -38,6 +38,10 @@
       "types": "./src/messenger/index.ts",
       "default": "./src/messenger/index.ts"
     },
+    "./chat": {
+      "types": "./src/chat/index.ts",
+      "default": "./src/chat/index.ts"
+    },
     "./media": {
       "types": "./src/media/index.ts",
       "default": "./src/media/index.ts"

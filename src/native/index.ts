@@ -24,5 +24,8 @@ export {
 // components (one line each, alphabetical)
 export { Divider, type DividerProps } from './components/Divider';
 export { Link, type LinkProps } from './components/Link';
+export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Spinner, type SpinnerProps } from './components/Spinner';
 export { Switch, type SwitchProps } from './components/Switch';
+export { Textarea, type TextareaProps } from './components/Textarea';
+export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
