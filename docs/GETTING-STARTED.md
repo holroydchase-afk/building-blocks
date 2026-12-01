@@ -63,7 +63,7 @@ With Node 22.18 or newer, run it straight from GitHub (no clone, no npm publish;
 npx github:holroydchase-afk/building-blocks#v0.2.0 "My App" --out-dir my-app
 ```
 
-The `create-app` bin ships in the package, so `npx` finds it. (v0.2.0 has no `bin` entry; the npx form works from the first tag that carries it, otherwise use the clone below.) Or from a clone of this repo:
+The `create-app` bin ships in the package, so `npx` finds it. (On v0.2.0 npm refuses the peer ranges, so prefix the command with `npm_config_legacy_peer_deps=true`; from the next tag on, the plain command works.) Or from a clone of this repo:
 
 ```
 git clone https://github.com/holroydchase-afk/building-blocks.git

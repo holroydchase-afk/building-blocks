@@ -20,7 +20,26 @@ describe('CA-20 react, react-native and expo are peers, so an app never gets a s
   it.each(names)('CA-20 %s is a peer and a dev dependency with the same range, not a dependency', (n) => {
     expect(pkg.dependencies[n]).toBeUndefined();
     expect(pkg.peerDependencies[n]).toBeDefined();
-    expect(pkg.devDependencies[n]).toBe(pkg.peerDependencies[n]);
+    if (['react', 'react-dom', 'react-native'].includes(n)) expect(satisfies(pkg.devDependencies[n] as string, pkg.peerDependencies[n] as string)).toBe(true); // MV-5: peers are ranges, dev is pinned
+    else expect(pkg.devDependencies[n]).toBe(pkg.peerDependencies[n]);
+  });
+});
+
+// Enough of semver for the ranges used here: ^X.Y.Z and ~X.Y.Z against an exact version.
+const satisfies = (version: string, range: string): boolean => {
+  const v = version.split('.').map(Number) as [number, number, number];
+  const r = range.slice(1).split('.').map(Number) as [number, number, number];
+  const atLeast = v[0] > r[0] || (v[0] === r[0] && (v[1] > r[1] || (v[1] === r[1] && v[2] >= r[2])));
+  return atLeast && v[0] === r[0] && (range[0] === '^' || v[1] === r[1]);
+};
+
+describe('MV-5 npx works: peer ranges are not exact pins', () => {
+  // `npx github:...` installs the package with its peers into a fresh tree; an exact peer ("react": "19.3.0") conflicts
+  // with whatever newer patch npm picks for the other peers (ERESOLVE), so the first run fails.
+  it.each(['react', 'react-dom', 'react-native'])('MV-5 %s peer is a range, and the pinned dev version satisfies it', (n) => {
+    const peer = pkg.peerDependencies[n] as string;
+    expect(peer).toMatch(/^[~^]/);
+    expect(satisfies(pkg.devDependencies[n] as string, peer)).toBe(true);
   });
 });
 

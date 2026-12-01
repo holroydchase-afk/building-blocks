@@ -8,6 +8,11 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+## npx peer-range fix (Dec 1, MV-5)
+- `npx github:holroydchase-afk/building-blocks#v0.2.0` failed with ERESOLVE: exact peers (`react` 19.3.0, `react-dom` 19.3.0, `react-native` 0.88.0) clashed with the newer patch npm picked for other peers. Peers are now `^19.3.0`, `^19.3.0`, `~0.88.0` (dev pins unchanged). The fix ships in the next tag; v0.2.0 itself still needs `npm_config_legacy_peer_deps=true` for npx (with it, create-app generated the app).
+- Proved by a real run: `npx github:...#claude/npx-peer-ranges` generated an app with no flag. qa-tdd green 3x (7478 tests); QA-R1 (caret React peer) matches React Native 0.88.1's own `react ^19.3.0` peer; QA-R2 closed by that run.
+- Decision to review: cut v0.2.1 so the plain npx line works.
+
 ## create-app MVP gates (Dec 1, branch claude/create-app-mvp-gates; MVP-o-matic finding EF-MV-8)
 - Done (MV-1..MV-4, tests/create-app/mvpGates.test.ts): root `bin.create-app` so `npx github:holroydchase-afk/building-blocks#<tag> <name>` works (the bin strips types itself because Node refuses TypeScript inside node_modules, proved from a packed tarball extracted under node_modules); template `export:web` and `check:expo-go` scripts; template dependencies `react-dom` 19.3.0, `react-native-web` ~0.21.4, `@expo/metro-runtime` ~58.0.17 (source: `node_modules/expo/bundledNativeModules.json` of expo 58.0.26); `scripts/check-expo-go.sh` in the template (reads the app's root package.json, EXPO_VERSIONS_FILE skips the network, exit 1 on mismatch or no network, executable bit set by writeApp, not in generated CI); `dist` prettier-ignored. Docs: GETTING-STARTED, template README. No `files` list exists in the root package.json, so the whole repo ships (create-app/ included; `npm pack` proves it).
 - Decision to review: the npx form only works from a tag that carries the `bin` entry; v0.2.0 does not, so the next release (v0.2.1 or v0.3.0) is needed before the docs line is true for a tag. Not tagged or published.
