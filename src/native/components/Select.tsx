@@ -8,6 +8,7 @@ type ViewNode = React.ComponentRef<typeof View>;
 import { BottomSheet, Field, Txt, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 import { AnchoredLayer } from './_internal/AnchoredLayer';
 import { focusNode, measureAnchor, useAnchored, type Rect } from './_internal/anchor';
 import { useListNav } from './_internal/useListNav';
@@ -37,6 +38,7 @@ const filterOptions = (options: SelectOption[], query: string): SelectOption[] =
   return w ? options.filter((o) => o.label.toLowerCase().includes(w)) : options;
 };
 const defaultResults = (n: number) => (n === 1 ? '1 result' : `${n} results`);
+const CLEAR = 'transparent';
 const CHEVRON = '▾';
 const CHECK = '✓';
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
@@ -129,7 +131,7 @@ export function Select({
             onPress={() => pick(i)}
             android_ripple={{ color: c.line }}
             style={({ pressed }) => [
-              styles.row, { minHeight: minTarget },
+              styles.row, { minHeight: minTarget }, web ? { borderWidth: FOCUS.width, borderColor: on ? extras.focusRing : CLEAR, borderRadius: RADIUS.small } : null,
               selected ? { backgroundColor: c.accentSoft } : on ? { backgroundColor: extras.hoverFill } : pressed ? { backgroundColor: extras.pressedFill } : null,
             ]}
           >

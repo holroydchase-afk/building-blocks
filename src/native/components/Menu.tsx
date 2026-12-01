@@ -9,6 +9,7 @@ import type { Icon } from '../IconProvider';
 import { BottomSheet, Txt, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 import { AnchoredLayer } from './_internal/AnchoredLayer';
 import { focusNode, measureAnchor, useAnchored, type Rect } from './_internal/anchor';
 import { GlyphIcon } from './_internal/GlyphIcon';
@@ -26,6 +27,7 @@ export interface MenuProps {
 }
 
 const ICON_SIZE = 22;
+const CLEAR = 'transparent';
 
 export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu' }: MenuProps) {
   const { c, os, minTarget, extras } = useTheme();
@@ -85,7 +87,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
         tabIndex={on ? 0 : -1}
         onPress={() => run(i)}
         android_ripple={{ color: c.line }}
-        style={({ pressed }) => [styles.row, { minHeight: minTarget }, on ? { backgroundColor: extras.hoverFill } : pressed ? { backgroundColor: extras.pressedFill } : null]}
+        style={({ pressed }) => [styles.row, { minHeight: minTarget }, web ? { borderWidth: FOCUS.width, borderColor: on ? extras.focusRing : CLEAR, borderRadius: RADIUS.small } : null, on ? { backgroundColor: extras.hoverFill } : pressed ? { backgroundColor: extras.pressedFill } : null]}
       >
         {it.icon ? <GlyphIcon icon={it.icon} color={it.tone === 'danger' ? c.dangerText : c.ink} size={ICON_SIZE} /> : null}
         <Txt tone={it.disabled ? 'muted' : it.tone === 'danger' ? 'danger' : 'ink'}>{it.label}</Txt>
