@@ -18,6 +18,7 @@ import { FAB } from '@holroyd/building-blocks/native';
 ## Do and don't
 **Do**
 - Use one per screen, for the action people come to the screen for.
+- Render it under a `SafeAreaProvider` (like `Toast` and `Screen`); it reads the bottom safe area.
 - Mount it inside the screen so it floats above the tab bar space (`TabBarSpaceContext`) and the safe area.
 
 **Don't**
