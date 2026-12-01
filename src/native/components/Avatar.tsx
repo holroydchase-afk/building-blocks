@@ -9,8 +9,8 @@ import { contrast, LABEL_SCALE_CAP, RADIUS } from '../tokens';
 
 /** Disc sizes in points. `md` is the usual one. */
 const SIZES = { sm: 32, md: 44, lg: 64 } as const;
-/** The status dot is a quarter of the disc. */
-const DOT_SHARE = 0.25;
+/** The status dot is under a third of the disc (12 pt or more on the usual size). */
+const DOT_SHARE = 0.3;
 const DOT_EDGE = 2;
 
 export type AvatarSize = keyof typeof SIZES;
@@ -55,33 +55,31 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
   const label = status ? `${name}, ${status}` : name;
   const hide = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : null;
   const disc = (
-    <View testID={sub('fill')} style={[styles.disc, { width: side, height: side, backgroundColor: fillColor }]}>
-      {showImage ? (
-        <Image
-          testID={sub('image')}
-          source={{ uri: src }}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          onError={() => setFailed(src)}
-          style={{ width: side, height: side }}
-        />
-      ) : (
-        <Text
-          testID={sub('initials')}
-          maxFontSizeMultiplier={LABEL_SCALE_CAP}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={[text(size === 'sm' ? 'footnote' : size === 'md' ? 'headline' : 'title3'), { color: ink }]}
-        >
-          {lettersOf(name)}
-        </Text>
-      )}
-      {status ? (
-        <View
-          testID={sub('status')}
-          style={[styles.dot, { width: dot, height: dot, backgroundColor: c.safe, borderColor: c.surface }]}
-        />
-      ) : null}
+    <View testID={sub('frame')} style={{ width: side, height: side }}>
+      <View testID={sub('fill')} style={[styles.disc, { width: side, height: side, backgroundColor: fillColor }]}>
+        {showImage ? (
+          <Image
+            testID={sub('image')}
+            source={{ uri: src }}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            onError={() => setFailed(src)}
+            style={{ width: side, height: side }}
+          />
+        ) : (
+          <Text
+            testID={sub('initials')}
+            maxFontSizeMultiplier={LABEL_SCALE_CAP}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={[text(size === 'sm' ? 'footnote' : size === 'md' ? 'headline' : 'title3'), { color: ink }]}
+          >
+            {lettersOf(name)}
+          </Text>
+        )}
+      </View>
+      {/* Outside the clipping disc, so the dot is whole. */}
+      {status ? <View testID={sub('status')} style={[styles.dot, { width: dot, height: dot, backgroundColor: c.safe, borderColor: c.surface }]} /> : null}
     </View>
   );
   if (!onPress) {
