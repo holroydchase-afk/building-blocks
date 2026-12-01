@@ -4,7 +4,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Button, Choice, Field, MIN_TARGET, Notice } from '..';
+import { Button, Choice, Field, BASE_TARGET, Notice } from '..';
 
 const AnyField = Field as unknown as React.ComponentType<Record<string, unknown>>;
 const AnyChoice = Choice as unknown as React.ComponentType<Record<string, unknown>>;
@@ -27,7 +27,7 @@ describe('CL-14 gaps', () => {
   });
   it('CL-14 a link-role Button keeps its name and 48 pt target', () => {
     render(<Button label="Terms" role="link" onPress={() => {}} />);
-    expect(Number(st(screen.getByRole('link', { name: 'Terms' })).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(st(screen.getByRole('link', { name: 'Terms' })).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 });
 
@@ -49,6 +49,6 @@ describe('CL-16 gaps', () => {
   });
   it('CL-16 Notice OK button has a 48 pt target', () => {
     render(<Notice text="Saved." onClose={() => {}} />);
-    expect(Number(st(screen.getByRole('button', { name: 'OK, hide this message' })).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(st(screen.getByRole('button', { name: 'OK, hide this message' })).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 });

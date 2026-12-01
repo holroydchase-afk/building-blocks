@@ -23,6 +23,6 @@ import { BackButton } from '@holroyd/building-blocks/native';
 - Don't use it as an icon-only button.
 
 ## Accessibility
-Role `button`, named "Back to <to>". At least 48 pt tall, 60 pt in Easy view. The word scales with the phone's text size.
+Role `button`, named "Back to <to>". At least 44 pt tall, 48 pt in Easy view. The word scales with the phone's text size.
 
 Stories: `src/native/stories/BackButton.stories.tsx` (Light, Dark, EasyView).

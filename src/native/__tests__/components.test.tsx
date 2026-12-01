@@ -14,7 +14,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Switch, Text } from 'react-native';
-import { AlertDialog, BottomSheet, Button, Card, Choice, Field, GroupedSection, IconButton, Loading, MenuRow, MIN_TARGET, Notice, Screen, ThemeProvider, Txt } from '..';
+import { AlertDialog, BottomSheet, Button, Card, Choice, Field, GroupedSection, IconButton, Loading, MenuRow, BASE_TARGET, Notice, Screen, ThemeProvider, Txt } from '..';
 
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, number | string | undefined>;
 const AnyBottomSheet = BottomSheet as unknown as React.ComponentType<Record<string, unknown>>;
@@ -38,8 +38,8 @@ describe('CL-14 Button and IconButton', () => {
     render(<P easyView={easyView}><Button label="Save changes" text="Save" onPress={onPress} /></P>);
     const b = screen.getByRole('button', { name: 'Save changes' });
     expect(screen.getByText('Save')).toBeTruthy();
-    expect(target(b).h).toBeGreaterThanOrEqual(MIN_TARGET);
-    expect(target(b).w).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(b).h).toBeGreaterThanOrEqual(BASE_TARGET);
+    expect(target(b).w).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -52,7 +52,7 @@ describe('CL-14 Button and IconButton', () => {
   it.each(['primary', 'secondary', 'tinted', 'danger', 'quiet'])('CL-14 Button variant %s keeps role, name and target', (variant) => {
     render(<Button label={`Do ${variant}`} variant={variant as never} onPress={() => {}} />);
     const b = screen.getByRole('button', { name: `Do ${variant}` });
-    expect(target(b).h).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(b).h).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 
   it('CL-14 a disabled Button reports disabled to the phone and does not fire', () => {
@@ -69,8 +69,8 @@ describe('CL-14 Button and IconButton', () => {
     render(<IconButton label="Close this window" text="Close" icon={ICON} onPress={onPress} />);
     const b = screen.getByRole('button', { name: 'Close this window' });
     expect(screen.getByText('Close')).toBeTruthy();
-    expect(target(b).h).toBeGreaterThanOrEqual(MIN_TARGET);
-    expect(target(b).w).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(b).h).toBeGreaterThanOrEqual(BASE_TARGET);
+    expect(target(b).w).toBeGreaterThanOrEqual(BASE_TARGET);
     expect(flat(b.props.style).flexDirection ?? 'column').toBe('column'); // caption below, not beside
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -82,7 +82,7 @@ describe('CL-15 Field', () => {
     render(<AnyField label="Email address" value="" onChangeText={() => {}} />);
     expect(screen.getByText('Email address')).toBeTruthy();
     const input = screen.getByLabelText('Email address');
-    expect(Number(flat(input.props.style).minHeight ?? flat(input.props.style).height ?? 0)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(input.props.style).minHeight ?? flat(input.props.style).height ?? 0)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 
   it('CL-15 passes typing through', () => {
@@ -118,7 +118,7 @@ describe('CL-16 Choice, MenuRow, Card, GroupedSection, Screen, Loading, Notice',
     const sw = screen.UNSAFE_getByType(Switch);
     expect(sw.props.accessibilityLabel ?? sw.props['aria-label'] ?? 'Bigger text').toBeTruthy();
     const row = screen.getByRole('switch', { name: 'Bigger text' });
-    expect(target(row).h).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(row).h).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(row);
     expect(onPress).toHaveBeenCalled();
   });
@@ -134,7 +134,7 @@ describe('CL-16 Choice, MenuRow, Card, GroupedSection, Screen, Loading, Notice',
     const row = screen.getByRole('button', { name: /Language/ });
     expect(screen.getByText('Language')).toBeTruthy();
     expect(screen.getByText('English')).toBeTruthy();
-    expect(target(row).h).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(row).h).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(row);
     expect(onPress).toHaveBeenCalled();
   });
@@ -205,7 +205,7 @@ describe('CL-17 AlertDialog and BottomSheet trap nothing silently', () => {
   it('CL-17 AlertDialog both buttons are at least 48 pt, and the phone\'s back action means keep', () => {
     const onKeep = jest.fn();
     render(<AlertDialog title="Delete this?" keep="Keep it" destroy="Delete" onKeep={onKeep} onDestroy={() => {}} />);
-    for (const name of ['Keep it', 'Delete']) expect(target(screen.getByRole('button', { name })).h).toBeGreaterThanOrEqual(MIN_TARGET);
+    for (const name of ['Keep it', 'Delete']) expect(target(screen.getByRole('button', { name })).h).toBeGreaterThanOrEqual(BASE_TARGET);
     const modal = screen.UNSAFE_getByType(require('react-native').Modal);
     modal.props.onRequestClose();
     expect(onKeep).toHaveBeenCalledTimes(1);
@@ -223,7 +223,7 @@ describe('CL-17 AlertDialog and BottomSheet trap nothing silently', () => {
     expect(screen.getByLabelText('Sort options')).toBeTruthy();
     expect(screen.getAllByText('Close').length).toBeGreaterThan(0);
     const close = screen.getByRole('button', { name: 'Close' });
-    expect(target(close).h).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(target(close).h).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(close);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -255,7 +255,7 @@ describe('CL-17 AlertDialog and BottomSheet trap nothing silently', () => {
 
   it('CL-29 UX-R1 the swipe strip is a 48 pt target and UX-R4 20 rows still leave Close and the scroll container', () => {
     render(<AnyBottomSheet testID="sheet" label="Long" onClose={() => {}}>{Array.from({ length: 20 }, (_v, i) => <Txt key={i}>{`Row ${i}`}</Txt>)}</AnyBottomSheet>);
-    expect(flat(screen.getByTestId('sheet-grab').props.style).minHeight).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(flat(screen.getByTestId('sheet-grab').props.style).minHeight).toBeGreaterThanOrEqual(BASE_TARGET);
     expect(screen.getByTestId('sheet-scroll')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
     expect(screen.getByText('Row 19')).toBeTruthy();

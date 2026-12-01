@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
-// 48 pt minimum target.
+// 44 pt minimum target (48 pt with Easy view on), from theme.minTarget.
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
+import { ArcTrack } from './components/_internal/ArcTrack';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
-import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
+import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
 import { switchColors } from './tokensExtra';
 import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
@@ -68,7 +69,7 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
 }
 
 /** primary (filled accent) and danger (filled red) are for the few deliberate big buttons. tinted is the small accent
- *  capsule for a screen's main tap word; secondary the grey capsule; quiet a text button or link. Every one stays 48 pt
+ *  capsule for a screen's main tap word; secondary the grey capsule; quiet a text button or link. Every one stays 44 pt
  *  tall to tap. */
 export type ButtonVariant = 'primary' | 'secondary' | 'tinted' | 'danger' | 'quiet';
 
@@ -92,7 +93,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   testID?: string;
   role?: 'button' | 'link';
 }) {
-  const { c, os, text: type } = useTheme();
+  const { c, os, text: type, minTarget } = useTheme();
   const material = os === 'android';
   // iPhone: filled, grey (tinted fill) and plain buttons. Android: filled, outlined and text buttons.
   // A waiting button is solid grey with readable words, never a see-through one.
@@ -113,6 +114,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       android_ripple={{ color: c.line }}
       style={({ pressed }) => [
         styles.btn,
+        { minHeight: minTarget, minWidth: minTarget },
         variant === 'tinted' ? styles.capsule : null,
         { backgroundColor: bg, borderColor: border, opacity: !waiting && pressed && !material ? 0.7 : 1 },
         selected ? { borderColor: c.accent, borderWidth: 2, backgroundColor: c.accentSoft } : null,
@@ -131,9 +133,9 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
 }
 
 /** A compact toolbar button for common actions: the icon over a short word, like a tab. Never icon-only; the word stays
- *  17 pt or more and the target 48 pt. */
+ *  17 pt or more and the target 44 pt. */
 export function IconButton({ label, text, icon, onPress, testID }: { label: string; text: string; icon: Icon; onPress: () => void; testID?: string }) {
-  const { c, text: type } = useTheme();
+  const { c, text: type, minTarget } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -143,7 +145,7 @@ export function IconButton({ label, text, icon, onPress, testID }: { label: stri
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line, borderless: true }}
-      style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.iconBtn, { minHeight: minTarget + 12, minWidth: minTarget + 12, opacity: pressed ? 0.7 : 1 }]}
     >
       <SystemIcon icon={icon} color={c.ink} size={28} />
       {/* A toolbar word stops growing at 1.5x so the row still fits at the largest text size. */}
@@ -155,9 +157,9 @@ export function IconButton({ label, text, icon, onPress, testID }: { label: stri
 const CHEVRON: Icon = { sf: 'chevron.forward', md: 'chevron_right' };
 
 /** A big list row: icon, word, an optional accent count ("2 new") and/or a value in words ("English"), and a chevron;
- *  the whole row is one 48 pt+ target. The screen reader hears the word, then the count and value ("Messages, 2 new"). */
+ *  the whole row is one 44 pt+ target. The screen reader hears the word, then the count and value ("Messages, 2 new"). */
 export function MenuRow({ text, icon, count, value, onPress, testID }: { text: string; icon: Icon; count?: string | null; value?: string | null; onPress: () => void; testID?: string }) {
-  const { c, os, text: type } = useTheme();
+  const { c, os, text: type, minTarget } = useTheme();
   const extra = [count, value].filter(Boolean).join(', ');
   return (
     <Pressable
@@ -166,7 +168,7 @@ export function MenuRow({ text, icon, count, value, onPress, testID }: { text: s
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.menuRow, { opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.menuRow, { minHeight: minTarget + 12, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
     >
       <SystemIcon icon={icon} color={c.ink} size={26} />
       <Text style={[type('body'), styles.grow, { color: c.ink }]}>{text}</Text>
@@ -239,18 +241,18 @@ export function Stack({ gap = 'md', align, children, testID }: { gap?: keyof typ
 const CHECK: Icon = { sf: 'checkmark', md: 'check' };
 
 /** A list row: a leading icon or node, the title (body), a muted subtitle and value, an optional Badge and a chevron.
- *  With `onPress` it is one button (48 pt, 60 in Easy view) named "title, subtitle, value, badge name"; without it,
+ *  With `onPress` it is one button (44 pt, 48 in Easy view) named "title, subtitle, value, badge name"; without it,
  *  plain text, each part its own screen reader stop. Only a pressable row forces the minimum height. The separator line is MenuLine's job. Words wrap, never clip. The chevron defaults on only when the row
  *  can be pressed. `selected` is spoken on the title and also shown with a check and a tint. */
 export function ListRow({ title, subtitle, leading, value, badge, chevron, onPress, selected, testID }: {
   title: string; subtitle?: string; leading?: Icon | ReactNode; value?: string; badge?: BadgeProps; chevron?: boolean; onPress?: () => void; selected?: boolean; testID?: string;
 }) {
-  const { c, os, easyView } = useTheme();
+  const { c, os, minTarget } = useTheme();
   const spec = badge ? badgeSpec(badge) : null;
   const name = [title, subtitle, value, spec?.spoken].filter(Boolean).join(', ');
   const isIcon = !!leading && typeof leading === 'object' && 'sf' in leading && 'md' in leading;
   const showChevron = chevron ?? !!onPress;
-  const minHeight = easyView ? 60 : MIN_TARGET;
+  const minHeight = minTarget;
   const textTone = selected && contrast(c.muted, c.accentSoft) < 4.5 ? 'ink' : 'muted';
   const body = (
     <>
@@ -292,7 +294,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
  *  a compact bar with the title in headline style on a solid page background. The title is the one level-1 header in
  *  both states. Folding crossfades the title in (never below half opacity), unless the phone's Reduce Motion is on. */
 export function ScreenHeader({ title, subtitle, folded = false, testID }: { title: string; subtitle?: string; folded?: boolean; testID?: string }) {
-  const { c, reduceMotion } = useTheme();
+  const { c, reduceMotion, minTarget } = useTheme();
   const [fade] = useState(() => new Animated.Value(1));
   const first = useRef(true);
   useEffect(() => {
@@ -302,7 +304,7 @@ export function ScreenHeader({ title, subtitle, folded = false, testID }: { titl
     Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [folded, reduceMotion, fade]);
   return (
-    <View testID={testID} style={folded ? [styles.headerBar, { backgroundColor: c.bg }] : styles.headerLarge}>
+    <View testID={testID} style={folded ? [styles.headerBar, { minHeight: minTarget, backgroundColor: c.bg }] : styles.headerLarge}>
       <Animated.View style={{ opacity: fade }}>
         <Txt variant={folded ? 'headline' : 'largeTitle'} role="header" level={1}>{title}</Txt>
         {!folded && subtitle ? <Txt tone="muted">{subtitle}</Txt> : null}
@@ -313,8 +315,8 @@ export function ScreenHeader({ title, subtitle, folded = false, testID }: { titl
 
 const BACK: Icon = { sf: 'chevron.backward', md: 'arrow_back' };
 
-/** A back button, top left above the title: a chevron and the place's word ("< Settings") as a plain text button, 48 pt
- *  tall (60 pt in Easy view). The screen reader hears "Back to Settings": a labeled way back, no swipe needed. */
+/** A back button, top left above the title: a chevron and the place's word ("< Settings") as a plain text button, 44 pt
+ *  tall (48 pt in Easy view). The screen reader hears "Back to Settings": a labeled way back, no swipe needed. */
 export function BackButton({ to, onPress, label, ink, style }: {
   to: string; onPress: () => void;
   /** Spoken name, when not "Back to <to>". */
@@ -323,7 +325,7 @@ export function BackButton({ to, onPress, label, ink, style }: {
   ink?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { c, os, easyView, text: type } = useTheme();
+  const { c, os, text: type, minTarget } = useTheme();
   const color = ink ? c.ink : c.accent;
   return (
     <Pressable
@@ -331,7 +333,7 @@ export function BackButton({ to, onPress, label, ink, style }: {
       accessibilityLabel={label ?? `Back to ${to}`}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.back, { minHeight: easyView ? 60 : MIN_TARGET, opacity: pressed && os !== 'android' ? 0.7 : 1 }, style]}
+      style={({ pressed }) => [styles.back, { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }, style]}
     >
       <SystemIcon icon={BACK} color={color} />
       <Text style={[type('body'), { color }]}>{to}</Text>
@@ -361,7 +363,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   /** The count's word, singular and plural. */
   unit?: readonly [string, string];
 }) {
-  const { c, os, easyView, highContrast, text: type } = useTheme();
+  const { c, os, easyView, highContrast, text: type, minTarget } = useTheme();
   const edge = picked ? 3 : 2;
   // The initial is text: ink on the fill, or on the surface or page when the fill is too close to ink (high contrast).
   const need = highContrast ? 7 : 4.5;
@@ -369,13 +371,14 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   const ring = picked ? c.accentSoft : c.bg; // the dots and tick sit on the tile's own fill
   const words = plural(count, unit);
   return (
+    <View style={{ width: `${(100 / across).toFixed(3)}%` as `${number}%` }}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${words}, ${picked ? 'picked' : 'not picked'}`}
       {...(os === 'web' ? { 'aria-pressed': picked } : { accessibilityState: { selected: picked } })}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.tile, { width: `${(100 / across).toFixed(3)}%` as `${number}%`, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.tile, { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
     >
       <View style={[styles.tileRing, { borderWidth: edge, borderColor: picked ? c.accent : c.tabLine, backgroundColor: picked ? c.accentSoft : c.bg, paddingVertical: 12 - edge }]}>
         <View style={styles.tileStack}>
@@ -395,6 +398,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
       <Text style={[type('headline'), styles.tileName, { color: c.ink }, breakLongWords]}>{name}</Text>
       <Text testID="tile-count" style={[type(easyView ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
     </Pressable>
+    </View>
   );
 }
 
@@ -418,7 +422,7 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   label: string; title: string; icon: Icon; onPress: () => void; testID?: string; spotTestID?: string;
   cardStyle?: StyleProp<ViewStyle>; inSpot?: ReactNode; children?: ReactNode;
 }) {
-  const { c, easyView, reduceMotion, text: type } = useTheme();
+  const { c, easyView, reduceMotion, text: type, minTarget } = useTheme();
   const disc = easyView ? 60 : 52;
   const [scale] = useState(() => new Animated.Value(1));
   const to = (toValue: number) => {
@@ -427,7 +431,7 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   };
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)} style={styles.addCard}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)} style={[styles.addCard, { minHeight: minTarget }]}>
         <View testID={testID} style={[styles.addCardBody, cardStyle]}>
           <View testID={spotTestID} style={[styles.spot, { backgroundColor: c.accentSoft }]}>
             {/* A fixed symbol in a fixed disc: it does not grow with the text (the words do). */}
@@ -462,7 +466,7 @@ export function DateStamp({ date: given, testID = 'date-stamp' }: { date?: Date;
   );
 }
 
-/** A whole-row checkbox, radio or switch: the full row is the 48 pt+ target, a plain grouped row like the phone's own
+/** A whole-row checkbox, radio or switch: the full row is the 44 pt+ target, a plain grouped row like the phone's own
  *  settings. A radio shows a ring at the end, empty and muted, then a filled accent ring when picked; a checkbox shows an
  *  empty round mark that gets an accent check. Switches are the phone's own switch with the word On or Off beside it. */
 export function Choice({ label, title, detail, checked, onPress, kind, disabled }: {
@@ -470,7 +474,7 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
   /** Can't be tapped, but stays fully readable (never faded); the detail line says why. */
   disabled?: boolean;
 }) {
-  const { c, os, dark, text: type } = useTheme();
+  const { c, os, dark, text: type, minTarget } = useTheme();
   const sw = switchColors(c, dark);
   const box: Icon = checked ? { sf: 'checkmark.circle', md: 'check_box' } : { sf: 'circle', md: 'check_box_outline_blank' };
   return (
@@ -483,7 +487,7 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
       disabled={disabled || undefined}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.choice, { opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.choice, { minHeight: minTarget + 8, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
     >
       {kind === 'checkbox' ? <SystemIcon icon={box} color={checked ? c.accent : c.muted} size={26} /> : null}
       <View style={styles.grow}>
@@ -498,7 +502,7 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
           <Text style={[type('headline'), { color: c.ink }]}>{checked ? 'On' : 'Off'}</Text>
           {/* The web's default On thumb is teal (phones ignore activeThumbColor); the Off track is muted, not line,
               so the switch shows at 3:1 (WCAG 1.4.11). */}
-          <Switch value={checked} disabled={disabled} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} {...({ activeThumbColor: sw.thumb } as object)} />
+          <Switch style={{ minHeight: minTarget }} value={checked} disabled={disabled} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} {...({ activeThumbColor: sw.thumb } as object)} />
         </View>
       ) : null}
     </Pressable>
@@ -519,9 +523,9 @@ export function noWebOutline(): TextStyle {
 }
 
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
- *  announced by screen readers, and marks the input invalid. At least 48 pt tall. */
+ *  announced by screen readers, and marks the input invalid. At least 56 pt tall. */
 export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean }) {
-  const { c, os, text: type } = useTheme();
+  const { c, os, text: type, minTarget } = useTheme();
   const { label, error, style, onFocus, onBlur, underline, strongLine, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const [focused, setFocused] = useState(false);
@@ -551,7 +555,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
         {...rest}
         onFocus={(e) => { typing.onFocus(); setFocused(true); onFocus?.(e); }}
         onBlur={(e) => { typing.onBlur(); setFocused(false); onBlur?.(e); }}
-        style={[styles.input, type('body'), { color: c.ink }, box, ring, bad, style]}
+        style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, style]}
       />
       {error ? (
         <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -600,7 +604,9 @@ export function Loading({ words }: { words: string }) {
   const { c } = useTheme();
   return (
     <View style={styles.loading} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="large" color={c.muted} />
+      <ArcTrack side={36} testID="loading-track">
+        <ActivityIndicator size="large" color={c.muted} />
+      </ArcTrack>
       <Txt tone="muted">{words}</Txt>
     </View>
   );
@@ -658,10 +664,10 @@ export function EmptyState({ title, line, button, testID }: { title: string; lin
   );
 }
 
-/** A quiet pill with an icon and words; once `set`, the words are stronger. 48 pt tall (60 in Easy view); the label may
+/** A quiet pill with an icon and words; once `set`, the words are stronger. 44 pt tall (48 in Easy view); the label may
  *  take two lines (any number in Easy view) and is clipped with an ellipsis after that. */
 export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string }) {
-  const { c, os, easyView } = useTheme();
+  const { c, os, easyView, minTarget } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -670,7 +676,7 @@ export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label:
       accessibilityState={{ selected: set }}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.chip, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.chip, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
     >
       <SystemIcon icon={icon} color={c.accent} />
       <Txt variant={set ? 'headline' : 'body'} numberOfLines={easyView ? undefined : 2} style={styles.grow}>{label}</Txt>
@@ -678,10 +684,10 @@ export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label:
   );
 }
 
-/** Drawn as a field, but one button (48 pt, 60 in Easy view): a tap opens search on another screen, where the typing happens. A quiet gray
+/** Drawn as a field, but one button (44 pt, 48 in Easy view): a tap opens search on another screen, where the typing happens. A quiet gray
  *  fill, never the accent. `hint` is read after the name; leave it out when the name says enough. */
 export function SearchField({ label, hint, onPress, testID }: { label: string; hint?: string; onPress: () => void; testID?: string }) {
-  const { c, easyView } = useTheme();
+  const { c, minTarget } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -689,7 +695,7 @@ export function SearchField({ label, hint, onPress, testID }: { label: string; h
       accessibilityLabel={label}
       accessibilityHint={hint}
       onPress={onPress}
-      style={({ pressed }) => [styles.searchField, { minHeight: easyView ? 60 : MIN_TARGET, backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.searchField, { minHeight: minTarget, backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
     >
       <SystemIcon icon={{ sf: 'magnifyingglass', md: 'search' }} color={c.muted} />
       <Txt tone="muted" style={styles.grow}>{label}</Txt>
@@ -702,10 +708,10 @@ export function SearchField({ label, hint, onPress, testID }: { label: string; h
 export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
   title: string; body?: string; keep: string; destroy: string; onKeep: () => void; onDestroy: () => void;
 }) {
-  const { c, os, text: type, font } = useTheme();
+  const { c, os, text: type, font, minTarget } = useTheme();
   const words = (label: string, color: string, weight: 'regular' | 'semibold', onPress: () => void, first: boolean) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={({ pressed }) => [styles.alertBtn, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
+      style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
         { backgroundColor: pressed ? c.fill : CLEAR }]}>
       <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
     </Pressable>
@@ -742,7 +748,7 @@ function sheetPan(close: () => void): PanResponderCallbacks {
 export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', children }: {
   testID: string; label: string; onClose: () => void; closeLabel?: string; children?: ReactNode;
 }) {
-  const { c, os, reduceMotion } = useTheme();
+  const { c, os, reduceMotion, minTarget } = useTheme();
   const drag = useMemo(() => PanResponder.create(sheetPan(onClose)), [onClose]);
   const corner = dialogRadius(os);
   return (
@@ -753,7 +759,7 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
         <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal
           style={[styles.menu, { backgroundColor: c.surface, borderTopLeftRadius: corner, borderTopRightRadius: corner }]}>
           {/* The swipe lives on the grabber strip, so a swipe inside tall content scrolls it instead of closing. */}
-          <View testID={`${testID}-grab`} style={styles.grabStrip} {...drag.panHandlers}>
+          <View testID={`${testID}-grab`} style={[styles.grabStrip, { minHeight: minTarget }]} {...drag.panHandlers}>
             <View style={[styles.grabber, { backgroundColor: c.muted }]} {...hidden} />
           </View>
           <ScrollView testID={`${testID}-scroll`} style={styles.sheetBody} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled">{children}</ScrollView>
@@ -764,14 +770,14 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
   );
 }
 
-/** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 48 pt. With `onPress`
+/** One rounded image tile: 16 pt corners, a soft shadow in light mode, clipped children, never under 44 pt. With `onPress`
  *  it is a button named `label`. Without `onPress`, a `label` makes it one image stop (role image, named `label`, the "+N"
  *  chip is not a separate stop); with neither it is a plain decorative view. `extra` above 0 draws a solid dark "+extra"
  *  chip bottom-right. `compact` is a hint for the content the app draws (it does nothing visual here). */
 export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
   children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; testID?: string;
 }) {
-  const { c, dark, text: type } = useTheme();
+  const { c, dark, text: type, minTarget } = useTheme();
   const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
   const named = typeof label === 'string' && label !== '' ? label : undefined;
   const body = (
@@ -784,9 +790,9 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
       ) : null}
     </>
   );
-  const look = [styles.imageTile, { backgroundColor: c.photo }];
+  const look = [styles.imageTile, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.photo }];
   return (
-    <View style={[styles.imageShadow, photoShadow(dark)]}>
+    <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
       {onPress ? (
         <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} style={look}>
           {body}
@@ -883,8 +889,8 @@ const CHIP_BG = '#1C1C1E';
 const CHIP_INK = '#FFFFFF';
 const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
 const styles = StyleSheet.create({
-  imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
-  imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
+  imageShadow: { flex: 1, borderRadius: RADIUS.photo },
+  imageTile: { flex: 1, overflow: 'hidden', borderRadius: RADIUS.photo },
   // A solid dark chip, the same in light and dark; white on it is well over 7:1.
   imageChip: { position: 'absolute', end: SPACE.sm, bottom: SPACE.sm, backgroundColor: CHIP_BG, borderRadius: RADIUS.medium, paddingHorizontal: 10, paddingVertical: 6, maxWidth: '100%', borderWidth: StyleSheet.hairlineWidth, borderColor: CHIP_EDGE },
   imageChipText: { color: CHIP_INK },
@@ -897,27 +903,27 @@ const styles = StyleSheet.create({
   rowValue: { flexShrink: 1 },
   listRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: 10 },
   headerLarge: { paddingVertical: SPACE.sm, gap: SPACE.xs },
-  headerBar: { minHeight: 44, justifyContent: 'center', paddingVertical: SPACE.sm },
+  headerBar: { justifyContent: 'center', paddingVertical: SPACE.sm },
   alert: { alignSelf: 'center', width: '100%', maxWidth: 320, overflow: 'hidden' },
   alertWords: { paddingHorizontal: SPACE.lg, paddingTop: 20, paddingBottom: SPACE.lg, gap: SPACE.xs },
   alertRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  alertBtn: { flex: 1, minHeight: MIN_TARGET, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.sm, paddingVertical: 10 },
+  alertBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.sm, paddingVertical: 10 },
   sheetScrim: { flex: 1, justifyContent: 'flex-end' },
   menu: { width: '100%', maxWidth: 560, maxHeight: '88%', alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 20, gap: 14 },
-  grabStrip: { alignSelf: 'stretch', minHeight: MIN_TARGET, justifyContent: 'center' },
+  grabStrip: { alignSelf: 'stretch', justifyContent: 'center' },
   sheetBody: { flexShrink: 1 },
   sheetContent: { gap: 14 },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: RADIUS.pill, opacity: 0.5 },
-  menuRow: { minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
-  iconBtn: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: MIN_TARGET + 12, minWidth: MIN_TARGET + 12, paddingHorizontal: 6, gap: 2 },
+  menuRow: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
+  iconBtn: { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, gap: 2 },
   capsule: { alignSelf: 'flex-start' },
-  btn: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: SPACE.sm },
-  choice: { minHeight: MIN_TARGET + 8, minWidth: MIN_TARGET, paddingVertical: SPACE.sm, flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+  btn: { borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: SPACE.sm },
+  choice: { paddingVertical: SPACE.sm, flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   switchBox: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
   field: { gap: 6 },
-  back: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingVertical: 10 },
+  back: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingVertical: 10 },
   menuLine: { height: StyleSheet.hairlineWidth },
-  tile: { minHeight: MIN_TARGET, minWidth: MIN_TARGET, alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 6 },
+  tile: { alignSelf: 'stretch', alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 6 },
   tileRing: { alignSelf: 'stretch', minHeight: 64, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   tileOverlap: { marginLeft: -10 },
   tileName: { alignSelf: 'stretch', textAlign: 'center' },
@@ -927,19 +933,19 @@ const styles = StyleSheet.create({
   tileDot: { width: 36, height: 36, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   tileTick: { position: 'absolute', top: -6, right: -4, width: 28, height: 28, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   addTile: { minWidth: 64, minHeight: 64, borderRadius: RADIUS.medium, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  addCard: { alignSelf: 'stretch', minHeight: MIN_TARGET },
+  addCard: { alignSelf: 'stretch' },
   addCardBody: { padding: 12 },
   spot: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: SPOT_CORNER, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 12 },
   stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
   stampMark: { textAlign: 'center' },
-  input: { minHeight: 56, paddingHorizontal: 14, paddingVertical: SPACE.md },
+  input: { paddingHorizontal: 14, paddingVertical: SPACE.md },
   card: { padding: 14, gap: SPACE.md },
   screen: { padding: SPACE.lg, gap: SPACE.lg, paddingBottom: SPACE.xxl },
   footer: { paddingHorizontal: SPACE.lg, paddingTop: SPACE.md, gap: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
   loading: { alignItems: 'center', justifyContent: 'center', padding: SPACE.xxl, gap: SPACE.md },
   state: { gap: SPACE.md },
-  chip: { alignSelf: 'flex-start', minWidth: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
-  searchField: { alignSelf: 'stretch', minHeight: MIN_TARGET, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.medium, paddingHorizontal: SPACE.md, paddingVertical: 10 },
+  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+  searchField: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, borderRadius: RADIUS.medium, paddingHorizontal: SPACE.md, paddingVertical: 10 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, borderRadius: RADIUS.medium, borderWidth: 1, padding: SPACE.md },
   scrim: { flex: 1, justifyContent: 'center', padding: SPACE.lg },
   fill: { flex: 1 },

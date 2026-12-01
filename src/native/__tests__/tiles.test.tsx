@@ -5,7 +5,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { AddCard, AddTile, AvatarTile, contrast, DateStamp, MIN_TARGET, paletteFor, THEME_NAMES, ThemeProvider } from '..';
+import { AddCard, AddTile, AvatarTile, contrast, DateStamp, BASE_TARGET, paletteFor, THEME_NAMES, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -16,7 +16,7 @@ describe('CL-24 AvatarTile', () => {
     const onPress = jest.fn();
     render(<P easyView={easyView}><AvatarTile {...base} picked={false} onPress={onPress} /></P>);
     const b = screen.getByRole('button', { name: 'The Smiths, 3 people, not picked' });
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -43,7 +43,7 @@ describe('CL-25 AddTile', () => {
     render(<P><AddTile label="Add items" onPress={onPress} /></P>);
     const b = screen.getByRole('button', { name: 'Add items' });
     expect(screen.getByText('Add')).toBeTruthy();
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalled();
   });

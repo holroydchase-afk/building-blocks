@@ -117,6 +117,7 @@ export function paletteExtrasFor(os: OS, dark: boolean, theme: ThemeName = 'pape
 export function switchColors(c: Pick<Colors, 'bg' | 'surface' | 'ink' | 'line' | 'accent'>, dark: boolean): { thumb: string; on: string; off: string } {
   const on = reach(c.accent, c.ink, [c.bg], 3);
   const off = reach(c.line, c.ink, [c.bg], 3);
-  if (!dark) return { thumb: c.surface, on, off };
+  // Light: the thumb is the surface, so the Off track must reach 3:1 against it as well as against the page.
+  if (!dark) return { thumb: c.surface, on, off: reach(off, c.ink, [c.bg, c.surface], 3) };
   return { thumb: c.ink, on: reach(on, c.bg, [c.ink], 3), off: reach(off, c.bg, [c.ink], 3) };
 }

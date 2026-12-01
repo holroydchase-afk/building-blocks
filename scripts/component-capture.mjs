@@ -34,13 +34,16 @@ export function parseUnits(text) {
   return units;
 }
 
+/** Units whose story title does not end in the unit's own name: unit id -> the last title segment. */
+export const STORY_ALIASES = { chat: "ChatScreen" };
+
 export function resolveStories(units, index) {
   const entries = Object.values((index && index.entries) || {});
   const stories = {};
   const darkStories = {};
   const missing = [];
   for (const { id } of units) {
-    const own = entries.filter((e) => e.type === "story" && String(e.title).split("/").pop() === id);
+    const own = entries.filter((e) => e.type === "story" && String(e.title).split("/").pop() === (STORY_ALIASES[id] ?? id));
     const pick = own.find((e) => String(e.name).toLowerCase() === "light") ?? own[0];
     if (pick) stories[id] = pick.id;
     else missing.push(id);

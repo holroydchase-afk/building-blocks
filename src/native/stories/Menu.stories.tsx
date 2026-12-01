@@ -6,8 +6,9 @@ import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Menu', component: Menu };
 
-const render = () => (
+const draw = (defaultOpen: boolean) => (
   <Menu
+    defaultOpen={defaultOpen}
     trigger={{ label: 'More actions', icon: { sf: 'ellipsis.circle', md: 'more_horiz' } }}
     items={[
       { label: 'Edit', icon: { sf: 'pencil', md: 'edit' }, onPress: noop },
@@ -19,6 +20,10 @@ const render = () => (
     testID="menu"
   />
 );
+const render = () => draw(false);
+// The menu already open, so the capture shows the list (a closed menu is only its trigger).
+const renderOpen = () => draw(true);
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
+export const Open = { render: renderOpen, globals: LIGHT };

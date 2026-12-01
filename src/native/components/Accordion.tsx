@@ -109,14 +109,15 @@ function Section({ item, open, animate, onToggle, onKey, setRef, headerID, bodyI
           style={[styles.chevron, { borderColor: c.muted, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['45deg', '225deg'] }) }] }]}
         />
       </Pressable>
-      {open ? <Body testID={bodyID} title={item.title} animate={animate && !reduceMotion} duration={motion('base').duration}>{item.children}</Body> : null}
+      {open ? <Body testID={bodyID} title={item.title} inset={typeof ring?.borderWidth === 'number' ? ring.borderWidth : 0} animate={animate && !reduceMotion} duration={motion('base').duration}>{item.children}</Body> : null}
     </View>
   );
 }
 
 /** The open content. While it opens (never on first render, never with Reduce Motion) its height grows from 0 to the
  *  measured height; once settled it is a plain view, so large text can never clip. */
-function Body({ testID, title, animate, duration, children }: { testID?: string; title: string; animate: boolean; duration: number; children: ReactNode }) {
+/** `inset` is the header's web focus-ring edge, so the body's words start where the header's words do. */
+function Body({ testID, title, inset, animate, duration, children }: { testID?: string; title: string; inset: number; animate: boolean; duration: number; children: ReactNode }) {
   const [settled, setSettled] = useState(!animate);
   const [height] = useState(() => new Animated.Value(0));
   const [measured, setMeasured] = useState<number | null>(null);
@@ -125,11 +126,11 @@ function Body({ testID, title, animate, duration, children }: { testID?: string;
     Animated.timing(height, { toValue: measured, duration, useNativeDriver: false }).start(() => setSettled(true));
   }, [measured]); // eslint-disable-line react-hooks/exhaustive-deps
   const region = { role: 'region', accessibilityLabel: title } as const;
-  if (settled) return <View testID={testID} {...region} style={styles.body}>{children}</View>;
+  if (settled) return <View testID={testID} {...region} style={[styles.body, { paddingStart: inset }]}>{children}</View>;
   return (
     <Animated.View testID={testID} {...region} style={[styles.clip, { height }]}>
       <View style={styles.measure} onLayout={(e) => setMeasured(e.nativeEvent.layout.height)}>
-        <View style={styles.body}>{children}</View>
+        <View style={[styles.body, { paddingStart: inset }]}>{children}</View>
       </View>
     </Animated.View>
   );

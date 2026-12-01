@@ -18,7 +18,7 @@ import path from 'path';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { contrast, ImageTile, LABEL_SCALE_CAP, MIN_TARGET, Mosaic, photoShadow, RADIUS, THEME_NAMES, ThemeProvider } from '..';
+import { contrast, ImageTile, LABEL_SCALE_CAP, BASE_TARGET, Mosaic, photoShadow, RADIUS, THEME_NAMES, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -44,8 +44,8 @@ describe('CL-71 ImageTile', () => {
     const onPress = jest.fn();
     render(<P><ImageTile label="Open the first" onPress={onPress}><Text>x</Text></ImageTile></P>);
     const b = screen.getByRole('button', { name: 'Open the first' });
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
-    expect(Number(flat(b.props.style).minWidth)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
+    expect(Number(flat(b.props.style).minWidth)).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -64,7 +64,7 @@ describe('CL-71 ImageTile', () => {
   });
   it('is never smaller than 48 pt even without onPress', () => {
     render(<P><ImageTile label="a" testID="t"><Text>x</Text></ImageTile></P>);
-    expect(styled((s: Record<string, unknown>) => Number(s.minHeight) >= MIN_TARGET && Number(s.minWidth) >= MIN_TARGET).length).toBeGreaterThan(0);
+    expect(styled((s: Record<string, unknown>) => Number(s.minHeight) >= BASE_TARGET && Number(s.minWidth) >= BASE_TARGET).length).toBeGreaterThan(0);
   });
   it('light mode has the photoShadow wrapper; dark mode has none', () => {
     render(<P dark={false}><ImageTile label="a" onPress={() => {}}><Text>x</Text></ImageTile></P>);
@@ -175,8 +175,8 @@ describe('CL-72 Mosaic', () => {
   it('every tile is at least 48 pt', () => {
     render(<P><Mosaic items={mk(4)} renderItem={draw} labelFor={labelFor} onOpen={() => {}} /></P>);
     for (const b of screen.getAllByRole('button')) {
-      expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
-      expect(Number(flat(b.props.style).minWidth)).toBeGreaterThanOrEqual(MIN_TARGET);
+      expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
+      expect(Number(flat(b.props.style).minWidth)).toBeGreaterThanOrEqual(BASE_TARGET);
     }
   });
   it('shapes: 4 items use a 3:2 tile and squares; 2 items use 4:5; 1 item uses its own shape clamped to 0.8..1.5', () => {

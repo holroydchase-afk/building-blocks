@@ -5,13 +5,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { BackButton, Field, MenuLine, MIN_TARGET, ThemeProvider } from '..';
+import { BackButton, Field, MenuLine, BASE_TARGET, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
 
 describe('CL-21 BackButton', () => {
-  it.each([[false, MIN_TARGET], [true, 60]])('is a button named "Back to <place>", shows the place word, and is tall enough (easy view %s)', (easyView, min) => {
+  it.each([[false, BASE_TARGET], [true, 48]])('is a button named "Back to <place>", shows the place word, and is tall enough (easy view %s)', (easyView, min) => {
     const onPress = jest.fn();
     render(<P easyView={easyView}><BackButton to="Settings" onPress={onPress} /></P>);
     const b = screen.getByRole('button', { name: 'Back to Settings' });

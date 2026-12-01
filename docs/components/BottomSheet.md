@@ -24,6 +24,6 @@ import { BottomSheet } from '@holroyd/building-blocks/native';
 - Don't use it for a form with unsent typing: a stray tap outside closes it at once. Sheets are for choices; for typing use a screen.
 
 ## Accessibility
-The sheet has an accessible name and is marked modal. The tap-outside area is hidden from screen readers, so there is only one Close. The visible Close button is a full `Button` (labelled, 48 pt), so closing never needs a gesture. With the phone's Reduce Motion on, the sheet fades in instead of sliding.
+The sheet has an accessible name and is marked modal. The tap-outside area is hidden from screen readers, so there is only one Close. The visible Close button is a full `Button` (labelled, 44 pt; 48 pt with Easy view on), so closing never needs a gesture. With the phone's Reduce Motion on, the sheet fades in instead of sliding.
 
 Stories: `src/native/stories/BottomSheet.stories.tsx` (Light, Dark, EasyView, LongContent).

@@ -25,16 +25,18 @@ export interface MenuProps {
   label?: string;
   closeLabel?: string;
   testID?: string;
+  /** Start open (a story or a test that must show the list; a person opens it by tapping the trigger). */
+  defaultOpen?: boolean;
 }
 
 const ICON_SIZE = 22;
 const CLEAR = 'transparent';
 
-export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu' }: MenuProps) {
+export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu', defaultOpen = false }: MenuProps) {
   const { c, os, minTarget, extras } = useTheme();
   const anchored = useAnchored();
   const web = os === 'web';
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(defaultOpen);
   const [rect, setRect] = useState<Rect | null>(null);
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -65,6 +67,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
     close();
   }, [items, close]);
 
+  useEffect(() => { if (defaultOpen) measureAnchor(node.current, setRect); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
   useEffect(() => {
     if (isOpen && anchored) focusNode(rows.current[active], 'option');
   }, [isOpen, anchored, active]);

@@ -29,15 +29,17 @@ export function Divider({ inset, label, orientation = 'horizontal', testID }: Di
   const { c } = useTheme();
   const vertical = orientation === 'vertical';
   const line = vertical ? { width: RULE, alignSelf: 'stretch' as const, backgroundColor: c.line } : { height: RULE, backgroundColor: c.line };
+  // 8 pt above and below, so rows never touch the rule (a vertical rule sits beside things, so it gets none).
+  const gap = vertical ? null : { marginTop: SPACE.sm, marginBottom: SPACE.sm };
   const start = inset ? { marginStart: SPACE.md } : null;
   if (label && !vertical) {
     return (
-      <View testID={testID} style={[styles.labelled, start]}>
+      <View testID={testID} style={[styles.labelled, gap, start]}>
         <View {...hidden} style={[line, styles.grow]} />
         <Txt tone="muted">{label}</Txt>
         <View {...hidden} style={[line, styles.grow]} />
       </View>
     );
   }
-  return <View testID={testID} {...hidden} style={[line, start]} />;
+  return <View testID={testID} {...hidden} style={[line, gap, start]} />;
 }

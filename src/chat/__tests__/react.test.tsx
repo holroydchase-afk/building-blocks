@@ -6,7 +6,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { contrast, MIN_TARGET, paletteFor, ThemeProvider, THEME_NAMES, useTheme, type ThemeName } from '../../native';
+import { contrast, BASE_TARGET, paletteFor, ThemeProvider, THEME_NAMES, useTheme, type ThemeName } from '../../native';
 import { ChatScreen, Composer, createChat, MessageList, registerBuiltIns, createComponentRegistry, useChat, type Chat, type ChatMessage } from '../index';
 import { controlled, flush, pinned, replying } from './helpers';
 
@@ -53,7 +53,7 @@ describe('CH-21 controls: label, visible word, 48 pt', () => {
       expect({ name, label: Boolean(b.props.accessibilityLabel ?? name) }).toEqual({ name, label: true });
       expect(screen.getAllByText(name).length).toBeGreaterThan(0); // a visible word
       expect({ name, h: Number(flat(b.props.style).minHeight) }).toEqual({ name, h: expect.any(Number) });
-      expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+      expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     }
   };
   it('CH-21 Send is disabled, not hidden, when the composer is empty, and enabled with text', () => {

@@ -73,8 +73,8 @@ describe('CA-9 / CA-10 / CA-18 the first screen', () => {
     expect(b).toBeTruthy();
     expect(String(b?.props.accessibilityLabel ?? '').length).toBeGreaterThan(0);
     expect(screen.getByText(String(b?.props.accessibilityLabel))).toBeTruthy();
-    expect(Number(flat(b as never).minHeight)).toBeGreaterThanOrEqual(48);
-    expect(Number(flat(b as never).minWidth ?? 48)).toBeGreaterThanOrEqual(48);
+    expect(Number(flat(b as never).minHeight)).toBeGreaterThanOrEqual(44);
+    expect(Number(flat(b as never).minWidth ?? 44)).toBeGreaterThanOrEqual(44);
   });
   it('CA-9 the source uses Screen, Txt and Button from /native', () => {
     const src = gen()['src/App.tsx'] ?? '';

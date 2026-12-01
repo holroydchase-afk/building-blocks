@@ -70,7 +70,7 @@ describe('CG-0.1 base target 44, minimum stays 48', () => {
 });
 
 describe('CG-0.2 theme.minTarget', () => {
-  it.each([{}, { easyView: true }, { highContrast: true }, { os: 'android' }, { theme: 'fig', dark: true }])('CG-0.2 buildTheme(%j).minTarget is 44', (o) => {
+  it.each([{}, { highContrast: true }, { os: 'android' }, { theme: 'fig', dark: true }])('CG-0.2 buildTheme(%j).minTarget is 44', (o) => {
     expect(mk(o).minTarget).toBe(44);
   });
   it('CG-0.2 useTheme().minTarget is 44 with a provider and without one', () => {

@@ -6,13 +6,15 @@ import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-na
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 import { Txt } from '../kit';
+import { ArcTrack } from './_internal/ArcTrack';
 
 /** The platform's two indicator sizes; `lg` is the large one drawn bigger. */
-const SIZES = { sm: { size: 'small', scale: 1 }, md: { size: 'large', scale: 1 }, lg: { size: 'large', scale: 1.5 } } as const;
+const SIZES = { sm: { size: 'small', scale: 1, side: 20 }, md: { size: 'large', scale: 1, side: 36 }, lg: { size: 'large', scale: 1.5, side: 36 } } as const;
 
 const styles = StyleSheet.create({
-  block: { flexDirection: 'column', alignItems: 'center', alignSelf: 'center', gap: SPACE.sm },
-  inline: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.sm },
+  // The 16 pt below keeps the next row from touching the spinner.
+  block: { flexDirection: 'column', alignItems: 'center', alignSelf: 'center', gap: SPACE.sm, marginBottom: SPACE.lg },
+  inline: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: SPACE.sm, marginBottom: SPACE.lg },
 });
 
 export interface SpinnerProps {
@@ -40,7 +42,9 @@ export function Spinner({ label, size = 'md', inline, showLabel, testID }: Spinn
       accessibilityLiveRegion="polite"
       style={inline ? styles.inline : styles.block}
     >
-      <ActivityIndicator size={s.size} color={c.accent} style={s.scale === 1 ? undefined : { transform: [{ scale: s.scale }] }} />
+      <ArcTrack side={s.side} scale={s.scale} testID={testID ? `${testID}-track` : undefined}>
+        <ActivityIndicator size={s.size} color={c.accent} style={s.scale === 1 ? undefined : { transform: [{ scale: s.scale }] }} />
+      </ArcTrack>
       {showLabel || reduceMotion ? <Txt tone="muted">{label}</Txt> : null}
     </View>
   );
