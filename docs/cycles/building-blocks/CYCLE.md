@@ -42,6 +42,9 @@ Finding IDs restart at 1 in every record, so the same ID names different finding
 - HANDOFF: /chat UX-R11 (device check), CA-17 (phone proof), PS-R4 (web twin name), PS-R5 (bytes doc), create-app DEPS QA-R1, upload CL-116/117, withTimeout QA-R1/R2 (ms over 2^31-1, thenable work), ImageViewer to switch to our Modal (Escape recheck, UX-R4).
 - Needs a phone, stays "confirm on device": VoiceOver, TalkBack, real keyboard, 44 pt, swipe and pinch.
 
+## Real-use evidence (added Dec 1 by the coordinator): issue #76, unit `chat`, high priority
+Filed from the MVP-o-matic front door after a reviewer pass at 360x640 (screenshots live in studio-agents `docs/evals/front-door-m23/`). Starting findings for the chat round, to be re-checked against the code before they get IDs: (1) new message's top is cut because auto-scroll pins the bottom (P1); (2) SimpleForm needs `defaultValue` and optional fields, so a prefilled "fix it" form is possible (P1); (3) InfoCard label cannot be hidden or renamed (P2); (4) empty state and reset message show a fixed prompt (P2); (5) quieter Button variant, edge alignment of cards and user bubble (P2). Overlap check: no open PR touches src/chat (checked Dec 1).
+
 ## Ranked risks (what a person hits first)
 1. Two target-size regimes. The 30 new components read `theme.minTarget` (44) but `MIN_TARGET` 48 is still in `kit.tsx` (30 older components, incl. Button, Field, Card) and `src/chat/Composer.tsx`; CLAUDE.md now says 44 baseline. A first screen mixes 44 and 48 controls and rubric line 1 fails across the older half. Biggest risk.
 2. Fresh-start path: `npx github:...#<tag>` works only from a tag that has the `bin` entry; v0.2.0 does not, v0.2.1 is not cut; and nobody has opened a generated app on a phone (CA-17).
