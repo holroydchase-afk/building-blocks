@@ -5,7 +5,7 @@
 // ===== CONTRACT for the engineer =====
 // Skeleton({ variant? = 'text' | 'rect' | 'round', lines? = 1, width?, height?, testID }): a placeholder that is never announced.
 // Root (testID): accessibilityElementsHidden, importantForAccessibility "no-hide-descendants", aria-hidden; not `accessible`, no role, no text.
-// Every bar has backgroundColor c.fill and sits in one Animated.View whose opacity pulses with ONE Animated.loop (any number of lines).
+// Every bar has backgroundColor c.fill; the root itself is an Animated.View whose opacity pulses with ONE Animated.loop (any number of lines).
 //   With theme.reduceMotion there is no Animated.loop or timing at all and the opacity stays 1. The loop stops on unmount.
 // text: `lines` bars (testID `${testID}-line-${i}` from 0), lines clamped to >= 1 and floored to an integer. Each bar is as tall as the
 //   body font size times the phone's fontScale; the gap between bars (style gap on the root) is (body lineHeight - fontSize) * fontScale,
@@ -62,7 +62,7 @@ describe('CG-16.2 the pulse is off with reduceMotion', () => {
     render(<P reduceMotion><Skeleton lines={2} testID="s" /></P>);
     expect(loop).not.toHaveBeenCalled();
     expect(timing).not.toHaveBeenCalled();
-    expect(flat(screen.getByTestId('s-pulse', H).props.style).opacity ?? 1).toBe(1);
+    expect(flat(screen.getByTestId('s', H).props.style).opacity ?? 1).toBe(1);
     expect(line(0)).toBeTruthy();
   });
   it('stops the loop on unmount', () => {

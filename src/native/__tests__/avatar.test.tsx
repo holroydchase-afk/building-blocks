@@ -7,7 +7,7 @@
 //   the name is drawn next to the avatar, so the avatar hides itself from screen readers (accessibilityElementsHidden,
 //   importantForAccessibility "no-hide-descendants"). AvatarTile is untouched.
 // Root (testID) holds one round box (testID `${testID}-fill`): style width === height, sm < md < lg, borderRadius RADIUS.pill,
-//   backgroundColor c.accentSoft, overflow hidden; the picture and letters sit inside it.
+//   backgroundColor c.accentSoft (in a high-contrast set where no letter colour reaches 7:1 on it: the first of c.fill, c.surface, c.bg that does), overflow hidden; the picture and letters sit inside it.
 // Picture: when `src` is set an <Image source={{ uri: src }}> (testID `${testID}-image`) fills the root; its onError (or no src) shows the
 //   letters instead (Text testID `${testID}-initials`): the first letter of each of the first two words, upper case, '?' for a blank name.
 //   Letters are drawn in c.accent or, when that is under 4.5:1 on c.accentSoft (7:1 in high contrast), in c.ink.
@@ -24,7 +24,7 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, number | string | undefined>;
-const initials = () => (screen.getByTestId('a-initials').props.children as string);
+const initials = () => (screen.getByTestId('a-initials', { includeHiddenElements: true }).props.children as string);
 
 describe('CG-14.1 name is the accessible label; letters when src is missing or fails', () => {
   it('speaks the name, with no role, on one element', () => {
@@ -129,7 +129,8 @@ describe('CG-14.3 status adds its word to the label, never colour only', () => {
 eachTheme('CG-14.3 letters 4.5:1 on their fill in every theme and mode; labelled, scalable, 44 pt when pressable',
   () => <Avatar name="Ada Lovelace" status="Online" onPress={() => {}} testID="a" />, (tree, theme) => {
     const fill = flat(tree.getByTestId('a-fill', { includeHiddenElements: true }).props.style).backgroundColor as string;
-    expect(fill).toBe(theme.c.accentSoft);
+    // Normal contrast always draws the soft accent fill; a high-contrast set may fall back to a plainer fill to reach 7:1.
+    expect(theme.highContrast ? [theme.c.accentSoft, theme.c.fill, theme.c.surface, theme.c.bg] : [theme.c.accentSoft]).toContain(fill);
     const ink = flat(tree.getByTestId('a-initials', { includeHiddenElements: true }).props.style).color as string;
     expect([theme.c.accent, theme.c.ink]).toContain(ink);
     expect(contrast(ink, fill)).toBeGreaterThanOrEqual(theme.highContrast ? 7 : 4.5);

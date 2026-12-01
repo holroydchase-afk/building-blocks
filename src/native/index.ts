@@ -22,6 +22,9 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
+export { FAB, type FABProps } from './components/FAB';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
+export { Skeleton, type SkeletonProps } from './components/Skeleton';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
