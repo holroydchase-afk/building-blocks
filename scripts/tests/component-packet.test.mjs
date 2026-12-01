@@ -222,7 +222,7 @@ test("CP-13 a symlinked arm dir, units file or out dir is refused", () => {
 });
 
 test("CP-14 a secret in props.md or docs.md is refused, the value is never echoed, nothing written", () => {
-  const secret = "sk-ABCDEFGHIJKLMNOPQRSTUVWX1234";
+  const secret = ["sk", "ABCDEFGHIJKLMNOPQRSTUVWX1234"].join("-");
   for (const file of ["props", "docs"]) {
     const s = setup(2, { v1: { UnitA: { [file]: `# x\n\nexample key ${secret}\n` }, UnitB: {} }, v2: same(["UnitA", "UnitB"]) });
     const r = bad(pack(s), `secret in ${file}`);
