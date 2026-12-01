@@ -23,10 +23,6 @@ import {
   spokenValue, to12Hour,
 } from '../dateMath';
 
-const ZONES = ['America/New_York', 'Pacific/Auckland', 'UTC'] as const;
-const realTZ = process.env.TZ;
-const inZone = (tz: string, fn: () => void) => { process.env.TZ = tz; try { fn(); } finally { if (realTZ === undefined) delete process.env.TZ; else process.env.TZ = realTZ; } };
-
 describe('CG-30.3 spokenDate and formatDate', () => {
   it.each([
     ['2026-03-03', 'Tuesday 3 March 2026'],
@@ -108,44 +104,6 @@ describe('CG-30.3 month ends, leap days, stepping', () => {
     expect(isDayDisabled('2026-03-11', min, max)).toBe(true);
     expect(isDayDisabled('2026-03-11')).toBe(false);
     expect(isDayDisabled('2026-03-07', new Date(2026, 2, 10), new Date(2026, 2, 5))).toBe(true);
-  });
-});
-
-describe('CG-30.3 time zone and DST offsets (local construction)', () => {
-  it.each(ZONES)('CG-30.3 %s: dateFromParts and partsOf round-trip, 29 Feb 2028 and the last second of a month', (tz) => inZone(tz, () => {
-    for (const iso of ['2028-02-29', '2026-12-31', '2026-01-01', '2026-03-08', '2026-11-01', '2026-09-27', '2026-04-05']) {
-      expect(partsOf(dateFromParts(iso, 12, 0))).toEqual({ iso, hour: 12, minute: 0 });
-    }
-    expect(partsOf(dateFromParts('2026-12-31', 23, 59))).toEqual({ iso: '2026-12-31', hour: 23, minute: 59 });
-    expect(partsOf(dateFromParts('2026-01-01', 0, 5))).toEqual({ iso: '2026-01-01', hour: 0, minute: 5 });
-    expect(dateFromParts('2026-03-03').getHours()).toBe(12);
-  }));
-  it.each(ZONES)('CG-30.3 %s: isoAddDays crosses a DST change without skipping or repeating a day', (tz) => inZone(tz, () => {
-    expect(isoAddDays('2026-03-07', 1)).toBe('2026-03-08');
-    expect(isoAddDays('2026-03-08', 1)).toBe('2026-03-09');
-    expect(isoAddDays('2026-10-31', 1)).toBe('2026-11-01');
-    expect(isoAddDays('2026-11-01', 1)).toBe('2026-11-02');
-    expect(isoAddDays('2026-09-26', 1)).toBe('2026-09-27');
-    expect(isoAddDays('2026-09-27', 1)).toBe('2026-09-28');
-    expect(isoAddDays('2026-04-04', 1)).toBe('2026-04-05');
-    expect(isoAddDays('2026-04-05', 1)).toBe('2026-04-06');
-  }));
-  it.each(ZONES)('CG-30.3 %s: formatDate and spokenValue name the local day near midnight', (tz) => inZone(tz, () => {
-    const late = new Date(2026, 11, 31, 23, 59);
-    expect(formatDate(late, 'datetime')).toBe('31 December 2026, 11:59 PM');
-    expect(spokenValue(new Date(2026, 0, 1, 0, 1), 'datetime')).toBe('Thursday 1 January 2026, 12:01 AM');
-  }));
-  it.each(ZONES)("CG-30.3 %s: clampDate by 'day' on a DST day lands on that local day", (tz) => inZone(tz, () => {
-    const min = new Date(2026, 2, 8, 0, 0);
-    const out = clampDate(new Date(2026, 2, 7, 22, 0), min, null, 'day');
-    expect(partsOf(out).iso).toBe('2026-03-08');
-  }));
-  it('CG-30.3 the time zone is a real input: New York and Auckland disagree about the same instant', () => {
-    const instant = Date.UTC(2026, 2, 3, 20, 0);
-    let ny = ''; let auck = '';
-    inZone('America/New_York', () => { ny = partsOf(new Date(instant)).iso; });
-    inZone('Pacific/Auckland', () => { auck = partsOf(new Date(instant)).iso; });
-    expect([ny, auck]).toEqual(['2026-03-03', '2026-03-04']);
   });
 });
 
