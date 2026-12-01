@@ -609,13 +609,19 @@ export function Loading({ words }: { words: string }) {
 export function Notice({ text, onClose, tone = 'info' }: { text: string; onClose?: () => void; tone?: 'info' | 'good' }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.notice, { backgroundColor: tone === 'good' ? c.safeSoft : c.accentSoft, borderColor: c.line }]}>
+    <NoticeBox fill={tone === 'good' ? c.safeSoft : c.accentSoft}>
       <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.grow}>
         <Txt style={{ color: tone === 'good' ? c.safe : c.ink }}>{text}</Txt>
       </View>
       {onClose ? <Button label="OK, hide this message" text="OK" variant="secondary" onPress={onClose} /> : null}
-    </View>
+    </NoticeBox>
   );
+}
+
+/** Notice's box (soft fill, quiet edge, rounded, padded). Shared with Banner; internal, not exported from the index. */
+export function NoticeBox({ fill, children, style, testID }: { fill: string; children?: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {
+  const { c } = useTheme();
+  return <View testID={testID} style={[styles.notice, { backgroundColor: fill, borderColor: c.line }, style]}>{children}</View>;
 }
 
 /** The list could not load: words and a "Try again" button, nothing to dismiss. A polite live region, so a screen reader
