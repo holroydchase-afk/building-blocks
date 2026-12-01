@@ -24,7 +24,9 @@ export {
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
+export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
 export { Divider, type DividerProps } from './components/Divider';
+export { FAB, type FABProps } from './components/FAB';
 export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
 export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
@@ -32,6 +34,7 @@ export { Modal, type ModalProps } from './components/Modal';
 export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
+export { Skeleton, type SkeletonProps } from './components/Skeleton';
 export { Slider, type SliderProps } from './components/Slider';
 export { Spinner, type SpinnerProps } from './components/Spinner';
 export { Switch, type SwitchProps } from './components/Switch';
