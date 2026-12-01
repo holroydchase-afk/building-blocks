@@ -1,0 +1,8 @@
+
+> @holroyd/building-blocks@0.2.0 lint
+> eslint .
+
+
+real	0m12.081s
+user	0m24.440s
+sys	0m0.835s

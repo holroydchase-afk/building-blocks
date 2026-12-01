@@ -1,0 +1,14 @@
+src/messenger/__tests__/files.test.ts:40:    const banned = /\b(hearth|family|families|photo|photos|grandparent|grandparents|gammy|pawpaw)\b/i;
+src/native/__tests__/kitGaps2.test.tsx:137:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/kitGaps2.test.tsx:268:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/kitGaps2.test.tsx:463:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/themeOptions.test.ts:48:    const BAD = /hearth|grandparent|postcard|\bfamily\b|\bcircles?\b/i;
+src/native/__tests__/themeOptions.test.ts:83:    const BAD = /hearth|grandparent|postcard|\bfamily\b|\bcircles?\b/i;
+src/visibility/__tests__/visibility.test.ts:15:const banned = /\b(hearth|famil(y|ies)|photos?|grandparents?|gammy|pawpaw|circles?|posts?|post_[a-z_]+)\b/i;
+src/app-kit/__tests__/withTimeout.test.ts:139:    expect(`${e.name} ${e.message}`).not.toMatch(/hearth|family|photo|grandparent/i);
+src/app-kit/__tests__/dayPicker.test.ts:5://   shiftMonth, WEEKDAY_INITIALS, as in Hearth's share/dayPicker.ts. Fixed English tables, no Intl.
+src/platform/__tests__/fileFolder.test.ts:3:// PL-20..PL-22: the platform pieces Hearth built for kept media, made generic: a folder of named mockFiles in the app's
+src/app-kit/__tests__/smallHelpers.surface.test.ts:26:  it.each(NAMES)('SH-8 src/app-kit/%s.ts has no product words (hearth, family, photo, grandparent)', (n) => {
+src/app-kit/__tests__/smallHelpers.surface.test.ts:28:    expect(src).not.toMatch(/hearth|family|photo|grandparent/i);
+src/app-kit/__tests__/lastPicks.test.ts:5://   save(userId, ids: string[]): Promise<void> }. Key is `${keyPrefix}.${userId}`. Ported from Hearth's audienceMemory tests.
+src/app-kit/__tests__/emailSuggest.test.ts:5://   DEFAULT_EMAIL_DOMAINS: readonly string[] (the 17 domains). Behaviour ported from Hearth's ui/emailSuggest.ts.

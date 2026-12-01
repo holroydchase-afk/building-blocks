@@ -1,0 +1,10 @@
+
+Test Suites: 175 passed, 175 total
+Tests:       7510 passed, 7510 total
+Snapshots:   0 total
+Time:        51.002 s
+Ran all test suites.
+
+real	0m51.983s
+user	2m24.630s
+sys	0m9.911s

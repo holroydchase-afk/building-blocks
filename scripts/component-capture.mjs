@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import zlib from "node:zlib";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -36,14 +37,17 @@ export function parseUnits(text) {
 export function resolveStories(units, index) {
   const entries = Object.values((index && index.entries) || {});
   const stories = {};
+  const darkStories = {};
   const missing = [];
   for (const { id } of units) {
     const own = entries.filter((e) => e.type === "story" && String(e.title).split("/").pop() === id);
     const pick = own.find((e) => String(e.name).toLowerCase() === "light") ?? own[0];
     if (pick) stories[id] = pick.id;
     else missing.push(id);
+    const dark = own.find((e) => String(e.name).toLowerCase() === "dark");
+    if (pick && dark) darkStories[id] = dark.id;
   }
-  return { stories, missing };
+  return { stories, darkStories, missing };
 }
 
 export function buildIframeUrl(base, storyId, { mode }) {
@@ -180,29 +184,116 @@ function serve(dir) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, base: `http://127.0.0.1:${server.address().port}` })));
 }
 
-export async function takeShots({ storybook, jobs, outDir }) {
+const CONCURRENCY = 4;
+
+// Screenshot every unit at every viewport and mode, CONCURRENCY units at a time. A story that throws, or whose
+// root never fills, is returned in `errors` rather than photographed as a flat page.
+export async function takeShots({ storybook, jobs, outDir, concurrency = CONCURRENCY }) {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const { server, base } = await serve(storybook);
   const browser = await chromium.launch();
-  try {
-    for (const { unit, storyId } of jobs) {
+  const errors = [];
+  const queue = [...jobs];
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const { unit, storyId, darkStoryId } = job;
       for (const [vp, size] of Object.entries(VIEWPORTS)) {
         for (const mode of MODES) {
+          const shot = `${vp}-${mode}`;
           const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, colorScheme: mode });
-          const page = await ctx.newPage();
-          await page.goto(buildIframeUrl(base, storyId, { mode }), { waitUntil: "networkidle" });
-          await page.waitForTimeout(500);
-          const file = safeOutPath(outDir, unit, "shots", `${vp}-${mode}.png`);
-          fs.mkdirSync(path.dirname(file), { recursive: true });
-          await page.screenshot({ path: file });
-          await ctx.close();
+          try {
+            const page = await ctx.newPage();
+            const thrown = [];
+            page.on("pageerror", (e) => thrown.push(e.message));
+            await page.goto(buildIframeUrl(base, mode === "dark" && darkStoryId ? darkStoryId : storyId, { mode }), { waitUntil: "load" });
+            try {
+              await page.waitForFunction(() => document.querySelector("#storybook-root")?.childElementCount > 0, null, { timeout: 15000 });
+              await page.evaluate(() => document.fonts.ready);
+              await page.waitForTimeout(300);
+            } catch { thrown.push("story did not render (#storybook-root stayed empty)"); }
+            if (await page.locator(".sb-show-errordisplay").isVisible().catch(() => false)) thrown.push("Storybook error display shown");
+            for (const m of new Set(thrown)) errors.push(`${unit} ${shot}: ${m.split("\n")[0].slice(0, 160)}`);
+            const file = safeOutPath(outDir, unit, "shots", `${shot}.png`);
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            await page.screenshot({ path: file });
+          } finally { await ctx.close(); }
         }
       }
     }
+  };
+  try {
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, jobs.length)) }, worker));
   } finally {
     await browser.close();
     server.close();
   }
+  return { errors };
+}
+
+// True when the PNG has fewer than 3 distinct colours: a flat page, or a page plus one border, not a rendered story.
+export function isBlankPng(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 33 || !buf.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) throw new Error("not a PNG");
+  let w = 0, h = 0, depth = 0, type = 0, interlace = 0;
+  const idat = [];
+  for (let i = 8; i + 8 <= buf.length;) {
+    const len = buf.readUInt32BE(i);
+    const name = buf.toString("latin1", i + 4, i + 8);
+    const data = buf.subarray(i + 8, i + 8 + len);
+    if (name === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; type = data[9]; interlace = data[12]; }
+    else if (name === "IDAT") idat.push(data);
+    else if (name === "IEND") break;
+    i += 12 + len;
+  }
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type];
+  if (!channels || depth !== 8 || interlace) throw new Error(`unsupported PNG (type ${type}, depth ${depth}, interlace ${interlace})`);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = w * channels;
+  const prev = Buffer.alloc(stride);
+  const cur = Buffer.alloc(stride);
+  const seen = new Set();
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let i = 0; i < stride; i++) {
+      const x = raw[y * (stride + 1) + 1 + i];
+      const a = i >= channels ? cur[i - channels] : 0;
+      const b = prev[i];
+      const c = i >= channels ? prev[i - channels] : 0;
+      let v;
+      if (f === 0) v = x;
+      else if (f === 1) v = x + a;
+      else if (f === 2) v = x + b;
+      else if (f === 3) v = x + ((a + b) >> 1);
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      else throw new Error(`bad PNG filter ${f}`);
+      cur[i] = v & 255;
+    }
+    for (let px = 0; px < w; px++) {
+      seen.add(cur.toString("latin1", px * channels, px * channels + channels));
+      if (seen.size >= 3) return false;
+    }
+    cur.copy(prev);
+  }
+  return true;
+}
+
+// Look at the shots just taken: flat ones, and a dark shot byte-identical to its light shot (the theme never applied).
+function auditShots(jobs, outDir) {
+  const lines = [];
+  for (const { unit } of jobs) {
+    for (const vp of Object.keys(VIEWPORTS)) {
+      const read = (mode) => { const f = safeOutPath(outDir, unit, "shots", `${vp}-${mode}.png`); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
+      const light = read("light");
+      const dark = read("dark");
+      for (const [mode, buf] of [["light", light], ["dark", dark]]) {
+        if (!buf) continue;
+        let blank;
+        try { blank = isBlankPng(buf); } catch (e) { lines.push(`error: ${unit} ${vp}-${mode}: ${e.message}`); continue; }
+        if (blank) lines.push(`blank: ${unit} ${vp}-${mode}`);
+      }
+      if (light && dark && light.equals(dark) && !isBlankPng(dark)) lines.push(`blank: ${unit} ${vp}-dark (identical to ${vp}-light)`);
+    }
+  }
+  return lines;
 }
 
 function parseArgs(argv) {
@@ -245,14 +336,14 @@ export async function run(argv, deps = { takeShots }) {
   try {
     const units = parseUnits(fs.readFileSync(o.units, "utf8"));
     const index = JSON.parse(fs.readFileSync(path.join(o.storybook, "index.json"), "utf8"));
-    const { stories, missing } = resolveStories(units, index);
+    const { stories, darkStories, missing } = resolveStories(units, index);
     const kitPath = path.join(source, "src/native/kit.tsx");
     const kit = fs.existsSync(kitPath) ? fs.readFileSync(kitPath, "utf8") : "";
     const jobs = [];
     const noProps = [];
     for (const { id } of units) {
       if (!(id in stories)) continue;
-      jobs.push({ unit: id, storyId: stories[id] });
+      jobs.push({ unit: id, storyId: stories[id], ...(darkStories[id] ? { darkStoryId: darkStories[id] } : {}) });
       out += `${id} -> ${stories[id]}\n`;
     }
     if (missing.length) out += `no story: ${missing.join(", ")}\n`;
@@ -270,9 +361,14 @@ export async function run(argv, deps = { takeShots }) {
       else out += `no docs: ${id}\n`;
     }
     if (noProps.length) out += `no props: ${noProps.join(", ")}\n`;
-    if (jobs.length) await deps.takeShots({ storybook: path.resolve(o.storybook), jobs, outDir });
+    let bad = 0;
+    if (jobs.length) {
+      const res = await deps.takeShots({ storybook: path.resolve(o.storybook), jobs, outDir });
+      for (const m of (res && res.errors) || []) { out += `error: ${m}\n`; bad++; }
+      for (const l of auditShots(jobs, outDir)) { out += `${l}\n`; bad++; }
+    }
     out += `shots: ${jobs.length} unit(s)\n`;
-    return { code: 0, out, err };
+    return { code: bad ? 1 : 0, out, err };
   } catch (e) {
     return { code: 1, out, err: `${e.message}\n` };
   }

@@ -1,0 +1,33 @@
+$ rg -n -i "hearth|family|grandparent|photo" src --glob "!**/__tests__/**"
+src/native/kit.tsx:15:import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, MIN_TARGET, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
+src/native/kit.tsx:779:  const look = [styles.imageTile, { backgroundColor: c.photo }];
+src/native/kit.tsx:781:    <View style={[styles.imageShadow, photoShadow(dark)]}>
+src/native/kit.tsx:878:  imageShadow: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, borderRadius: RADIUS.photo },
+src/native/kit.tsx:879:  imageTile: { flex: 1, minHeight: MIN_TARGET, minWidth: MIN_TARGET, overflow: 'hidden', borderRadius: RADIUS.photo },
+src/native/tokens.ts:15:  photo: string;
+src/native/tokens.ts:125:    photo: b.fill,
+src/native/tokens.ts:206:/** Corners: small (checkbox, quiet field), medium (rows, cards, choices, notices, fields), photo (large media tiles),
+src/native/tokens.ts:208:export const RADIUS = { small: 4, medium: 12, photo: 16, pill: 999 } as const;
+src/native/tokens.ts:212:export function photoShadow(dark: boolean, ink = '#1E1B17'): { boxShadow: string } | null {
+src/native/tokens.ts:292:  line: 'outline-variant', tabLine: 'outline', fill: 'surface-container', photo: 'surface-container-high',
+src/native/tokens.ts:314:  /** The font family names the product bundles. When given, each text style in the `type` table carries `fontFamily`
+src/native/tokens.ts:324:      ? Object.fromEntries(Object.entries(set).map(([n, { weight, fontSize, lineHeight }]) => [n, { fontFamily: weight === 'semibold' ? fonts.semibold : fonts.regula
+src/native/tokens.ts:329:      ? { family: font.description, weight: { regular: 400, medium: 500, semibold: 600 }, rules: font.rules }
+src/native/tokens.ts:358:  fontFamily?: string;
+src/native/tokens.ts:373:  const { attribute = 'data-theme', header = DEFAULT_CSS_HEADER, fontFamily = FONT_STACK } = o;
+src/native/tokens.ts:378:    `  --font-body: ${fontFamily};`,
+src/native/stories/sampleImages.ts:3:// Three small generated gradients (made for this catalog, no photos of anyone): sample pictures for stories.
+src/native/index.ts:5:  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShado
+src/app-kit/scrub.ts:26:  m = m.replace(/\b(GPS\w*|Latitude|Longitude|Lens\w*|Serial\w*|DateTime\w*|MakerNote|XMP|ICC|Exif\w*)\b[\s\S]*$/i, '[photo info removed]');
+src/app-kit/scrub.ts:27:  m = m.replace(/\b(Make|Model|Software)\s*[:=][\s\S]*$/i, '[photo info removed]');
+src/native/theme.ts:61:    return { fontFamily: weight === 'semibold' ? fonts.semibold : weight === 'medium' ? (fonts.medium ?? fonts.regular) : fonts.regular };
+src/native/components/Modal.tsx:112:  md: { width: '100%', maxWidth: MAX_WIDTH, maxHeight: MAX_HEIGHT, overflow: 'hidden', borderRadius: RADIUS.photo },
+src/native/components/Carousel.tsx:22:  /** Names the region for a screen reader ("Photos"). */
+src/media/clean.ts:163:    if (['GPS', 'photoshop:City', 'photoshop:State', 'photoshop:Country', 'Iptc4xmpCore:Location', 'LocationCreated', 'LocationShown'].some((s) => includes(p, s))) g.a
+src/media/testing/jpeg.ts:90:  ...ascii('<x:xmpmeta><mwg-rs:Regions>FACEBOX Sam</mwg-rs:Regions><photoshop:City>XMPCITY Springfield</photoshop:City></x:xmpmeta>')]);
+src/media/testing/jpeg.ts:91:export const APP13_IPTC = seg(0xed, [...str('Photoshop 3.0'), ...ascii('8BIM'), 0x04, 0x04, ...ascii('IPTCPLACE Springfield')]);
+nontest hearth: 0
+nontest family: 8
+nontest grandparent: 0
+nontest photo: 23
+stories/docs/components: 0 files with hearth/family/grandparent (docs/components + stories)

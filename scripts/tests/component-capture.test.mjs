@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// Failing-first tests for scripts/component-capture.mjs (CC-1..CC-24): the PURE parts of the per-arm capture tool
+// Failing-first tests for scripts/component-capture.mjs (CC-1..CC-31): the PURE parts of the per-arm capture tool
 // (docs/cycles/building-blocks/CYCLE.md). Output dirs feed scripts/component-packet.mjs: DIR/<Unit>/{props.md,docs.md,shots/<name>.png}.
 // Screenshot-taking (Playwright + a 127.0.0.1 static server) is NOT unit-tested; only that it is not invoked in --dry-run.
 // API the engineer builds (named exports of scripts/component-capture.mjs, which is also the CLI when run directly):
@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -219,4 +220,92 @@ test("CC-24 a real run calls takeShots once per resolved unit, writes props.md a
   const g = fixture(); let c = 0;
   const bad = await run(["--storybook", g.sb, "--root", g.root, "--units", g.units, "--out", g.root], { takeShots: async () => { c++; } });
   assert.equal(bad.code, 2); assert.ok(bad.err.trim()); assert.equal(c, 0);
+});
+
+// ---- blank-shot guard (CC-25..CC-29). Root cause it guards: a Storybook build whose preview threw on load
+// (`require is not defined`) screenshots as one flat page, light and dark identical, with no error in the capture run.
+//   isBlankPng(buffer) -> boolean   true when the decoded image has fewer than 3 distinct colours
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const chunk = (type, data) => {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([len, body, crc]);
+};
+// RGBA 8-bit PNG; px(x, y) -> [r, g, b, a]. `filter` 0 (none) or 1 (sub) to exercise the unfilter step.
+function png(w, h, px, filter = 0) {
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const raw = Buffer.alloc(w * 4);
+    for (let x = 0; x < w; x++) Buffer.from(px(x, y)).copy(raw, x * 4);
+    if (filter === 1) { const f = Buffer.from(raw); for (let i = w * 4 - 1; i >= 4; i--) f[i] = (raw[i] - raw[i - 4]) & 255; rows.push(Buffer.concat([Buffer.from([1]), f])); }
+    else rows.push(Buffer.concat([Buffer.from([0]), raw]));
+  }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(Buffer.concat(rows))), chunk("IEND", Buffer.alloc(0))]);
+}
+const WHITE = [255, 255, 255, 255], INK = [20, 20, 20, 255], DARK = [18, 18, 24, 255], BLUE = [0, 80, 200, 255];
+
+test("CC-25 isBlankPng is true for a flat image and false for one with text-like content", async () => {
+  const { isBlankPng } = await load();
+  assert.equal(isBlankPng(png(40, 30, () => WHITE)), true);
+  assert.equal(isBlankPng(png(40, 30, (x, y) => (x < 20 && y < 10 ? INK : WHITE))), true);
+  assert.equal(isBlankPng(png(40, 30, (x, y) => (x < 20 && y < 10 ? INK : x > 30 ? BLUE : WHITE))), false);
+});
+test("CC-26 isBlankPng treats two colours as blank (page and one border), reads sub-filtered rows, and rejects non-PNG", async () => {
+  const { isBlankPng } = await load();
+  assert.equal(isBlankPng(png(40, 30, (x) => (x === 0 ? INK : WHITE))), true);
+  assert.equal(isBlankPng(png(40, 30, (x, y) => (x % 7 === 0 ? INK : y % 5 === 0 ? BLUE : WHITE), 1)), false);
+  assert.equal(isBlankPng(png(40, 30, () => DARK, 1)), true);
+  assert.throws(() => isBlankPng(Buffer.from("not a png")));
+});
+
+const writeShot = (out, unit, name, buf) => { const f = path.join(out, unit, "shots", `${name}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); };
+const good = (seed) => png(40, 30, (x, y) => (x < 20 && y < 10 ? INK : x > 30 ? [0, seed, 200, 255] : WHITE));
+
+test("CC-27 run reports `blank: <Unit> <shot>` and exits 1 when a shot is blank", async () => {
+  const { run } = await load();
+  const f = fixture();
+  const r = await run(args(f), { takeShots: async ({ outDir }) => {
+    writeShot(outDir, "Accordion", "phone-320-light", good(1));
+    writeShot(outDir, "Accordion", "phone-320-dark", png(40, 30, () => WHITE));
+  } });
+  assert.equal(r.code, 1);
+  assert.match(r.out + r.err, /blank: Accordion phone-320-dark/);
+  assert.ok(!/blank: Accordion phone-320-light/.test(r.out + r.err));
+});
+test("CC-28 run flags a dark shot identical to its light shot, and passes when they differ", async () => {
+  const { run } = await load();
+  const f = fixture();
+  const same = good(1);
+  const r = await run(args(f), { takeShots: async ({ outDir }) => { writeShot(outDir, "Accordion", "laptop-1280-light", same); writeShot(outDir, "Accordion", "laptop-1280-dark", Buffer.from(same)); } });
+  assert.equal(r.code, 1);
+  assert.match(r.out + r.err, /blank: Accordion laptop-1280-dark/);
+  const g = fixture();
+  const ok = await run(args(g), { takeShots: async ({ outDir }) => { writeShot(outDir, "Accordion", "laptop-1280-light", good(1)); writeShot(outDir, "Accordion", "laptop-1280-dark", png(40, 30, (x, y) => (x < 20 && y < 10 ? WHITE : x > 30 ? BLUE : DARK))); } });
+  assert.equal(ok.code, 0, ok.out + ok.err);
+  assert.ok(!/blank:/.test(ok.out));
+});
+test("CC-29 run surfaces page errors returned by takeShots as `error:` lines and exits 1", async () => {
+  const { run } = await load();
+  const f = fixture();
+  const r = await run(args(f), { takeShots: async () => ({ errors: ["Accordion phone-320-light: require is not defined"] }) });
+  assert.equal(r.code, 1);
+  assert.match(r.out + r.err, /error: Accordion phone-320-light: require is not defined/);
+});
+
+// A story's own `globals` (the Light and Dark stories set mode) beat `?globals=mode:dark` in the URL, so the dark shot has to
+// come from the unit's Dark story. Without that every dark shot was the light page.
+test("CC-30 resolveStories also returns each unit's Dark story (absent when it has none)", async () => {
+  const { resolveStories } = await load();
+  const r = resolveStories([{ id: "Accordion" }, { id: "Badge" }], INDEX);
+  assert.equal(r.darkStories.Accordion, "native-accordion--dark");
+  assert.ok(!("Badge" in r.darkStories));
+});
+test("CC-31 run hands takeShots the dark story id with each job", async () => {
+  const { run } = await load();
+  const f = fixture(); let jobs;
+  await run(args(f), { takeShots: async (j) => { jobs = j.jobs; } });
+  assert.deepEqual(jobs, [{ unit: "Accordion", storyId: "native-accordion--light", darkStoryId: "native-accordion--dark" }]);
 });
