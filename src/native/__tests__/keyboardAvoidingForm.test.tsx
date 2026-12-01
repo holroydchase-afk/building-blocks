@@ -23,10 +23,11 @@ const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown
 const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, number | string | undefined>;
 type N = { parent: N | null; props: Record<string, unknown>; type: unknown; children: unknown[]; findAll: (f: (n: N) => boolean) => N[] };
 const asOS = (os: string) => jest.replaceProperty(Platform, 'OS', os as never);
+const tall = StyleSheet.create({ t: { minHeight: 44 } });
 afterEach(() => { jest.restoreAllMocks(); });
 
 eachTheme('CG-22 KeyboardAvoidingForm renders children and footer in every theme with labels and targets', () => (
-  <KeyboardAvoidingForm testID="form" footer={<Text accessibilityLabel="Save" accessibilityRole="button" style={{ minHeight: 44 }}>Save</Text>}>
+  <KeyboardAvoidingForm testID="form" footer={<Text accessibilityLabel="Save" accessibilityRole="button" style={tall.t}>Save</Text>}>
     <Field label="Name" value="" onChangeText={() => {}} />
   </KeyboardAvoidingForm>
 ), (tree) => {
