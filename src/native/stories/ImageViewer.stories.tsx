@@ -7,8 +7,8 @@ import { SAMPLE_IMAGES } from './sampleImages';
 
 export default { title: 'Native/ImageViewer', component: ImageViewer };
 
-function Demo() {
-  const [open, setOpen] = useState(false);
+function Demo({ startOpen = false }: { startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [index, setIndex] = useState(0);
   return (
     <>
@@ -19,6 +19,9 @@ function Demo() {
 }
 
 const render = () => <Demo />;
+// Already showing a picture, so the capture shows the viewer (closed, the story is only a button).
+const renderOpen = () => <Demo startOpen />;
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
+export const Open = { render: renderOpen, globals: LIGHT };

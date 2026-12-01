@@ -7,8 +7,8 @@ import { useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { contrast, LABEL_SCALE_CAP, RADIUS } from '../tokens';
 
-/** Disc sizes in points. `md` is the usual one. */
-const SIZES = { sm: 32, md: 44, lg: 64 } as const;
+/** Disc sizes in points. `md` is the usual one and is the theme's tap target (`theme.minTarget`), so it is 0 here. */
+const SIZES = { sm: 32, md: 0, lg: 64 } as const;
 /** The status dot is under a third of the disc (12 pt or more on the usual size). */
 const DOT_SHARE = 0.3;
 const DOT_EDGE = 2;
@@ -41,7 +41,7 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
   const [failed, setFailed] = useState<string | undefined>();
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
-  const side = SIZES[size];
+  const side = size === 'md' ? minTarget : SIZES[size];
   const showImage = !!src && failed !== src;
   // Letters in the accent when it reads 4.5:1 (7:1 in high contrast) on the soft fill, else in ink. In a high-contrast
   // set where neither does, the disc falls back to the first plain fill (fill, surface, page) that ink does read on.

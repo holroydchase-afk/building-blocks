@@ -309,3 +309,23 @@ test("CC-31 run hands takeShots the dark story id with each job", async () => {
   await run(args(f), { takeShots: async (j) => { jobs = j.jobs; } });
   assert.deepEqual(jobs, [{ unit: "Accordion", storyId: "native-accordion--light", darkStoryId: "native-accordion--dark" }]);
 });
+
+// ---- CC-32 (CAP-R1, review round 2): the chat unit's story is titled Chat/ChatScreen
+test("CC-32 resolveStories maps the unit `chat` to the Chat/ChatScreen stories (Light preferred, Dark returned)", async () => {
+  const { resolveStories } = await load();
+  const index = { entries: {
+    "chat-chatscreen--docs": { id: "chat-chatscreen--docs", title: "Chat/ChatScreen", name: "Docs", type: "docs" },
+    "chat-chatscreen--errorstart": { id: "chat-chatscreen--errorstart", title: "Chat/ChatScreen", name: "ErrorStart", type: "story" },
+    "chat-chatscreen--light": { id: "chat-chatscreen--light", title: "Chat/ChatScreen", name: "Light", type: "story" },
+    "chat-chatscreen--dark": { id: "chat-chatscreen--dark", title: "Chat/ChatScreen", name: "Dark", type: "story" },
+  } };
+  const r = resolveStories([{ id: "chat" }], index);
+  assert.deepEqual(r.missing, []);
+  assert.equal(r.stories.chat, "chat-chatscreen--light");
+  assert.equal(r.darkStories.chat, "chat-chatscreen--dark");
+});
+test("CC-32 the chat mapping does not make an unrelated unit resolve to ChatScreen", async () => {
+  const { resolveStories } = await load();
+  const index = { entries: { "chat-chatscreen--light": { id: "chat-chatscreen--light", title: "Chat/ChatScreen", name: "Light", type: "story" } } };
+  assert.deepEqual(resolveStories([{ id: "create-app" }, { id: "tokens-themes" }], index).missing.sort(), ["create-app", "tokens-themes"]);
+});

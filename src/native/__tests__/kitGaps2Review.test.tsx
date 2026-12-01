@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import { I18nManager, StyleSheet } from 'react-native';
-import { Badge, contrast, LABEL_SCALE_CAP, ListRow, MIN_TARGET, paletteFor, ScreenHeader, THEME_NAMES, ThemeProvider } from '..';
+import { Badge, contrast, LABEL_SCALE_CAP, ListRow, BASE_TARGET, paletteFor, ScreenHeader, THEME_NAMES, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -162,12 +162,12 @@ describe('CL-67 UX-R8 only a pressable ListRow forces the minimum height', () =>
     render(<P easyView><ListRow title="Plan" testID="r" /></P>);
     expect(flat(screen.getByTestId('r').props.style).minHeight).toBeUndefined();
   });
-  it('a pressable row keeps 48 (60 in Easy view)', () => {
+  it('a pressable row keeps 44 (48 in Easy view)', () => {
     const a = render(<P><ListRow title="Plan" onPress={() => {}} testID="r" /></P>);
-    expect(flat(screen.getByTestId('r').props.style).minHeight).toBe(MIN_TARGET);
+    expect(flat(screen.getByTestId('r').props.style).minHeight).toBe(BASE_TARGET);
     a.unmount();
     render(<P easyView><ListRow title="Plan" onPress={() => {}} testID="r" /></P>);
-    expect(flat(screen.getByTestId('r').props.style).minHeight).toBe(60);
+    expect(flat(screen.getByTestId('r').props.style).minHeight).toBe(48);
   });
   it('ListRow.md says static rows do not force the height', () => {
     expect(doc('ListRow')).toMatch(/static[^.]*(minimum|min height|height)/i);

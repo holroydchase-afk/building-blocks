@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { contrast, EmptyState, ErrorState, Chip, MIN_TARGET, paletteFor, SearchField, THEME_NAMES, ThemeProvider } from '..';
+import { contrast, EmptyState, ErrorState, Chip, BASE_TARGET, paletteFor, SearchField, THEME_NAMES, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -48,18 +48,18 @@ describe('CL-48 UX-R2 ErrorState doc says where focus goes after a good retry', 
   });
 });
 
-describe('CL-49 UX-R3 SearchField is 60 pt in Easy view, 48 otherwise, and the doc says so', () => {
-  it.each([[false, MIN_TARGET], [true, 60]])('easy view %s: minHeight at least %s', (easyView, min) => {
+describe('CL-49 UX-R3 SearchField is 48 pt in Easy view, 44 otherwise, and the doc says so', () => {
+  it.each([[false, BASE_TARGET], [true, 48]])('easy view %s: minHeight at least %s', (easyView, min) => {
     render(<P easyView={easyView}><SearchField label="Search" onPress={() => {}} /></P>);
     expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBeGreaterThanOrEqual(min);
   });
-  it('normal view stays 48, not taller', () => {
+  it('normal view stays 44, not taller', () => {
     render(<P><SearchField label="Search" onPress={() => {}} /></P>);
-    expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBe(MIN_TARGET);
+    expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBe(BASE_TARGET);
   });
-  it('the doc names 60 pt in Easy view and no longer says 48 in every view', () => {
+  it('the doc names 48 pt in Easy view and no longer says 48 in every view', () => {
     const md = doc('SearchField');
-    expect(md).toMatch(/60/);
+    expect(md).toMatch(/48 pt in Easy view/);
     expect(md).not.toMatch(/48 pt tall in every view/);
   });
 });

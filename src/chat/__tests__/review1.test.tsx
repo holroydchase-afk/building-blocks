@@ -131,7 +131,7 @@ describe('UX-R1 New chat asks first', () => {
     themed(<ChatScreen chat={chat} />);
     fireEvent.press(screen.getByRole('button', { name: 'New chat' }));
     expect(screen.getByText('Clear this chat?')).toBeTruthy();
-    for (const n of ['Clear', 'Keep']) expect(Number(flat(screen.getByRole('button', { name: n }).props.style).minHeight)).toBeGreaterThanOrEqual(48);
+    for (const n of ['Clear', 'Keep']) expect(Number(flat(screen.getByRole('button', { name: n }).props.style).minHeight)).toBeGreaterThanOrEqual(44);
     expect(chat.getState().messages).toHaveLength(2);
     fireEvent.press(screen.getByRole('button', { name: 'Keep' }));
     expect(screen.queryByText('Clear this chat?')).toBeNull();

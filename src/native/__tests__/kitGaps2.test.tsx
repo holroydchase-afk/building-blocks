@@ -17,7 +17,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
 import {
-  Badge, contrast, IconProvider, ListRow, MIN_TARGET, paletteFor, Row, ScreenHeader, SPACE, Stack, THEME_NAMES, ThemeProvider, TYPE, Txt,
+  Badge, contrast, IconProvider, ListRow, BASE_TARGET, paletteFor, Row, ScreenHeader, SPACE, Stack, THEME_NAMES, ThemeProvider, TYPE, Txt,
 } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -146,7 +146,7 @@ describe('CL-56 ListRow', () => {
     expect(screen.getByText('Used on this phone')).toBeTruthy();
     expect(screen.getByTestId('r')).toBeTruthy();
   });
-  it.each([[false, MIN_TARGET], [true, 60]])('with onPress it is a button at least %s tall (easy view %s) that fires once', (easyView, min) => {
+  it.each([[false, BASE_TARGET], [true, 48]])('with onPress it is a button at least %s tall (easy view %s) that fires once', (easyView, min) => {
     const onPress = jest.fn();
     render(<P easyView={easyView}><ListRow title="Language" onPress={onPress} testID="r" /></P>);
     const b = screen.getByRole('button', { name: 'Language' });
@@ -233,7 +233,7 @@ describe('CL-56 ListRow', () => {
   });
   it('an empty title renders without crashing and stays a 48 pt button', () => {
     render(<P><ListRow title="" onPress={() => {}} testID="r" /></P>);
-    expect(Number(flat(screen.getByTestId('r').props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(screen.getByTestId('r').props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
   it('keeps every style at 17 or more in Easy view with everything shown', () => {
     render(<P easyView><ListRow title="Messages" subtitle="From today" value="Mom" badge={{ count: 2, label: '2 unread' }} chevron onPress={() => {}} /></P>);

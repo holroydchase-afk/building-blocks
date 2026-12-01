@@ -6,7 +6,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { contrast, EmptyState, ErrorState, Chip, MIN_TARGET, paletteFor, SearchField, THEME_NAMES, ThemeProvider, Txt } from '..';
+import { contrast, EmptyState, ErrorState, Chip, BASE_TARGET, paletteFor, SearchField, THEME_NAMES, ThemeProvider, Txt } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -25,7 +25,7 @@ describe('CL-43 ErrorState', () => {
     expect(screen.getByText('Check your connection.')).toBeTruthy();
     const b = screen.getByRole('button', { name: 'Try again' });
     expect(screen.getByText('Try again')).toBeTruthy();
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     fireEvent.press(b);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -80,7 +80,7 @@ describe('CL-44 EmptyState', () => {
     const onPress = jest.fn();
     render(<P><EmptyState title="Nothing" line="Add one." button={{ label: 'Add an item', onPress }} /></P>);
     const b = screen.getByRole('button', { name: 'Add an item' });
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     expect(flat(b.props.style).backgroundColor).toBe(paletteFor('ios', false, 'paper', false).accentSoft);
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -117,7 +117,7 @@ describe('CL-44 EmptyState', () => {
 });
 
 describe('CL-45 Chip', () => {
-  it.each([[false, MIN_TARGET], [true, 60]])('is a button named by its label with the icon and words showing, tall enough (easy view %s)', (easyView, min) => {
+  it.each([[false, BASE_TARGET], [true, 48]])('is a button named by its label with the icon and words showing, tall enough (easy view %s)', (easyView, min) => {
     const onPress = jest.fn();
     render(<P easyView={easyView}><Chip icon={ICON} label="Pick a day" set={false} onPress={onPress} testID="chip" /></P>);
     const b = screen.getByRole('button', { name: 'Pick a day' });
@@ -158,7 +158,7 @@ describe('CL-45 Chip', () => {
   });
   it('an empty label renders without crashing and stays a 48 pt button', () => {
     render(<P><Chip icon={ICON} label="" set={false} onPress={() => {}} testID="c" /></P>);
-    expect(Number(flat(screen.getByTestId('c').props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(screen.getByTestId('c').props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
   it.each(THEME_NAMES.flatMap((t) => [[t, false], [t, true]] as const))('%s dark=%s: label ink on the pill fill reads at 4.5:1, also in high contrast', (theme, dark) => {
     for (const high of [false, true]) {
@@ -178,7 +178,7 @@ describe('CL-46 SearchField', () => {
     const b = screen.getByRole('button', { name: 'Search items' });
     expect(b.props.accessibilityHint).toBe('Opens search');
     expect(screen.getByText('Search items')).toBeTruthy();
-    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(b.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     expect(screen.getByTestId('sf')).toBeTruthy();
     fireEvent.press(b);
     expect(onPress).toHaveBeenCalledTimes(1);
@@ -199,7 +199,7 @@ describe('CL-46 SearchField', () => {
   });
   it('is at least 48 pt in Easy view too, with every style 17 or more', () => {
     render(<P easyView><SearchField label="Search" onPress={() => {}} /></P>);
-    expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(screen.getByRole('button').props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
     expect(sizes().filter((x: number) => !(x >= 17))).toEqual([]);
   });
   it('an empty label and a very long label render; the text scales and does not turn font scaling off', () => {

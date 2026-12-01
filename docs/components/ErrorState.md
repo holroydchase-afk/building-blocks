@@ -24,6 +24,6 @@ import { ErrorState } from '@holroyd/building-blocks/native';
 - Don't add a second button; one retry is enough.
 
 ## Accessibility
-The block is an alert and a polite live region, so a screen reader announces it when it appears (iOS too). The words are one accessible group, as in `Notice`; the retry is its own reachable button beside them. The title is a header, the retry is a tinted `Button` (labelled, 48 pt). Text scales with the phone's text size and stays 17 or more in Easy view.
+The block is an alert and a polite live region, so a screen reader announces it when it appears (iOS too). The words are one accessible group, as in `Notice`; the retry is its own reachable button beside them. The title is a header, the retry is a tinted `Button` (labelled, 44 pt; 48 pt with Easy view on). Text scales with the phone's text size and stays 17 or more in Easy view.
 
 Stories: `src/native/stories/ErrorState.stories.tsx` (Light, Dark, EasyView).

@@ -1,7 +1,7 @@
 # Button
 
 ## What it is for
-A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 48 pt.
+A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt (48 pt with Easy view on).
 
 ```tsx
 import { Button } from '@holroyd/building-blocks/native';
@@ -25,10 +25,10 @@ import { Button } from '@holroyd/building-blocks/native';
 
 **Don't**
 - Don't make an icon-only button; use `IconButton` (icon over a word) or add `text`.
-- Don't shrink the target below 48 pt with `style`.
+- Don't shrink the target below 44 pt with `style`.
 - Don't put several `primary` buttons on one screen.
 
 ## Accessibility
-Role `button` (or `link`), a required label, and the state (`disabled`, `selected`, `busy`) is reported to the phone. The minimum target is 48 by 48 pt in every variant. A waiting button keeps readable, high-contrast words.
+Role `button` (or `link`), a required label, and the state (`disabled`, `selected`, `busy`) is reported to the phone. The minimum target is 44 by 44 pt in every variant (48 with Easy view on). A waiting button keeps readable, high-contrast words.
 
 Stories: `src/native/stories/Button.stories.tsx` (Light, Dark, EasyView).

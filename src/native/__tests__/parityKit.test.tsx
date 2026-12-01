@@ -8,7 +8,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import React from 'react';
 import { Modal, Platform, Switch, Text } from 'react-native';
 import {
-  AddCard, AlertDialog, AvatarTile, BackButton, Badge, BottomSheet, Button, Card, Choice, contrast, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, IconProvider, MenuRow, MIN_TARGET, Notice,
+  AddCard, AlertDialog, AvatarTile, BackButton, Badge, BottomSheet, Button, Card, Choice, contrast, DateStamp, EmptyState, ErrorState, Field, GroupedSection, IconButton, IconProvider, MenuRow, BASE_TARGET, Notice,
   paletteFor, RADIUS, SHOW_AGAIN_MS, STAMP_MARK, Txt, useTheme, useTyping, useTypingField, type ThemeName,
 } from '..';
 import { flat, FONTS, Root, THEME_ORDER, renderThemed } from './parityHelpers';
@@ -23,14 +23,14 @@ describe('DS-1 / DS-3 a button with an icon still shows its word and is 48 pt', 
     expect(screen.getByText('Close')).toBeTruthy();
     const b = screen.getByRole('button', { name: 'Close' });
     const st = flat(b.props.style);
-    expect(Number(st.minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
-    expect(Number(st.minWidth)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(st.minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
+    expect(Number(st.minWidth)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 
   it('DS-3 an icon-only drawing is never the only thing: IconButton shows its word and keeps a 48 pt target', () => {
     renderThemed(<IconButton label="Close this" text="Close" icon={{ sf: 'xmark', md: 'close' }} onPress={noop} />);
     expect(screen.getByText('Close')).toBeTruthy();
-    expect(Number(flat(screen.getByRole('button', { name: 'Close this' }).props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(screen.getByRole('button', { name: 'Close this' }).props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 });
 
@@ -162,8 +162,8 @@ describe('A11Y contract: every tappable thing is labeled, has a visible word and
       const label = n.props.accessibilityLabel ?? n.props['aria-label'];
       const st = flat(n.props.style);
       if (!label) bad.push('no label');
-      if (!(Number(st.minHeight) >= MIN_TARGET || Number(st.height) >= MIN_TARGET)) bad.push(`${String(label)}: height ${String(st.minHeight ?? st.height)}`);
-      if (!(Number(st.minWidth) >= MIN_TARGET || st.alignSelf === 'stretch' || st.flex === 1 || st.width !== undefined || st.minWidth === undefined)) bad.push(`${String(label)}: width ${String(st.minWidth)}`);
+      if (!(Number(st.minHeight) >= BASE_TARGET || Number(st.height) >= BASE_TARGET)) bad.push(`${String(label)}: height ${String(st.minHeight ?? st.height)}`);
+      if (!(Number(st.minWidth) >= BASE_TARGET || st.alignSelf === 'stretch' || st.flex === 1 || st.width !== undefined || st.minWidth === undefined)) bad.push(`${String(label)}: width ${String(st.minWidth)}`);
     }
     expect(bad).toEqual([]);
   });
@@ -178,7 +178,7 @@ describe('A11Y contract: every tappable thing is labeled, has a visible word and
   it('a Field has its label as its spoken name and a 48 pt target', () => {
     renderThemed(<Field label="Your name" value="" onChangeText={noop} />);
     const f = screen.getByLabelText('Your name');
-    expect(Number(flat(f.props.style).minHeight)).toBeGreaterThanOrEqual(MIN_TARGET);
+    expect(Number(flat(f.props.style).minHeight)).toBeGreaterThanOrEqual(BASE_TARGET);
   });
 });
 

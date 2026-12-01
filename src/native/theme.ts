@@ -5,7 +5,7 @@
 // defaults below (Paper, light, standard text, system font).
 import { createContext, useContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
-import { BASE_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { BASE_TARGET, MIN_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
 import { elevationFor, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
 
 /** Fonts a product bundles. Weight comes from the font, never fontWeight: Android can't synthesize a weight
@@ -32,7 +32,7 @@ export interface Theme {
   theme: ThemeName;
   easyView: boolean; dark: boolean; os: OS; highContrast: boolean; reduceMotion: boolean;
   fonts: Fonts | undefined;
-  /** The smallest tap target for new components: always 44 (BASE_TARGET). */
+  /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 (MIN_TARGET) when the Easy view preset is on. Components read only this. */
   minTarget: number;
   /** The extra colours (raised, overlay, warning, info, focus ring...), derived for this theme, mode and contrast setting. */
   extras: Extras;
@@ -67,7 +67,7 @@ export function buildTheme(o: ThemeOptions = {}): Theme {
   const c = paletteFor(os, dark, theme, highContrast);
   return {
     c, type, theme, easyView, dark, os, highContrast, reduceMotion, fonts, text, font,
-    minTarget: BASE_TARGET,
+    minTarget: easyView ? MIN_TARGET : BASE_TARGET,
     extras: paletteExtrasFor(os, dark, theme, highContrast),
     motion: (kind) => motionFor(reduceMotion, kind),
     elevation: (level) => elevationFor(level, dark, c.ink, os),
