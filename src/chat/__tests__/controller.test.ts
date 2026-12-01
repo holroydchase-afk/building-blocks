@@ -289,6 +289,7 @@ describe('CH-13 no logging, store', () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug', 'trace'] as const).map((k) => jest.spyOn(console, k).mockImplementation(() => {}));
     const chat = createChat({ adapter: replying('secret-text'), ...pinned() });
     await chat.send('secret-text');
+    // eslint-disable-next-line require-yield
     const bad = createChat({ adapter: { async *stream() { throw new Error('secret-text'); } }, ...pinned() });
     await bad.send('secret-text');
     bad.retry(); bad.reset();

@@ -119,6 +119,7 @@ describe('PS-R4 and UX-R9 SimpleForm', () => {
 });
 
 const chatWith = async (script: 'ok' | 'error' = 'ok') => {
+  // eslint-disable-next-line require-yield
   const chat = createChat({ adapter: script === 'ok' ? replying('answer') : { async *stream() { throw new Error('internals'); } }, ...pinned() });
   await chat.send('question');
   return chat;

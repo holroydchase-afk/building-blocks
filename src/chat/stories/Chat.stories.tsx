@@ -37,9 +37,9 @@ function Demo({ start }: { start?: 'chat' | 'error' }) {
   const [registry] = useState(makeRegistry);
   return <ChatScreen chat={chat} registry={registry} />;
 }
-const render = () => <div style={{ height: 560 }}><Demo /></div>;
+const render = () => <div style={TALL}><Demo /></div>;
 // The first reply fails on purpose: send anything to see the error and Retry.
-const renderError = () => <div style={TALL}><Demo start="error" /></div>; // eslint-disable-line react-native/no-inline-styles
+const renderError = () => <div style={TALL}><Demo start="error" /></div>;
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };

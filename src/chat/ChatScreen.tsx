@@ -38,6 +38,8 @@ function useAnnouncement(text: string, status: ChatStatus): string {
   const [shown, setShown] = useState('');
   const seen = useRef<string | undefined>(text); // what the reader already has: the text at mount counts
   const started = useRef(false);
+  // The live region mirrors the controller's status, so these effects set state on purpose.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (status === 'sending' || status === 'streaming') {
       if (!started.current) { started.current = true; seen.current = undefined; setShown(REPLYING); announce(REPLYING); }
@@ -50,6 +52,7 @@ function useAnnouncement(text: string, status: ChatStatus): string {
     setShown(text);
     announce(text);
   }, [text, status]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   return shown;
 }
 
