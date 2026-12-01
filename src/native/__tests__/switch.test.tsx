@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-3 Switch (SPEC-COMPONENT-GAPS P1). Written first (red) by qa-tdd, 2026-12-01. Easy view is out of scope.
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, type RenderResult } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Switch as RNSwitch } from 'react-native';
 import { contrast, Switch } from '..';
@@ -9,6 +9,8 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
 const noop = () => {};
+/** The prop the web build reads: Pressable folds it into the host's accessibilityState, so look at the element that was given it. */
+const ariaChecked = (t: RenderResult) => [true, false].find((v) => t.UNSAFE_queryAllByProps({ 'aria-checked': v }).length > 0);
 
 eachTheme('CG-3.1 role switch, name = label, checked and aria-checked follow value',
   () => <Switch label="Reminders" value onValueChange={noop} testID="sw" />,
@@ -17,7 +19,7 @@ eachTheme('CG-3.1 role switch, name = label, checked and aria-checked follow val
     expect(sw.props.accessibilityRole).toBe('switch');
     expect(sw.props.accessibilityLabel).toBe('Reminders');
     expect(sw.props.accessibilityState.checked).toBe(true);
-    expect(sw.props['aria-checked']).toBe(true);
+    expect(ariaChecked(t)).toBe(true); // Pressable folds it into the host's state; the web build reads the prop
     expectLabelled(t);
     expectScalable(t);
   });
@@ -26,7 +28,7 @@ eachTheme('CG-3.1 off state reports checked false',
   () => <Switch label="Reminders" value={false} onValueChange={noop} testID="sw" />,
   (t) => {
     expect(t.getByTestId('sw').props.accessibilityState.checked).toBe(false);
-    expect(t.getByTestId('sw').props['aria-checked']).toBe(false);
+    expect(ariaChecked(t)).toBe(false);
   });
 
 eachTheme('CG-3.3 hit area at least minTarget and the On/Off word is visible by default',

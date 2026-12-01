@@ -55,7 +55,7 @@ describe('CG-10.4 press', () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
   it('CG-10.4 href opens through Linking.openURL once, with no other network call', () => {
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined as never);
     const t = render(<ThemeProvider><Link href="https://example.com/a" testID="a">Go</Link></ThemeProvider>);
     fireEvent.press(t.getByTestId('a'));
     expect(open).toHaveBeenCalledTimes(1);

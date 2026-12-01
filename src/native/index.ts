@@ -22,3 +22,7 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Divider, type DividerProps } from './components/Divider';
+export { Link, type LinkProps } from './components/Link';
+export { Spinner, type SpinnerProps } from './components/Spinner';
+export { Switch, type SwitchProps } from './components/Switch';
