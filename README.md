@@ -4,6 +4,8 @@ Building Blocks: the studio's React Native tokens, theme and components (and the
 
 Accessibility is the contract: every tappable control has an accessibility label, a visible word and a 48 pt minimum target; text scales with the phone's text size; Easy view keeps every style at 17 or more; ink on the page is 7:1 and accent text 4.5:1 in every theme, mode and high-contrast set.
 
+Layers (each its own import): `/native`, `/platform`, `/app-kit`, `/media`, `/crypto`, `/media-cache`, `/upload`, `/messenger`, `/visibility` and `/chat` (a chat screen for talking to an assistant, see [docs/chat/README.md](docs/chat/README.md)).
+
 ## Use
 
 ```tsx
