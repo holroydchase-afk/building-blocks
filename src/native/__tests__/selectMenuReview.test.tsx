@@ -56,3 +56,21 @@ describe('UX-R2 the current choice wraps instead of clipping', () => {
   });
 });
 
+describe('UX-R3 the anchored panel surface', () => {
+  // The panel is drawn on the web here (os web), and its real background is read from the render, whatever the build picks.
+  const probe = (t: Theme) => (
+    <ThemeProvider theme={t.theme} dark={t.dark} highContrast={t.highContrast} os="web"><Select label="Letter" value="a" options={OPTS} onChange={() => {}} testID="sel" /></ThemeProvider>
+  );
+  eachTheme('UX-R3 danger text 4.5:1, focus ring 3:1, ink on the selected row 4.5:1 on the surfaces they sit on', probe, (tree, theme) => {
+    fireEvent.press(tree.getByTestId('sel'));
+    const bg = String(flat(tree.getByTestId('sel-list').props.style).backgroundColor);
+    const { c, extras } = theme;
+    expect(contrast(c.dangerText, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.ink, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(extras.focusRing, bg)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.ink, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.accent, c.accentSoft)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.muted, c.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.muted, c.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
