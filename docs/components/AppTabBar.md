@@ -19,6 +19,8 @@ import { AppTabBar } from '@holroyd/building-blocks/native';
 - `children`: the screens. They sit inside `TabBarSpaceContext`, so a `Screen` leaves room for the bar (the bar's height plus two `SPACE.lg` and the bottom inset; 0 while the bar is hidden).
 - `testID` (default `tabs`): the bar; each tab is `<testID>-<key>`, its count `<testID>-<key>-badge`.
 
+Needs a `SafeAreaProvider` above it (as `Screen` does).
+
 ## Do and don't
 **Do**
 - Keep labels to one short word; they stop growing at 1.5x text size.
