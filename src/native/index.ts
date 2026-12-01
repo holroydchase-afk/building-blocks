@@ -27,6 +27,7 @@ export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTab
 export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
 export { Banner, type BannerProps, type BannerTone } from './components/Banner';
 export { Carousel, type CarouselProps } from './components/Carousel';
+export { DatePicker, type DatePickerProps, type NativePickerComponent, type NativePickerProps } from './components/DatePicker';
 export { Divider, type DividerProps } from './components/Divider';
 export { FAB, type FABProps } from './components/FAB';
 export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
