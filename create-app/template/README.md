@@ -11,6 +11,10 @@ A new Expo and TypeScript app made with create-app. It uses `@holroyd/building-b
 
 The first screen has an Easy view button that switches the text size. Easy view starts off each time the app launches; it is not remembered.
 
+## Web build and Expo Go check
+
+`npm run export:web` writes a static web build into `dist/` (git-ignored). `npm run check:expo-go` asks Expo whether the App Store's Expo Go still runs this app's SDK; iPhone Expo Go opens only the newest SDK, so run it before telling anyone to scan the code. It needs the network, so CI does not run it.
+
 ## Checks
 
 `npm run typecheck`, `npm run lint` (set `STUDIO_LINT_STRICT=1` to make every finding an error), `npm test` and `npm run format`. CI runs the first three 3 times in a row, then a secret scan, CodeQL, `npm audit --omit=dev --audit-level=high` and `npx expo-doctor`. CI installs with `npm ci`, so commit `package-lock.json` (create-app writes it; if it could not, run `npm install` once).

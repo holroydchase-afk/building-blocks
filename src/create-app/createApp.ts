@@ -63,5 +63,6 @@ export function writeApp(result: CreateAppResult, outDir: string): void {
     const full = path.join(outDir, rel);
     fs.mkdirSync(path.dirname(full), { recursive: true });
     fs.writeFileSync(full, content);
+    if (rel.endsWith('.sh')) fs.chmodSync(full, 0o755); // shell scripts keep their executable bit (files are plain strings)
   }
 }

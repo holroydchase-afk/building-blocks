@@ -5,6 +5,9 @@
   "description": "Building Blocks: the studio's React Native tokens, theme and components (and the device and app pieces behind them): tokens, theme and accessible building blocks, with a Storybook catalog.",
   "license": "MIT",
   "type": "module",
+  "bin": {
+    "create-app": "create-app/bin/create-app.mjs"
+  },
   "exports": {
     "./native": {
       "types": "./src/native/index.ts",
