@@ -16,7 +16,9 @@ blockers: []
 - Hearth sync note: seed goldens now differ (dark danger per theme, onDanger, scrim 0.45), so Hearth sees a token diff on its next bump.
 - Round 2 (ARC-R1, UX-R3, R10, R12, R13, QA-R2, CAP-R1): red 168 tests, fixed, green 3x (jest 8516, scripts 86). One target standard: kit, Composer and Avatar read `theme.minTarget` only; it is 44, or 48 with Easy view. Older tests that pinned 48 or Easy 60 were updated to the two-tier rule (reviewed by qa-tdd, no lowered floors). New: `Menu.defaultOpen` prop (architect to confirm), ArcTrack internal, Open stories, stories for AddCard/AddTile/AvatarTile/DateStamp/MenuLine.
 - DECISION TO REVIEW (Chase): on Hearth's next bump, baseline controls shrink 48 to 44 and, with Easy view on, Chip, SearchField, ListRow and BackButton drop from 60 to 48 (IconButton/MenuRow 60 to 56 at baseline). That follows CLAUDE.md's two-tier rule, but Hearth's grandparent screens use Easy view, so check Hearth's own target rule (48 pt, 17+ text) before it takes this bump. Do not tag a release until you have looked.
-- Next: re-capture v2 into
+- CARD DONE (Dec 1): docs/cycles/building-blocks/V1-V2.md. Verdict Not proven (model-graded): held-out v1 11, v2 3, ties 28 (p 0.057, scored once, now spent); dev v1 26, v2 22, ties 20. Known cause of most v1 wins: the deliberate 48 to 44 baseline. Not done: v2 reviewer re-score, 3 votes, Chase's marks, phone and screen reader checks. Round 3 found one P2 (UX-R16 dark danger badge), accepted as a trade-off pending Chase.
+- Waiting on Chase (one tap each, via the coordinator): v1/v2 tags and v0.2.1 as release links; decide 44 vs 48 baseline for Hearth (see card section 6); 3 grader marks.
+- Next cycle target: the MVP-o-matic pipeline (separate thread).
 - Not yet verified: real phone, VoiceOver, TalkBack (confirm on device).
 
 ## create-app DEPS.md (Dec 1, MV-6)

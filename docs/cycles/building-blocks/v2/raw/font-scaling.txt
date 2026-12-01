@@ -1,0 +1,8 @@
+$ rg -n "allowFontScaling=\{false\}" src create-app
+src/chat/__tests__/package.test.ts:50:  it('CH-22 no allowFontScaling={false} anywhere in src/chat', () => {
+src/native/kit.tsx:463:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{STAMP_MONTHS[date.getMonth()]}</Text>
+src/native/kit.tsx:464:      <Text accessible={false} allowFontScaling={false} style={[STAMP_MARK, styles.stampMark, ink]}>{String(date.getDate())}</Text>
+src/native/__tests__/parityScans.test.ts:58:  it('TYPE-8 allowFontScaling={false} only on the two STAMP_MARK texts', () => {
+src/native/__tests__/foundation.test.tsx:109:  it('CG-0.3 expectScalable fails allowFontScaling={false} and passes normal text', () => {
+src/native/__tests__/foundation.test.tsx:111:    expect(() => expectScalable(render(<Text allowFontScaling={false}>fixed</Text>))).toThrow();
+src/native/__tests__/theming.test.tsx:75:  it('CL-13 the source never mentions allowFontScaling={false} except the two fixed stamp marks (TYPE-8)', () => {

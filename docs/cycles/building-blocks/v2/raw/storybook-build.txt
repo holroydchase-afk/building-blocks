@@ -1,0 +1,227 @@
+$ STORYBOOK_DISABLE_TELEMETRY=1 npx storybook build -o <tmp>
+
+T  Building storybook v10.6.9
+|
+o  Cleaning outputDir: ../../..<tmp>
+|
+o  Loading presets
+|
+o  Building manager..
+|
+•  Building open services..
+|
+•  Building preview..
+|  Vite vite v7.3.8 building client environment for production...
+|  Vite transforming...
+|  Vite ✓ 602 modules transformed.
+|  Vite rendering chunks...
+|  Vite computing gzip size...
+|  Vite ../../..<tmp>/iframe.html
+|  18.75 kB │ gzip:   5.25 kB
+|  Vite
+|  ../../..<tmp>/assets/formatter-L2YTDE3Q-C-0SGdq4.js
+|  0.26 kB │ gzip:   0.22 kB
+|  Vite ../../..<tmp>/assets/helpers-C7jW-g6p.js
+|  0.52 kB │ gzip:   0.33 kB
+|  Vite
+|  ../../..<tmp>/assets/AddTile.stories-CjAAk4qi.js
+|  0.66 kB │ gzip:   0.36 kB
+|  Vite
+|  ../../..<tmp>/assets/DateStamp.stories-0EKq-UTp.js
+|  0.69 kB │ gzip:   0.39 kB
+|  Vite
+|  ../../..<tmp>/assets/AddCard.stories-Ck7Uu647.js
+|  0.71 kB │ gzip:   0.39 kB
+|  Vite ../../..<tmp>/assets/Switch.stories-DZni_AMe.js
+|  0.74 kB │ gzip:   0.41 kB
+|  Vite
+|  ../../..<tmp>/assets/Spinner.stories-wGPC1X3T.js
+|  0.75 kB │ gzip:   0.41 kB
+|  Vite
+|  ../../..<tmp>/assets/Divider.stories-C9cZb0Ja.js
+|  0.77 kB │ gzip:   0.40 kB
+|  Vite ../../..<tmp>/assets/Link.stories-CDtJwr4e.js
+|  0.77 kB │ gzip:   0.43 kB
+|  Vite
+|  ../../..<tmp>/assets/Skeleton.stories-C47L83ir.js
+|  0.79 kB │ gzip:   0.42 kB
+|  Vite
+|  ../../..<tmp>/assets/MenuLine.stories-Ai_SnwWN.js
+|  0.82 kB │ gzip:   0.44 kB
+|  Vite ../../..<tmp>/assets/Modal.stories-BPOypx7e.js
+|  0.83 kB │ gzip:   0.46 kB
+|  Vite
+|  ../../..<tmp>/assets/Loading.stories-D78-Paw1.js
+|  0.85 kB │ gzip:   0.40 kB
+|  Vite
+|  ../../..<tmp>/assets/BackButton.stories-nCQrcDiL.js
+|  0.86 kB │ gzip:   0.40 kB
+|  Vite
+|  ../../..<tmp>/assets/OtpInput.stories-BYzc3rb1.js
+|  0.87 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../..<tmp>/assets/Popover.stories-CyCEOliU.js
+|  0.88 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../..<tmp>/assets/PasswordField.stories-DSRlnP7H.js
+|  0.89 kB │ gzip:   0.48 kB
+|  Vite
+|  ../../..<tmp>/assets/Stepper.stories-BYxPoOMq.js
+|  0.90 kB │ gzip:   0.50 kB
+|  Vite
+|  ../../..<tmp>/assets/Textarea.stories-nDPo4X2_.js
+|  0.91 kB │ gzip:   0.51 kB
+|  Vite
+|  ../../..<tmp>/assets/Progress.stories-YkupZH5y.js
+|  0.92 kB │ gzip:   0.47 kB
+|  Vite
+|  ../../..<tmp>/assets/PullToRefresh.stories-CFALIu9J.js
+|  0.93 kB │ gzip:   0.50 kB
+|  Vite
+|  ../../..<tmp>/assets/AvatarTile.stories-DMiyaxoD.js
+|  0.93 kB │ gzip:   0.50 kB
+|  Vite ../../..<tmp>/assets/Rating.stories-BR7C22eS.js
+|  0.93 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../..<tmp>/assets/AlertDialog.stories-CtLv7IZK.js
+|  0.94 kB │ gzip:   0.45 kB
+|  Vite ../../..<tmp>/assets/Stack.stories-Cn6NBFDC.js
+|  0.94 kB │ gzip:   0.44 kB
+|  Vite
+|  ../../..<tmp>/assets/SearchField.stories-DWTQPz12.js
+|  0.95 kB │ gzip:   0.44 kB
+|  Vite
+|  ../../..<tmp>/assets/ScreenHeader.stories-TSxV8IXE.js
+|  0.95 kB │ gzip:   0.45 kB
+|  Vite
+|  ../../..<tmp>/assets/SwipeableRow.stories-CUiLiGuP.js
+|  0.96 kB │ gzip:   0.50 kB
+|  Vite ../../..<tmp>/assets/Notice.stories-CPKnlk5m.js
+|  0.97 kB │ gzip:   0.47 kB
+|  Vite ../../..<tmp>/assets/Select.stories-7f7labUB.js
+|  0.98 kB │ gzip:   0.52 kB
+|  Vite ../../..<tmp>/assets/Slider.stories-DoQAtbNq.js
+|  0.99 kB │ gzip:   0.52 kB
+|  Vite
+|  ../../..<tmp>/assets/GroupedSection.stories-NBuWT_bL.js
+|  0.99 kB │ gzip:   0.48 kB
+|  Vite ../../..<tmp>/assets/Card.stories-vK2xFEYe.js
+|  1.00 kB │ gzip:   0.48 kB
+|  Vite
+|  ../../..<tmp>/assets/ErrorState.stories-xpPF_DXK.js
+|  1.01 kB │ gzip:   0.49 kB
+|  Vite
+|  ../../..<tmp>/assets/StickySectionList.stories-DURqdtmx.js
+|  1.01 kB │ gzip:   0.54 kB
+|  Vite ../../..<tmp>/assets/Tabs.stories-CzZTmj9_.js
+|  1.01 kB │ gzip:   0.54 kB
+|  Vite
+|  ../../..<tmp>/assets/IconButton.stories-CcQlOLEO.js
+|  1.01 kB │ gzip:   0.48 kB
+|  Vite ../../..<tmp>/assets/Badge.stories-De4QpTMY.js
+|  1.02 kB │ gzip:   0.47 kB
+|  Vite
+|  ../../..<tmp>/assets/KeyboardAvoidingForm.stories-ei_5xemQ.js
+|  1.04 kB │ gzip:   0.55 kB
+|  Vite ../../..<tmp>/assets/Banner.stories-CgjDqaZw.js
+|  1.06 kB │ gzip:   0.56 kB
+|  Vite ../../..<tmp>/assets/Avatar.stories-DEsufCXm.js
+|  1.09 kB │ gzip:   0.52 kB
+|  Vite ../../..<tmp>/assets/Screen.stories-DVq7QEOg.js
+|  1.09 kB │ gzip:   0.52 kB
+|  Vite ../../..<tmp>/assets/Chip.stories-Bbp5o0Kl.js
+|  1.11 kB │ gzip:   0.53 kB
+|  Vite
+|  ../../..<tmp>/assets/MenuRow.stories-xC3bWLjP.js
+|  1.11 kB │ gzip:   0.52 kB
+|  Vite
+|  ../../..<tmp>/assets/Carousel.stories-BmNWcYKV.js
+|  1.12 kB │ gzip:   0.60 kB
+|  Vite ../../..<tmp>/assets/Field.stories-BwrK4GRp.js
+|  1.16 kB │ gzip:   0.55 kB
+|  Vite ../../..<tmp>/assets/Menu.stories-CWWboDD7.js
+|  1.17 kB │ gzip:   0.55 kB
+|  Vite
+|  ../../..<tmp>/assets/DatePicker.stories-BYCKV1rT.js
+|  1.18 kB │ gzip:   0.60 kB
+|  Vite
+|  ../../..<tmp>/assets/ListRow.stories-VLGXi0ns.js
+|  1.21 kB │ gzip:   0.58 kB
+|  Vite ../../..<tmp>/assets/preload-helper-Zf8nSx-t.js
+|  1.23 kB │ gzip:   0.71 kB
+|  Vite ../../..<tmp>/assets/FAB.stories-NQwxQHaG.js
+|  1.25 kB │ gzip:   0.57 kB
+|  Vite ../../..<tmp>/assets/Button.stories-CbvXwS_B.js
+|  1.29 kB │ gzip:   0.56 kB
+|  Vite ../../..<tmp>/assets/Choice.stories-D4SGpwGq.js
+|  1.36 kB │ gzip:   0.60 kB
+|  Vite
+|  ../../..<tmp>/assets/EmptyState.stories-CgP75zo7.js
+|  1.37 kB │ gzip:   0.56 kB
+|  Vite
+|  ../../..<tmp>/assets/Accordion.stories-xdF1Wq2m.js
+|  1.37 kB │ gzip:   0.64 kB
+|  Vite
+|  ../../..<tmp>/assets/ImageTile.stories-CMtb-OUN.js
+|  1.38 kB │ gzip:   0.61 kB
+|  Vite ../../..<tmp>/assets/Txt.stories-D7mKryqf.js
+|  1.38 kB │ gzip:   0.60 kB
+|  Vite
+|  ../../..<tmp>/assets/AppTabBar.stories-BivS2wvf.js
+|  1.42 kB │ gzip:   0.67 kB
+|  Vite ../../..<tmp>/assets/Toast.stories-eG0MUdQo.js
+|  1.60 kB │ gzip:   0.68 kB
+|  Vite ../../..<tmp>/assets/Row.stories-DA5vCWwz.js
+|  1.78 kB │ gzip:   0.80 kB
+|  Vite
+|  ../../..<tmp>/assets/BottomSheet.stories-BdJCZ_C9.js
+|  1.84 kB │ gzip:   0.80 kB
+|  Vite ../../..<tmp>/assets/Mosaic.stories-D2y9_hxX.js
+|  2.08 kB │ gzip:   0.78 kB
+|  Vite ../../..<tmp>/assets/Tiles.stories-fXUQSrbI.js
+|  3.35 kB │ gzip:   1.23 kB
+|  Vite ../../..<tmp>/assets/Chat.stories-CjaRpLZM.js
+|  24.18 kB │ gzip:   8.88 kB
+|  Vite
+|  ../../..<tmp>/assets/ImageViewer.stories-C4-hasri.js
+|  25.94 kB │ gzip:  18.95 kB
+|  Vite ../../..<tmp>/vite-inject-mocker-entry.js
+|  28.11 kB │ gzip:   9.82 kB
+|  Vite
+|  ../../..<tmp>/assets/matchers-JIUQ3HVY-C12GFhn4.js
+|  29.29 kB │ gzip:  10.10 kB
+|  Vite ../../..<tmp>/assets/Color-6AOWCN3U-BEP9S_s_.js
+|  30.18 kB │ gzip:  11.48 kB
+|  Vite
+|  ../../..<tmp>/assets/WithTooltip-CDUNV5IS-Dc3LD8DI.js
+|  33.11 kB │ gzip:  11.67 kB
+|  Vite
+|  ../../..<tmp>/assets/syntaxhighlighter-4REYKNEV-D6R550eA.js
+|  77.96 kB │ gzip:  27.28 kB
+|  Vite ../../..<tmp>/assets/react-18-BD5ZX71V.js
+|  209.74 kB │ gzip:  65.52 kB
+|  Vite ../../..<tmp>/assets/axe-edZLqmhs.js
+|  677.70 kB │ gzip: 194.42 kB
+|  Vite
+|  ../../..<tmp>/assets/DocsRenderer-JROSPFPF-C9yLX_5k.js
+|  845.22 kB │ gzip: 270.76 kB
+|  Vite ../../..<tmp>/assets/iframe-BLduF7Jl.js
+|  1,580.23 kB │ gzip: 455.36 kB
+|
+!  Vite
+|  (!) Some chunks are larger than 500 kB after minification. Consider:
+|  - Using dynamic import() to code-split the application
+|  - Use build.rollupOptions.output.manualChunks to improve chunking:
+|  ]8;;https://rollupjs.org/configuration-options/#output-manualchunkshttps://rollupjs.org/configuration-options/#output-manualchunks]8;;
+|  - Adjust chunk size limit for this warning via
+|  build.chunkSizeWarningLimit.
+|  Vite ✓ built in 13.25s
+|
+o  Output directory: <tmp>
+|
+—  Storybook build completed successfully
+
+
+real	0m15.253s
+user	0m21.417s
+sys	0m1.248s

@@ -1,0 +1,223 @@
+$ rg -n -i "hearth|family|grandparent|photo" src
+src/messenger/__tests__/files.test.ts:40:    const banned = /\b(hearth|family|families|photo|photos|grandparent|grandparents|gammy|pawpaw)\b/i;
+src/messenger/__tests__/messenger.test.ts:12:  kind: 'family',
+src/messenger/__tests__/messenger.test.ts:36:    const r = createMessengerRegistry({ kindOf: (c: string) => (c === 'c1' ? 'family' : undefined) });
+src/messenger/__tests__/messenger.test.ts:39:    expect(got?.kind).toBe('family');
+src/messenger/__tests__/messenger.test.ts:55:    const r = createMessengerRegistry({ kindOf: () => 'family', names: NAMES });
+src/media-cache/__tests__/signOut.test.ts:46:describe('MC-18 a photo still downloading when sign-out runs is not kept afterwards (PS-R2)', () => {
+src/media-cache/__tests__/diskCache.test.ts:18:describe('A3 photos kept on the phone', () => {
+src/app-kit/scrub.ts:26:  m = m.replace(/\b(GPS\w*|Latitude|Longitude|Lens\w*|Serial\w*|DateTime\w*|MakerNote|XMP|ICC|Exif\w*)\b[\s\S]*$/i, '[photo info removed]');
+src/app-kit/scrub.ts:27:  m = m.replace(/\b(Make|Model|Software)\s*[:=][\s\S]*$/i, '[photo info removed]');
+src/app-kit/__tests__/dayPicker.test.ts:5://   shiftMonth, WEEKDAY_INITIALS, as in Hearth's share/dayPicker.ts. Fixed English tables, no Intl.
+src/app-kit/__tests__/fakesEntry.test.ts:19:const strip = (l: string) => l.replace(/font[-_. ]?family/gi, '');
+src/app-kit/__tests__/fakesEntry.test.ts:30:  it('CL-55.2 no product word in any new source file (the same grep as CL-10, plus photo and video)', () => {
+src/app-kit/__tests__/lastPicks.test.ts:5://   save(userId, ids: string[]): Promise<void> }. Key is `${keyPrefix}.${userId}`. Ported from Hearth's audienceMemory tests.
+src/app-kit/__tests__/fakeRunner.test.ts:16:const strip = (l: string) => l.replace(/font[-_. ]?family/gi, '');
+src/app-kit/__tests__/fakeRunner.test.ts:635:  it('CL-140.1 src/app-kit/fakeRunner.ts exists and carries no product word (the same grep as CL-10, plus photo and video)', () => {
+src/app-kit/__tests__/emailSuggest.test.ts:5://   DEFAULT_EMAIL_DOMAINS: readonly string[] (the 17 domains). Behaviour ported from Hearth's ui/emailSuggest.ts.
+src/app-kit/__tests__/errors.test.ts:17:  it('removes urls, tokens, emails, paths, file names, quoted text, coordinates and photo metadata, and the words the app names', () => {
+src/app-kit/__tests__/errors.test.ts:87:    log.record(new Error(leaky), 'photos: load', { scrub: ['Mia at the park'] });
+src/app-kit/__tests__/errors.test.ts:178:    ['<drive>:\\Users\\Betty\\Pictures\\x.png', 'Betty'], ['see www.example.com/photo?id=3', 'example'], ['\\\\server\\share\\Betty', 'Betty'],
+src/app-kit/__tests__/withTimeout.test.ts:139:    expect(`${e.name} ${e.message}`).not.toMatch(/hearth|family|photo|grandparent/i);
+src/app-kit/__tests__/smallHelpers.surface.test.ts:26:  it.each(NAMES)('SH-8 src/app-kit/%s.ts has no product words (hearth, family, photo, grandparent)', (n) => {
+src/app-kit/__tests__/smallHelpers.surface.test.ts:28:    expect(src).not.toMatch(/hearth|family|photo|grandparent/i);
+src/media/expo/__tests__/index.test.ts:23:  it('CL-80 the product limit and share helpers did not come across (no BULK_PICK_LIMIT, planBatch, pickPhotos, pickBulk)', () => {
+src/media/expo/__tests__/index.test.ts:25:    for (const gone of ['BULK_PICK_LIMIT', 'planBatch', 'pickPhotos', 'pickBulk']) expect({ gone, has: api[gone] !== undefined }).toEqual({ gone, has: false });
+src/media/clean.ts:163:    if (['GPS', 'photoshop:City', 'photoshop:State', 'photoshop:Country', 'Iptc4xmpCore:Location', 'LocationCreated', 'LocationShown'].some((s) => includes(p, s))) g.add('location');
+src/media/testing/jpeg.ts:90:  ...ascii('<x:xmpmeta><mwg-rs:Regions>FACEBOX Sam</mwg-rs:Regions><photoshop:City>XMPCITY Springfield</photoshop:City></x:xmpmeta>')]);
+src/media/testing/jpeg.ts:91:export const APP13_IPTC = seg(0xed, [...str('Photoshop 3.0'), ...ascii('8BIM'), 0x04, 0x04, ...ascii('IPTCPLACE Springfield')]);
+src/media/__tests__/clean.test.ts:156:    const place = seg(0xed, [...str('Photoshop 3.0'), ...ascii('8BIM'), 0x04, 0x04, 0x1c, 0x02, 0x5a, 0x00, 0x08, ...ascii('IPTCCITY')]);
+src/media/__tests__/clean.test.ts:163:    expect(code(() => verifyClean(jpeg(APP0_JFIF, seg(0xe1, [...str('http://ns.adobe.com/xap/1.0/'), ...ascii('<photoshop:City>X</photoshop:City>')]), imageData())))).toBe('META_LOCATION');
+src/native/kit.tsx:16:import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
+src/native/kit.tsx:793:  const look = [styles.imageTile, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.photo }];
+src/native/kit.tsx:795:    <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
+src/native/kit.tsx:892:  imageShadow: { flex: 1, borderRadius: RADIUS.photo },
+src/native/kit.tsx:893:  imageTile: { flex: 1, overflow: 'hidden', borderRadius: RADIUS.photo },
+src/platform/__tests__/uploadStore.web.test.ts:78:const photo = (n: number): QueueItem => ({ uri: `blob:http://127.0.0.1/${n}`, kind: 'image' });
+src/platform/__tests__/uploadStore.web.test.ts:90:  it('PL-23 29 stage seals display, thumb and spec into one record per photo under <stageId>/<index>, and points each item at test-q:', async () => {
+src/platform/__tests__/uploadStore.web.test.ts:93:    const r = await store.stage([photo(1), photo(2)], async () => p);
+src/platform/__tests__/uploadStore.web.test.ts:110:    await store.stage([photo(1)], async () => p);
+src/platform/__tests__/uploadStore.web.test.ts:119:    const a = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:120:    const b = await store.stage([photo(2)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:127:    const r = await store.stage([photo(1)], async () => p);
+src/platform/__tests__/uploadStore.web.test.ts:138:  it('PL-23 29 stage reports "Getting photos ready… 1 of 3" progress, one call per photo', async () => {
+src/platform/__tests__/uploadStore.web.test.ts:141:    await store.stage([photo(1), photo(2), photo(3)], async () => prep(), (d, t) => seen.push([d, t]));
+src/platform/__tests__/uploadStore.web.test.ts:155:  it('PL-23 29 a prepare that fails halfway leaves nothing behind (no orphan record from the photos that did work)', async () => {
+src/platform/__tests__/uploadStore.web.test.ts:158:    await expect(store.stage([photo(1), photo(2), photo(3)], async () => { if (++n === 3) throw new TypeError('Failed to fetch'); return prep(); })).rejects.toBeDefined();
+src/platform/__tests__/uploadStore.web.test.ts:164:  it('PL-23 26 stage refuses a prepared photo that still carries Exif/GPS (verifyClean fails closed, META_ code) and stores nothing', async () => {
+src/platform/__tests__/uploadStore.web.test.ts:168:    const err = await store.stage([photo(1)], async () => dirty).catch((e) => e);
+src/platform/__tests__/uploadStore.web.test.ts:175:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:189:    const r = await store.stage([photo(1), photo(2)], async () => p);
+src/platform/__tests__/uploadStore.web.test.ts:202:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:211:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:219:    const a = await store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.test.ts:220:    const b = await store.stage([photo(2), photo(3)], async () => one);
+src/platform/__tests__/uploadStore.web.test.ts:232:    const a = await store.stage([photo(1), photo(2)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:233:    const b = await store.stage([photo(3)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:243:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:250:    const live = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:251:    await store.stage([photo(2), photo(3)], async () => prep()); // never saved by any job
+src/platform/__tests__/uploadStore.web.test.ts:258:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:260:    const m = await mem.store.stage([photo(2)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:286:    const staging = store.stage([photo(1)], async () => prep()).catch(() => undefined);
+src/platform/__tests__/uploadStore.web.test.ts:308:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:313:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:321:    const r = await store.stage([photo(1), clip], prepare);
+src/platform/__tests__/uploadStore.web.test.ts:357:    const staging = store.stage([photo(1), photo(2)], async () => prep()).catch(() => undefined);
+src/platform/__tests__/uploadStore.web.test.ts:374:    const staging = store.stage([photo(1)], async () => prep()).catch((e) => e);
+src/platform/__tests__/uploadStore.web.test.ts:390:    await store0.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.test.ts:395:    await Promise.all([store.stage([photo(2)], async () => prep()), store.stage([photo(3)], async () => prep())]);
+src/platform/__tests__/uploadStore.web.test.ts:402:    await warm.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.test.ts:408:    const a = await s2.stage([photo(2)], async () => one); // the scan fails: memory only
+src/platform/__tests__/uploadStore.web.test.ts:409:    const b = await s2.stage([photo(3)], async () => one); // the scan works: one stored + this one fits under the cap
+src/platform/__tests__/uploadStore.web.test.ts:417:    const [a, b] = await Promise.all([store.stage([photo(1)], async () => one), store.stage([photo(2)], async () => one)]);
+src/platform/__tests__/uploadStore.web.test.ts:427:    const r = await store.stage([photo(1)], async () => prep());
+src/native/__tests__/fab.test.tsx:35:    render(<P><FAB label="Add photo" icon={ICON} onPress={noop} testID="f" /></P>);
+src/native/__tests__/fab.test.tsx:37:    expect(screen.getByRole('button', { name: 'Add photo' })).toBeTruthy();
+src/native/__tests__/fab.test.tsx:38:    expect(screen.getByTestId('f-word').props.children).toBe('Add photo');
+src/native/__tests__/fab.test.tsx:42:    render(<P><FAB label="Add photo" icon={ICON} onPress={noop} extended={false} testID="f" /></P>);
+src/native/__tests__/fab.test.tsx:43:    expect(screen.getByRole('button', { name: 'Add photo' })).toBeTruthy();
+src/native/__tests__/fab.test.tsx:45:    expect(screen.getByTestId('f-caption').props.children).toBe('Add photo');
+src/native/__tests__/fab.test.tsx:100:eachTheme('CG-15.2/15.3 in every theme: labelled, 44 pt, word on accent 4.5:1', () => <FAB label="Add photo" icon={ICON} onPress={noop} testID="f" />, (tree, theme) => {
+src/native/__tests__/fab.test.tsx:111:eachTheme('CG-15.1 collapsed in every theme: labelled, 44 pt, caption readable on the page', () => <FAB label="Add photo" icon={ICON} onPress={noop} extended={false} testID="f" />, (tree, theme) => {
+src/native/__tests__/mosaic.test.ts:90:  it('has the SPDX header and says "image" or "item", never "photo"', () => {
+src/native/__tests__/mosaic.test.ts:91:    const src = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : 'photo';
+src/native/__tests__/mosaic.test.ts:93:    expect(/photo/i.test(src)).toBe(false);
+src/native/__tests__/parityScans.test.ts:71:  it('RD-55 no Bold or heavier weight anywhere: no 700/800/900/"bold" fontWeight and no Bold family', () => {
+src/native/__tests__/parityScans.test.ts:157:  // Deliberate difference (ruled in the BB-B report): the seed names the photo spot's 14 pt corner as a constant; the
+src/native/__tests__/parityScans.test.ts:191:    // the tests may say "font family", never a product word
+src/platform/__tests__/fileFolder.test.ts:3:// PL-20..PL-22: the platform pieces Hearth built for kept media, made generic: a folder of named mockFiles in the app's
+src/media-cache/__tests__/mediaCacheGaps.test.ts:207:  it('MC-7 a photo whose download finishes after clearDisk is not kept on the phone', async () => {
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:78:const photo = (n: number): QueueItem => ({ uri: `blob:http://127.0.0.1/${n}`, kind: 'image' });
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:95:    await probe.store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:98:    expect((await at.store.stage([photo(1)], async () => one)).durable).toBe(true);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:100:    const r = await under.store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:107:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:128:    await store.stage([photo(1), { uri: 'blob:c', kind: 'clip' }, photo(2)], async () => prep(), (d, t) => calls.push([d, t]));
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:135:    await probe.store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:138:    const a = await store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:140:    expect((await store.stage([photo(2)], async () => one)).durable).toBe(true); // freed once
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:141:    expect((await store.stage([photo(3)], async () => one)).durable).toBe(false); // not freed twice
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:148:    await store.stage([photo(1), photo(2)], async () => prep());
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:157:    await store.stage([photo(1)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:159:    const r = await store.stage([photo(2)], async () => one);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:167:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:178:    const r = await store.stage([photo(1)], async () => prep()).catch((e: unknown) => e);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:191:    expect((await store.stage([photo(1)], async () => prep())).durable).toBe(false);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:193:    expect((await store.stage([photo(2)], async () => prep())).durable).toBe(true);
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:199:    const r = await store.stage([photo(1)], async () => prep());
+src/platform/__tests__/uploadStore.web.boundaries.test.ts:207:    await expect(store.stage([photo(1)], async () => bad)).rejects.toMatchObject({ code: 'META_EXIF' });
+src/native/__tests__/parityTypeScale.test.tsx:6:// (not a font family), the family comes from theme.text()/Txt through `fonts`; AvatarTile's count has testID "tile-count".
+src/native/__tests__/parityTypeScale.test.tsx:74:describe('TYPE-4 / FONT-2 weights: Regular or SemiBold only, carried by the font family', () => {
+src/native/__tests__/parityTypeScale.test.tsx:75:  it.each(NAMES)('TYPE-4 %s: Regular or SemiBold (never Medium); titles and headline SemiBold; emphasized SemiBold; the family comes from the fonts map', (name) => {
+src/native/__tests__/parityTypeScale.test.tsx:83:      expect({ name, easy, fam: th!.text(name).fontFamily, fw: th!.text(name).fontWeight }).toEqual({ name, easy, fam: semi ? FONTS.semibold : FONTS.regular, fw: undefined });
+src/native/__tests__/parityTypeScale.test.tsx:84:      expect({ name, easy, emph: th!.text(name, true).fontFamily }).toEqual({ name, easy, emph: FONTS.semibold });
+src/native/__tests__/parityTypeScale.test.tsx:89:  it('FONT-2 theme.font() gives the family for each weight; a map without Medium falls back to Regular', () => {
+src/native/__tests__/parityTypeScale.test.tsx:93:    expect([th!.font('regular').fontFamily, th!.font('medium').fontFamily, th!.font('semibold').fontFamily]).toEqual([FONTS.regular, FONTS.medium, FONTS.semibold]);
+src/native/__tests__/parityTypeScale.test.tsx:95:    expect([th!.font('regular').fontFamily, th!.font('medium').fontFamily, th!.font('semibold').fontFamily]).toEqual(['R', 'R', 'S']);
+src/native/__tests__/parityTypeScale.test.tsx:101:    expect([a.fontFamily, a.fontWeight, b.fontFamily, b.fontWeight]).toEqual([undefined, '400', undefined, '600']);
+src/native/__tests__/parityTypeScale.test.tsx:105:describe('FONT-2 every Txt variant and the kit Button render in the product\'s font, weight from the family', () => {
+src/native/__tests__/parityTypeScale.test.tsx:114:      expect({ w, fam: s.fontFamily, fontWeight: s.fontWeight }).toEqual({ w, fam, fontWeight: undefined });
+src/native/__tests__/parityTypeScale.test.tsx:116:    expect(flat(screen.getByText('Large title').props.style).fontFamily).not.toMatch(/(?<!Semi)Bold|_700|_800|_900/);
+src/native/__tests__/parityTypeScale.test.tsx:140:      const fam = flat(node.props.style).fontFamily;
+src/native/__tests__/parityTypeScale.test.tsx:155:      expect({ size: s.fontSize, line: s.lineHeight, fam: s.fontFamily }).toEqual({ ...want('headline', easy), fam: FONTS.semibold });
+src/native/__tests__/kitGaps2.test.tsx:135:  it('carries no product words and no "photo" wording in anything it says by default', () => {
+src/native/__tests__/kitGaps2.test.tsx:137:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/kitGaps2.test.tsx:266:  it('carries no product words and no "photo" wording', () => {
+src/native/__tests__/kitGaps2.test.tsx:268:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/kitGaps2.test.tsx:461:  it('carries no product words and no "photo" wording', () => {
+src/native/__tests__/kitGaps2.test.tsx:463:    expect(JSON.stringify(screen.toJSON())).not.toMatch(/photo|hearth|family|circle/i);
+src/native/__tests__/cycleRound2.test.tsx:74:  ['ImageTile pressable', () => <ImageTile label="Photo" {...noopP}><View /></ImageTile>],
+src/native/__tests__/typeScale.test.ts:47:  it('CL-5 RADIUS has small 4, medium 12, photo 16 and pill 999', () => {
+src/native/__tests__/typeScale.test.ts:48:    expect(RADIUS).toEqual({ small: 4, medium: 12, photo: 16, pill: 999 });
+src/native/__tests__/themeOptions.test.ts:48:    const BAD = /hearth|grandparent|postcard|\bfamily\b|\bcircles?\b/i;
+src/native/__tests__/themeOptions.test.ts:50:    // the font block's own key is `family` (the shape the app's generated file has), so only that key is let through
+src/native/__tests__/themeOptions.test.ts:51:    expect(JSON.stringify(tokens({ name: 'Acme', font: FONT })).replace('"family":', '')).not.toMatch(BAD);
+src/native/__tests__/themeOptions.test.ts:83:    const BAD = /hearth|grandparent|postcard|\bfamily\b|\bcircles?\b/i;
+src/native/__tests__/carousel.test.tsx:34:  <Carousel items={ITEMS} renderItem={(s) => <>{null}{s}</>} keyExtractor={(s) => s} label="Photos" testID="c" {...extra} />
+src/native/__tests__/carousel.test.tsx:51:    expect(screen.getByLabelText('Photos')).toBe(screen.getByTestId('c'));
+src/native/__tests__/parityKit.test.tsx:66:      <Txt variant="largeTitle" role="header">Photos</Txt>
+src/native/__tests__/parityKit.test.tsx:73:    expect(['Photos', 'Page title', 'Section', 'Small header', 'Lowered'].map((w) => screen.getByText(w).props['aria-level'])).toEqual([1, 1, 2, 2, 2]);
+src/native/__tests__/parityKit.test.tsx:241:describe('Badge keeps the font rules (weight comes from the font family, never fontWeight)', () => {
+src/native/__tests__/parityKit.test.tsx:246:    expect({ fontWeight: st.fontWeight, fam: st.fontFamily }).toEqual({ fontWeight: undefined, fam: FONTS.semibold });
+src/native/__tests__/photoLook.test.ts:3:// CL-30: the look of a picture tile: one soft shadow in light mode, none in dark, and the photo corner size.
+src/native/__tests__/photoLook.test.ts:4:import { photoShadow, RADIUS } from '..';
+src/native/__tests__/photoLook.test.ts:6:describe('CL-30 photoShadow', () => {
+src/native/__tests__/photoLook.test.ts:8:    expect(photoShadow(false)).toEqual({ boxShadow: '0px 2px 12px rgba(30, 27, 23, 0.1)' });
+src/native/__tests__/photoLook.test.ts:11:    expect(photoShadow(true)).toBeNull();
+src/native/__tests__/photoLook.test.ts:14:    expect(photoShadow(false, '#000000')).toEqual({ boxShadow: '0px 2px 12px rgba(0, 0, 0, 0.1)' });
+src/native/__tests__/photoLook.test.ts:15:    expect(photoShadow(false, '#FF8040')).toEqual({ boxShadow: '0px 2px 12px rgba(255, 128, 64, 0.1)' });
+src/native/__tests__/photoLook.test.ts:18:    expect(photoShadow(false, 'red')).toEqual(photoShadow(false));
+src/native/__tests__/photoLook.test.ts:20:  it('the photo corner is 16, between a card and a pill', () => {
+src/native/__tests__/photoLook.test.ts:21:    expect(RADIUS.photo).toBe(16);
+src/native/__tests__/themes.test.ts:24:const KEYS = ['bg', 'surface', 'ink', 'muted', 'line', 'accent', 'accentInk', 'accentSoft', 'fill', 'safe', 'safeSoft', 'danger', 'onDanger', 'dangerText', 'scrim', 'photo', 'tabLine'];
+src/native/__tests__/imageMosaic.test.tsx:8:// ImageTile({ children, onPress?, label, extra?, compact?, testID? }): a RADIUS.photo rounded tile that clips its children, wrapped in a
+src/native/__tests__/imageMosaic.test.tsx:9://   shadow box with photoShadow(dark) (none in dark), minHeight and minWidth 48. With onPress it is a button named `label`; without,
+src/native/__tests__/imageMosaic.test.tsx:21:import { contrast, ImageTile, LABEL_SCALE_CAP, BASE_TARGET, Mosaic, photoShadow, RADIUS, THEME_NAMES, ThemeProvider } from '..';
+src/native/__tests__/imageMosaic.test.tsx:58:  it('has the photo corner (16) and clips its children', () => {
+src/native/__tests__/imageMosaic.test.tsx:61:    expect(RADIUS.photo).toBe(16);
+src/native/__tests__/imageMosaic.test.tsx:62:    expect(flat(b.props.style).borderRadius).toBe(RADIUS.photo);
+src/native/__tests__/imageMosaic.test.tsx:69:  it('light mode has the photoShadow wrapper; dark mode has none', () => {
+src/native/__tests__/imageMosaic.test.tsx:71:    expect(styled((s: Record<string, unknown>) => s.boxShadow === photoShadow(false)?.boxShadow).length).toBeGreaterThan(0);
+src/native/__tests__/imageMosaic.test.tsx:251:  it('the new docs and stories say "image" or "item", never "photo"', () => {
+src/native/__tests__/imageMosaic.test.tsx:253:    const bad = files.filter((f: string) => { const p = path.join(__dirname, '..', '..', '..', f); return !fs.existsSync(p) || /photo/i.test(fs.readFileSync(p, 'utf8')); });
+src/native/tokens.ts:15:  photo: string;
+src/native/tokens.ts:132:    photo: b.fill,
+src/native/tokens.ts:213:/** Corners: small (checkbox, quiet field), medium (rows, cards, choices, notices, fields), photo (large media tiles),
+src/native/tokens.ts:215:export const RADIUS = { small: 4, medium: 12, photo: 16, pill: 999 } as const;
+src/native/tokens.ts:219:export function photoShadow(dark: boolean, ink = '#1E1B17'): { boxShadow: string } | null {
+src/native/tokens.ts:299:  line: 'outline-variant', tabLine: 'outline', fill: 'surface-container', photo: 'surface-container-high',
+src/native/tokens.ts:321:  /** The font family names the product bundles. When given, each text style in the `type` table carries `fontFamily`
+src/native/tokens.ts:331:      ? Object.fromEntries(Object.entries(set).map(([n, { weight, fontSize, lineHeight }]) => [n, { fontFamily: weight === 'semibold' ? fonts.semibold : fonts.regular, fontSize, lineHeight }]))
+src/native/tokens.ts:336:      ? { family: font.description, weight: { regular: 400, medium: 500, semibold: 600 }, rules: font.rules }
+src/native/tokens.ts:365:  fontFamily?: string;
+src/native/tokens.ts:380:  const { attribute = 'data-theme', header = DEFAULT_CSS_HEADER, fontFamily = FONT_STACK } = o;
+src/native/tokens.ts:385:    `  --font-body: ${fontFamily};`,
+src/native/__tests__/theming.test.tsx:23:  it('CL-11 by default a Txt uses the system font (no bundled family name)', () => {
+src/native/__tests__/theming.test.tsx:25:    const fam = flat(screen.getByText('Plain words').props.style).fontFamily;
+src/native/__tests__/theming.test.tsx:33:    expect(flat(screen.getByText('Reading').props.style).fontFamily).toBe('Brand-Regular');
+src/native/__tests__/theming.test.tsx:34:    expect(flat(screen.getByText('Heading').props.style).fontFamily).toBe('Brand-SemiBold');
+src/native/__tests__/parityGoldens.test.ts:18:  font: { family: string; weight: Record<string, number>; rules: string };
+src/native/__tests__/parityGoldens.test.ts:19:  type: Record<'standard' | 'easy', Record<string, { fontFamily: string; fontSize: number; lineHeight: number }>>;
+src/native/__tests__/parityGoldens.test.ts:100:  it('the 11 named styles in both sets have the golden\'s sizes and leading, and the weight the golden\'s family names (SemiBold or Regular)', () => {
+src/native/__tests__/parityGoldens.test.ts:106:          .toEqual({ set, name, size: g.fontSize, line: g.lineHeight, weight: /SemiBold$/.test(g.fontFamily) ? 'semibold' : 'regular' });
+src/native/__tests__/parityGoldens.test.ts:111:  it('the golden\'s font weights are 400, 500 and 600 and its family names no bold', () => {
+src/native/__tests__/parityGoldens.test.ts:113:    expect(GOLD.font.family).not.toMatch(/system/i);
+src/native/__tests__/parityGoldens.test.ts:119:  const fontFamily = /--font-body: ([^;]+);/.exec(CSS_TEXT)![1]!;
+src/native/__tests__/parityGoldens.test.ts:121:  it('BBT-3 the options are enough: attribute + header + fontFamily give exactly the golden file', () => {
+src/native/__tests__/parityGoldens.test.ts:122:    const out = themesCss({ attribute: ATTRIBUTE, header, fontFamily });
+src/native/__tests__/parityGoldens.test.ts:135:  const options = () => ({ description: GOLD.$description, fonts: { regular: GOLD.type.standard.body!.fontFamily, semibold: GOLD.type.standard.headline!.fontFamily }, font: { description: GOLD.font.family, rules: GOLD.font.rules } });
+src/native/__tests__/themeHelpers.test.ts:67:    expect(s.fontFamily).toBeUndefined();
+src/native/__tests__/kitGaps1.test.tsx:140:    expect(f('Set one').fontFamily).toBe(f('H').fontFamily);
+src/native/__tests__/kitGaps1.test.tsx:142:    expect(f('Set one').fontWeight === f('Quiet one').fontWeight && f('Set one').fontFamily === f('Quiet one').fontFamily).toBe(false);
+src/native/__tests__/kitGaps1.test.tsx:231:  it('new text says "item" and never "photo" in source, docs and stories', () => {
+src/native/__tests__/kitGaps1.test.tsx:235:    expect(present.filter((f) => /photo/i.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
+src/native/__tests__/kitGaps1.test.tsx:236:    expect(/photo/i.test(kit.split('\n').filter((l) => /ErrorState|EmptyState|Chip|SearchField/.test(l)).join('\n'))).toBe(false);
+src/native/__tests__/kitGaps2Review.test.tsx:59:    render(<P><ListRow title="Inbox" subtitle="Family" value="Today" badge={{ count: 3, label: 'unread' }} onPress={() => {}} /></P>);
+src/native/__tests__/kitGaps2Review.test.tsx:60:    expect(screen.getByRole('button', { name: 'Inbox, Family, Today, 3, unread' })).toBeTruthy();
+src/native/stories/sampleImages.ts:3:// Three small generated gradients (made for this catalog, no photos of anyone): sample pictures for stories.
+src/native/index.ts:5:  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+src/native/components/Modal.tsx:112:  md: { width: '100%', maxWidth: MAX_WIDTH, maxHeight: MAX_HEIGHT, overflow: 'hidden', borderRadius: RADIUS.photo },
+src/native/theme.ts:61:    return { fontFamily: weight === 'semibold' ? fonts.semibold : weight === 'medium' ? (fonts.medium ?? fonts.regular) : fonts.regular };
+src/native/components/Carousel.tsx:22:  /** Names the region for a screen reader ("Photos"). */
+src/visibility/__tests__/visibility.test.ts:15:const banned = /\b(hearth|famil(y|ies)|photos?|grandparents?|gammy|pawpaw|circles?|posts?|post_[a-z_]+)\b/i;
+src/native/__tests__/parityPalettes.test.ts:59:    expect(pal(false, 'paper')).toMatchObject({ bg: '#F7F7F4', surface: '#FFFFFF', ink: '#1E1B17', muted: '#5C564E', line: '#E3DED4', fill: '#EFECE5', photo: '#EFECE5', accent: '#AD371D', accentInk: '#FFFFFF', dangerText: '#B3261E' });
+src/native/__tests__/parityPalettes.test.ts:60:    expect(pal(true, 'paper')).toMatchObject({ bg: '#131210', surface: '#1C1A17', ink: '#F1EEE8', muted: '#B2ACA2', line: '#2E2B27', fill: '#24221E', photo: '#24221E', accent: '#FF8A65', accentInk: '#000000', dangerText: '#FF453A' });
+src/native/__tests__/parityPalettes.test.ts:71:    const paperFamily = (h: string) => { const [r, g, b] = rgb(h); return r! >= g! && g! >= b! && r! - b! <= 40; };
+src/native/__tests__/parityPalettes.test.ts:74:    for (const k of ['bg', 'surface', 'ink', 'muted', 'line', 'fill', 'photo'] as const) {
+src/native/__tests__/parityPalettes.test.ts:75:      expect({ k, v: c[k], paper: paperFamily(c[k]) }).toEqual({ k, v: c[k], paper: true });
+src/native/__tests__/parityPalettes.test.ts:89:  const LIGHT = { bg: '#F6F5E4', surface: '#EFF1D5', fill: '#E7ECC6', photo: '#E7ECC6', line: '#DCDBCC', ink: '#1F1A1B', muted: '#4F4A42', accent: '#2F5419', accentInk: '#FFFFFF' };
+src/native/__tests__/parityPalettes.test.ts:90:  const DARK = { bg: '#2A2426', surface: '#322C2E', fill: '#3A3335', photo: '#3A3335', line: '#4A4543', ink: '#F3F1DA', muted: '#C2BDA8', accent: '#7ED69B', accentInk: '#000000' };
+src/native/__tests__/parityPalettes.test.ts:95:  it.each(MODES)('RD-95 avocado (dark %s): surface is between bg and fill and is their 50/50 mix; photo equals fill', (dark) => {
+src/native/__tests__/parityPalettes.test.ts:100:    expect(c.photo).toBe(c.fill);
+src/native/__tests__/parityPalettes.test.ts:115:      it(`FRUIT-2 ${n} ${mode}: bg = page, fill = photo = fill, ink, muted, accent from the fixture; accentInk ${dark ? 'black' : 'white'}`, () => {
+src/native/__tests__/parityPalettes.test.ts:118:        expect({ n, mode, bg: c.bg, fill: c.fill, photo: c.photo, ink: c.ink, muted: c.muted, accent: c.accent, accentInk: c.accentInk })
+src/native/__tests__/parityPalettes.test.ts:119:          .toEqual({ n, mode, bg: j.page, fill: j.fill, photo: j.fill, ink: j.ink, muted: j.muted, accent: j.accent, accentInk: dark ? '#000000' : '#FFFFFF' });
+--- lines: 214 files: 48
+hearth occurrences: 14
+family occurrences: 74
+grandparent occurrences: 8
+photo occurrences: 176
+--- create-app
+0
+[scrubbed: one test-fixture drive-letter path in line 20 replaced with <drive> so check-private passes]

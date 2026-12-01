@@ -1,0 +1,9 @@
+$ find src create-app ... | xargs wc -l | awk ">400"
+    432 src/platform/__tests__/uploadStore.web.test.ts
+    451 src/media/cleanVideo.ts
+    648 src/upload/__tests__/queue.test.ts
+    599 src/upload/queue.ts
+    703 src/app-kit/__tests__/fakeRunner.test.ts
+    465 src/native/__tests__/kitGaps2.test.tsx
+    408 src/native/__tests__/datePicker.test.tsx
+    954 src/native/kit.tsx

@@ -1,0 +1,34 @@
+$ rg -c style={{ (non-test, non-story)
+src/native/kit.tsx:5
+src/native/components/Stepper.tsx:1
+src/native/components/_internal/CalendarGrid.tsx:1
+src/native/components/FAB.tsx:1
+src/native/components/Avatar.tsx:3
+src/native/components/Toast.tsx:2
+src/native/components/Carousel.tsx:1
+src/native/components/SwipeableRow.tsx:1
+src/native/components/Switch.tsx:1
+src/chat/builtins.tsx:1
+--- total
+17
+--- Pressable (non-test, non-story)
+src/native/kit.tsx:29
+src/native/components/DatePicker.tsx:3
+src/native/components/Accordion.tsx:3
+src/native/components/Stepper.tsx:2
+src/native/components/Menu.tsx:5
+src/native/components/Rating.tsx:3
+src/native/components/_internal/CalendarGrid.tsx:3
+src/native/components/_internal/AnchoredLayer.tsx:2
+src/native/components/FAB.tsx:3
+src/native/components/Avatar.tsx:3
+src/native/components/Toast.tsx:3
+src/native/components/Tabs.tsx:3
+src/native/components/Carousel.tsx:3
+src/native/components/Link.tsx:3
+src/native/components/SwipeableRow.tsx:5
+src/native/components/ImageViewer.tsx:3
+src/native/components/Select.tsx:5
+src/native/components/Popover.tsx:3
+src/native/components/Switch.tsx:3
+src/native/components/AppTabBar.tsx:3

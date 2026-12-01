@@ -1,0 +1,3 @@
+$ git diff 8b242d8 -- src create-app | wc -l
+2536
+HEAD 2960f12

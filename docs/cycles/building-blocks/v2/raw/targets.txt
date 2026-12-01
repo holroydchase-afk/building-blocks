@@ -1,0 +1,44 @@
+$ rg -n "MIN_TARGET" src create-app --glob "!**/__tests__/**"
+src/native/tokens.ts:185:export const MIN_TARGET = 48;
+src/native/tokens.ts:187:/** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */
+src/native/tokens.ts:345:    target: { min: MIN_TARGET, base: BASE_TARGET },
+src/native/index.ts:5:  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+src/native/theme.ts:8:import { BASE_TARGET, MIN_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+src/native/theme.ts:35:  /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 (MIN_TARGET) when the Easy view preset is on. Components read only this. */
+src/native/theme.ts:70:    minTarget: easyView ? MIN_TARGET : BASE_TARGET,
+$ rg -c "minTarget" src create-app --glob "!**/__tests__/**"
+src/native/kit.tsx:33
+src/native/components/DatePicker.tsx:2
+src/native/components/Accordion.tsx:2
+src/native/components/Stepper.tsx:2
+src/chat/Composer.tsx:2
+src/native/components/Menu.tsx:3
+src/native/components/Rating.tsx:5
+src/native/components/_internal/CalendarGrid.tsx:2
+src/native/components/Slider.tsx:3
+src/native/components/FAB.tsx:2
+src/native/components/Avatar.tsx:4
+src/native/components/OtpInput.tsx:3
+src/native/components/Toast.tsx:2
+src/native/components/Tabs.tsx:2
+src/native/components/Skeleton.tsx:3
+src/native/components/README.md:1
+src/native/components/Carousel.tsx:2
+src/native/components/Link.tsx:3
+src/native/components/SwipeableRow.tsx:5
+src/native/components/ImageViewer.tsx:2
+src/native/components/Select.tsx:3
+src/native/components/Popover.tsx:2
+src/native/components/Switch.tsx:4
+src/native/components/AppTabBar.tsx:2
+src/native/theme.ts:2
+$ rg -n "BASE_TARGET" (non-test)
+src/native/tokens.ts:188:export const BASE_TARGET = 44;
+src/native/tokens.ts:345:    target: { min: MIN_TARGET, base: BASE_TARGET },
+src/native/theme.ts:8:import { BASE_TARGET, MIN_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+src/native/theme.ts:35:  /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 (MIN_TARGET) when the Easy view preset is on. Components read only this. */
+src/native/theme.ts:70:    minTarget: easyView ? MIN_TARGET : BASE_TARGET,
+src/native/index.ts:5:  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+--- literal 44/48/60
+src/native/kit.tsx:426:  const disc = easyView ? 60 : 52;
+src/native/kit.tsx:939:  stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },

@@ -1,0 +1,8 @@
+$ rg -n "run:|name:" .github/workflows/ci.yml
+13:      - run: npm ci
+14:      - run: node scripts/check-private.mjs
+15:      - run: npm run typecheck
+16:      - run: npm run lint
+19:      - run: npm test
+20:      - run: npm run build-storybook
+21:      - run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/device-catalog"

@@ -1,0 +1,3 @@
+expectTargets: files=27
+expectLabelled: files=28
+expectScalable: files=32

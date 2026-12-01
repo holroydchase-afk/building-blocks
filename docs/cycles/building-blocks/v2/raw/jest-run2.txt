@@ -1,2 +1,11 @@
 $ npx jest --ci (run 2)
-/bin/bash: line 2: /usr/bin/time: No such file or directory
+
+Test Suites: 179 passed, 179 total
+Tests:       8516 passed, 8516 total
+Snapshots:   0 total
+Time:        31.492 s, estimated 33 s
+Ran all test suites.
+
+real	0m32.329s
+user	1m39.092s
+sys	0m8.077s

@@ -1,0 +1,27 @@
+$ rg -c "eslint-disable" src create-app
+src/native/kit.tsx:1
+src/native/__tests__/imageMosaicReview.test.tsx:1
+src/native/__tests__/toast.test.tsx:2
+src/chat/ChatScreen.tsx:1
+src/chat/__tests__/review1.test.tsx:1
+src/chat/__tests__/controller.test.ts:1
+src/native/datepickerNative.tsx:1
+src/native/stories/Toast.stories.tsx:1
+src/native/stories/Mosaic.stories.tsx:3
+src/native/stories/DateStamp.stories.tsx:1
+src/native/stories/Carousel.stories.tsx:1
+src/platform/storage.ts:1
+src/native/components/Accordion.tsx:2
+src/native/components/Menu.tsx:1
+src/platform/secureSession.ts:2
+src/platform/push.ts:3
+src/native/components/Carousel.tsx:1
+src/native/components/Spinner.tsx:1
+$ rg "eslint-disable" src create-app | wc -l
+25
+--- product (non-test, non-story)
+14
+--- stories
+6
+--- tests
+5
