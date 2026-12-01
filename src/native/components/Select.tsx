@@ -163,7 +163,7 @@ export function Select({
         android_ripple={{ color: c.line }}
         style={[styles.trigger, { minHeight: minTarget }, box, ring, bad]}
       >
-        <Txt tone={current ? 'ink' : 'muted'} numberOfLines={1} style={styles.value}>{shownWord}</Txt>
+        <Txt tone={current ? 'ink' : 'muted'} style={styles.value}>{shownWord}</Txt>
         <Text {...hidden} style={[styles.chevron, { color: c.muted }]}>{CHEVRON}</Text>
       </Pressable>
       {error ? (
