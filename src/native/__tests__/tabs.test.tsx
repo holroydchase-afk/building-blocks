@@ -162,7 +162,7 @@ describe('UX-R1 a visible focus ring on the web (rule 8)', () => {
     fireEvent(screen.getAllByRole('tab')[1]!, 'focus');
     expect(flat(screen.getAllByRole('tab')[1]!.props.style).outlineWidth).toBeUndefined();
   });
-  eachTheme('UX-R1 the ring colour is the theme focus-ring colour (3:1 on the page is proven by the foundation tests)', () => <PT os="web">{mk()}</PT>, (tree, theme) => {
+  eachTheme('UX-R1 the ring colour is the theme focus-ring colour (3:1 on the page is proven by the foundation tests)', (theme) => <PT os="web" theme={theme.theme} dark={theme.dark} highContrast={theme.highContrast}>{mk()}</PT>, (tree, theme) => {
     fireEvent(tree.getAllByRole('tab')[0]!, 'focus');
     expect(flat(tree.getAllByRole('tab')[0]!.props.style).outlineColor).toBe(theme.extras.focusRing);
   });
