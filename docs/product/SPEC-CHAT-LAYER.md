@@ -1,0 +1,130 @@
+# SPEC-CHAT-LAYER: the `/chat` layer (CH-1..CH-27)
+
+Source: intake issue #42 (Chase, Nov 25), claimed by Lane A in HANDOFF ("agent chat: message list, composer, streaming, a registry of components the agent may render with validated payloads, a fake transport"). Pattern copied from SPEC-MESSENGER-LAYER (one entry, port plus fake, registry) and SPEC-FAKE-RUNNER (injected clock, no timers when unset). `CH-` had no clash in `docs/` or `src/`.
+
+Goal fit: serves the Building Blocks bet that any product gets a tested, accessible base instead of rewriting it, and the accessibility contract in CLAUDE.md. Call: **build** (nothing in `/native`, `/app-kit` or `/messenger` does AI chat; `/messenger` is person-to-person and stays untouched).
+
+Job: the pieces a product needs for a person talking to Claude, imported from `@holroyd/building-blocks/chat`: a pure **controller** (`createChat`), a **ChatAdapter** port, a **component registry** for what the model may show, three built-in components, React bits (`useChat`, `MessageList`, `Composer`, `ChatScreen`) and a **fake adapter**.
+Done when: every CH criterion has a passing test, suite green 3x, strict lint and typecheck clean, Storybook builds, docs page written.
+Stop rule: no network, `fetch`, API key, model name or SDK in the block (the key lives behind the product's own proxy). No gluestack or other UI library import. No new runtime dependency. No product words (same grep as CL-10). No tool-use loop, no markdown or HTML rendering, no attachments, no voice, no persistence beyond the optional port.
+
+## Shapes
+- `ChatPart = { type: 'text'; text } | { type: 'component'; kind; payload; fallbackText }`; `ChatMessage { id, role: 'user' | 'assistant', parts, status: 'streaming' | 'done' | 'error' | 'stopped', at }`.
+- `ChatStatus = 'idle' | 'sending' | 'streaming' | 'error'`; `ChatState { status, messages, error? }`.
+- `ChatEvent = { type: 'text-delta'; text } | { type: 'component'; kind; payload } | { type: 'done' } | { type: 'error'; message }`.
+- `ChatAdapter { stream(input: { messages: ChatMessage[]; signal: AbortSignal }): AsyncIterable<ChatEvent> }`. No key, no URL, no fetch here.
+- `createChat({ adapter, registry?, store?, now, newId, maxTextLength?, maxParts? })` returns `{ getState, subscribe, send, stop, retry, reset }`. Defaults: 4000 characters per message, 20 parts per message.
+- `createComponentRegistry()` with `register({ kind, validate(payload) -> { ok: true; value } | { ok: false; error }, render(value, ctx), fallbackText(payload) })`, `get`, `kinds`, `resolve(part)`.
+- `ChatStore { load(): Promise<ChatMessage[]>; save(messages): Promise<void> }`; the default is in memory.
+- `createFakeChatAdapter({ script, delayMs?, clock? })`; a script step is a text reply (split into deltas), a component, an error, or `hang` (waits for abort).
+
+## Acceptance criteria
+Package and scope
+- CH-1 `package.json` `exports` has `./chat` (one entry `src/chat/index.ts`) and no `./chat/testing`; every source file has the MIT SPDX header and copyright; the fake adapter is exported from the main entry.
+- CH-2 No product words in `src/chat`, its tests, stories and docs; no import of gluestack, no `fetch`, `XMLHttpRequest`, `WebSocket` or `process.env` (a grep test over `src/chat`); `package.json` dependencies unchanged.
+
+Controller (pure, no React)
+- CH-3 `send('hi')` with a one-reply adapter -> state goes idle, sending, streaming, idle; messages are user then assistant, ids from `newId`, `at` from `now`; the assistant text equals the joined deltas; subscribers are called once per change and `unsubscribe` stops calls.
+- CH-4 `send` trims text; `''` or `'   '` is refused with `ChatEmpty` and nothing is stored or sent to the adapter; text over `maxTextLength` (4001 with the default) rejects with `ChatTooLong`; exactly 4000 is accepted.
+- CH-5 `send` while status is `sending` or `streaming` rejects with `ChatBusy` and the first reply is not disturbed (the same action twice).
+- CH-6 `stop()` while streaming aborts the signal the adapter got, keeps the text so far, sets that message `stopped`, status idle; `stop()` while idle does nothing and does not throw.
+- CH-7 Stale stream: after `stop()` or `reset()`, deltas an adapter still yields never change state (assert with an adapter that ignores abort and yields 3 more deltas).
+- CH-8 Adapter emits `{ type: 'error' }`, or its iterator throws, -> status `error`, `state.error` is a short plain message (the adapter's `message`, or "Something went wrong" for a thrown value), the partial message is `error`, and the controller never throws out of `send`.
+- CH-9 `retry()` after an error re-sends the last user message: the failed assistant message is replaced, the user message is not duplicated; `retry()` with no error does nothing.
+- CH-10 `reset()` aborts any stream, clears messages and error, status idle; the adapter receives a fresh message list on the next `send`.
+- CH-11 Caps: more than `maxParts` parts in one assistant message (21 with the default) drops the extras and keeps the message `done` with a final plain-text part "(more not shown)"; a total message text over the cap is cut at the cap, never thrown. A `done` with no parts at all yields one text part "(no reply)".
+- CH-12 The adapter receives a copy: mutating `messages` inside `stream` changes nothing in `getState()`; state objects are never mutated in place (`getState()` before and after a delta are different objects).
+- CH-13 The controller never logs and never calls `console` (spy test with message text `'secret-text'`); with the default store nothing leaves memory, and with a `ChatStore` `save` gets the finished list once per completed reply (not per delta) and `load` failure starts empty.
+
+Component registry
+- CH-14 `register` adds a kind; the same kind twice throws; `kinds()` lists names in registration order; `get` of unknown returns undefined.
+- CH-15 `resolve` returns the rendered element for a valid payload; for an unknown kind, an invalid payload, a payload over 8 KB when serialised, a `render` that throws, or a `validate` that throws, it returns the plain `fallbackText` (or the part's `fallbackText` when the kind is unknown) and never throws.
+- CH-16 Nothing from the model is treated as markup: a text part or payload string like `<script>x</script>` or `javascript:alert(1)` shows as literal text; a payload carrying a `render`, `html`, `onPress` or `__proto__` key is rejected by the built-in validators (JSON-parsed `__proto__` input stays an own property and `Object.prototype` is unchanged).
+- CH-17 Built-in `ChoiceButtons` (`{ prompt, choices: [{ id, label }] }`, 2 to 6 choices, label 1 to 40 characters): invalid shapes fall back; tapping a choice calls `send(label)` once, then the buttons are disabled so a second tap sends nothing.
+- CH-18 Built-in `InfoCard` (`{ title, body, tone? }`, title up to 80 and body up to 600 characters, `tone` one of `info`, `warning`, `success`): renders title and body with `Txt`/`Card` from `/native`; an unknown tone falls back to `info`.
+- CH-19 Built-in `SimpleForm` (`{ title, fields: [{ id, label, type: 'text' | 'choice', options? }], submitLabel }`, 1 to 6 fields): submit with `{ name: 'Sam', size: 'Large' }` sends one user message of lines `label: value`; an empty required text field blocks submit with a visible message; after submit the form is read only.
+
+React bits and accessibility
+- CH-20 `useChat(chat)` uses `useSyncExternalStore`; a component that unmounts mid-stream unsubscribes and does not call `stop()` unless asked, and a second mount sees the same state.
+- CH-21 Every tappable control (send, stop, retry, new chat, each choice, form submit) has an accessibility label, a visible word and a 48 pt minimum target (`MIN_TARGET` from `/native`); the composer's Send is disabled, not hidden, when empty.
+- CH-22 Text uses `Txt` styles that scale with the phone's text size (no `allowFontScaling={false}` anywhere in `src/chat`); with Easy view on, every chat style resolves to 17 or more; ink on bubble contrast is at least 7:1 and accent text 4.5:1 in every theme, mode and high-contrast set (computed with `contrast` from `/native`).
+- CH-23 Streaming announce: one polite live region holds the latest assistant text, updated when a reply finishes or at most once every 2 seconds (fake clock) while streaming, never once per delta (50 deltas in 1 second -> at most 1 update); an error is announced once, assertively.
+- CH-24 `MessageList` renders 500 messages without error, keeps the newest in view after a send, and shows an empty state with a visible prompt when there are none; `ChatScreen` shows the failure with a Retry button and the partial text when status is `error`.
+
+Fake adapter and docs
+- CH-25 `createFakeChatAdapter({ script, delayMs, clock })`: steps replay in order, one per `send`, and wrap to the first after the last; text arrives as deltas of at most 12 characters; with `delayMs: 40` on a fake clock the first delta lands at 40 ms and not at 39; with `delayMs` unset no timer is used; `hang` ends only on abort and then the stream stops cleanly; no randomness, no network; class doc and docs page say "never for real use".
+- CH-26 Docs page `docs/chat/README.md` and a Storybook story: the adapter port with a worked proxy example (the key stays behind the product's own server; no key, URL or fetch in the block), the controller and `useChat`, the registry with a custom component example, the three built-ins, the fake, privacy (nothing stored except the optional `ChatStore`; no logging of message text), the accessibility contract, do and don't, scope. `docs/chat/` is linked from `docs/GETTING-STARTED.md`, and `HANDOFF.md` and the README layer list stop calling `/chat` deferred.
+
+## API fixed by the tests (QA-R1)
+`createChat` options and `ChatEmpty`, `ChatTooLong`, `ChatBusy` error classes as above; `send` resolves when the reply ends (so tests can `await` it); `stop` and `reset` are synchronous; `register` throws on a duplicate; `resolve(part)` returns a React element or a string, never throws. Time and ids come only from `now` and `newId`; tests pin both (never today's date).
+
+## Not in this PR
+Hearth or any product switching over, a real adapter, streaming over the network, markdown, attachments, voice, tool loops, multi-conversation lists, search, a server proxy template.
+
+lint-ok: SL-6 the block has no sign-in, accounts or owner-only data; the product's proxy owns who may call the model
+
+```spec
+verdict: needs-decision
+bet: Products can ship an accessible AI chat screen by wiring one adapter to their own proxy; it worked when a generated app shows a scripted fake chat with a ChoiceButtons reply on a phone with no new dependency
+step: M1.1 | Controller, caps, stale-stream handling and fake adapter (pure) | CH-3..CH-13 and CH-25 green | 1 session
+step: M1.2 | Component registry and validators with the three built-ins | CH-14..CH-19 green | 1 session
+step: M1.3 | useChat, MessageList, Composer, ChatScreen, live region | CH-20..CH-24 green | 1 session
+step: M1.4 | Export, docs page, story, HANDOFF and getting-started links | CH-1, CH-2, CH-26 green and Storybook builds | 0.5 session
+criterion: CH-1 | auto | Given package.json, then exports has "./chat" and no "./chat/testing", and every file in src/chat starts with the MIT SPDX header
+criterion: CH-2 | auto | Given a grep over src/chat, then 0 matches for product words, gluestack, fetch, XMLHttpRequest, WebSocket and process.env
+criterion: CH-3 | auto | Given a one-reply adapter and send("hi"), then status goes idle, sending, streaming, idle and messages are 2 with the assistant text equal to the joined deltas
+criterion: CH-4 | auto | Given send("   ") then send of 4001 characters then send of 4000, then the first throws ChatEmpty, the second ChatTooLong, the third succeeds
+criterion: CH-5 | auto | Given a stream in progress, when send is called again, then it rejects with ChatBusy and the first reply still finishes with 2 messages
+criterion: CH-6 | auto | Given a stream with 2 deltas received, when stop() is called, then the signal is aborted, the message is "stopped" with those 2 deltas and status is idle
+criterion: CH-7 | auto | Given an adapter that ignores abort and yields 3 more deltas after stop() or reset(), then state does not change
+criterion: CH-8 | auto | Given an adapter that throws mid-stream or emits an error event, then status is "error", state.error is a plain message and send does not throw
+criterion: CH-9 | auto | Given a failed reply, when retry() is called, then the user message count stays 1 and the assistant message is replaced
+criterion: CH-10 | auto | Given 4 messages and a stream, when reset() is called, then messages are 0, status is idle and the signal is aborted
+criterion: CH-11 | auto | Given an assistant reply of 21 parts with maxParts 20, then 20 parts are kept plus "(more not shown)", and an empty done gives "(no reply)"
+criterion: CH-12 | auto | Given an adapter that mutates its messages argument, then getState() is unchanged (0 changes) and state objects differ between deltas
+criterion: CH-13 | auto | Given message text "secret-text" and a console spy, then 0 console calls, and a ChatStore save is called 1 time per finished reply
+criterion: CH-14 | auto | Given register("x") twice, then the second throws and kinds() lists names in registration order
+criterion: CH-15 | auto | Given an unknown kind, a bad payload, a 9 KB payload and a render that throws, then each resolves to the fallback text and none throws
+criterion: CH-16 | auto | Given the text "<script>x</script>" and a payload with an "html" key, then the text is shown literally and the payload is rejected
+criterion: CH-17 | auto | Given ChoiceButtons with 2 choices, when "Yes" is tapped twice, then send("Yes") is called 1 time and both buttons are disabled
+criterion: CH-18 | auto | Given InfoCard with tone "loud", then it renders with tone "info", and a 601 character body falls back
+criterion: CH-19 | auto | Given SimpleForm submit with name "Sam" and size "Large", then one user message "Name: Sam" and "Size: Large" on 2 lines is sent, and an empty required field blocks submit
+criterion: CH-20 | auto | Given a mounted useChat that unmounts mid-stream and mounts again, then the second mount shows the same messages and 0 listeners leak
+criterion: CH-21 | auto | Given every tappable control, then each has an accessibility label, a visible word and a target of at least 48
+criterion: CH-22 | auto | Given every theme, mode and high-contrast set, then ink on bubble is at least 7 and accent text at least 4.5, and Easy view styles are at least 17
+criterion: CH-23 | auto | Given 50 deltas in 1 second on a fake clock, then the live region updates at most 1 time and an error is announced once
+criterion: CH-24 | auto | Given 500 messages, then MessageList renders without error, and given an error state ChatScreen shows a Retry button and the partial text
+criterion: CH-25 | auto | Given delayMs 40 on a fake clock, then the first delta lands at 40 ms and not at 39, and a hang step ends only on abort
+criterion: CH-27 | auto | Given a 360 by 640 phone with 3 short messages and the composer, then the screen is at most 1 screen tall with the Send button fully visible
+criterion: CH-26 | manual | Open docs/chat/README.md and the story -> the 7 sections (proxy example, privacy note, do and don't) are present and GETTING-STARTED links to them
+cut: Markdown and HTML rendering | model output as markup is the main injection risk and is not needed to prove the bet
+cut: Real Claude adapter | needs a key and network, both banned in the block; the product owns the proxy
+cut: Tool-use loops and attachments | not on the critical path for the first chat screen
+cut: Conversation list and search | one conversation proves the bet
+cut: Hearth switch-over | separate Hearth PR, merged on Chase's word
+risk: Model output treated as markup or code | CH-16
+risk: Screen reader re-reads every streamed delta | CH-23
+risk: Stale deltas after stop or reset corrupt state | CH-7
+risk: Runaway reply floods the phone | CH-11
+decision: Should /chat include a real Claude adapter | No, port plus fake only; the product writes a 20-line adapter against its own proxy
+decision: Is the layer exported from one entry only | Yes, ./chat only; the fake lives in the main entry and is labelled never for real use, so no ./chat/testing
+decision: Are the three built-in components enough for v1 | Yes; each extra kind goes through the registry from the product
+decision: Caps of 4000 characters, 20 parts and 8 KB per payload | Keep these defaults, all overridable except the payload size
+handoff: qa-tdd | failing tests for CH-1..CH-25, red for the right reason, fake clock and pinned ids | red then green 3x
+handoff: engineer | build M1.1 to M1.4 after the tests exist | CH-1..CH-27 green 3x
+handoff: ux-reviewer | review ChatScreen, built-ins and live region wording against the accessibility contract | no P0 or P1
+handoff: privacy-security | check no network, no logging, no raw markup from the model | no P0 or P1
+handoff: positioning | docs page wording and the do and don't | docs page approved
+```
+
+Rollback: nothing is deployed by this PR; to undo, revert the merge commit (the layer is a new entry and nobody imports it until a product opts in).
+
+## Decisions to review (Chase asleep; defaults taken)
+1. `/chat` is AI chat (a person talking to Claude), not `/messenger`.
+2. Built only on `/native` tokens, theme and kit; no gluestack import.
+3. The model call is a `ChatAdapter` port; no key, no network, no fetch in the block.
+4. Pure controller separate from the React bits.
+5. Registry with hand-written validators and no new dependency; everything invalid falls back to plain text.
+6. Built-ins: ChoiceButtons, InfoCard, SimpleForm.
+7. Fake adapter in the main entry, not a `./chat/testing` export.
+8. Caps: 4000 characters, 20 parts, 8 KB per payload.
