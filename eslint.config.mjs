@@ -44,7 +44,7 @@ const config = [
   {
     ignores: [
       '**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/.expo/**',
-      '**/ios/**', '**/android/**', '**/.next/**', '**/*.min.js',
+      '**/ios/**', '**/android/**', '**/spikes/**', '**/.next/**', '**/*.min.js',
     ],
   },
   { linterOptions: { reportUnusedDisableDirectives: level } },

@@ -1,0 +1,1 @@
+module.exports={preset:'jest-expo',moduleNameMapper:{'^@/(.*)$':'<rootDir>/$1'},transformIgnorePatterns:['/node_modules/(?!(expo-modules-core|expo|@expo|react-native|@react-native|@gluestack-ui|react-aria|react-stately|@react-aria|@react-stately|@react-types|@internationalized|uniwind|tailwind-variants|@legendapp|react-native-[^/]+)/)']};
