@@ -247,3 +247,42 @@ describe('CG-1.6 error and search', () => {
     expect(screen.getByText('4 found')).toBeTruthy();
   });
 });
+
+describe('post-build: edges the build revealed', () => {
+  const webOf = (props: Record<string, unknown> = {}) => render(<WebHost theme={{ theme: 'paper', dark: false, highContrast: false } as Theme} {...props} />);
+  it('CG-1.2 no options: opens without crashing, shows only Close, picks nothing', () => {
+    const onChange = jest.fn();
+    render(<Select label="Colour" value="" options={[]} onChange={onChange} testID="sel" />);
+    open();
+    expect(screen.getByLabelText('Close')).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('CG-1.1 a value that is not in the options reads as the placeholder', () => {
+    render(<Host initial="purple" />);
+    expect(screen.getByTestId('sel').props.accessibilityLabel).toBe('Colour, Choose, collapsed');
+  });
+  it('CG-1.6 closing clears the search, so reopening shows every option again', () => {
+    render(<Host searchable />);
+    open();
+    act(() => { fireEvent.changeText(screen.getByTestId('sel-search'), 'bl'); });
+    fireEvent.press(screen.getByLabelText('Close'));
+    open();
+    for (const o of OPTIONS) expect(screen.getByTestId(`sel-option-${o.value}`)).toBeTruthy();
+  });
+  it('CG-1.4 BUG-1 on the web, after a search narrows the list, Enter picks the first enabled match (the active row follows the filter)', () => {
+    const onChange = jest.fn();
+    webOf({ initial: 'blue', searchable: true, onChange });
+    open();
+    act(() => { fireEvent.changeText(screen.getByTestId('sel-search'), 'gr'); });
+    expect(screen.getAllByTestId(/^sel-option-/).length).toBe(1);
+    fireEvent(screen.getByTestId('sel-list'), 'keyDown', key('Enter'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('green');
+  });
+  it('CG-1.4 with a search field, letters are typed into it and do not jump rows', () => {
+    webOf({ initial: 'red', searchable: true });
+    open();
+    fireEvent(screen.getByTestId('sel-list'), 'keyDown', key('b'));
+    expect(screen.getByTestId('sel-option-red').props.tabIndex).toBe(0);
+  });
+});
