@@ -14,7 +14,7 @@ import { Link } from '@holroyd/building-blocks/native';
 - Exactly one of `onPress` or `href` (a type error otherwise). `href` opens through `Linking.openURL`; the library makes no network call of its own.
 - `external`: adds "opens in browser" to the spoken label.
 - `tone` (default `'accent'`, or `'ink'`).
-- `inline`: for a link sitting in a line or a row; keeps the line height and reaches the target size with `hitSlop`. Without it the link is a block at least `theme.minTarget` tall.
+- `inline`: for a link beside other items in a row (it cannot wrap inside a paragraph of text); keeps the line height and reaches the target size with `hitSlop`. Without it the link is a block at least `theme.minTarget` tall.
 - `testID`.
 
 ## Do and don't

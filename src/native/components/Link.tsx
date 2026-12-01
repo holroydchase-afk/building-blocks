@@ -19,7 +19,7 @@ interface Common {
   /** Adds "opens in browser" to the spoken label. */
   external?: boolean;
   tone?: 'accent' | 'ink';
-  /** Inside a line of text or a row: keeps the line's height and reaches the target with hitSlop. */
+  /** Inside a row of items: keeps the line's height and reaches the target with hitSlop. */
   inline?: boolean;
   testID?: string;
 }

@@ -6,11 +6,13 @@ qa-run3 and 4 plain, all passed 4467/0. Filed as QA-R1 rather than retried away.
 
 QA-R1 | P2 | full jest suite (not the P1 files) | one run in three failed 1 test under load; unreproducible in 7 reruns, test not identified | none
 
+Re-run after the ux-reviewer fixes (UX-R1, UX-R2, 41 more tests): jest 4508/0 x3, typecheck and lint clean.
+
 Also fixed during the build (test bugs of mine, not product bugs): getByTestId skips hidden elements (Divider tests now pass includeHiddenElements); Pressable folds aria-checked into the host's state, so the Switch test looks for the prop on the element that was given it.
 
 ```qa
 verdict: green
-suite: jest | npx jest --ci | 4467/0 4467/0 4467/0
+suite: jest | npx jest --ci | 4508/0 4508/0 4508/0
 suite: typecheck | npm run typecheck | 1/0 1/0 1/0
 suite: lint | npm run lint | 1/0 1/0 1/0
 QA-R1 | P2 | full jest suite | one run in three failed 1 test under load once; not reproducible in 7 reruns, test not identified | none

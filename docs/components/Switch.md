@@ -11,7 +11,7 @@ import { Switch } from '@holroyd/building-blocks/native';
 ## Props
 - `label` (required): what it controls; visible and the accessible name.
 - `value`, `onValueChange(next)` (required).
-- `disabled`: cannot be changed, but stays fully readable (never faded).
+- `disabled`: cannot be changed; the label and word turn muted (still 4.5:1, never faded) and the platform's control looks off.
 - `showWord` (default true): shows "On" or "Off" beside the control.
 - `testID`.
 
@@ -25,7 +25,7 @@ import { Switch } from '@holroyd/building-blocks/native';
 - Don't hide the label.
 
 ## Accessibility
-Role `switch`, name = label, `checked` state (and `aria-checked` on web). Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode.
+On the web it draws a focus ring. Role `switch`, name = label, `checked` state (and `aria-checked` on web). Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode.
 
 What gluestack calls it: Switch.
 

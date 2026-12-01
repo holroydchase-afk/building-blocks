@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-3 Switch: a standalone on/off control (toolbars, cards, custom rows). Choice kind="switch" stays the whole-row form.
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch as NativeSwitch, View } from 'react-native';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
-import { Txt } from '../kit';
+import { Txt, useWebFocusRing } from '../kit';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
@@ -29,6 +29,9 @@ export interface SwitchProps {
 /** A labelled switch. The whole row (label, word and control) is one tap target at least `theme.minTarget` tall. */
 export function Switch({ label, value, onValueChange, disabled, showWord = true, testID }: SwitchProps) {
   const { c, extras, minTarget } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const ring = useWebFocusRing(focused);
+  const tone = disabled ? 'muted' : 'ink';
   return (
     <Pressable
       testID={testID}
@@ -38,10 +41,12 @@ export function Switch({ label, value, onValueChange, disabled, showWord = true,
       aria-checked={value}
       disabled={disabled || undefined}
       onPress={() => onValueChange(!value)}
-      style={[styles.row, { minHeight: minTarget }]}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[styles.row, { minHeight: minTarget }, ring]}
     >
-      <View style={styles.grow}><Txt>{label}</Txt></View>
-      {showWord ? <Txt variant="headline">{value ? 'On' : 'Off'}</Txt> : null}
+      <View style={styles.grow}><Txt tone={tone}>{label}</Txt></View>
+      {showWord ? <Txt variant="headline" tone={tone}>{value ? 'On' : 'Off'}</Txt> : null}
       <View pointerEvents="none" {...hidden}>
         <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: extras.trackOn, false: extras.track }} thumbColor={c.surface} />
       </View>
