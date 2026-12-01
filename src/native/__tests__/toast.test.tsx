@@ -317,7 +317,7 @@ describe('UX-R1 iPhone announces each toast once', () => {
   const { AccessibilityInfo, Platform } = require('react-native') as typeof import('react-native');
   it('announces the text of each toast when it shows, including a queued one when its turn comes', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}).mockClear();
     mount();
     const a = show({ text: 'First' }); show({ text: 'Second' });
     expect(say.mock.calls).toEqual([['First']]);
@@ -326,7 +326,7 @@ describe('UX-R1 iPhone announces each toast once', () => {
   });
   it.each([['android'], ['web']] as const)('does not double up on %s, where the live region is read', (os) => {
     jest.replaceProperty(Platform, 'OS', os);
-    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}).mockClear();
     mount();
     show({ text: 'Saved' });
     expect(say).not.toHaveBeenCalled();

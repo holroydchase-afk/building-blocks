@@ -211,7 +211,7 @@ describe('UX-R1 iPhone announces the near-limit and limit words once', () => {
   const t = (n: number) => <P><Textarea label="Notes" maxLength={100} value={'a'.repeat(n)} onChangeText={() => {}} /></P>;
   it('says nothing under 90 percent, the near words on entering the band (once), the limit words at max', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}).mockClear();
     const r = render(t(50));
     expect(say).not.toHaveBeenCalled();
     r.rerender(t(90)); r.rerender(t(95)); r.rerender(t(99));
@@ -221,7 +221,7 @@ describe('UX-R1 iPhone announces the near-limit and limit words once', () => {
   });
   it.each([['android'], ['web']] as const)('does not double up on %s, where the live region is read', (os) => {
     jest.replaceProperty(Platform, 'OS', os);
-    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}).mockClear();
     render(t(95));
     expect(say).not.toHaveBeenCalled();
   });

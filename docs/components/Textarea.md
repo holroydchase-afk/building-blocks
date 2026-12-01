@@ -25,6 +25,6 @@ Every `Field` prop (label, error, value, onChangeText, any `TextInput` prop), pl
 - Don't add your own colors; the box looks exactly like `Field`.
 
 ## Accessibility
-Label, error alert and invalid state come from `Field`. The "n of max" text is plain text, so it is not read on every keystroke. A separate polite live region stays empty until the text reaches 90 percent of the limit, then says `nearLimitText` once; at the limit it says `limitText`. The box grows with the phone's text size.
+Label, error alert and invalid state come from `Field`. The "n of max" text is plain text, so it is not read on every keystroke. A separate polite live region stays empty until the text reaches 90 percent of the limit, then says `nearLimitText` once; at the limit it says `limitText` (on iPhone, where VoiceOver ignores live regions, the words are announced directly). The box grows with the phone's text size.
 
 Stories: `src/native/stories/Textarea.stories.tsx` (Light, Dark).

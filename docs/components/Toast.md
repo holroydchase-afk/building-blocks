@@ -20,11 +20,13 @@ Put `ToastProvider` once near the app root. To sit above a tab bar, put it insid
 - Keep the message to one short sentence.
 - Keep the real state in the screen too; a toast goes away.
 
+- Give a toast with an action `durationMs: 0` or a long time, so a person who needs longer to reach it can still use it.
+
 **Don't**
 - Don't put the only way to do something in a toast action.
 - Don't show a toast for every small thing.
 
 ## Accessibility
-The words sit in a live region (polite; assertive for `danger`) read once; the buttons are outside it. Close is always there and so is the action when given, each a labelled button with a visible word and a target of at least 44 pt. Ink on the toast fill is 4.5:1 in every theme and mode. Unmounting the provider clears every timer.
+The words sit in a live region (polite; assertive for `danger`) read once on Android and the web; on iPhone, where VoiceOver ignores live regions, the words are also announced when the toast shows. The buttons are outside the live region. Close is always there and so is the action when given, each a labelled button with a visible word and a target of at least 44 pt. Ink on the toast fill is 4.5:1 in every theme and mode. Unmounting the provider clears every timer.
 
 Stories: `src/native/stories/Toast.stories.tsx` (Light, Dark).

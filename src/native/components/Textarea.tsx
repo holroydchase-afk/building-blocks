@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-4 Textarea: Field with several lines, a box that grows to a limit, and an optional "n of max" counter.
-import React, { useState, type ComponentProps } from 'react';
-import { StyleSheet, useWindowDimensions, View, type TextInputContentSizeChangeEvent } from 'react-native';
+import React, { useEffect, useState, type ComponentProps } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet, useWindowDimensions, View, type TextInputContentSizeChangeEvent } from 'react-native';
 import { Field, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
@@ -43,6 +43,8 @@ export function Textarea({
   const n = (value ?? typed).length;
   const limited = maxLength !== undefined;
   const announce = !limited ? '' : n >= maxLength ? limitText : n >= Math.ceil(maxLength * NEAR_LIMIT) ? nearLimitText : '';
+  // VoiceOver ignores live regions, so on iPhone the words are also announced (Android and the web read the region).
+  useEffect(() => { if (announce && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(announce); }, [announce]);
   return (
     <View>
       <Field

@@ -3,7 +3,7 @@
 // CG-6 Toast: a short message over the screen, one at a time with a queue. ToastProvider goes once at the app root;
 // useToast() gives show and dismiss. A toast is never the only place information lives.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Txt } from '../kit';
 import { useTabBarSpace } from '../tabBarSpace';
@@ -79,6 +79,8 @@ function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: stri
     stop();
   }, [stop]);
   useEffect(() => { run(); return stop; }, [run, stop]);
+  // VoiceOver ignores live regions, so on iPhone the words are also announced (Android and the web read the region).
+  useEffect(() => { if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(text); }, [text]);
   return (
     <View
       testID="toast"
