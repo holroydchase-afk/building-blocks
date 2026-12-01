@@ -22,3 +22,5 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Modal, type ModalProps } from './components/Modal';
+export { Tabs, type TabItem, type TabsProps } from './components/Tabs';

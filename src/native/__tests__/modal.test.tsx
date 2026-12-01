@@ -4,8 +4,8 @@
 // first (red) by qa-tdd, 2026-12-01. AlertDialog and BottomSheet are untouched.
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
-import { Modal as RNModal, ScrollView, StyleSheet, Text } from 'react-native';
-import { contrast, Modal, ThemeProvider } from '..';
+import { Modal as RNModal, ScrollView, StyleSheet } from 'react-native';
+import { contrast, Modal, ThemeProvider, Txt } from '..';
 import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 import { focusInto, lockBodyScroll, nextTabIndex, rememberOpener } from '../components/_internal/focus';
 
@@ -19,7 +19,7 @@ const flat = (s: unknown): Record<string, unknown> =>
 const PT = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const noop = () => {};
 const mk = (props: Partial<React.ComponentProps<typeof Modal>> = {}) => (
-  <Modal testID="m" visible onClose={noop} title="Edit details" footer={<Text>footer words</Text>} {...props}><Text>body words</Text></Modal>
+  <Modal testID="m" visible onClose={noop} title="Edit details" footer={<Txt>footer words</Txt>} {...props}><Txt>body words</Txt></Modal>
 );
 
 describe('CG-5.1 visible, titled, dialog, modal', () => {
@@ -92,10 +92,10 @@ describe('CG-5.2 Close is always there', () => {
   it('CG-5.2 a backdrop press closes by default and not when dismissOnBackdrop is false', () => {
     const onClose = jest.fn();
     const r = render(<PT>{mk({ onClose })}</PT>);
-    fireEvent.press(screen.getByTestId('m-backdrop'));
+    fireEvent(screen.getByTestId('m-backdrop'), 'responderRelease');
     expect(onClose).toHaveBeenCalledTimes(1);
     r.rerender(<PT>{mk({ onClose, dismissOnBackdrop: false })}</PT>);
-    fireEvent.press(screen.getByTestId('m-backdrop'));
+    fireEvent(screen.getByTestId('m-backdrop'), 'responderRelease');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
   it('CG-5.2 the backdrop is not a second Close for screen readers', () => {
