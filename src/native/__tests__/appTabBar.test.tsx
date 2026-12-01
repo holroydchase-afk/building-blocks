@@ -15,7 +15,7 @@
 //   (backgroundColor extras.selectedFill); others c.muted on no fill. The count is drawn in `${testID}-${key}-badge` (text "99+" above 99),
 //   hidden from screen readers (the tab's label carries it); no badge element for 0, undefined, negative or NaN.
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppTabBar, contrast, Field, LABEL_SCALE_CAP, SHOW_AGAIN_MS, SPACE, TabBarSpaceContext, ThemeProvider, useTabBarSpace, useTyping } from '..';
@@ -23,6 +23,7 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, number | string | undefined>;
+const ALL = { includeHiddenElements: true } as const; // the badge is hidden from screen readers on purpose: the tab's name carries it
 const ICON = { sf: 'house', md: 'home' };
 const TABS = [
   { key: 'home', label: 'Home', icon: ICON },
@@ -30,7 +31,7 @@ const TABS = [
   { key: 'me', label: 'Me', icon: ICON },
 ];
 let space = -1;
-function Probe() { space = useTabBarSpace(); return <Text>probe</Text>; }
+function Probe() { const v = useTabBarSpace(); useEffect(() => { space = v; }); return <Text>probe</Text>; }
 const bar = (props: Record<string, unknown> = {}) => <AppTabBar tabs={TABS} value="home" onChange={() => {}} testID="t" {...props}><Probe /></AppTabBar>;
 
 eachTheme('CG-17.1/17.3/17.4 the bar in every theme: tablist, named tabs, words, targets, selected vs unselected 4.5:1', () => bar(), (tree, theme) => {
@@ -83,8 +84,8 @@ describe('CG-17.1 each tab has a name, a selected state and a visible word', () 
     render(<P>{bar()}</P>);
     expect(screen.getByLabelText('Inbox, 3')).toBeTruthy();
     expect(screen.queryByLabelText('Inbox')).toBeNull();
-    const badge = screen.getByTestId('t-inbox-badge');
-    expect(screen.getByText('3')).toBeTruthy();
+    const badge = screen.getByTestId('t-inbox-badge', ALL);
+    expect(screen.getByText('3', ALL)).toBeTruthy();
     expect(badge.props.accessibilityElementsHidden).toBe(true);
     expect(badge.props.importantForAccessibility).toBe('no-hide-descendants');
   });
@@ -95,7 +96,7 @@ describe('CG-17.1 each tab has a name, a selected state and a visible word', () 
   });
   it('a count above 99 is drawn as 99+ but spoken in full', () => {
     render(<P>{bar({ tabs: [{ key: 'a', label: 'Alpha', icon: ICON, badge: 120 }] })}</P>);
-    expect(screen.getByText('99+')).toBeTruthy();
+    expect(screen.getByText('99+', ALL)).toBeTruthy();
     expect(screen.getByLabelText('Alpha, 120')).toBeTruthy();
   });
   it('iconOnly draws no words but keeps every spoken name, role and selected state', () => {
@@ -175,6 +176,6 @@ describe('CG-17.5 safe area and text cap', () => {
   });
   it('the badge digits also stop at LABEL_SCALE_CAP', () => {
     render(<P>{bar()}</P>);
-    expect(screen.getByText('3').props.maxFontSizeMultiplier).toBe(LABEL_SCALE_CAP);
+    expect(screen.getByText('3', ALL).props.maxFontSizeMultiplier).toBe(LABEL_SCALE_CAP);
   });
 });

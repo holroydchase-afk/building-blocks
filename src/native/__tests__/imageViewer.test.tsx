@@ -18,7 +18,7 @@
 //   Changing index (props) resets zoom. Gestures on `${testID}-pan`, via responder events: horizontal drag of 50 or more while not zoomed ->
 //   onIndexChange(index +/- 1) (never past the ends); drag down for sheetShouldClose(dy, vy) while not zoomed -> onClose; two touches: the distance
 //   at the last move over the distance at the first two-touch event is the ratio, applied on release as zoomed = pinchZoom(ratio, zoomed);
-//   two taps (no movement) within 300 ms toggle zoom. On iPhone only (VoiceOver ignores live regions) an index change announces `${label}, ${counter}`.
+//   two taps (no movement) within 300 ms (touchHistory.mostRecentTimeStamp, not Date) toggle zoom. On iPhone only (VoiceOver ignores live regions) an index change announces `${label}, ${counter}`.
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Modal, Platform, StyleSheet } from 'react-native';
@@ -180,7 +180,7 @@ describe('CG-18.4 every item announces its label', () => {
     expect(bad).toBeTruthy();
   });
   it('on iPhone an index change announces the label and counter; first show does not', () => {
-    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}).mockClear();
     jest.replaceProperty(Platform, 'OS', 'ios');
     const { rerender } = view();
     expect(say).not.toHaveBeenCalled();
@@ -206,11 +206,11 @@ const two = (gap: number, active = true) => {
     nativeEvent: { touches: active ? [{ pageX: 100, pageY: 100 }, { pageX: 100 + gap, pageY: 100 }] : [] },
   };
 };
-const drag = (dx: number, dy: number) => {
+const drag = (dx: number, dy: number, t = 1000) => {
   const pan = screen.getByTestId('viewer-pan');
-  act(() => { pan.props.onResponderGrant(touch(0, 0, true)); });
-  act(() => { pan.props.onResponderMove(touch(dx, dy, true)); });
-  act(() => { pan.props.onResponderRelease(touch(dx, dy, false)); });
+  act(() => { pan.props.onResponderGrant(touch(0, 0, true, 0)); });
+  act(() => { pan.props.onResponderMove(touch(dx, dy, true, t)); });
+  act(() => { pan.props.onResponderRelease(touch(dx, dy, false, t)); });
 };
 
 describe('CG-18.2/18.3 gestures never replace the buttons but work', () => {
@@ -257,16 +257,14 @@ describe('CG-18.2/18.3 gestures never replace the buttons but work', () => {
   });
   it('two quick taps toggle zoom; two slow taps do not', () => {
     let now = 1000;
-    jest.spyOn(Date, 'now').mockImplementation(() => now);
     view();
     const pan = screen.getByTestId('viewer-pan');
-    const tap = () => { act(() => { pan.props.onResponderGrant(touch(5, 5, true)); }); act(() => { pan.props.onResponderRelease(touch(5, 5, false)); }); };
+    const tap = () => { act(() => { pan.props.onResponderGrant(touch(5, 5, true, now)); }); act(() => { pan.props.onResponderRelease(touch(5, 5, false, now)); }); };
     tap(); now += 150; tap();
     expect(scale()).toBeGreaterThan(1);
     now += 150; tap(); now += 150; tap();
     expect(scale()).toBe(1);
     now += 1000; tap(); now += 1000; tap();
     expect(scale()).toBe(1);
-    jest.restoreAllMocks();
   });
 });

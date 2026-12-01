@@ -22,6 +22,8 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
+export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
