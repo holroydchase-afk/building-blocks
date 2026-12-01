@@ -1,0 +1,27 @@
+# StickySectionList
+
+## What it is for
+A list in titled sections whose headers stay at the top while their section scrolls. gluestack calls it `SectionList`. Sections with no items are skipped.
+
+```tsx
+import { StickySectionList } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `sections` (required): `{ key, title, data }[]`.
+- `renderItem` (required): `({ item, index, section }) => element`.
+- `keyExtractor` (required): `(item, index) => string`.
+- `stickyHeaders`: default true.
+- `testID`: each header is `<testID>-header-<section key>`.
+
+## Do and don't
+**Do**
+- Keep titles short; they are headings in a screen reader's heading list.
+
+**Don't**
+- Don't pass your own header styling; the header sits on the solid page color so rows never show through it.
+
+## Accessibility
+The list has role `list`; each header is a `header` named by its title, in the body ink on the page color (4.5:1 in every theme and mode). Header text scales with the phone's text size.
+
+Stories: `src/native/stories/StickySectionList.stories.tsx` (Light, Dark).
