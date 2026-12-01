@@ -5,6 +5,8 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
+    "export:web": "expo export --platform web",
+    "check:expo-go": "bash scripts/check-expo-go.sh",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --check .",
@@ -14,13 +16,16 @@
     "node": ">=22.12"
   },
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
     "@holroyd/building-blocks": "{{libDependency}}",
     "expo": "~58.0.19",
     "expo-font": "~58.0.10",
     "expo-symbols": "~58.0.4",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.0",
-    "react-native-safe-area-context": "~5.10.1"
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-web": "~0.21.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

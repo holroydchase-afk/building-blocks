@@ -57,7 +57,13 @@ Browse every component with `npm run storybook` (web) or `npm run storybook:devi
 
 ## 3. Start a new app with create-app
 
-From a clone of this repo (Node 22.18 or newer; there is no `bin` entry, so `npx` and global installs do not work):
+With Node 22.18 or newer, run it straight from GitHub (no clone, no npm publish; pin a tag):
+
+```
+npx github:holroydchase-afk/building-blocks#v0.2.0 "My App" --out-dir my-app
+```
+
+The `create-app` bin ships in the package, so `npx` finds it. (v0.2.0 has no `bin` entry; the npx form works from the first tag that carries it, otherwise use the clone below.) Or from a clone of this repo:
 
 ```
 git clone https://github.com/holroydchase-afk/building-blocks.git
@@ -67,9 +73,9 @@ node building-blocks/create-app/bin/create-app.mjs "My App" --out-dir ../my-app
 #   --lib-dependency file:../building-blocks
 ```
 
-It refuses a non-empty `--out-dir`, never overwrites, and makes no network calls. The new app is Expo plus strict TypeScript, imports only `/native`, `/platform` and `/app-kit`, has an Easy-view first screen, one passing test, a `HANDOFF.md`, and CI (typecheck, lint and tests three times, gitleaks, CodeQL, `npm audit`, `expo-doctor`, Actions pinned to SHAs). Then `cd my-app && npm install && npx expo start` and scan the code in Expo Go. Spec: `docs/product/SPEC-CREATE-APP.md`.
+It refuses a non-empty `--out-dir`, never overwrites, and makes no network calls. The new app is Expo plus strict TypeScript, imports only `/native`, `/platform` and `/app-kit`, has an Easy-view first screen, one passing test, a `HANDOFF.md`, and CI (typecheck, lint and tests three times, gitleaks, CodeQL, `npm audit`, `expo-doctor`, Actions pinned to SHAs). Then `cd my-app && npm install && npx expo start` and scan the code in Expo Go. The app also has `npm run export:web` (a static web build into `dist/`; react-dom, react-native-web and @expo/metro-runtime are already in its dependencies, at the versions Expo SDK 58 bundles) and `npm run check:expo-go` (asks Expo whether the App Store's Expo Go still runs your SDK; needs the network, so CI does not run it). Spec: `docs/product/SPEC-CREATE-APP.md`.
 
-**Status:** generation is tested (58 of 58). It has **not been proved on a phone** (CA-17); until that is recorded in `HANDOFF.md`, treat the first boot as a check, not a promise.
+**Status:** generation is tested (90 of 90). It has **not been proved on a phone** (CA-17); until that is recorded in `HANDOFF.md`, treat the first boot as a check, not a promise.
 
 ## 4. Worked example: how Hearth uses it
 

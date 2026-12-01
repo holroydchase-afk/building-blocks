@@ -4,9 +4,30 @@
 // create-app <name> [--out-dir <dir>] [--slug <slug>] [--lib-dependency <spec>]
 // Thin CLI over createApp (src/create-app/createApp.ts, run by Node's type stripping; Node 22.18 or newer). No prompts.
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApp, writeApp } from '../../src/create-app/createApp.ts';
+
+// Node refuses to run TypeScript from inside node_modules, which is where `npx github:...` puts this package.
+// So import the generator directly (a clone), and when Node refuses, strip its types ourselves and import that.
+async function loadGenerator() {
+  const src = new URL('../../src/create-app/createApp.ts', import.meta.url);
+  try {
+    return await import(src.href);
+  } catch (e) {
+    if (e?.code !== 'ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING') throw e;
+    const emit = process.emitWarning;
+    process.emitWarning = () => {}; // stripTypeScriptTypes prints an ExperimentalWarning that only confuses a first run
+    try {
+      const js = stripTypeScriptTypes(fs.readFileSync(src, 'utf8')).replaceAll('import.meta.url', JSON.stringify(src.href));
+      return await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+    } finally {
+      process.emitWarning = emit;
+    }
+  }
+}
+const { createApp, writeApp } = await loadGenerator();
 
 const USAGE = 'Usage: create-app <name> [--out-dir <dir>] [--slug <slug>] [--lib-dependency <spec>] [--no-lockfile]';
 const fail = (msg) => { process.stderr.write(`${msg}\n`); process.exit(1); };
