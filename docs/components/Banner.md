@@ -1,0 +1,33 @@
+# Banner
+
+## What it is for
+A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close. gluestack calls it `Alert`. For a short inline note use `Notice`; for a message that fades by itself use `Toast`.
+
+```tsx
+import { Banner } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `text` (required): the message.
+- `title`: a short heading above it.
+- `tone`: `info` (default), `good`, `warning` or `danger`.
+- `toneLabel`: replaces the tone's word ("Note", "Done", "Warning", "Problem").
+- `action`: `{ label, onPress }`, one button.
+- `onClose`: shows a Close button that calls it. The banner does not remove itself.
+- `closeLabel`: the Close word (default "Close").
+
+It uses `Notice`'s box (soft fill, quiet edge, rounded corners) through a shared internal, so the two always look related.
+
+## Do and don't
+**Do**
+- Write the problem and the next step in words.
+- Keep one action.
+
+**Don't**
+- Don't rely on color: the tone word is always shown.
+- Don't expect it to disappear on its own.
+
+## Accessibility
+One polite live region (`danger` is assertive) holds the tone word, title and text, so they are announced once. The action and Close are buttons outside it, labelled with their visible words, at least 44 pt. Text on every tone fill is 4.5:1 in every theme and mode.
+
+Stories: `src/native/stories/Banner.stories.tsx` (Light, Dark).

@@ -23,14 +23,18 @@ export {
 } from './tokensExtra';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
+export { Banner, type BannerProps, type BannerTone } from './components/Banner';
 export { Divider, type DividerProps } from './components/Divider';
+export { KeyboardAvoidingForm, type KeyboardAvoidingFormProps } from './components/KeyboardAvoidingForm';
 export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
 export { Modal, type ModalProps } from './components/Modal';
+export { PasswordField, type PasswordFieldProps } from './components/PasswordField';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
 export { Slider, type SliderProps } from './components/Slider';
 export { Spinner, type SpinnerProps } from './components/Spinner';
+export { Stepper, type StepperProps } from './components/Stepper';
 export { Switch, type SwitchProps } from './components/Switch';
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
