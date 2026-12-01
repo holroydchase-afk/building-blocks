@@ -49,3 +49,10 @@ describe('UX-R1 visible keyboard focus on a row (web)', () => {
   });
 });
 
+describe('UX-R2 the current choice wraps instead of clipping', () => {
+  it('UX-R2 the trigger text has no numberOfLines (so 200 percent text shows the whole word)', () => {
+    render(sel());
+    expect(screen.getByText('Alpha').props.numberOfLines).toBeUndefined();
+  });
+});
+
