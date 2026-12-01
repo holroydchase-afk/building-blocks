@@ -29,7 +29,7 @@ export function AnchoredLayer({ id, anchor, width, role, onClose, onKeyDown, clo
   closeLabel: string;
   children?: ReactNode;
 }) {
-  const { c, extras, elevation } = useTheme();
+  const { c, elevation } = useTheme();
   const win = useWindowDimensions();
   const [height, setHeight] = useState(GUESS_HEIGHT);
   const a = anchor ?? FALLBACK;
@@ -44,7 +44,7 @@ export function AnchoredLayer({ id, anchor, width, role, onClose, onKeyDown, clo
         {...({ role } as object)}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         {...({ onKeyDown } as object)}
-        style={[styles.panel, elevation(3), { backgroundColor: extras.raised, borderColor: c.line, left: pos.left, top: pos.top, width: w, maxHeight: pos.maxHeight }]}
+        style={[styles.panel, elevation(3), { backgroundColor: c.surface, borderColor: c.line, left: pos.left, top: pos.top, width: w, maxHeight: pos.maxHeight }]}
       >
         <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">{children}</ScrollView>
         <Button label={closeLabel} variant="quiet" onPress={onClose} />
