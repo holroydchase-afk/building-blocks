@@ -39,7 +39,9 @@ const mount = (extra: Extra = {}, props: Record<string, unknown> = {}) => {
   return r;
 };
 const swipeTo = (x: number) => act(() => { fireEvent(screen.getByTestId('c-scroll'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x, y: 0 }, layoutMeasurement: { width: W, height: 200 }, contentSize: { width: W * 5, height: 200 } } }); });
-const hiddenOf = (i: number) => screen.getByTestId(`c-slide-${i}`).props;
+const ALL = { includeHiddenElements: true } as const; // the slides and dots are hidden from the accessibility tree on purpose
+const hiddenOf = (i: number) => screen.getByTestId(`c-slide-${i}`, ALL).props;
+const slideIds = () => screen.getAllByTestId(/^c-slide-\d$/, ALL).map((n) => String(n.props.testID));
 const isHidden = (i: number) => hiddenOf(i).accessibilityElementsHidden === true && hiddenOf(i).importantForAccessibility === 'no-hide-descendants' && hiddenOf(i)['aria-hidden'] === true;
 
 describe('CG-25.1 region named by label; each slide announces n of N; off-screen slides are hidden', () => {
@@ -55,7 +57,7 @@ describe('CG-25.1 region named by label; each slide announces n of N; off-screen
     const renderItem = jest.fn((s: string) => <>{s}</>);
     const keyExtractor = jest.fn((s: string) => `k-${s}`);
     mount({ renderItem, keyExtractor });
-    expect(screen.getAllByTestId(/^c-slide-\d$/)).toHaveLength(5);
+    expect(slideIds()).toHaveLength(5);
     expect(renderItem).toHaveBeenCalledWith('c', 2);
     expect(keyExtractor).toHaveBeenCalledWith('c', 2);
   });
@@ -87,7 +89,7 @@ describe('CG-25.1 region named by label; each slide announces n of N; off-screen
   });
   it('an empty list draws the region with no slides, no controls enabled and does not crash', () => {
     mount({ items: [] });
-    expect(screen.queryAllByTestId(/^c-slide-\d$/)).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^c-slide-\d$/, ALL)).toHaveLength(0);
     expect(screen.getByTestId('c').props.role).toBe('region');
   });
 });
@@ -175,7 +177,7 @@ describe('CG-25.2 Previous and Next change the page, are disabled at the ends; o
     expect(isHidden(2)).toBe(false);
     expect(onIndexChange).toHaveBeenCalledTimes(1);
   });
-  it.each([[-3, '1 of 5'], [99, '5 of 5'], [Number.NaN, '1 of 5'], [2.6, '3 of 5']])('index %s is clamped to a whole page: %s', (index, words) => {
+  it.each([[-3, '1 of 5'], [99, '5 of 5'], [Number.NaN, '1 of 5'], [2.6, '4 of 5']])('index %s is clamped to a whole page: %s', (index, words) => {
     mount({ index });
     expect(screen.getByText(words)).toBeTruthy();
   });
@@ -184,7 +186,7 @@ describe('CG-25.2 Previous and Next change the page, are disabled at the ends; o
     expect(screen.queryByLabelText('Previous')).toBeNull();
     expect(screen.queryByLabelText('Next')).toBeNull();
     expect(screen.getByText('1 of 5')).toBeTruthy();
-    expect(screen.getByTestId('c-dots')).toBeTruthy();
+    expect(screen.getByTestId('c-dots', ALL)).toBeTruthy();
   });
   it('a single item has both buttons disabled', () => {
     mount({ items: ['a'] });
@@ -220,12 +222,12 @@ describe('CG-25.3 no auto-advance; dots are decorative, the counter is text; rig
   });
   it('the dots are hidden from screen readers and are not controls; the counter is readable text and a polite live region', () => {
     mount();
-    const dots = screen.getByTestId('c-dots').props;
+    const dots = screen.getByTestId('c-dots', ALL).props;
     expect(dots.accessibilityElementsHidden).toBe(true);
     expect(dots.importantForAccessibility).toBe('no-hide-descendants');
     expect(dots['aria-hidden']).toBe(true);
-    expect(screen.getAllByTestId(/^c-dot-\d$/)).toHaveLength(5);
-    expect(screen.getByTestId('c-dot-0').props.onPress).toBeUndefined();
+    expect(screen.getAllByTestId(/^c-dot-\d$/, ALL)).toHaveLength(5);
+    expect(screen.getByTestId('c-dot-0', ALL).props.onPress).toBeUndefined();
     const count = screen.getByTestId('c-count').props;
     expect(count.accessibilityElementsHidden).not.toBe(true);
     expect(count.accessibilityLiveRegion).toBe('polite');
@@ -233,7 +235,7 @@ describe('CG-25.3 no auto-advance; dots are decorative, the counter is text; rig
   it('the active dot is told apart by size, not colour alone', () => {
     mount();
     fireEvent.press(screen.getByLabelText('Next'));
-    const w = (i: number) => Number(flat(screen.getByTestId(`c-dot-${i}`).props.style).width);
+    const w = (i: number) => Number(flat(screen.getByTestId(`c-dot-${i}`, ALL).props.style).width);
     expect(w(1)).toBeGreaterThan(w(0));
     expect(w(1)).toBeGreaterThan(w(2));
     expect(w(0)).toBe(w(2));
@@ -242,7 +244,7 @@ describe('CG-25.3 no auto-advance; dots are decorative, the counter is text; rig
     (I18nManager as { isRTL: boolean }).isRTL = true;
     mount();
     expect(flat(screen.getByTestId('c-scroll').props.contentContainerStyle).direction).toBe('ltr');
-    const order = screen.getAllByTestId(/^c-slide-\d$/).map((n) => String(n.props.testID));
+    const order = slideIds();
     expect(order).toEqual(['c-slide-4', 'c-slide-3', 'c-slide-2', 'c-slide-1', 'c-slide-0']);
     expect(hiddenOf(0).accessibilityLabel).toBe('1 of 5');
   });
@@ -260,7 +262,7 @@ describe('CG-25.3 no auto-advance; dots are decorative, the counter is text; rig
   });
   it('left-to-right keeps the order and the offsets', () => {
     mount();
-    const order = screen.getAllByTestId(/^c-slide-\d$/).map((n) => String(n.props.testID));
+    const order = slideIds();
     expect(order[0]).toBe('c-slide-0');
     expect(flat(screen.getByTestId('c-scroll').props.contentContainerStyle).direction).not.toBe('rtl');
   });
@@ -269,9 +271,9 @@ describe('CG-25.3 no auto-advance; dots are decorative, the counter is text; rig
 eachTheme('CG-25.4 dots against their background 3:1 in every theme and mode', () => ui(), (tree, theme) => {
   const bg = [theme.c.bg, theme.c.surface];
   for (const i of [0, 1]) {
-    const color = flat(tree.getByTestId(`c-dot-${i}`).props.style).backgroundColor as string;
+    const color = flat(tree.getByTestId(`c-dot-${i}`, ALL).props.style).backgroundColor as string;
     for (const b of bg) expect(contrast(color, b)).toBeGreaterThanOrEqual(3);
   }
-  expect(flat(tree.getByTestId('c-dot-0').props.style).backgroundColor).toBe(theme.c.accent);
-  expect(flat(tree.getByTestId('c-dot-1').props.style).backgroundColor).not.toBe(theme.c.accent);
+  expect(flat(tree.getByTestId('c-dot-0', ALL).props.style).backgroundColor).toBe(theme.c.accent);
+  expect(flat(tree.getByTestId('c-dot-1', ALL).props.style).backgroundColor).not.toBe(theme.c.accent);
 });

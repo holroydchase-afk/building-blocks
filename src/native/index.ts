@@ -25,6 +25,7 @@ export {
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
 export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
+export { Carousel, type CarouselProps } from './components/Carousel';
 export { Divider, type DividerProps } from './components/Divider';
 export { FAB, type FABProps } from './components/FAB';
 export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
