@@ -4,7 +4,8 @@
 import { fireEvent, render, type RenderResult } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Switch as RNSwitch } from 'react-native';
-import { contrast, Switch } from '..';
+import { contrast, Switch, ThemeProvider } from '..';
+import { buildTheme } from '../theme';
 import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
@@ -82,4 +83,24 @@ eachTheme('CG-3.4 off track 3:1 against the page; on track 3:1 too',
     expect(contrast(track.false, theme.c.bg)).toBeGreaterThanOrEqual(3);
     expect(contrast(track.true, theme.c.bg)).toBeGreaterThanOrEqual(3);
     expect(t.UNSAFE_getByType(RNSwitch).props.thumbColor).toBeTruthy();
+  });
+
+// UX-R1 and UX-R2 (ux-reviewer, 2026-12-01). Written red first by qa-tdd.
+describe('UX-R1 web focus ring (SPEC rule 8, WCAG 2.4.7)', () => {
+  it('UX-R1 on the web a focused switch draws the accent ring, and the edge is clear at rest', () => {
+    const t = render(<ThemeProvider os="web"><Switch label="Reminders" value onValueChange={noop} testID="sw" /></ThemeProvider>);
+    const theme = buildTheme({ os: 'web' });
+    expect(flat(t.getByTestId('sw').props.style).borderColor).toBe('transparent');
+    fireEvent(t.getByTestId('sw'), 'focus');
+    expect(flat(t.getByTestId('sw').props.style).borderColor).toBe(theme.c.accent);
+  });
+});
+
+eachTheme('UX-R2 a disabled switch reads as unavailable without fading: label in muted ink at 4.5:1',
+  () => <><Switch label="Reminders" value disabled onValueChange={noop} /><Switch label="Alerts" value onValueChange={noop} /></>,
+  (t, theme) => {
+    expect(flat(t.getByText('Reminders').props.style).color).toBe(theme.c.muted);
+    expect(flat(t.getByText('Alerts').props.style).color).toBe(theme.c.ink);
+    expect(contrast(theme.c.muted, theme.c.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(flat(t.getByText('Reminders').props.style).opacity ?? 1).toBe(1);
   });
