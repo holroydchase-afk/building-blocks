@@ -27,7 +27,6 @@ export type ModalProps = {
 
 const MAX_WIDTH = 560;
 const MAX_HEIGHT = '88%';
-const DIM = 0.4;
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 type Dom = { querySelectorAll?: (s: string) => ArrayLike<{ focus: () => void }> };
 type KeyEvent = { key?: string; shiftKey?: boolean; nativeEvent?: { key?: string }; preventDefault?: () => void };
@@ -80,7 +79,7 @@ export function Modal({ visible, onClose, title, closeLabel = 'Close', children,
           importantForAccessibility="no"
           onStartShouldSetResponder={() => dismissOnBackdrop}
           onResponderRelease={dismissOnBackdrop ? onClose : undefined}
-          style={[StyleSheet.absoluteFill, { backgroundColor: c.ink, opacity: DIM }]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]}
         />
         <SafeAreaView edges={full ? ['top', 'bottom'] : []} style={full ? styles.fullWrap : styles.mdWrap} pointerEvents="box-none">
           <View

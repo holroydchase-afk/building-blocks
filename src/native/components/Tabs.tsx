@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-import React, { useId, useRef, type ReactNode } from 'react';
-import { I18nManager, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useId, useRef, useState, type ReactNode } from 'react';
+import { I18nManager, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { FOCUS } from '../tokensExtra';
 import { RADIUS, SPACE } from '../tokens';
 import type { Icon } from '../IconProvider';
 import { SystemIcon } from '../kit';
@@ -28,6 +29,8 @@ const badgeText = (n: number | undefined): string | null => {
   return k > 0 ? (k > 99 ? '99+' : String(k)) : null;
 };
 
+const ring = (color: string) => ({ outlineStyle: 'solid', outlineWidth: FOCUS.width, outlineOffset: -FOCUS.width, outlineColor: color }) as ViewStyle;
+
 type KeyEvent = { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void };
 
 /** In-screen tabs: a strip of tabs that scrolls sideways when it overflows, and an optional panel for the active one.
@@ -35,7 +38,8 @@ type KeyEvent = { key?: string; nativeEvent?: { key?: string }; preventDefault?:
  *  is spoken after the name ("Inbox, 3"). On the web the arrow keys, Home and End move and select, and only the active
  *  tab is in the tab order. For the app-level bar use the App tab bar, not this. */
 export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel, testID }: TabsProps) {
-  const { c, os, minTarget, text: type } = useTheme();
+  const { c, os, minTarget, extras, text: type } = useTheme();
+  const [focused, setFocused] = useState<string | null>(null);
   const baseId = useId();
   const nodes = useRef<Record<string, unknown>>({});
   const web = os === 'web';
@@ -87,7 +91,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
             accessibilityLabel={n ? `${t.label}, ${n}` : t.label}
             accessibilityState={{ selected: on }}
             aria-selected={on}
-            {...(web ? { tabIndex: on ? 0 : -1, onKeyDown: onKey(i) } : {})}
+            {...(web ? { tabIndex: on ? 0 : -1, onKeyDown: onKey(i), onFocus: () => setFocused(t.key), onBlur: () => setFocused((k) => (k === t.key ? null : k)) } : {})}
             onPress={() => onChange(t.key)}
             android_ripple={{ color: c.line }}
             style={({ pressed }) => [
@@ -96,6 +100,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
               segmented
                 ? { backgroundColor: on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },
+              web && focused === t.key ? ring(extras.focusRing) : null,
             ]}
           >
             {t.icon ? <SystemIcon icon={t.icon} color={ink} size={20} /> : null}
