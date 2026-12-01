@@ -23,7 +23,15 @@ export {
 } from './tokensExtra';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
+export { Divider, type DividerProps } from './components/Divider';
+export { Link, type LinkProps } from './components/Link';
+export { Menu, type MenuItem, type MenuProps } from './components/Menu';
+export { Modal, type ModalProps } from './components/Modal';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
+export { Select, type SelectOption, type SelectProps } from './components/Select';
 export { Slider, type SliderProps } from './components/Slider';
+export { Spinner, type SpinnerProps } from './components/Spinner';
+export { Switch, type SwitchProps } from './components/Switch';
+export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';

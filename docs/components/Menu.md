@@ -1,0 +1,31 @@
+# Menu
+
+## What it is for
+A popup list of actions behind one trigger (a "More" button on a card or row). On a phone the actions appear in a bottom sheet; on the web and on tablets in a panel anchored to the trigger. It closes after an action. gluestack calls the phone form an `Actionsheet` and the web form a `Menu`. `MenuRow` is a different thing: a list row, not a popup.
+
+```tsx
+import { Menu } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `trigger` (required): `{ label, icon? }` for a standard trigger, or a function `(open) => ReactNode` to draw your own.
+- `items` (required): `{ label, icon?, onPress, tone?: 'danger', disabled? }` or the string `'separator'`.
+- `label`: the menu's name (the sheet's name, and the trigger's name when you draw it yourself; default "Menu").
+- `closeLabel`: the Close button's words (default "Close").
+- `testID`: the trigger's id; items are `<id>-item-<index>`, separators `<id>-separator-<index>`.
+
+## Do and don't
+**Do**
+- Put the destructive action last, after a separator, with `tone="danger"`.
+- Use words for every item; an icon only decorates.
+- Give a custom trigger a `label` so it has a name.
+
+**Don't**
+- Don't hide the only way to do something in a menu.
+- Don't nest menus.
+- Don't use it for choosing a value (use Select).
+
+## Accessibility
+The trigger is a button named by its label, with the hint "menu" and the expanded state. Items are buttons (menu items on the web), at least `theme.minTarget` tall, each with its word; a disabled item stays readable and does nothing. A danger item is drawn in the theme's `dangerText`, which is 4.5:1 on the surface in every theme and mode, and by its word, not colour alone. Separators are hidden from screen readers. The list always has a visible Close; Escape or a press outside closes it and, on the web, focus returns to the trigger. ArrowDown, ArrowUp, Home, End move between enabled items, Enter runs one and typing a letter jumps to a match.
+
+Stories: `src/native/stories/Menu.stories.tsx` (Light, Dark).
