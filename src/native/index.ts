@@ -22,5 +22,12 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Divider, type DividerProps } from './components/Divider';
+export { Link, type LinkProps } from './components/Link';
 export { Menu, type MenuItem, type MenuProps } from './components/Menu';
+export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
+export { Spinner, type SpinnerProps } from './components/Spinner';
+export { Switch, type SwitchProps } from './components/Switch';
+export { Textarea, type TextareaProps } from './components/Textarea';
+export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
