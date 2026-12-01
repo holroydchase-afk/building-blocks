@@ -20,7 +20,7 @@ const CLEAR = 'transparent';
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 /** A system symbol (decorative, hidden from screen readers), drawn by the default renderer or the IconProvider's. */
-function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: string; size?: number }) {
+export function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: string; size?: number }) {
   const { os } = useTheme();
   const custom = useIconRender();
   // Symbols grow with the phone's text size, like the words beside them (up to LABEL_SCALE_CAP).
