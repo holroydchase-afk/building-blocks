@@ -184,3 +184,28 @@ describe('CG-20.3 focus: the active box rings in the accent, as Field does on th
     expect(flat(box(2).props.style).borderColor).toBe(buildTheme().c.dangerText);
   });
 });
+
+// UX-R1 (ux-reviewer, P1): react-native-web logs an error for the style property `direction`. The code must read left to right
+// even in a right-to-left layout, so the boxes row reverses its own flex direction instead.
+describe('UX-R1 boxes read left to right in every layout without the `direction` style', () => {
+  type J = { props?: Record<string, unknown>; children?: unknown };
+  const walk = (n: unknown, f: (j: J) => void): void => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach((x) => walk(x, f)); return; }
+    const j = n as J; f(j); walk(j.children, f);
+  };
+  afterEach(() => { (require('react-native').I18nManager as { isRTL: boolean }).isRTL = false; });
+  it('no element sets a `direction` style', () => {
+    render(<P><OtpInput label="Code" value="12" onChange={noop} testID="otp" /></P>);
+    const found: string[] = [];
+    walk(screen.toJSON(), (j) => { if ('direction' in flat(j.props?.style)) found.push('direction'); });
+    expect(found).toEqual([]);
+  });
+  it.each([[false, 'row'], [true, 'row-reverse']])('isRTL %s: the boxes row is flexDirection %s', (rtl, want) => {
+    (require('react-native').I18nManager as { isRTL: boolean }).isRTL = rtl as boolean;
+    render(<P><OtpInput label="Code" value="12" onChange={noop} testID="otp" /></P>);
+    const rows: unknown[] = [];
+    walk(screen.toJSON(), (j) => { if (j.props?.pointerEvents === 'none' || flat(j.props?.style).pointerEvents === 'none') rows.push(flat(j.props?.style).flexDirection); });
+    expect(rows).toContain(want);
+  });
+});
