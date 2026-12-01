@@ -142,7 +142,8 @@
     "dialogAndroid": 28
   },
   "target": {
-    "min": 48
+    "min": 48,
+    "base": 44
   },
   "color": {
     "light": {

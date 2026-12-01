@@ -17,6 +17,9 @@ src/upload/testing) was seeded once, on 2026-11-28, from the app's upload queue 
 which has the same author (relicensed from AGPL by the copyright holder). The product's API types, error class, storage
 key, words and reporting calls were left behind and became options.
 
+Reference: the token and component naming in src/native/tokensExtra.ts and src/native/components follows the ideas of gluestack ui
+(MIT) as an API and behavior reference only. No gluestack code is copied and there is no code dependency on it.
+
 Third-party software that is bundled with the library:
 
 jpeg-js 0.4.4 (used only by src/media/pixels.ts), BSD-3-Clause.

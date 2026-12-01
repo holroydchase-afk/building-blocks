@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // The one public entry of the /native layer: import from '@holroyd/building-blocks/native', never a deep path.
 export {
-  contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
+  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
   pinchZoom, portableTokens, RADIUS, SCREEN_LOOKS, SPACE, STAMP_MARK, statusBarStyle, TEXT_STYLES, textStyle, THEME_NAMES, themesCss, TYPE,
   type Colors, type FontWeightName, type OS, type PortableTokensOptions, type ScreenLook, type TextStyleName, type TextStyleSpec, type ThemeName, type ThemesCssOptions,
   type TokenFont,
@@ -17,3 +17,8 @@ export {
   type BadgeProps, type ButtonVariant, type TxtTone,
 } from './kit';
 export { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
+export {
+  elevationFor, FOCUS, MOTION, motionFor, paletteExtrasFor, STATE, Z,
+  type Extras, type MotionKind,
+} from './tokensExtra';
+// components (one line each, alphabetical)
