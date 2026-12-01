@@ -22,3 +22,6 @@ export {
   type Extras, type MotionKind,
 } from './tokensExtra';
 // components (one line each, alphabetical)
+export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
+export { Textarea, type TextareaProps } from './components/Textarea';
+export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
