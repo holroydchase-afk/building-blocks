@@ -92,7 +92,7 @@ describe('CH-16 nothing from the model is markup', () => {
 describe('CH-17 ChoiceButtons', () => {
   const ok = { prompt: 'Ready?', choices: [{ id: 'y', label: 'Yes' }, { id: 'n', label: 'No' }] };
   it.each([
-    ['1 choice', { prompt: 'p', choices: [{ id: 'a', label: 'A' }] }],
+    ['0 choices', { prompt: 'p', choices: [] }],
     ['7 choices', { prompt: 'p', choices: Array.from({ length: 7 }, (_v, i) => ({ id: `c${i}`, label: `L${i}` })) }],
     ['an empty label', { prompt: 'p', choices: [{ id: 'a', label: '' }, { id: 'b', label: 'B' }] }],
     ['a 41 character label', { prompt: 'p', choices: [{ id: 'a', label: 'x'.repeat(41) }, { id: 'b', label: 'B' }] }],
@@ -102,10 +102,11 @@ describe('CH-17 ChoiceButtons', () => {
   ])('CH-17 invalid shape (%s) falls back to text', (_n, payload) => {
     expect(typeof built().resolve(part('ChoiceButtons', payload), { send: jest.fn() })).toBe('string');
   });
-  it('CH-17 boundaries: 2 and 6 choices and a 40 character label are valid', () => {
+  it('CH-17 boundaries: 1, 2 and 6 choices and a 40 character label are valid', () => {
     const v = built().get('ChoiceButtons')!.validate;
     expect(v({ prompt: 'p', choices: Array.from({ length: 6 }, (_x, i) => ({ id: `c${i}`, label: 'x'.repeat(40) })) }).ok).toBe(true);
     expect(v(ok).ok).toBe(true);
+    expect(v({ prompt: 'p', choices: [{ id: 'a', label: 'A' }] }).ok).toBe(true);
   });
   it('CH-17 tapping Yes twice calls send("Yes") once and both buttons end up disabled', () => {
     const send = jest.fn();
