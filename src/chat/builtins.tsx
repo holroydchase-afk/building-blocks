@@ -3,7 +3,7 @@
 // The built-in kinds: ChoiceButtons, InfoCard, SimpleForm, StepList. Hand-written validators, no dependency. Only known
 // fields are copied into the validated value; keys that could carry code or markup reject the whole payload.
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Button, Card, Choice, Field, RADIUS, SPACE, Stack, Txt, useTheme } from '../native';
 import type { ChatComponentContext, ComponentRegistry, Validation } from './types';
 
@@ -198,17 +198,25 @@ function validateSteps(p: unknown): Validation<StepListValue> {
 }
 const MARK = 24;
 const RING = { width: MARK - 8, height: MARK - 8, borderRadius: (MARK - 8) / 2, borderWidth: 3 } as const;
+const STEP = StyleSheet.create({
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  mark: { width: MARK, minHeight: MARK, alignItems: 'center', justifyContent: 'center' },
+  row: { gap: SPACE.xs },
+  line: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  label: { flexShrink: 1, flexGrow: 1 },
+  word: { flexShrink: 0 },
+});
 function StepMark({ id, status }: { id: string; status: StepStatus }) {
   const { c, reduceMotion } = useTheme();
   const shape = `steplist-shape-${status}`;
   let inner: React.ReactNode;
-  if (status === 'waiting') inner = <View testID={shape} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.muted }} />;
+  if (status === 'waiting') inner = <View testID={shape} style={[STEP.dot, { backgroundColor: c.muted }]} />;
   else if (status === 'working') inner = reduceMotion ? <View testID={shape} style={{ ...RING, borderColor: c.accent }} /> : <ActivityIndicator testID={shape} color={c.accent} />;
   else if (status === 'done') inner = <Txt testID={shape} emphasized style={{ color: c.safe }}>{'✓'}</Txt>;
   else if (status === 'stopped') inner = <Txt testID={shape} emphasized style={{ color: c.dangerText }}>{'⛔'}</Txt>;
   else inner = <Txt testID={shape} emphasized style={{ color: c.ink }}>?</Txt>;
   return (
-    <View testID={`steplist-mark-${id}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: MARK, minHeight: MARK, alignItems: 'center', justifyContent: 'center' }}>
+    <View testID={`steplist-mark-${id}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={STEP.mark}>
       {inner}
     </View>
   );
@@ -220,11 +228,11 @@ function StepList({ value }: { value: StepListValue }) {
     <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : value.tone === 'success' ? CARD_EDGE : CARD_HAIRLINE) }}>
       <Txt variant="headline" role="header">{value.title}</Txt>
       {value.steps.map((s) => (
-        <View key={s.id} testID={`steplist-row-${s.id}`} accessible accessibilityLabel={`${s.label}, ${STATUS_WORD[s.status]}${s.note === undefined ? '' : `, ${s.note}`}`} style={{ gap: SPACE.xs }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
+        <View key={s.id} testID={`steplist-row-${s.id}`} accessible accessibilityLabel={`${s.label}, ${STATUS_WORD[s.status]}${s.note === undefined ? '' : `, ${s.note}`}`} style={STEP.row}>
+          <View style={STEP.line}>
             <StepMark id={s.id} status={s.status} />
-            <Txt numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1, flexGrow: 1 }}>{s.label}</Txt>
-            <Txt emphasized style={{ flexShrink: 0 }}>{STATUS_WORD[s.status]}</Txt>
+            <Txt numberOfLines={1} ellipsizeMode="tail" style={STEP.label}>{s.label}</Txt>
+            <Txt emphasized style={STEP.word}>{STATUS_WORD[s.status]}</Txt>
           </View>
           {s.note === undefined ? null : <Txt tone="muted">{s.note}</Txt>}
         </View>
