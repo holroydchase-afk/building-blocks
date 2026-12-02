@@ -36,8 +36,10 @@ export function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: stri
 /** Txt's color, separate from its style: a muted body is body + tone="muted". */
 export type TxtTone = 'ink' | 'muted' | 'accent' | 'danger';
 
-export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, selectable, label, state }: {
+export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, children, role, testID, numberOfLines, ellipsizeMode, selectable, label, state }: {
   selectable?: boolean;
+  /** Where a clipped line gives way (with numberOfLines). */
+  ellipsizeMode?: 'head' | 'middle' | 'tail' | 'clip';
   /** What a screen reader says, when it must be the words exactly (a heading built from parts). Defaults to the text. */
   label?: string;
   /** Screen reader state on the text itself (a selected row's title). */
@@ -61,6 +63,7 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
       accessibilityState={state}
       testID={testID}
       numberOfLines={numberOfLines}
+      ellipsizeMode={ellipsizeMode}
       style={[text(variant, emphasized), { color }, style]}
     >
       {children}

@@ -86,6 +86,16 @@ Why: the front-door product's reviewer asked for four kit-level fixes in `src/ch
 - Existing tests that pin the old look: `scroll-append.test.tsx` CS-2 and CS-9 (updated here for the margin). `review1.test.tsx` UX-R5 (warning edge 2 pt, not danger) and UX-R4 (input edge) still hold. No existing test pins the info card's 2 pt accent edge, the composer's own divider, or the standalone New chat band.
 - Not covered (needs a device): real pixel gutters and the 120 px saving, Send alignment against a wrapped multi-line box, RTL, large text.
 
+## StepList card (SL-1..SL-11, added by qa-tdd from the front-door thread; not built yet)
+Why: the front-door product shows a checklist of steps (reading documents, one row per step) that changes as work finishes. A fourth built-in kind, next to InfoCard. Tests: `src/chat/__tests__/steplist.test.tsx`.
+- Kind `StepList`, added by `registerBuiltIns` after `SimpleForm` (SL-1). Payload `{ title; steps: { id; label; status; note? }[]; footer?; tone? }`, `status` one of `waiting | working | done | stopped | unreadable`, `tone` one of `info | success | warning` (unknown tone = info, like InfoCard).
+- Limits (validator, SL-9, SL-10): title 1 to 80 non-blank; 1 to 12 steps; step id 1 to 64 and unique in the card; label 1 to 80 non-blank; note up to 120; footer up to 200; whole payload up to 8 KB; the shared forbidden keys reject the card. Anything else falls back to text: the title when there is one, else `(steps not shown)`. Only known fields are copied; the payload is never mutated. Note and footer caps are decisions by qa-tdd (the request gave none); the engineer may change them with the tests.
+- Row (SL-2..SL-5): mark, label, status word (Waiting, Working, Done, Stopped, Unreadable) as drawn text, label first; a note under the label. The row is one accessible element (`testID steplist-row-<id>`) reading `<label>, <status word>[, <note>]`, not a button; the mark (`steplist-mark-<id>`, hiding from screen readers) holds a shape (`steplist-shape-<status>`): dot, spinner, check, stop-sign, question mark. Working is the platform spinner, a static ring when the phone's Reduce Motion is on (`theme.reduceMotion`). At 360 wide a row stays one line: the label is one line, tail ellipsis, may shrink; the status word never shrinks or clips. Font scaling is never turned off.
+- Chrome (SL-6): as InfoCard (info 1 pt `line`; warning 2 pt dashed ink, never red; success 2 pt `safe`). Title is a header. Contrast: words 4.5:1, marks 3:1 on the card colour, light and dark (SL-7).
+- Update (SL-8): a `component-update` by `id` replaces the card in place through the generic mechanism; an invalid replacement draws as text in the same place. The step id and the part id are never drawn or spoken (SL-11).
+- Not covered (needs a device): real one-line fit at 360 wide with large text, the spinner animation, a screen reader's actual reading, RTL.
+- Existing tests pinning the three-kind list: none found (registry tests check only custom kinds).
+
 ## Not in this PR
 Hearth or any product switching over, a real adapter, streaming over the network, markdown, attachments, voice, tool loops, multi-conversation lists, search, a server proxy template.
 

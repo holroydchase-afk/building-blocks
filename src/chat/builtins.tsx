@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The three built-in kinds: ChoiceButtons, InfoCard, SimpleForm. Hand-written validators, no dependency. Only known
+// The built-in kinds: ChoiceButtons, InfoCard, SimpleForm, StepList. Hand-written validators, no dependency. Only known
 // fields are copied into the validated value; keys that could carry code or markup reject the whole payload.
 import React, { useRef, useState } from 'react';
-import { Button, Card, Choice, Field, RADIUS, Stack, Txt, useTheme } from '../native';
+import { ActivityIndicator, View } from 'react-native';
+import { Button, Card, Choice, Field, RADIUS, SPACE, Stack, Txt, useTheme } from '../native';
 import type { ChatComponentContext, ComponentRegistry, Validation } from './types';
 
 const FORBIDDEN = new Set(['render', 'html', 'onPress', '__proto__', 'constructor', 'prototype', 'dangerouslySetInnerHTML']);
@@ -161,9 +162,82 @@ function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponent
   );
 }
 
-/** Adds ChoiceButtons, InfoCard and SimpleForm. Call it once per registry. */
+// StepList
+type StepStatus = 'waiting' | 'working' | 'done' | 'stopped' | 'unreadable';
+export interface StepListStep { id: string; label: string; status: StepStatus; note?: string }
+export interface StepListValue { title: string; steps: StepListStep[]; tone: Tone; footer?: string }
+const STATUS_WORD: Record<StepStatus, string> = { waiting: 'Waiting', working: 'Working', done: 'Done', stopped: 'Stopped', unreadable: 'Unreadable' };
+const isStatus = (v: unknown): v is StepStatus => typeof v === 'string' && Object.prototype.hasOwnProperty.call(STATUS_WORD, v);
+function validateSteps(p: unknown): Validation<StepListValue> {
+  const o = rec(p);
+  if (!o || !clean(p)) return bad('not a StepList payload');
+  const title = str(o.title, 1, 80);
+  if (title === undefined || !Array.isArray(o.steps) || o.steps.length < 1 || o.steps.length > 12) return bad('needs a title and 1 to 12 steps');
+  const seen = new Set<string>();
+  const steps: StepListStep[] = [];
+  for (const s of o.steps as unknown[]) {
+    const r = rec(s);
+    const id = r && str(r.id, 1, 64);
+    const label = r && str(r.label, 1, 80);
+    if (!r || !id || !label || !isStatus(r.status) || seen.has(id)) return bad('a step needs a unique id, a label of 1 to 80 characters and a known status');
+    seen.add(id);
+    let note: string | undefined;
+    if (r.note !== undefined) {
+      if (typeof r.note !== 'string' || r.note.length > 120) return bad('a note is up to 120 characters');
+      note = r.note === '' ? undefined : r.note;
+    }
+    steps.push(note === undefined ? { id, label, status: r.status } : { id, label, status: r.status, note });
+  }
+  let footer: string | undefined;
+  if (o.footer !== undefined) {
+    if (typeof o.footer !== 'string' || o.footer.length > 200) return bad('a footer is up to 200 characters');
+    footer = o.footer === '' ? undefined : o.footer;
+  }
+  const tone: Tone = o.tone === 'warning' || o.tone === 'success' ? o.tone : 'info';
+  return { ok: true, value: footer === undefined ? { title, steps, tone } : { title, steps, tone, footer } };
+}
+const MARK = 24;
+const RING = { width: MARK - 8, height: MARK - 8, borderRadius: (MARK - 8) / 2, borderWidth: 3 } as const;
+function StepMark({ id, status }: { id: string; status: StepStatus }) {
+  const { c, reduceMotion } = useTheme();
+  const shape = `steplist-shape-${status}`;
+  let inner: React.ReactNode;
+  if (status === 'waiting') inner = <View testID={shape} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.muted }} />;
+  else if (status === 'working') inner = reduceMotion ? <View testID={shape} style={{ ...RING, borderColor: c.accent }} /> : <ActivityIndicator testID={shape} color={c.accent} />;
+  else if (status === 'done') inner = <Txt testID={shape} emphasized style={{ color: c.safe }}>{'✓'}</Txt>;
+  else if (status === 'stopped') inner = <Txt testID={shape} emphasized style={{ color: c.dangerText }}>{'⛔'}</Txt>;
+  else inner = <Txt testID={shape} emphasized style={{ color: c.ink }}>?</Txt>;
+  return (
+    <View testID={`steplist-mark-${id}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: MARK, minHeight: MARK, alignItems: 'center', justifyContent: 'center' }}>
+      {inner}
+    </View>
+  );
+}
+function StepList({ value }: { value: StepListValue }) {
+  const { c } = useTheme();
+  const edge = value.tone === 'success' ? c.safe : value.tone === 'warning' ? c.ink : c.line;
+  return (
+    <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : value.tone === 'success' ? CARD_EDGE : CARD_HAIRLINE) }}>
+      <Txt variant="headline" role="header">{value.title}</Txt>
+      {value.steps.map((s) => (
+        <View key={s.id} testID={`steplist-row-${s.id}`} accessible accessibilityLabel={`${s.label}, ${STATUS_WORD[s.status]}${s.note === undefined ? '' : `, ${s.note}`}`} style={{ gap: SPACE.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
+            <StepMark id={s.id} status={s.status} />
+            <Txt numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1, flexGrow: 1 }}>{s.label}</Txt>
+            <Txt emphasized style={{ flexShrink: 0 }}>{STATUS_WORD[s.status]}</Txt>
+          </View>
+          {s.note === undefined ? null : <Txt tone="muted">{s.note}</Txt>}
+        </View>
+      ))}
+      {value.footer === undefined ? null : <Txt tone="muted">{value.footer}</Txt>}
+    </Card>
+  );
+}
+
+/** Adds ChoiceButtons, InfoCard, SimpleForm and StepList. Call it once per registry. */
 export function registerBuiltIns(registry: ComponentRegistry): void {
   registry.register<ChoiceButtonsValue>({ kind: 'ChoiceButtons', validate: validateChoices, render: (value, ctx) => <ChoiceButtons value={value} ctx={ctx} />, fallbackText: (p) => { const o = rec(p); return typeof o?.prompt === 'string' ? o.prompt.slice(0, 300) : '(choices not shown)'; } });
   registry.register<InfoCardValue>({ kind: 'InfoCard', validate: validateInfo, render: (value) => <InfoCard value={value} />, fallbackText: (p) => { const o = rec(p); return [o?.title, o?.body].filter((x): x is string => typeof x === 'string').join('. ').slice(0, 700) || '(card not shown)'; } });
   registry.register<SimpleFormValue>({ kind: 'SimpleForm', validate: validateForm, render: (value, ctx) => <SimpleForm value={value} ctx={ctx} />, fallbackText: (p) => { const o = rec(p); return typeof o?.title === 'string' ? o.title.slice(0, 80) : '(form not shown)'; } });
+  registry.register<StepListValue>({ kind: 'StepList', validate: validateSteps, render: (value) => <StepList value={value} />, fallbackText: (p) => { const o = rec(p); return typeof o?.title === 'string' && o.title.trim() !== '' ? o.title.slice(0, 80) : '(steps not shown)'; } });
 }
