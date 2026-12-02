@@ -125,7 +125,7 @@ registry.register<{ city: string }>({
 
 | Kind | Payload | Behaviour |
 |---|---|---|
-| `ChoiceButtons` | `{ prompt, choices: [{ id, label, variant? }] }`, 2 to 6 choices, label 1 to 40 characters; `variant: 'quiet'` draws a button with no fill (for Skip) | Tapping a choice sends its label once, then the buttons are disabled. |
+| `ChoiceButtons` | `{ prompt, choices: [{ id, label, variant? }] }`, 1 to 6 choices, label 1 to 40 characters; `variant: 'quiet'` draws a button with no fill (for Skip) | Tapping a choice sends its label once, then the buttons are disabled. |
 | `InfoCard` | `{ title, body, tone?, label? }`, title up to 80, body up to 600, `label` up to 40 characters replaces the tone word (an empty string hides it), tone `info`, `warning` or `success` | An unknown tone becomes `info`. A leading word (Note, Warning, Done) carries the tone, and a warning is dashed ink, never red alone. |
 | `SimpleForm` | `{ title, fields: [{ id, label, type: 'text' \| 'choice', options?, defaultValue?, required? }], submitLabel }`, 1 to 6 fields | `defaultValue` (1 to 200 characters, and one of the options on a choice field, else the payload is refused) prefills a field. A field is Required unless `required: false`; only required fields say Required and block submit when empty. An empty optional field sends its default, or an empty answer. Sends one message of `label: value` lines. Shows the fixed line "Your answers are sent to the assistant" (the answers go to your model, so the person is told). Read only afterwards, and the button says Sent. |
 
