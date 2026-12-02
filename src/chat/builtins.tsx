@@ -156,7 +156,7 @@ function SimpleForm({ value, ctx }: { value: SimpleFormValue; ctx: ChatComponent
         </Stack>
       ))}
       <Txt tone="muted">Your answers are sent to the assistant</Txt>
-      <Button label={value.submitLabel} text={done ? 'Sent' : undefined} disabled={off} onPress={submit} />
+      <Button label={done ? 'Sent' : value.submitLabel} text={done ? 'Sent' : undefined} disabled={off} onPress={submit} />
     </Stack>
   );
 }
