@@ -76,7 +76,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'tinted' | 'danger' | 'qui
 export function Button({ label, text, onPress, variant = 'primary', disabled, softDisabled, style, selected, testID, busy, role = 'button', icon, ink }: {
   /** A quiet button in the words' own color, for secondary tools (the accent is saved for the one main tap word). */
   ink?: boolean;
-  /** What a screen reader says. Required: no unlabeled targets. */
+  /** What a screen reader says. Required: no unlabeled targets. When `text` is a string the label does not contain, the name is `text` (label in name). */
   label: string;
   /** Visible words; defaults to the label. */
   text?: ReactNode;
@@ -102,10 +102,12 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const fg = waiting ? c.muted : { primary: c.accentInk, secondary: c.ink, tinted: c.accent, danger: c.onDanger, quiet: ink ? c.ink : c.accent }[variant];
   const border = variant === 'secondary' && material ? c.muted : bg;
   const words = text ?? label;
+  // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
+  const name = typeof text === 'string' && !label.toLowerCase().includes(text.trim().toLowerCase()) ? text : label;
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityLabel={label}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: waiting, selected: !!selected, busy: !!busy }}
       // undefined, not false: Pressable copies a boolean `disabled` over accessibilityState and would undo softDisabled
       disabled={disabled || busy || undefined}

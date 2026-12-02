@@ -106,7 +106,7 @@ describe('PS-R4 and UX-R9 SimpleForm', () => {
     expect(screen.getByText('Please fill in Name')).toBeTruthy();
     expect(screen.getAllByText(/Please fill in|Pick one/).length).toBeGreaterThanOrEqual(2);
   });
-  it('UX-R9 after submit the disabled button says Sent but keeps its label', () => {
+  it('UX-R9 after submit the disabled button says Sent and is named Sent (LN-2: label in name)', () => {
     const { send, ui } = resolveForm();
     themed(<>{ui}</>);
     fireEvent.changeText(screen.getByLabelText('Name'), 'Sam');
@@ -114,7 +114,8 @@ describe('PS-R4 and UX-R9 SimpleForm', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Send answers' }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Sent')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Send answers' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Sent');
+    expect(screen.getByRole('button').props.accessibilityState.disabled).toBe(true);
   });
 });
 

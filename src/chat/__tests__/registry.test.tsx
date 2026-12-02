@@ -153,8 +153,8 @@ describe('CH-19 SimpleForm', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Send answers' }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith('Name: Sam\nSize: Large');
-    expect(screen.getByRole('button', { name: 'Send answers' }).props.accessibilityState.disabled).toBe(true);
-    fireEvent.press(screen.getByRole('button', { name: 'Send answers' }));
+    expect(screen.getByRole('button', { name: 'Sent' }).props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(screen.getByRole('button', { name: 'Sent' }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText('Name').props.editable).toBe(false);
   });

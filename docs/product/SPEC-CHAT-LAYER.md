@@ -158,3 +158,4 @@ Rollback: nothing is deployed by this PR; to undo, revert the merge commit (the 
 8. Caps: 4000 characters, 20 parts, 8 KB per payload.
 
 Composer placeholder (CPH-1..CPH-9): `ChatScreen` takes an optional string `composerPlaceholder`, passed to `Composer` as `placeholder`; default stays "Type a message", an empty string or a non-string falls back to it, and the input's accessibility label stays "Message".
+Label in name (LN-1..LN-9): a button's accessible name always contains its visible text (WCAG 2.5.3); SimpleForm's submit button is named "Sent" once saved, and `Button` never lets `text` drift from `label`.
