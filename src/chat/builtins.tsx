@@ -23,7 +23,7 @@ function validateChoices(p: unknown): Validation<ChoiceButtonsValue> {
   const o = rec(p);
   if (!o || !clean(p)) return bad('not a ChoiceButtons payload');
   const prompt = str(o.prompt, 1, 300);
-  if (prompt === undefined || !Array.isArray(o.choices) || o.choices.length < 2 || o.choices.length > 6) return bad('needs a prompt and 2 to 6 choices');
+  if (prompt === undefined || !Array.isArray(o.choices) || o.choices.length < 1 || o.choices.length > 6) return bad('needs a prompt and 1 to 6 choices');
   const choices: ChoiceButtonsValue['choices'] = [];
   for (const c of o.choices as unknown[]) {
     const r = rec(c);

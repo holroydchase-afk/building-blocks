@@ -145,3 +145,4 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 
 ## Blockers
 - None.
+- Chat: ChoiceButtons accepts 1 to 6 choices (a lone "Start over" button), CB-1..CB-8.
