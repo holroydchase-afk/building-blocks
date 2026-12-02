@@ -19,19 +19,22 @@ const str = (v: unknown, min: number, max: number): string | undefined => (typeo
 const bad = (error: string): { ok: false; error: string } => ({ ok: false, error });
 
 // ChoiceButtons
-export interface ChoiceButtonsValue { prompt: string; choices: { id: string; label: string; variant?: 'quiet' }[] }
+export interface ChoiceButtonsValue { prompt: string; choices: { id: string; label: string; variant?: 'quiet'; primary?: true }[] }
 function validateChoices(p: unknown): Validation<ChoiceButtonsValue> {
   const o = rec(p);
   if (!o || !clean(p)) return bad('not a ChoiceButtons payload');
   const prompt = str(o.prompt, 1, 300);
   if (prompt === undefined || !Array.isArray(o.choices) || o.choices.length < 1 || o.choices.length > 6) return bad('needs a prompt and 1 to 6 choices');
   const choices: ChoiceButtonsValue['choices'] = [];
+  let havePrimary = false; // only the first choice with primary === true is filled
   for (const c of o.choices as unknown[]) {
     const r = rec(c);
     const id = r && str(r.id, 1, 64);
     const label = r && str(r.label, 1, 40);
     if (!id || !label) return bad('a choice needs an id and a label of 1 to 40 characters');
-    choices.push(r.variant === 'quiet' ? { id, label, variant: 'quiet' } : { id, label });
+    const primary = r.primary === true && !havePrimary;
+    if (primary) havePrimary = true;
+    choices.push({ id, label, ...(r.variant === 'quiet' ? { variant: 'quiet' as const } : {}), ...(primary ? { primary: true as const } : {}) });
   }
   return { ok: true, value: { prompt, choices } };
 }
@@ -46,7 +49,7 @@ function ChoiceButtons({ value, ctx }: { value: ChoiceButtonsValue; ctx: ChatCom
         <Button
           key={i}
           label={c.label}
-          variant={c.variant === 'quiet' ? 'quiet' : 'tinted'}
+          variant={c.primary ? 'primary' : c.variant === 'quiet' ? 'quiet' : 'tinted'}
           selected={chosen === i}
           disabled={off}
           onPress={() => { if (sent.current || ctx.readOnly) return; sent.current = true; setChosen(i); ctx.send(c.label); }}
