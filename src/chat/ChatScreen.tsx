@@ -27,31 +27,50 @@ function spoken(m: ChatMessage | undefined): string {
   return 'Assistant said: ' + m.parts.map((p) => (p.type === 'text' ? p.text : p.fallbackText)).join(' ');
 }
 
+/** The newest fallback text of each card that has an id, by id. */
+function cardsOf(messages: ChatMessage[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of messages) for (const p of m.parts) if (p.type === 'component' && p.id !== undefined) out.set(p.id, p.fallbackText);
+  return out;
+}
+
 function announce(text: string) {
   if (Platform.OS !== 'ios' || text === '') return; // Android reads the live region itself; iPhone needs an announcement
   try { AccessibilityInfo.announceForAccessibility?.(text); } catch { /* no screen reader */ }
 }
 
 /** What the polite live region holds: "Assistant is replying" once when a reply starts, never the words as they stream,
- *  and the whole reply once when it ends. An error is the assertive region's job. */
-function useAnnouncement(text: string, status: ChatStatus): string {
+ *  and the whole reply once when it ends, plus "Card updated: ..." once for each card whose words really changed.
+ *  An error is the assertive region's job. */
+function useAnnouncement(text: string, lastId: string | undefined, cards: Map<string, string>, status: ChatStatus): string {
   const [shown, setShown] = useState('');
-  const seen = useRef<string | undefined>(text); // what the reader already has: the text at mount counts
+  const seen = useRef<string>(text); // what the reader already has: the text at mount counts
+  const before = useRef(cards); // the cards as they were when the reader last heard about them
+  const startId = useRef<string | undefined>(undefined);
   const started = useRef(false);
   // The live region mirrors the controller's status, so these effects set state on purpose.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (status === 'sending' || status === 'streaming') {
-      if (!started.current) { started.current = true; seen.current = undefined; setShown(REPLYING); announce(REPLYING); }
+      if (!started.current) { started.current = true; startId.current = lastId; setShown(REPLYING); announce(REPLYING); }
       return;
     }
+    const wasReply = started.current;
     started.current = false;
+    const prev = before.current;
+    before.current = cards;
     if (status === 'error') { setShown(''); return; }
-    if (text === seen.current) return;
+    const fresh = wasReply && lastId !== startId.current; // a new bubble is always read, even with the same words
+    const textChanged = fresh || text !== seen.current;
     seen.current = text;
-    setShown(text);
-    announce(text);
-  }, [text, status]);
+    const lines: string[] = [];
+    if (textChanged && text !== '') lines.push(text);
+    for (const [id, words] of cards) if (prev.has(id) && prev.get(id) !== words) lines.push(`Card updated: ${words}`);
+    if (lines.length === 0) return;
+    const out = lines.join(' ');
+    setShown(out);
+    announce(out);
+  }, [text, lastId, cards, status]);
   /* eslint-enable react-hooks/set-state-in-effect */
   return shown;
 }
@@ -73,7 +92,8 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: Cha
   const reg = useMemo(() => registry ?? defaultRegistry(), [registry]);
   const [asking, setAsking] = useState(false);
   const busy = s.status === 'sending' || s.status === 'streaming';
-  const live = useAnnouncement(spoken(s.messages[s.messages.length - 1]), s.status);
+  const cards = useMemo(() => cardsOf(s.messages), [s.messages]);
+  const live = useAnnouncement(spoken(s.messages[s.messages.length - 1]), s.messages[s.messages.length - 1]?.id, cards, s.status);
   const failure = s.status === 'error' ? (s.error === undefined || s.error === GENERIC_ERROR ? FRIENDLY_ERROR : s.error) : undefined;
   useEffect(() => { if (failure) announce(failure); }, [failure]);
   const send = (t: string) => { chat.send(t).catch(() => undefined); };
