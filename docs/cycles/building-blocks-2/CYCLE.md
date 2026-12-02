@@ -1,5 +1,5 @@
 # Cycle: building-blocks-2 (2026-12-01)
-Status: scope (rubric, grader prompt and units frozen Dec 1; nothing scored yet)
+Status: graded (model-only); card in V1-V2.md. Chase marks pending
 Target: holroydchase-afk/building-blocks. v1 = 8b242d8, v2 = 7729a26 (origin/main). Cycle id: building-blocks-2. Owner thread: the coordinator's v1-to-v2 thread. Process: studio-agents `docs/v1-to-v2-cycle.md`.
 
 ## Why a new cycle

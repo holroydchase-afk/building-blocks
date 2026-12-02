@@ -146,3 +146,4 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 
 ## Blockers
 - None.
+- Cycle 2 card: docs/cycles/building-blocks-2/V1-V2.md (v2 22, v1 2, ties 86, model-graded only; Chase's 20 marks pending).
