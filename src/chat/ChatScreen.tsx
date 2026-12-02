@@ -97,6 +97,16 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: Cha
   const failure = s.status === 'error' ? (s.error === undefined || s.error === GENERIC_ERROR ? FRIENDLY_ERROR : s.error) : undefined;
   useEffect(() => { if (failure) announce(failure); }, [failure]);
   const send = (t: string) => { chat.send(t).catch(() => undefined); };
+  // New chat (or its Clear/Keep question) shows only once there is something to clear.
+  const newChat = s.messages.length === 0 ? null : asking && !busy ? (
+    <Row align="center" wrap justify="flex-end">
+      <Txt>Clear this chat?</Txt>
+      <Button label="Clear" variant="secondary" onPress={() => { setAsking(false); chat.reset(); }} />
+      <Button label="Keep" variant="tinted" onPress={() => setAsking(false)} />
+    </Row>
+  ) : (
+    <Button label="New chat" variant="quiet" disabled={busy} onPress={() => setAsking(true)} />
+  );
   return (
     <Screen
       scroll={false}
@@ -106,18 +116,14 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: Cha
         </KeyboardAvoidingView>
       }
     >
-      {title ? <ScreenHeader title={title} /> : null}
       <Text testID="chat-live-region" accessibilityLiveRegion="polite" style={[type('body'), styles.hidden, { color: c.ink }]}>{live}</Text>
-      {s.messages.length > 0 ? (
-        asking && !busy ? (
-          <Row align="center" wrap justify="flex-end">
-            <Txt>Clear this chat?</Txt>
-            <Button label="Clear" variant="secondary" onPress={() => { setAsking(false); chat.reset(); }} />
-            <Button label="Keep" variant="tinted" onPress={() => setAsking(false)} />
-          </Row>
-        ) : (
-          <Row justify="flex-end"><Button label="New chat" variant="quiet" disabled={busy} onPress={() => setAsking(true)} /></Row>
-        )
+      {title ? (
+        <Row align="center" justify="space-between" wrap>
+          <View style={styles.titleBox}><ScreenHeader title={title} /></View>
+          {newChat}
+        </Row>
+      ) : s.messages.length > 0 ? (
+        <Row justify="flex-end" align="center" wrap>{newChat}</Row>
       ) : null}
       <MessageList messages={s.messages} registry={reg} send={send} interactive={s.status === 'idle'} emptyTitle={emptyTitle} emptyLine={emptyLine} />
       {s.status === 'sending' ? (
@@ -134,6 +140,7 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: Cha
 }
 
 const styles = StyleSheet.create({
+  titleBox: { flexShrink: 1 },
   hidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   waiting: { paddingHorizontal: SPACE.md, paddingBottom: SPACE.sm },
   error: { gap: SPACE.sm, paddingHorizontal: SPACE.md, paddingBottom: SPACE.sm, alignItems: 'flex-start' },

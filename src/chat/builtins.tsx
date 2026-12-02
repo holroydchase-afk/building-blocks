@@ -70,14 +70,15 @@ function validateInfo(p: unknown): Validation<InfoCardValue> {
 }
 const TONE_WORD: Record<Tone, string> = { info: 'Note', warning: 'Warning', success: 'Done' };
 const CARD_EDGE = { borderWidth: 2, borderRadius: RADIUS.medium, borderStyle: 'solid' } as const;
+const CARD_HAIRLINE = { ...CARD_EDGE, borderWidth: 1 } as const;
 const CARD_DASHED = { ...CARD_EDGE, borderStyle: 'dashed' } as const;
 function InfoCard({ value }: { value: InfoCardValue }) {
   const { c } = useTheme();
   // Page colour under the words keeps ink at 7:1 in every theme; the edge and the leading word carry the tone.
   // A warning is never red alone: its word says so and its edge is dashed ink.
-  const edge = value.tone === 'success' ? c.safe : value.tone === 'warning' ? c.ink : c.accent;
+  const edge = value.tone === 'success' ? c.safe : value.tone === 'warning' ? c.ink : c.line;
   return (
-    <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : CARD_EDGE) }}>
+    <Card style={{ backgroundColor: c.bg, borderColor: edge, ...(value.tone === 'warning' ? CARD_DASHED : value.tone === 'success' ? CARD_EDGE : CARD_HAIRLINE) }}>
       {(value.label ?? TONE_WORD[value.tone]) === '' ? null : <Txt emphasized>{value.label ?? TONE_WORD[value.tone]}</Txt>}
       <Txt variant="headline" role="header">{value.title}</Txt>
       <Txt>{value.body}</Txt>

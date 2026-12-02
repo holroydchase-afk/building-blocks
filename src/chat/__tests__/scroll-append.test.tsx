@@ -6,12 +6,13 @@
 //  - the wrapper View of each component part reports onLayout (y relative to its bubble); a card's top = bubble y + part y.
 //  - on the contentSizeChange that follows an APPEND of a component part to the existing last assistant message (same id, more parts,
 //    new last part is a component) while the reader is at the end: ONE ref.scrollTo({ y }) and never scrollToEnd.
-//    Card shorter than the viewport: cardBottom - viewport <= y <= cardTop (its top is in view). Taller: y === cardTop.
+//    Card shorter than the viewport: cardBottom - viewport <= y <= cardTop (its top is in view). Taller: y === cardTop - SPACE.md
+//    (CP-5/CP-6 in polish.test.tsx: a small margin above the card, clamped at 0).
 //  - an in-place update (same part count) and a same-length re-render never scroll. Text growth, new messages and user-scrolled-away keep today's rules.
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
-import { ThemeProvider } from '../../native';
+import { SPACE, ThemeProvider } from '../../native';
 import { ChatScreen, createChat, createComponentRegistry, MessageList, type ChatEvent, type ChatMessage } from '../index';
 import { controlled, flush, pinned } from './helpers';
 
@@ -58,11 +59,11 @@ describe('CS-1..CS-2 appending a card to the existing assistant bubble scrolls t
     const top = BUBBLE_Y + REL.choices![0], bottom = top + REL.choices![1];
     expect({ scrolledToEnd: end.mock.calls.length > 0, calls: to.mock.calls.length, inRange: ys(to).every((y) => y >= bottom - VP && y <= top) }).toEqual({ scrolledToEnd: false, calls: 1, inRange: true });
   });
-  it('CS-2 a card taller than the viewport aligns its own top (bubble y + part y), not the bubble top', () => {
+  it('CS-2 a card taller than the viewport aligns its own top less SPACE.md (bubble y + part y - margin), not the bubble top', () => {
     const { view, end, to } = mounted();
     view.rerender(ui([user, asst([part('timeline'), part('result'), part('huge')])]));
     settle(['timeline', 'result', 'huge'], 1210);
-    expect({ scrolledToEnd: end.mock.calls.length > 0, ys: ys(to) }).toEqual({ scrolledToEnd: false, ys: [BUBBLE_Y + REL.huge![0]] });
+    expect({ scrolledToEnd: end.mock.calls.length > 0, ys: ys(to) }).toEqual({ scrolledToEnd: false, ys: [BUBBLE_Y + REL.huge![0] - SPACE.md] });
   });
 });
 
@@ -133,7 +134,7 @@ describe('CS-9 end to end through ChatScreen and the controller', () => {
     lay('timeline'); lay('choices');
     fireEvent(screen.getByTestId('chat-bubble-assistant'), 'layout', layout(BUBBLE_Y, 630));
     fireEvent(sv, 'contentSizeChange', 300, 700);
-    expect({ end: s.end.mock.calls.length, ys: ys(s.to) }).toEqual({ end: 0, ys: [BUBBLE_Y + REL.choices![0]] });
+    expect({ end: s.end.mock.calls.length, ys: ys(s.to) }).toEqual({ end: 0, ys: [BUBBLE_Y + REL.choices![0] - SPACE.md] });
     s.end.mockClear(); s.to.mockClear();
     await act(async () => { d.push(upd('choices'), { type: 'done' }); d.end(); await p; await flush(); });
     fireEvent(sv, 'contentSizeChange', 300, 760);
