@@ -8,6 +8,7 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+- /chat primary choice, disabled composer, header slot (Dec 2, engineer, branch claude/chat-primary-and-props): ChoiceButtons `primary`, ChatScreen `composerDisabled`/`composerDisabledText`/`headerSlot`/`hideNewChat`; CX-1..CX-29 green, full jest 3x green. Decisions to review: primary beats quiet; composerPlaceholder used when disabled with no usable text; headerSlot with no title sits on the standalone line.
 - /chat scroll on append (Dec 2, engineer, branch claude/chat-append-scroll): MessageList scrolls a card appended to the open reply into view by its own top (one `scrollTo`, never `scrollToEnd`), and never scrolls on an in-place `component-update` or same-length re-render; CS-1..CS-9 green. Open: scroll-append.test.tsx (qa-tdd's) lacks the `// Copyright (C) 2026 Chase Holroyd` second line, so CH-1 and CL-20 fail until qa-tdd adds it (engineer may not edit tests). Device check owed for real `scrollTo` clamping.
 - /chat update a card in place (Dec 2, engineer, branch claude/chat-replace-event): `component-update` event, optional `id` on component parts and events, ChatScreen says "Card updated: <fallbackText>" once per real change; CR-1..CR-14 green. Open for Chase: should `component` with a used `id` also replace (kept appending).
 

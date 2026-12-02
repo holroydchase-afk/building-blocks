@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
 import { Button, Row, Screen, ScreenHeader, SPACE, Txt, useTheme } from '../native';
 import { registerBuiltIns } from './builtins';
@@ -85,10 +85,18 @@ export interface ChatScreenProps {
   emptyLine?: string;
   /** The composer's placeholder words. Default "Type a message". */
   composerPlaceholder?: string;
+  /** Only boolean true disables the composer: the input is not editable and Send is disabled. */
+  composerDisabled?: boolean;
+  /** While disabled: the placeholder, a visible hint line and the input's accessibility hint. Blank or non-string is ignored. */
+  composerDisabledText?: string;
+  /** Takes New chat's place on the title row (or the standalone line when there is no title). */
+  headerSlot?: ReactNode;
+  /** Only boolean true hides New chat. */
+  hideNewChat?: boolean;
 }
 
 /** A whole chat screen: list, error with Retry, composer, New chat (asks first), and the screen reader announcements. */
-export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, composerPlaceholder }: ChatScreenProps) {
+export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, composerPlaceholder, composerDisabled, composerDisabledText, headerSlot, hideNewChat }: ChatScreenProps) {
   const { c, text: type } = useTheme();
   const s = useChat(chat);
   const reg = useMemo(() => registry ?? defaultRegistry(), [registry]);
@@ -99,8 +107,11 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, compo
   const failure = s.status === 'error' ? (s.error === undefined || s.error === GENERIC_ERROR ? FRIENDLY_ERROR : s.error) : undefined;
   useEffect(() => { if (failure) announce(failure); }, [failure]);
   const send = (t: string) => { chat.send(t).catch(() => undefined); };
+  const off = composerDisabled === true;
+  const hint = off && typeof composerDisabledText === 'string' && composerDisabledText.trim() !== '' ? composerDisabledText : undefined;
+  const slot = headerSlot !== undefined && headerSlot !== null && headerSlot !== false ? headerSlot : undefined;
   // New chat (or its Clear/Keep question) shows only once there is something to clear.
-  const newChat = s.messages.length === 0 ? null : asking && !busy ? (
+  const newChat = hideNewChat === true || s.messages.length === 0 ? null : asking && !busy ? (
     <Row align="center" wrap justify="flex-end">
       <Txt>Clear this chat?</Txt>
       <Button label="Clear" variant="secondary" onPress={() => { setAsking(false); chat.reset(); }} />
@@ -114,7 +125,8 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, compo
       scroll={false}
       footer={
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Composer status={s.status} onSend={send} onStop={chat.stop} placeholder={composerPlaceholder} />
+          {hint ? <View style={styles.hint}><Txt tone="muted">{hint}</Txt></View> : null}
+          <Composer status={s.status} onSend={send} onStop={chat.stop} placeholder={hint ?? composerPlaceholder} disabled={off} disabledHint={hint} />
         </KeyboardAvoidingView>
       }
     >
@@ -122,10 +134,10 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, compo
       {title ? (
         <Row align="center" justify="space-between" wrap>
           <View style={styles.titleBox}><ScreenHeader title={title} /></View>
-          {newChat}
+          {slot ?? newChat}
         </Row>
-      ) : s.messages.length > 0 ? (
-        <Row justify="flex-end" align="center" wrap>{newChat}</Row>
+      ) : slot !== undefined || newChat !== null ? (
+        <Row justify="flex-end" align="center" wrap>{slot ?? newChat}</Row>
       ) : null}
       <MessageList messages={s.messages} registry={reg} send={send} interactive={s.status === 'idle'} emptyTitle={emptyTitle} emptyLine={emptyLine} />
       {s.status === 'sending' ? (
@@ -143,6 +155,7 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, compo
 
 const styles = StyleSheet.create({
   titleBox: { flexShrink: 1 },
+  hint: { paddingHorizontal: SPACE.md, paddingTop: SPACE.sm },
   hidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   waiting: { paddingHorizontal: SPACE.md, paddingBottom: SPACE.sm },
   error: { gap: SPACE.sm, paddingHorizontal: SPACE.md, paddingBottom: SPACE.sm, alignItems: 'flex-start' },

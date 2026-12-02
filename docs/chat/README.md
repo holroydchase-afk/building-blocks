@@ -125,7 +125,7 @@ registry.register<{ city: string }>({
 
 | Kind | Payload | Behaviour |
 |---|---|---|
-| `ChoiceButtons` | `{ prompt, choices: [{ id, label, variant? }] }`, 1 to 6 choices, label 1 to 40 characters; `variant: 'quiet'` draws a button with no fill (for Skip) | Tapping a choice sends its label once, then the buttons are disabled. |
+| `ChoiceButtons` | `{ prompt, choices: [{ id, label, variant?, primary? }] }`, 1 to 6 choices, label 1 to 40 characters; `variant: 'quiet'` draws a button with no fill (for Skip); `primary: true` fills the first such choice with the accent (primary beats quiet; other values ignored) | Tapping a choice sends its label once, then the buttons are disabled. |
 | `InfoCard` | `{ title, body, tone?, label? }`, title up to 80, body up to 600, `label` up to 40 characters replaces the tone word (an empty string hides it), tone `info`, `warning` or `success` | An unknown tone becomes `info`. A leading word (Note, Warning, Done) carries the tone, and a warning is dashed ink, never red alone. Info cards have a 1 pt `line` hairline edge, success keeps its `safe` edge, warning its 2 pt dashed ink edge. |
 | `SimpleForm` | `{ title, fields: [{ id, label, type: 'text' \| 'choice', options?, defaultValue?, required? }], submitLabel }`, 1 to 6 fields | `defaultValue` (1 to 200 characters, and one of the options on a choice field, else the payload is refused) prefills a field. A field is Required unless `required: false`; only required fields say Required and block submit when empty. An empty optional field sends its default, or an empty answer. Sends one message of `label: value` lines. Shows the fixed line "Your answers are sent to the assistant" (the answers go to your model, so the person is told). Read only afterwards, and the button says Sent. |
 
@@ -162,3 +162,9 @@ Nothing is stored except through the optional `ChatStore` you pass. The block ne
 ## Scope
 
 One conversation. No real model adapter, no tool-use loop, no markdown, no attachments, no conversation list.
+
+
+### ChatScreen extras
+
+- `composerDisabled` (only boolean `true`) makes the input read-only and disables Send; `composerDisabledText` is then the placeholder, a visible hint line and the input's accessibility hint. Stop still works while a reply is in flight.
+- `headerSlot` takes New chat's place on the title row (or the standalone line with no title); `hideNewChat` (boolean `true`) hides New chat.
