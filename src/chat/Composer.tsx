@@ -29,7 +29,7 @@ export function Composer({ status, onSend, onStop, maxLength = 4000 }: ComposerP
   const body = type('body');
   const edge = focused ? 2 : 1; // the edge plus the padding stay 2 pt wide, so focusing never moves the words
   return (
-    <View style={[styles.box, { borderTopColor: c.line }]}>
+    <View style={styles.box}>
       {value.length >= maxLength * NOTE_FROM ? <Txt tone="muted">{`${withCommas(maxLength)} character limit`}</Txt> : null}
       <View style={styles.row}>
         <TextInput
@@ -55,7 +55,7 @@ export function Composer({ status, onSend, onStop, maxLength = 4000 }: ComposerP
 }
 
 const styles = StyleSheet.create({
-  box: { gap: SPACE.xs, padding: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: SPACE.sm },
+  box: { gap: SPACE.xs, paddingVertical: SPACE.sm },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.sm },
   input: { flex: 1, borderRadius: RADIUS.medium },
 });

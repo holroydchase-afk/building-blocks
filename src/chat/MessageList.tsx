@@ -63,7 +63,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
         const box = card === null ? undefined : partBox.current.get(card);
         if (bubble && box && bubble.id === messages[lastIndex]?.id) {
           // A card appended to the open reply: bring that card into view, not the end of the bubble.
-          const top = bubble.y + box.y;
+          const top = Math.max(0, bubble.y + box.y - SPACE.md);
           ref.current?.scrollTo?.({ y: top, animated: !reduceMotion });
           return;
         }
@@ -110,7 +110,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { padding: SPACE.md, gap: SPACE.md },
+  content: { paddingVertical: SPACE.md, gap: SPACE.md },
   bubble: { maxWidth: '88%', padding: SPACE.md, gap: SPACE.sm, borderRadius: RADIUS.medium},
   mine: { alignSelf: 'flex-end', borderWidth: 2 },
   theirs: { alignSelf: 'flex-start', borderWidth: 0 },
