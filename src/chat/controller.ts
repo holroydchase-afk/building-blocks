@@ -65,7 +65,8 @@ function sanitizeLoaded(list: unknown, maxText: number, maxParts: number): ChatM
         room -= text.length;
         parts.push({ type: 'text', text });
       } else if (p && p.type === 'component' && m.role === 'assistant' && typeof p.fallbackText === 'string' && payloadAllowed(p.kind, p.payload)) {
-        parts.push({ type: 'component', kind: p.kind as string, payload: copy(p.payload), fallbackText: p.fallbackText.slice(0, MAX_FALLBACK_LENGTH) });
+        const id = (p as { id?: unknown }).id;
+        parts.push({ type: 'component', kind: p.kind as string, payload: copy(p.payload), fallbackText: p.fallbackText.slice(0, MAX_FALLBACK_LENGTH), ...(typeof id === 'string' && id !== '' ? { id } : {}) });
       }
     }
     out.push({ id: m.id, role: m.role, parts, status: m.status === 'error' ? 'error' : m.status === 'stopped' || m.status === 'streaming' ? 'stopped' : 'done', at: m.at });
@@ -110,6 +111,7 @@ export function createChat(opts: ChatOptions): Chat {
     const input = copyMessages(state.messages.filter((m) => m.status !== 'error'));
     let assistant: ChatMessage | undefined;
     let dropped = false;
+    let replaced = false; // an update changed an earlier card, so a reply of only updates needs no bubble
     const begin = () => {
       if (assistant) return;
       assistant = { id: newId(), role: 'assistant', parts: [], status: 'streaming', at: now() };
@@ -117,7 +119,30 @@ export function createChat(opts: ChatOptions): Chat {
       set({ status: 'streaming', messages: [...state.messages, assistant] });
     };
     const update = (parts: ChatPart[]) => { patchLast((m) => ({ ...m, parts }), {}); };
+    /** Swaps the most recent component part with this id, in any message. False when there is none. */
+    const replacePart = (id: string, part: ChatPart): boolean => {
+      for (let mi = state.messages.length - 1; mi >= 0; mi -= 1) {
+        const msg = state.messages[mi] as ChatMessage;
+        for (let pi = msg.parts.length - 1; pi >= 0; pi -= 1) {
+          const old = msg.parts[pi] as ChatPart;
+          if (old.type !== 'component' || old.id !== id) continue;
+          const msgs = state.messages.slice();
+          const parts = msg.parts.slice();
+          parts[pi] = part;
+          msgs[mi] = { ...msg, parts };
+          set({ ...state, messages: msgs });
+          return true;
+        }
+      }
+      return false;
+    };
     const finish = (status: 'done' | 'error', error?: string) => {
+      if (status === 'done' && !assistant && replaced) {
+        run = undefined;
+        set({ ...state, status: 'idle', error: undefined });
+        if (store) { try { store.save(copyMessages(state.messages)).catch(() => undefined); } catch { /* the store is optional */ } }
+        return;
+      }
       begin();
       let parts = (state.messages[state.messages.length - 1] as ChatMessage).parts.slice();
       if (status === 'done') {
@@ -151,6 +176,18 @@ export function createChat(opts: ChatOptions): Chat {
         if (!ev || typeof ev !== 'object') continue;
         if (ev.type === 'done') { finish('done'); drain(); return; }
         if (ev.type === 'error') { finish('error', plainError(ev.message)); drain(); return; }
+        if (ev.type === 'component-update') {
+          const id = (ev as { id?: unknown }).id;
+          if (typeof id !== 'string' || id === '' || typeof ev.kind !== 'string') continue;
+          if (!payloadAllowed(ev.kind, ev.payload)) continue; // an oversize replacement leaves the card as it was
+          const part: ChatPart = { type: 'component', kind: ev.kind, payload: copy(ev.payload), fallbackText: fallbackFor(ev.kind, ev.payload), id };
+          if (replacePart(id, part)) { replaced = true; continue; }
+          begin();
+          const cur = (state.messages[state.messages.length - 1] as ChatMessage).parts;
+          if (cur.length >= maxParts) { dropped = true; continue; }
+          update([...cur, part]);
+          continue;
+        }
         begin();
         const parts = (state.messages[state.messages.length - 1] as ChatMessage).parts;
         if (ev.type === 'text-delta') {
@@ -172,7 +209,8 @@ export function createChat(opts: ChatOptions): Chat {
             if (room > 0) update([...parts, { type: 'text', text: note.slice(0, room) }]);
             continue;
           }
-          update([...parts, { type: 'component', kind: ev.kind, payload: copy(ev.payload), fallbackText: fallbackFor(ev.kind, ev.payload) }]);
+          const cid = (ev as { id?: unknown }).id;
+          update([...parts, { type: 'component', kind: ev.kind, payload: copy(ev.payload), fallbackText: fallbackFor(ev.kind, ev.payload), ...(typeof cid === 'string' && cid !== '' ? { id: cid } : {}) }]);
         }
       }
     } catch {

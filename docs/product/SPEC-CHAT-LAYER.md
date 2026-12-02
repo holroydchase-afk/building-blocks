@@ -58,6 +58,17 @@ Fake adapter and docs
 ## API fixed by the tests (QA-R1)
 `createChat` options and `ChatEmpty`, `ChatTooLong`, `ChatBusy` error classes as above; `send` resolves when the reply ends (so tests can `await` it); `stop` and `reset` are synchronous; `register` throws on a duplicate; `resolve(part)` returns a React element or a string, never throws. Time and ids come only from `now` and `newId`; tests pin both (never today's date).
 
+## Update a card in place (CR-1..CR-14, added by qa-tdd from the front-door thread; not built yet)
+Why: a card the model showed (an order status, a checklist) goes stale; today the controller only appends, so the reader gets a second card and two screen-reader readings.
+- Shapes: `ChatPart` component parts and the `component` event may carry an optional `id` (string, never drawn or spoken). New `ChatEvent` `{ type: 'component-update'; id; kind; payload }`.
+- A `component-update` replaces the most recent component part with that `id`, in any assistant message, at the same position: kind, payload and `fallbackText` change, order, part count and message count do not (CR-2, CR-3). State objects stay immutable and the payload is copied (CR-5).
+- Unknown `id`: the update **appends** a component part carrying that `id` (decision, CR-4), so a first update after a restart still shows something; a later update then replaces it. At the part cap an append is dropped like any other part; a replace never counts against the cap (CR-6). A missing, empty or non-string `id` ignores the event (CR-7).
+- The 8 KB payload cap applies; an oversize replacement leaves the existing card untouched and adds nothing (CR-6).
+- A reply made only of updates creates no assistant bubble and no "(no reply)" (CR-8). Stale events after `stop()` or `reset()` change nothing (CR-9). The adapter, the store and `retry()` see the replaced payload (CR-10).
+- `MessageList` draws the replacement in place, keeps order, and keeps older messages look-only (CR-11, CR-12, CR-14).
+- Screen readers: the polite region changes only when what is heard changes. A real change to a card announces "Card updated: <fallbackText>" once; a same-text update, or 50 updates in a second, announces at most once (CR-13).
+- Open for Chase: should `component` with an already used `id` also replace? Tests are silent; the engineer should keep it appending until decided.
+
 ## Not in this PR
 Hearth or any product switching over, a real adapter, streaming over the network, markdown, attachments, voice, tool loops, multi-conversation lists, search, a server proxy template.
 

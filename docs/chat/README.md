@@ -22,7 +22,8 @@ export const Help = () => <ChatScreen chat={chat} />;
 interface ChatAdapter { stream(input: { messages: ChatMessage[]; signal: AbortSignal }): AsyncIterable<ChatEvent> }
 type ChatEvent =
   | { type: 'text-delta'; text: string }
-  | { type: 'component'; kind: string; payload: unknown }
+  | { type: 'component'; kind: string; payload: unknown; id?: string }
+  | { type: 'component-update'; id: string; kind: string; payload: unknown } // replaces the card with that id in place; an unknown id appends
   | { type: 'done' }
   | { type: 'error'; message: string };
 ```

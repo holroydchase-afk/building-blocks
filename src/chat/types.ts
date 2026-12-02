@@ -3,7 +3,8 @@
 // The shapes of the /chat layer (docs/product/SPEC-CHAT-LAYER.md). No React, no network, no key: pure types and errors.
 import type { ReactElement } from 'react';
 
-export type ChatPart = { type: 'text'; text: string } | { type: 'component'; kind: string; payload: unknown; fallbackText: string };
+/** A component part may carry an `id` so a later `component-update` can replace it. The id is never drawn or spoken. */
+export type ChatPart = { type: 'text'; text: string } | { type: 'component'; kind: string; payload: unknown; fallbackText: string; id?: string };
 export type ChatMessageStatus = 'streaming' | 'done' | 'error' | 'stopped';
 export interface ChatMessage { id: string; role: 'user' | 'assistant'; parts: ChatPart[]; status: ChatMessageStatus; at: number }
 export type ChatStatus = 'idle' | 'sending' | 'streaming' | 'error';
@@ -11,7 +12,9 @@ export interface ChatState { status: ChatStatus; messages: ChatMessage[]; error?
 
 export type ChatEvent =
   | { type: 'text-delta'; text: string }
-  | { type: 'component'; kind: string; payload: unknown }
+  | { type: 'component'; kind: string; payload: unknown; id?: string }
+  /** Replaces the most recent component part with this id (appends when none has it). */
+  | { type: 'component-update'; id: string; kind: string; payload: unknown }
   | { type: 'done' }
   | { type: 'error'; message: string };
 
