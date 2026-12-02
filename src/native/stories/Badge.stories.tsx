@@ -4,6 +4,7 @@ import React from 'react';
 import { Badge, Row } from '..';
 import { DARK, EASY, LIGHT } from './helpers';
 
+// Danger badges (and the tab bar badge) carry a 2 px ring in the page colour, so they separate from an accent pill by outline, not hue alone (UX-R16).
 export default { title: 'Native/Badge', component: Badge };
 
 const render = () => (

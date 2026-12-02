@@ -1,0 +1,66 @@
+# Units for cycle building-blocks-2 (frozen with the rubric)
+# Split rule: sha256("building-blocks-2:" + unit id), first byte; mod 3 == 0 -> held-out, else dev.
+# Format: id | split | scope
+component:Accordion | dev | docs/components/Accordion.md + its story and source
+component:AddCard | held-out | docs/components/AddCard.md + its story and source
+component:AddTile | dev | docs/components/AddTile.md + its story and source
+component:AlertDialog | dev | docs/components/AlertDialog.md + its story and source
+component:AppTabBar | dev | docs/components/AppTabBar.md + its story and source
+component:Avatar | dev | docs/components/Avatar.md + its story and source
+component:AvatarTile | dev | docs/components/AvatarTile.md + its story and source
+component:BackButton | dev | docs/components/BackButton.md + its story and source
+component:Badge | dev | docs/components/Badge.md + its story and source
+component:Banner | dev | docs/components/Banner.md + its story and source
+component:BottomSheet | held-out | docs/components/BottomSheet.md + its story and source
+component:Button | held-out | docs/components/Button.md + its story and source
+component:Card | dev | docs/components/Card.md + its story and source
+component:Carousel | held-out | docs/components/Carousel.md + its story and source
+component:Chip | held-out | docs/components/Chip.md + its story and source
+component:Choice | dev | docs/components/Choice.md + its story and source
+component:DatePicker | held-out | docs/components/DatePicker.md + its story and source
+component:DateStamp | dev | docs/components/DateStamp.md + its story and source
+component:Divider | dev | docs/components/Divider.md + its story and source
+component:EmptyState | dev | docs/components/EmptyState.md + its story and source
+component:ErrorState | dev | docs/components/ErrorState.md + its story and source
+component:FAB | held-out | docs/components/FAB.md + its story and source
+component:Field | dev | docs/components/Field.md + its story and source
+component:GroupedSection | dev | docs/components/GroupedSection.md + its story and source
+component:IconButton | dev | docs/components/IconButton.md + its story and source
+component:ImageTile | held-out | docs/components/ImageTile.md + its story and source
+component:ImageViewer | held-out | docs/components/ImageViewer.md + its story and source
+component:KeyboardAvoidingForm | held-out | docs/components/KeyboardAvoidingForm.md + its story and source
+component:Link | dev | docs/components/Link.md + its story and source
+component:ListRow | held-out | docs/components/ListRow.md + its story and source
+component:Loading | held-out | docs/components/Loading.md + its story and source
+component:Menu | dev | docs/components/Menu.md + its story and source
+component:MenuLine | held-out | docs/components/MenuLine.md + its story and source
+component:MenuRow | held-out | docs/components/MenuRow.md + its story and source
+component:Modal | dev | docs/components/Modal.md + its story and source
+component:Mosaic | dev | docs/components/Mosaic.md + its story and source
+component:Notice | dev | docs/components/Notice.md + its story and source
+component:OtpInput | held-out | docs/components/OtpInput.md + its story and source
+component:PasswordField | dev | docs/components/PasswordField.md + its story and source
+component:Popover | dev | docs/components/Popover.md + its story and source
+component:Progress | dev | docs/components/Progress.md + its story and source
+component:PullToRefresh | held-out | docs/components/PullToRefresh.md + its story and source
+component:Rating | held-out | docs/components/Rating.md + its story and source
+component:Row | held-out | docs/components/Row.md + its story and source
+component:Screen | dev | docs/components/Screen.md + its story and source
+component:ScreenHeader | dev | docs/components/ScreenHeader.md + its story and source
+component:SearchField | dev | docs/components/SearchField.md + its story and source
+component:Select | dev | docs/components/Select.md + its story and source
+component:Skeleton | dev | docs/components/Skeleton.md + its story and source
+component:Slider | held-out | docs/components/Slider.md + its story and source
+component:Spinner | dev | docs/components/Spinner.md + its story and source
+component:Stack | held-out | docs/components/Stack.md + its story and source
+component:Stepper | dev | docs/components/Stepper.md + its story and source
+component:StickySectionList | held-out | docs/components/StickySectionList.md + its story and source
+component:SwipeableRow | dev | docs/components/SwipeableRow.md + its story and source
+component:Switch | dev | docs/components/Switch.md + its story and source
+component:Tabs | dev | docs/components/Tabs.md + its story and source
+component:Textarea | dev | docs/components/Textarea.md + its story and source
+component:Toast | dev | docs/components/Toast.md + its story and source
+component:Txt | held-out | docs/components/Txt.md + its story and source
+chat | dev | src/chat (whole /chat layer)
+create-app | dev | create-app/ (generator, template, bin)
+tokens-themes | dev | src/native/tokens.ts, tokensExtra.ts, theme.ts, themes

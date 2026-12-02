@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The theme as React sees it: one context holding the palette, the type set (standard or Easy view), the platform and
+// The theme as React sees it: one context holding the palette, the type set (standard or easy), the platform and
 // the phone's accessibility settings. ThemeProvider (ThemeProvider.tsx) fills it; without one, components use the
 // defaults below (Paper, light, standard text, system font).
 import { createContext, useContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
-import { BASE_TARGET, MIN_TARGET, paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { EASY_VIEW_PRESET } from '../easy-view';
+import { resolvePreset, STANDARD_PRESET, type ThemePreset } from './preset';
 import { elevationFor, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
 
 /** Fonts a product bundles. Weight comes from the font, never fontWeight: Android can't synthesize a weight
@@ -15,7 +17,9 @@ export interface Fonts { regular: string; medium?: string; semibold: string }
 export interface ThemeOptions {
   theme?: ThemeName;
   dark?: boolean;
-  /** Easy view: every text style is its larger set (nothing under 17). */
+  /** A preset (type set, smallest target, roominess). Wins over `easyView`. Invalid or partial presets fall back to standard. */
+  preset?: ThemePreset;
+  /** @deprecated Use `preset: EASY_VIEW_PRESET` from '@holroyd/building-blocks/easy-view'. An explicit `preset` wins. */
   easyView?: boolean;
   /** The phone's Increase Contrast / High contrast text setting. */
   highContrast?: boolean;
@@ -27,12 +31,17 @@ export interface ThemeOptions {
 
 export interface Theme {
   c: Colors;
-  /** The named text styles for Easy view on (TYPE.easy) or off (TYPE.standard). */
+  /** The named text styles for the preset's set (TYPE.standard or TYPE.easy). */
   type: Record<TextStyleName, TextStyleSpec>;
   theme: ThemeName;
+  /** The preset in use. */
+  preset: ThemePreset;
+  /** Roomier layout (from the preset). */
+  roomy: boolean;
+  /** @deprecated Read-only: true when the preset is Easy view. */
   easyView: boolean; dark: boolean; os: OS; highContrast: boolean; reduceMotion: boolean;
   fonts: Fonts | undefined;
-  /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 (MIN_TARGET) when the Easy view preset is on. Components read only this. */
+  /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 with the Easy view preset. Components read only this. */
   minTarget: number;
   /** The extra colours (raised, overlay, warning, info, focus ring...), derived for this theme, mode and contrast setting. */
   extras: Extras;
@@ -55,7 +64,8 @@ function defaultOs(): OS {
 export function buildTheme(o: ThemeOptions = {}): Theme {
   const { theme = 'paper', dark = false, easyView = false, highContrast = false, reduceMotion = false, fonts } = o;
   const os = o.os ?? defaultOs();
-  const type = TYPE[easyView ? 'easy' : 'standard'];
+  const preset = o.preset !== undefined ? resolvePreset(o.preset) : easyView === true ? EASY_VIEW_PRESET : STANDARD_PRESET;
+  const type = TYPE[preset.type];
   const font = (weight: FontWeightName): TextStyle => {
     if (!fonts) return { fontWeight: WEIGHT[weight] };
     return { fontFamily: weight === 'semibold' ? fonts.semibold : weight === 'medium' ? (fonts.medium ?? fonts.regular) : fonts.regular };
@@ -66,8 +76,8 @@ export function buildTheme(o: ThemeOptions = {}): Theme {
   };
   const c = paletteFor(os, dark, theme, highContrast);
   return {
-    c, type, theme, easyView, dark, os, highContrast, reduceMotion, fonts, text, font,
-    minTarget: easyView ? MIN_TARGET : BASE_TARGET,
+    c, type, theme, preset, roomy: preset.roomy, easyView: preset.name === 'easy-view', dark, os, highContrast, reduceMotion, fonts, text, font,
+    minTarget: preset.minTarget,
     extras: paletteExtrasFor(os, dark, theme, highContrast),
     motion: (kind) => motionFor(reduceMotion, kind),
     elevation: (level) => elevationFor(level, dark, c.ink, os),

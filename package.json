@@ -13,6 +13,10 @@
       "types": "./src/native/index.ts",
       "default": "./src/native/index.ts"
     },
+    "./easy-view": {
+      "types": "./src/easy-view/index.ts",
+      "default": "./src/easy-view/index.ts"
+    },
     "./datepicker-native": {
       "types": "./src/native/datepickerNative.tsx",
       "default": "./src/native/datepickerNative.tsx"

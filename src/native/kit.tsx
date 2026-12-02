@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
-// 44 pt minimum target (48 pt with Easy view on), from theme.minTarget.
+// 44 pt minimum target (48 pt with the roomy preset), from theme.minTarget.
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
@@ -212,7 +212,7 @@ export function Badge(props: BadgeProps) {
       accessibilityRole="text"
       accessibilityLabel={spec.spoken}
       testID={testID}
-      style={[styles.badge, { backgroundColor: fill }]}
+      style={[styles.badge, { backgroundColor: fill }, tone === 'danger' && styles.ring, tone === 'danger' && { borderColor: c.bg }]}
     >
       <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('caption1', true), styles.center, { color: ink }]}>{spec.shown ?? spec.label}</Text>
     </View>
@@ -241,7 +241,7 @@ export function Stack({ gap = 'md', align, children, testID }: { gap?: keyof typ
 const CHECK: Icon = { sf: 'checkmark', md: 'check' };
 
 /** A list row: a leading icon or node, the title (body), a muted subtitle and value, an optional Badge and a chevron.
- *  With `onPress` it is one button (44 pt, 48 in Easy view) named "title, subtitle, value, badge name"; without it,
+ *  With `onPress` it is one button (44 pt, 48 in the roomy preset) named "title, subtitle, value, badge name"; without it,
  *  plain text, each part its own screen reader stop. Only a pressable row forces the minimum height. The separator line is MenuLine's job. Words wrap, never clip. The chevron defaults on only when the row
  *  can be pressed. `selected` is spoken on the title and also shown with a check and a tint. */
 export function ListRow({ title, subtitle, leading, value, badge, chevron, onPress, selected, testID }: {
@@ -316,7 +316,7 @@ export function ScreenHeader({ title, subtitle, folded = false, testID }: { titl
 const BACK: Icon = { sf: 'chevron.backward', md: 'arrow_back' };
 
 /** A back button, top left above the title: a chevron and the place's word ("< Settings") as a plain text button, 44 pt
- *  tall (48 pt in Easy view). The screen reader hears "Back to Settings": a labeled way back, no swipe needed. */
+ *  tall (48 pt in the roomy preset). The screen reader hears "Back to Settings": a labeled way back, no swipe needed. */
 export function BackButton({ to, onPress, label, ink, style }: {
   to: string; onPress: () => void;
   /** Spoken name, when not "Back to <to>". */
@@ -363,7 +363,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   /** The count's word, singular and plural. */
   unit?: readonly [string, string];
 }) {
-  const { c, os, easyView, highContrast, text: type, minTarget } = useTheme();
+  const { c, os, roomy, highContrast, text: type, minTarget } = useTheme();
   const edge = picked ? 3 : 2;
   // The initial is text: ink on the fill, or on the surface or page when the fill is too close to ink (high contrast).
   const need = highContrast ? 7 : 4.5;
@@ -396,7 +396,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
       </View>
       {/* The whole name, never cut; a word too long even for a narrow tile breaks rather than spills out. */}
       <Text style={[type('headline'), styles.tileName, { color: c.ink }, breakLongWords]}>{name}</Text>
-      <Text testID="tile-count" style={[type(easyView ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
+      <Text testID="tile-count" style={[type(roomy ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
     </Pressable>
     </View>
   );
@@ -422,8 +422,8 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   label: string; title: string; icon: Icon; onPress: () => void; testID?: string; spotTestID?: string;
   cardStyle?: StyleProp<ViewStyle>; inSpot?: ReactNode; children?: ReactNode;
 }) {
-  const { c, easyView, reduceMotion, text: type, minTarget } = useTheme();
-  const disc = easyView ? 60 : 52;
+  const { c, roomy, reduceMotion, text: type, minTarget } = useTheme();
+  const disc = roomy ? 60 : 52;
   const [scale] = useState(() => new Animated.Value(1));
   const to = (toValue: number) => {
     if (reduceMotion) return;
@@ -654,20 +654,20 @@ export function ErrorState({ title, line, onRetry, retryLabel = 'Try again', tes
 
 /** A list with nothing in it says what to do next, with at most one verb button. */
 export function EmptyState({ title, line, button, testID }: { title: string; line: string; button?: { label: string; onPress: () => void; busy?: boolean; text?: string }; testID?: string }) {
-  const { easyView } = useTheme();
+  const { roomy } = useTheme();
   return (
     <View testID={testID} style={styles.state}>
       <Txt variant="title2" role="header">{title}</Txt>
-      <Txt tone={easyView ? undefined : 'muted'}>{line}</Txt>
+      <Txt tone={roomy ? undefined : 'muted'}>{line}</Txt>
       {button ? <Button variant="tinted" label={button.label} text={button.text} busy={button.busy} onPress={button.onPress} /> : null}
     </View>
   );
 }
 
-/** A quiet pill with an icon and words; once `set`, the words are stronger. 44 pt tall (48 in Easy view); the label may
- *  take two lines (any number in Easy view) and is clipped with an ellipsis after that. */
+/** A quiet pill with an icon and words; once `set`, the words are stronger. 44 pt tall (48 in the roomy preset); the label may
+ *  take two lines (any number when roomy) and is clipped with an ellipsis after that. */
 export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string }) {
-  const { c, os, easyView, minTarget } = useTheme();
+  const { c, os, roomy, minTarget } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -679,12 +679,12 @@ export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label:
       style={({ pressed }) => [styles.chip, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
     >
       <SystemIcon icon={icon} color={c.accent} />
-      <Txt variant={set ? 'headline' : 'body'} numberOfLines={easyView ? undefined : 2} style={styles.grow}>{label}</Txt>
+      <Txt variant={set ? 'headline' : 'body'} numberOfLines={roomy ? undefined : 2} style={styles.grow}>{label}</Txt>
     </Pressable>
   );
 }
 
-/** Drawn as a field, but one button (44 pt, 48 in Easy view): a tap opens search on another screen, where the typing happens. A quiet gray
+/** Drawn as a field, but one button (44 pt, 48 in the roomy preset): a tap opens search on another screen, where the typing happens. A quiet gray
  *  fill, never the accent. `hint` is read after the name; leave it out when the name says enough. */
 export function SearchField({ label, hint, onPress, testID }: { label: string; hint?: string; onPress: () => void; testID?: string }) {
   const { c, minTarget } = useTheme();
@@ -896,6 +896,7 @@ const styles = StyleSheet.create({
   imageChipText: { color: CHIP_INK },
   mosaic: { gap: SPACE.sm },
   mosaicRow: { flexDirection: 'row' },
+  ring: { borderWidth: 2 },
   badge: { alignSelf: 'center', flexShrink: 0, minWidth: 24, paddingHorizontal: 8, paddingVertical: 2, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
