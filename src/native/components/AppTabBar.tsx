@@ -68,7 +68,7 @@ function TabItem({ tab, selected, iconOnly, onPress, testID }: { tab: AppTab; se
           <View>
             <SystemIcon icon={tab.icon} color={color} size={ICON_SIZE} />
             {count ? (
-              <View testID={`${testID}-badge`} {...hidden} style={[styles.badge, { backgroundColor: c.danger }]}>
+              <View testID={`${testID}-badge`} {...hidden} style={[styles.badge, styles.ring, { backgroundColor: c.danger, borderColor: c.bg }]}>
                 <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[text('caption1', true), { color: c.onDanger }]}>{count > BADGE_MAX ? `${BADGE_MAX}+` : String(count)}</Text>
               </View>
             ) : null}
@@ -112,5 +112,6 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', borderRadius: RADIUS.pill, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: SPACE.sm },
   tab: { flexShrink: 1, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.pill, paddingHorizontal: SPACE.md, paddingVertical: SPACE.xs },
   content: { alignItems: 'center', justifyContent: 'center', gap: SPACE.xs / 2 },
+  ring: { borderWidth: 2 },
   badge: { position: 'absolute', top: -SPACE.xs, right: -SPACE.md, minWidth: SPACE.xl - SPACE.xs, paddingHorizontal: SPACE.xs, borderRadius: RADIUS.pill, alignItems: 'center' },
 });

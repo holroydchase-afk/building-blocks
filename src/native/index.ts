@@ -8,6 +8,7 @@ export {
   type TokenFont,
 } from './tokens';
 export { useTheme, type Fonts, type Theme, type ThemeOptions } from './theme';
+export { STANDARD_PRESET, type ThemePreset } from './preset';
 export { ThemeProvider } from './ThemeProvider';
 export { IconProvider, type Icon, type IconOpts, type IconRender } from './IconProvider';
 export { TAB_BAR_FLOAT_SPACE, TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
