@@ -13,7 +13,7 @@ import { controlled, flush, pinned } from './helpers';
 type Inst = ReturnType<typeof screen.getByTestId>;
 const flat = (s: unknown): Record<string, unknown> => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
 const themed = (ui: React.ReactNode, o: { dark?: boolean } = {}) => render(<ThemeProvider {...o}>{ui}</ThemeProvider>);
-const grab = () => { const g = { c: undefined as unknown as ReturnType<typeof useTheme>['c'] }; const G = () => { g.c = useTheme().c; return null; }; return { g, G }; };
+const grab = () => { let c!: ReturnType<typeof useTheme>['c']; const G = () => { const t = useTheme(); React.useEffect(() => { c = t.c; }); return null; }; const g = { get c() { return c; } }; return { g, G }; };
 const reg = () => { const r = createComponentRegistry(); registerBuiltIns(r); return r; };
 const part = (payload: unknown): ChatPart => ({ type: 'component', kind: 'ChoiceButtons', payload, fallbackText: 'plain words' });
 const L = (id: string, extra: object = {}) => ({ id, label: `Label ${id}`, ...extra });
