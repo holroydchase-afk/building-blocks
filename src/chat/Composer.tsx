@@ -6,6 +6,8 @@ import { Button, RADIUS, SPACE, Txt, useTheme, useTypingField } from '../native'
 import type { ChatStatus } from './types';
 
 export interface ComposerProps {
+  /** The input's placeholder words. Default "Type a message"; an empty or non-string value falls back to it. */
+  placeholder?: string;
   status: ChatStatus;
   onSend: (text: string) => void;
   onStop: () => void;
@@ -19,7 +21,7 @@ const MAX_LINES = 6;
 const NOTE_FROM = 0.9;
 
 /** The message box with Send. While a reply is on its way Send becomes Stop. Send is disabled, never hidden, when empty. */
-export function Composer({ status, onSend, onStop, maxLength = 4000 }: ComposerProps) {
+export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder }: ComposerProps) {
   const { c, text: type, minTarget } = useTheme();
   const typing = useTypingField();
   const [value, setValue] = useState('');
@@ -34,7 +36,7 @@ export function Composer({ status, onSend, onStop, maxLength = 4000 }: ComposerP
       <View style={styles.row}>
         <TextInput
           accessibilityLabel="Message"
-          placeholder="Type a message"
+          placeholder={typeof placeholder === 'string' && placeholder !== '' ? placeholder : 'Type a message'}
           placeholderTextColor={c.muted}
           value={value}
           onChangeText={setValue}

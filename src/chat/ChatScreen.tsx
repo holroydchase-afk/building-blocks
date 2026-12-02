@@ -83,10 +83,12 @@ export interface ChatScreenProps {
   /** The empty state's words before the first message. Defaults: "Start a conversation" and a line about typing below. */
   emptyTitle?: string;
   emptyLine?: string;
+  /** The composer's placeholder words. Default "Type a message". */
+  composerPlaceholder?: string;
 }
 
 /** A whole chat screen: list, error with Retry, composer, New chat (asks first), and the screen reader announcements. */
-export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: ChatScreenProps) {
+export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine, composerPlaceholder }: ChatScreenProps) {
   const { c, text: type } = useTheme();
   const s = useChat(chat);
   const reg = useMemo(() => registry ?? defaultRegistry(), [registry]);
@@ -112,7 +114,7 @@ export function ChatScreen({ chat, registry, title, emptyTitle, emptyLine }: Cha
       scroll={false}
       footer={
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Composer status={s.status} onSend={send} onStop={chat.stop} />
+          <Composer status={s.status} onSend={send} onStop={chat.stop} placeholder={composerPlaceholder} />
         </KeyboardAvoidingView>
       }
     >

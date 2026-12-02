@@ -156,3 +156,5 @@ Rollback: nothing is deployed by this PR; to undo, revert the merge commit (the 
 6. Built-ins: ChoiceButtons, InfoCard, SimpleForm.
 7. Fake adapter in the main entry, not a `./chat/testing` export.
 8. Caps: 4000 characters, 20 parts, 8 KB per payload.
+
+Composer placeholder (CPH-1..CPH-9): `ChatScreen` takes an optional string `composerPlaceholder`, passed to `Composer` as `placeholder`; default stays "Type a message", an empty string or a non-string falls back to it, and the input's accessibility label stays "Message".
