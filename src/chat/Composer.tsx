@@ -12,6 +12,10 @@ export interface ComposerProps {
   onSend: (text: string) => void;
   onStop: () => void;
   maxLength?: number;
+  /** Not editable and Send disabled (Stop still works while a reply is in flight). */
+  disabled?: boolean;
+  /** Read aloud as the input's hint while disabled. */
+  disabledHint?: string;
 }
 
 const withCommas = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -21,7 +25,7 @@ const MAX_LINES = 6;
 const NOTE_FROM = 0.9;
 
 /** The message box with Send. While a reply is on its way Send becomes Stop. Send is disabled, never hidden, when empty. */
-export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder }: ComposerProps) {
+export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder, disabled = false, disabledHint }: ComposerProps) {
   const { c, text: type, minTarget } = useTheme();
   const typing = useTypingField();
   const [value, setValue] = useState('');
@@ -36,6 +40,8 @@ export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder
       <View style={styles.row}>
         <TextInput
           accessibilityLabel="Message"
+          {...(disabled && disabledHint ? { accessibilityHint: disabledHint } : {})}
+          editable={!disabled}
           placeholder={typeof placeholder === 'string' && placeholder !== '' ? placeholder : 'Type a message'}
           placeholderTextColor={c.muted}
           value={value}
@@ -49,7 +55,7 @@ export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder
         {busy ? (
           <Button label="Stop" variant="secondary" onPress={onStop} />
         ) : (
-          <Button label="Send" disabled={empty} onPress={() => { const t = value.trim(); if (t === '') return; setValue(''); onSend(t); }} />
+          <Button label="Send" disabled={empty || disabled} onPress={() => { const t = value.trim(); if (t === '' || disabled) return; setValue(''); onSend(t); }} />
         )}
       </View>
     </View>

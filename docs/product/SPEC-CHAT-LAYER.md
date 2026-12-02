@@ -86,6 +86,14 @@ Why: the front-door product's reviewer asked for four kit-level fixes in `src/ch
 - Existing tests that pin the old look: `scroll-append.test.tsx` CS-2 and CS-9 (updated here for the margin). `review1.test.tsx` UX-R5 (warning edge 2 pt, not danger) and UX-R4 (input edge) still hold. No existing test pins the info card's 2 pt accent edge, the composer's own divider, or the standalone New chat band.
 - Not covered (needs a device): real pixel gutters and the 120 px saving, Send alignment against a wrapped multi-line box, RTL, large text.
 
+## Primary choice, disabled composer, header slot (CX-1..CX-29, added by qa-tdd from the front-door thread; built)
+Tests: `src/chat/__tests__/choiceprops.test.tsx`. Three small, additive props; defaults keep today's look.
+1. **ChoiceButtons `primary` (CX-1..CX-10).** A choice may carry `primary?: boolean`. At most one choice per card is filled: the first with `primary === true` gets the accent background and `accentInk` words (4.5:1, light and dark, checked on the drawn colours); the rest stay tinted. Anything but boolean `true` is ignored and does not reject the card. Still 1 to 6 choices (0 and 7 fall back to text), 44 pt targets, accessible name = the label, send-once then disabled, read-only sends nothing.
+2. **ChatScreen `composerDisabled?: boolean`, `composerDisabledText?: string` (CX-11..CX-23).** Only boolean `true` disables (strings, numbers, objects ignored). Disabled: the input is not editable, Send is disabled even for text typed earlier, and a non-empty `composerDisabledText` is the placeholder (over `composerPlaceholder`), a visible hint line (4.5:1 on the page) and the input's `accessibilityHint` (name stays "Message"). Empty, blank or non-string text: default placeholder, no hint line. Text without `composerDisabled` is ignored. No adapter `composerState`. Stop stays available while a reply is in flight.
+3. **ChatScreen `headerSlot?: ReactNode`, `hideNewChat?: boolean` (CX-24..CX-29).** With a `title`, `headerSlot` takes New chat's place on the title row (shown even on an empty chat). `hideNewChat === true` hides New chat with or without a title and leaves no Clear/Keep question. Non-boolean `hideNewChat` is ignored.
+- Decided by Chase's chief of staff (Dec 2), replacing the open QA-R gaps: (a) `primary` on a `quiet` choice: primary wins and it renders filled; (b) `composerPlaceholder` while disabled with no usable `composerDisabledText`: `composerPlaceholder` is used (default "Type a message" if neither); (c) `headerSlot` with no title: the slot renders on the standalone line where New chat would be.
+- Not covered (needs a device): VoiceOver/TalkBack reading of the hint, pixel layout of the hint line, large text.
+
 ## Not in this PR
 Hearth or any product switching over, a real adapter, streaming over the network, markdown, attachments, voice, tool loops, multi-conversation lists, search, a server proxy template.
 
