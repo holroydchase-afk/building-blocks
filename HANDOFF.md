@@ -152,3 +152,4 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 - Chat polish (CP-1..CP-14): info card 1 pt line edge, SPACE.md scroll margin clamped at 0, New chat on the title row, one divider, composer start-aligned, one left gutter (SPACE.lg from Screen). PR on branch claude/chat-polish; jest 3x green, typecheck and lint clean.
 - Chat: ChatScreen composerPlaceholder prop (default "Type a message"), CPH-1..CPH-9.
 - Label in Name: Button and EmptyState name follows a visible text the label does not contain; SimpleForm submit reads Sent after saving (LN-1..LN-9).
+- Chat: StepList built-in card (marks plus status words, reduced-motion ring), SL-1..SL-11.
