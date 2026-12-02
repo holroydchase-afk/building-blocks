@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
 // CS-1..CS-9 (docs/product/SPEC-CHAT-LAYER.md, "Scroll on append"): MessageList and ChatScreen. Written first, red, by qa-tdd.
 // Front-door finding (headless chromium 360x640): cards appended to an existing assistant bubble (timeline + result + choices = 630 px)
 // leave the bubble top 140 px above the header. Contract fixed here:
