@@ -69,6 +69,14 @@ Why: a card the model showed (an order status, a checklist) goes stale; today th
 - Screen readers: the polite region changes only when what is heard changes. A real change to a card announces "Card updated: <fallbackText>" once; a same-text update, or 50 updates in a second, announces at most once (CR-13).
 - Open for Chase: should `component` with an already used `id` also replace? Tests are silent; the engineer should keep it appending until decided.
 
+## Scroll on append (CS-1..CS-9, added by qa-tdd from the front-door thread; not built yet)
+Why: when a stream appends cards to an existing assistant bubble (timeline + result + choices = 630 px, measured in headless chromium at 360x640), scroll-to-start does not hold and the bubble top lands 140 px above the header. Today only a whole new message is scrolled to; the bubble's last-known layout is also stale after an append.
+- Each component part's wrapper reports `onLayout`; a card's top is its bubble's y plus its own y.
+- On the content-size change after an APPEND of a component part to the existing last assistant message (same id, more parts, new last part is a component) while the reader is at the end: one `scrollTo({ y })`, never `scrollToEnd`. A card shorter than the viewport keeps its top in view (cardBottom - viewport <= y <= cardTop); a taller card aligns its top (y = cardTop) (CS-1, CS-2).
+- Never scroll on an in-place `component-update` (same part count) or a same-length re-render, even when the content height changes (CS-3, CS-4).
+- Unchanged: streamed text follows the end (CS-5), a new message keeps today's scroll-to-start or pin-to-bottom rule (CS-6), a reader who scrolled away is never moved (CS-7), an appended text part follows the end (CS-8). CS-9 proves the whole path through `ChatScreen` and the controller.
+- Not covered (needs a device): real clamping of `scrollTo` at the end of the content, animated vs reduce-motion timing, RTL.
+
 ## Not in this PR
 Hearth or any product switching over, a real adapter, streaming over the network, markdown, attachments, voice, tool loops, multi-conversation lists, search, a server proxy template.
 

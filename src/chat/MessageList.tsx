@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { EmptyState, RADIUS, SPACE, Txt, useTheme } from '../native';
 import type { ChatMessage, ComponentRegistry } from './types';
@@ -27,6 +27,20 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
   const viewport = useRef(0);
   const lastBubble = useRef<{ id: string; y: number; height: number } | null>(null);
   const lastIndex = messages.length - 1;
+  // Card layouts inside the newest bubble (y relative to the bubble), and the card an append just added to it.
+  const partBox = useRef(new Map<number, { y: number; height: number }>());
+  const prev = useRef<{ id: string; count: number } | null>(null);
+  const appended = useRef<number | null>(null);
+  const quiet = useRef(false); // an in-place card update or a same-length re-render: the next size change never scrolls
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    const before = prev.current;
+    const grew = !!last && !!before && before.id === last.id && last.parts.length > before.count;
+    appended.current = grew && last.role === 'assistant' && last.parts[last.parts.length - 1]?.type === 'component' ? last.parts.length - 1 : null;
+    quiet.current = !grew && !!last && before?.id === last.id && before.count === last.parts.length && last.parts[last.parts.length - 1]?.type === 'component';
+    if (!before || before.id !== last?.id) partBox.current.clear();
+    prev.current = last ? { id: last.id, count: last.parts.length } : null;
+  }, [messages]);
   return (
     <ScrollView
       ref={ref}
@@ -40,7 +54,19 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
       }}
       onLayout={(e) => { viewport.current = e.nativeEvent.layout.height; }}
       onContentSizeChange={() => {
-        if (!atEnd.current) return;
+        const card = appended.current;
+        appended.current = null;
+        const still = quiet.current;
+        quiet.current = false;
+        if (!atEnd.current || still) return;
+        const bubble = lastBubble.current;
+        const box = card === null ? undefined : partBox.current.get(card);
+        if (bubble && box && bubble.id === messages[lastIndex]?.id) {
+          // A card appended to the open reply: bring that card into view, not the end of the bubble.
+          const top = bubble.y + box.y;
+          ref.current?.scrollTo?.({ y: top, animated: !reduceMotion });
+          return;
+        }
         // A newest message taller than the screen is read from its start, never from its tail.
         const last = lastBubble.current;
         if (last && last.id === messages[lastIndex]?.id && viewport.current > 0 && last.height > viewport.current) ref.current?.scrollTo?.({ y: last.y, animated: !reduceMotion });
@@ -70,7 +96,9 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
                 const first = !spoke; spoke = true;
                 return <Txt key={i} selectable label={first ? `${mine ? 'You' : 'Assistant'}: ${out}` : undefined}>{out}</Txt>;
               }
-              return <View key={i}>{out}</View>;
+              return (
+                <View key={i} onLayout={mi === lastIndex ? (e) => { const { y, height } = e.nativeEvent.layout; partBox.current.set(i, { y, height }); } : undefined}>{out}</View>
+              );
             })}
             {m.status === 'stopped' ? <Txt tone="muted">Stopped</Txt> : null}
           </View>

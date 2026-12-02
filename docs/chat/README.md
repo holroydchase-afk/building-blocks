@@ -134,7 +134,7 @@ Validators reject payloads with `render`, `html`, `onPress` or `__proto__` keys 
 ## The pieces
 
 - `ChatScreen { chat, registry?, title? }`: list, composer, Retry, New chat (asks "Clear this chat?" with Clear and Keep first, and is off while a reply is on its way), announcements. Uses the built-ins if you pass no registry. `title` draws a large header; leave it out when your navigation already shows one.
-- `MessageList { messages, registry?, send?, interactive? }`: bubbles, newest in view unless the reader scrolled up (a newest message taller than the screen is scrolled to its start, never its tail), and an empty state. `ChatScreen` forwards `emptyTitle` and `emptyLine` to it.
+- `MessageList { messages, registry?, send?, interactive? }`: bubbles, newest in view unless the reader scrolled up (a newest message taller than the screen is scrolled to its start, never its tail; a card appended to the open reply is scrolled into view by its own top, and an in-place update never scrolls), and an empty state. `ChatScreen` forwards `emptyTitle` and `emptyLine` to it.
 - `Composer { status, onSend, onStop, maxLength? }`: Send is disabled, never hidden, when empty; it becomes Stop while a reply is on its way. The box has a 1 pt edge (2 pt accent when focused), grows to 6 lines, and shows "4,000 character limit" near the end.
 
 ## The fake adapter: never for real use
