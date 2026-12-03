@@ -38,7 +38,7 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Select: base({ pressed: todo('CS-1'), disabled: 'CS-4', error: 'CS-15' }),
   Slider: base({ pressed: 'n/a: drag', disabled: todo('CS-4') }),
   SwipeableRow: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
-  Switch: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
+  Switch: base({ pressed: todo('CS-1'), disabled: todo('CS-4'), busy: 'CS-9' }),
   Tabs: base({ pressed: 'CS-1' }),
   Textarea: base({ pressed: 'n/a: text input', disabled: 'CS-20', error: 'CS-15' }),
   ToastProvider: base({ pressed: 'CS-1' }),
