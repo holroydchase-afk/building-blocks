@@ -28,3 +28,7 @@ Dark mode on iOS and web gives null: use `extras.raised` (levels 1-2) or `extras
 
 All are checked in all 40 sets (10 themes x light/dark x normal/high contrast) by `src/native/__tests__/foundation.test.tsx`.
 Warning and info use the same hues in every theme, like `safe` and `danger`.
+
+## Motion recipes
+
+`MOTION_RECIPES` names six shared patterns (`press`, `fade`, `slide`, `sheet`, `toast`, `collapse`), each with a duration kind, an easing name and the properties that animate. `cssEasing(name)` gives an easing as a `cubic-bezier(...)` string (an unknown name is `standard`). Both are exported from the native entry.

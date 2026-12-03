@@ -22,9 +22,10 @@ export {
 } from './kit';
 export { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 export {
-  elevationFor, FOCUS, MOTION, motionFor, paletteExtrasFor, STATE, Z,
-  type Extras, type MotionKind,
+  cssEasing, elevationFor, FOCUS, MOTION, MOTION_RECIPES, motionFor, paletteExtrasFor, STATE, Z,
+  type EasingName, type Extras, type MotionKind,
 } from './tokensExtra';
+export { figmaVariables, ROLE_NAMES, SEMANTIC_ROLES, semanticCss, semanticFor, semanticTokens, type RoleName, type SemanticCssOptions } from './semantic';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
