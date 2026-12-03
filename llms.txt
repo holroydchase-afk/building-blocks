@@ -39,10 +39,12 @@
 - [Banner](docs/components/Banner.md): A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close.
 - [BottomSheet](docs/components/BottomSheet.md): A sheet from the bottom of the screen for a short list of options or a small task.
 - [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt (48 pt with Easy view on).
+- [ButtonGroup](docs/components/ButtonGroup.md): Buttons that share one outer edge, with square inner corners and thin dividers.
 - [Card](docs/components/Card.md): A padded group of related content with no fill and no outline: content sits on the plain page.
 - [Carousel](docs/components/Carousel.md): A row of slides that you page through sideways: a few tips, a short tour, a handful of pictures.
 - [Chip](docs/components/Chip.md): A quiet pill with an icon and words that asks for one small choice ("Pick a day").
 - [Choice](docs/components/Choice.md): A whole-row checkbox, radio or switch: the full row is the target, in the plain grouped style of the phone's own settings.
+- [Combobox](docs/components/Combobox.md): A field you type into to narrow a list of options, then pick one.
 - [DatePicker](docs/components/DatePicker.md): Choosing a day, a time, or both, from a field-looking button.
 - [DateStamp](docs/components/DateStamp.md): A small decorative stamp for a card's top-right corner, marked with the month, then the day (today by default).
 - [Divider](docs/components/Divider.md): A 1 pt separator line, optionally with a word centered in it ("or").
@@ -54,6 +56,7 @@
 - [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.
 - [ImageTile](docs/components/ImageTile.md): One rounded tile that holds an image the app draws: 16 pt corners, a soft shadow in light mode, clipped content and an optional solid dark "+N" chip.
 - [ImageViewer](docs/components/ImageViewer.md): A full-screen look at one picture of several, with Previous and Next, zoom and Close.
+- [InputGroup](docs/components/InputGroup.md): One text input with something attached at its start, its end or both: a "https://" prefix, a "USD" suffix, a search symbol, a "Paste" button.
 - [KeyboardAvoidingForm](docs/components/KeyboardAvoidingForm.md): A form container that stays out of the keyboard's way: the fields scroll, the focused field is brought into view, and a footer (the submit button) stays above the keyboard.
 - [Link](docs/components/Link.md): Underlined accent text that opens a web address or runs a handler.
 - [ListRow](docs/components/ListRow.md): A row for a list: a title, an optional subtitle, leading icon, value, badge and chevron.
