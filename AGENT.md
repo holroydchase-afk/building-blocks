@@ -20,6 +20,9 @@ or start a new app with `node create-app/bin/create-app.mjs "My App" --out-dir .
 |---|---|
 | `@holroyd/building-blocks/native` | Tokens, ten themes, `ThemeProvider` and the accessible components (`Txt`, `Button`, `Field`, `Screen`, ...). Pages in `docs/components/`. |
 | `@holroyd/building-blocks/easy-view` | `EASY_VIEW_PRESET`, the opt-in preset with 48 pt targets and larger text. |
+| `@holroyd/building-blocks/semantic.css` | Generated CSS variables for the semantic color roles (`--bb-primary`, `--bb-primary-foreground`, ...). Roles and use: `docs/design/SEMANTIC-TOKENS.md`. |
+| `@holroyd/building-blocks/semantic-tokens.json` | The same roles per theme and mode, plus motion, space, radius and z, as plain data. |
+| `@holroyd/building-blocks/figma-variables.json` | Figma Variables REST payload generated from the tokens; not yet imported into Figma (`docs/design/FIGMA.md`). |
 | `@holroyd/building-blocks/datepicker-native` | Optional native date and time picker; pass it to `DatePicker` as `nativePicker`. |
 | `@holroyd/building-blocks/platform` | Device pieces: key/value storage, secure session, haptics, bytes, base64, random. |
 | `@holroyd/building-blocks/platform/secure-session.web` | Web version of encrypted session storage. |

@@ -81,10 +81,10 @@ describe('CG-18.1 Modal semantics and a labelled Close', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
-  it('animates as a fade, and not at all with Reduce Motion', () => {
+  it('animates as a fade, also with Reduce Motion (opacity only; SPEC-SYSTEM-ACCESSIBILITY-2 AX-3)', () => {
     const a = view(); expect(screen.UNSAFE_getByType(Modal).props.animationType).toBe('fade'); a.unmount();
     view({}, { reduceMotion: true });
-    expect(screen.UNSAFE_getByType(Modal).props.animationType).toBe('none');
+    expect(screen.UNSAFE_getByType(Modal).props.animationType).toBe('fade');
   });
 });
 

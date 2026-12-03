@@ -70,6 +70,8 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
           <Text
             testID={sub('initials')}
             maxFontSizeMultiplier={LABEL_SCALE_CAP}
+            numberOfLines={1}
+            adjustsFontSizeToFit
             accessibilityElementsHidden
             importantForAccessibility="no"
             style={[text(size === 'sm' ? 'footnote' : size === 'md' ? 'headline' : 'title3'), { color: ink }]}

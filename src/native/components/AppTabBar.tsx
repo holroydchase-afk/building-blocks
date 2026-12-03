@@ -14,6 +14,8 @@ import { useTyping } from '../typing';
 
 /** Sizes a preset might raise, in one place. */
 const BAR_HEIGHT = 64;
+/** The bar grows with the phone's text size (up to LABEL_SCALE_CAP) so the words and icons never clip. */
+const barHeight = (fontScale: number) => BAR_HEIGHT + Math.round(20 * (Math.min(Math.max(Number.isFinite(fontScale) ? fontScale : 1, 1), LABEL_SCALE_CAP) - 1));
 const ICON_SIZE = 24;
 const BADGE_MAX = 99;
 const CLEAR = 'transparent';
@@ -83,17 +85,18 @@ function TabItem({ tab, selected, iconOnly, onPress, testID }: { tab: AppTab; se
 }
 
 export function AppTabBar({ tabs, value, onChange, iconOnly = false, children, testID = 'tabs' }: AppTabBarProps) {
-  const { c } = useTheme();
+  const { c, fontScale } = useTheme();
+  const height = barHeight(fontScale);
   const typing = useTyping();
   const inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
-  const space = typing ? 0 : BAR_HEIGHT + SPACE.lg * 2 + inset;
+  const space = typing ? 0 : height + SPACE.lg * 2 + inset;
   return (
     <TabBarSpaceContext.Provider value={space}>
       <View style={styles.root}>
         {children}
         {typing ? null : (
           <SafeAreaView edges={['bottom']} pointerEvents="box-none" style={styles.dock}>
-            <View testID={testID} accessibilityRole="tablist" style={[styles.bar, { height: BAR_HEIGHT, backgroundColor: c.surface, borderColor: c.line }]}>
+            <View testID={testID} accessibilityRole="tablist" style={[styles.bar, { height, backgroundColor: c.surface, borderColor: c.line }]}>
               {tabs.map((t) => (
                 <TabItem key={t.key} testID={`${testID}-${t.key}`} tab={t} selected={t.key === value} iconOnly={iconOnly} onPress={() => onChange(t.key)} />
               ))}
