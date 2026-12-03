@@ -1826,6 +1826,7 @@
     "duration": {
       "instant": 0,
       "fast": 120,
+      "fade": 150,
       "base": 200,
       "slow": 320
     },
