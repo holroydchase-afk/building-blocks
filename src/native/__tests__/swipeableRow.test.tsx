@@ -41,7 +41,7 @@ type Cfg = {
   onPanResponderRelease?: (e: unknown, g: { dx: number; dy: number; vx?: number }) => void;
   onPanResponderTerminate?: (e: unknown, g: unknown) => void;
 };
-function mount(actions = mkActions(), p: Record<string, unknown> = { reduceMotion: true }, props: Record<string, unknown> = {}) {
+function mount(actions = mkActions(), p: Record<string, unknown> = { reduceMotion: true, followSystem: false }, props: Record<string, unknown> = {}) {
   jest.restoreAllMocks();
   const configs: Cfg[] = [];
   const real = PanResponder.create.bind(PanResponder);

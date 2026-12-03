@@ -25,6 +25,14 @@ export interface ThemeOptions {
   highContrast?: boolean;
   /** The phone's Reduce Motion setting. */
   reduceMotion?: boolean;
+  /** The phone's Bold Text setting: every text weight one step heavier. */
+  boldText?: boolean;
+  /** The phone's Reduce Transparency setting: a more opaque scrim. */
+  reduceTransparency?: boolean;
+  /** True while a screen reader (VoiceOver, TalkBack) is on. */
+  screenReader?: boolean;
+  /** The phone's text size multiplier (1 = default). */
+  fontScale?: number;
   os?: OS;
   fonts?: Fonts;
 }
@@ -40,6 +48,7 @@ export interface Theme {
   roomy: boolean;
   /** @deprecated Read-only: true when the preset is Easy view. */
   easyView: boolean; dark: boolean; os: OS; highContrast: boolean; reduceMotion: boolean;
+  boldText: boolean; reduceTransparency: boolean; screenReader: boolean; fontScale: number;
   fonts: Fonts | undefined;
   /** The smallest tap target: 44 (BASE_TARGET) at the baseline, 48 with the Easy view preset. Components read only this. */
   minTarget: number;
@@ -56,27 +65,30 @@ export interface Theme {
 }
 
 const WEIGHT = { regular: '400', medium: '500', semibold: '600' } as const;
+const BOLD_WEIGHT = { regular: '600', medium: '600', semibold: '700' } as const;
+const SCRIM_OPAQUE = 'rgba(0,0,0,0.75)';
 
 function defaultOs(): OS {
   return Platform.OS === 'android' || Platform.OS === 'web' ? Platform.OS : 'ios';
 }
 
 export function buildTheme(o: ThemeOptions = {}): Theme {
-  const { theme = 'paper', dark = false, easyView = false, highContrast = false, reduceMotion = false, fonts } = o;
+  const { theme = 'paper', dark = false, easyView = false, highContrast = false, reduceMotion = false, boldText = false, reduceTransparency = false, screenReader = false, fontScale = 1, fonts } = o;
   const os = o.os ?? defaultOs();
   const preset = o.preset !== undefined ? resolvePreset(o.preset) : easyView === true ? EASY_VIEW_PRESET : STANDARD_PRESET;
   const type = TYPE[preset.type];
   const font = (weight: FontWeightName): TextStyle => {
-    if (!fonts) return { fontWeight: WEIGHT[weight] };
-    return { fontFamily: weight === 'semibold' ? fonts.semibold : weight === 'medium' ? (fonts.medium ?? fonts.regular) : fonts.regular };
+    if (!fonts) return { fontWeight: (boldText ? BOLD_WEIGHT : WEIGHT)[weight] };
+    return { fontFamily: weight === 'semibold' || boldText ? fonts.semibold : weight === 'medium' ? (fonts.medium ?? fonts.regular) : fonts.regular };
   };
   const text = (name: TextStyleName, emphasized = false): TextStyle => {
     const s = type[name];
     return { ...font(emphasized ? 'semibold' : s.weight), fontSize: s.fontSize, lineHeight: s.lineHeight };
   };
-  const c = paletteFor(os, dark, theme, highContrast);
+  const base = paletteFor(os, dark, theme, highContrast);
+  const c = reduceTransparency ? { ...base, scrim: SCRIM_OPAQUE } : base;
   return {
-    c, type, theme, preset, roomy: preset.roomy, easyView: preset.name === 'easy-view', dark, os, highContrast, reduceMotion, fonts, text, font,
+    c, type, theme, preset, roomy: preset.roomy, easyView: preset.name === 'easy-view', dark, os, highContrast, reduceMotion, boldText, reduceTransparency, screenReader, fontScale, fonts, text, font,
     minTarget: preset.minTarget,
     extras: paletteExtrasFor(os, dark, theme, highContrast),
     motion: (kind) => motionFor(reduceMotion, kind),

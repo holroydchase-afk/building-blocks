@@ -9,7 +9,10 @@ export {
 } from './tokens';
 export { useTheme, type Fonts, type Theme, type ThemeOptions } from './theme';
 export { STANDARD_PRESET, type ThemePreset } from './preset';
-export { ThemeProvider } from './ThemeProvider';
+export { ThemeProvider, type ThemeProviderProps } from './ThemeProvider';
+export {
+  createSystemAccessibility, useSystemAccessibility, type SystemAccessibility, type SystemAccessibilityStore,
+} from './systemAccessibility';
 export { IconProvider, type Icon, type IconOpts, type IconRender } from './IconProvider';
 export { TAB_BAR_FLOAT_SPACE, TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
 export { SHOW_AGAIN_MS, useTyping, useTypingField } from './typing';
