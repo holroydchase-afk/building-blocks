@@ -67,3 +67,38 @@ describe('CS2-18 a disabled OtpInput draws its fill on each box, not behind the 
     for (const b of boxes()) expect(flat(b.props.style).backgroundColor).not.toBe(x.disabledFill);
   });
 });
+
+describe('CS2-19 the busy spinner box is the size of the icon it replaces, from one constant', () => {
+  const icon = { sf: 'star', md: 'star' };
+  const at = (fontScale: number) => {
+    const dims = require('react-native/Libraries/Utilities/useWindowDimensions') as { default: () => unknown };
+    jest.spyOn(dims, 'default').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+  };
+  afterEach(() => { jest.restoreAllMocks(); });
+  const spinBox = () => flat((screen.UNSAFE_getByType(ActivityIndicator) as unknown as { parent: { props: { style: unknown } } }).parent.props.style);
+
+  const cases: Array<[string, number, () => React.ReactElement]> = [
+    ['IconButton', 28, () => el(IconButton, { label: 'Icon', text: 'Icon', icon, onPress: () => {}, busy: true })],
+    ['MenuRow', 26, () => el(MenuRow, { text: 'Row', icon, onPress: () => {}, busy: true })],
+    ['Choice checkbox', 26, () => el(Choice, { label: 'Pick', title: 'Pick me', checked: false, kind: 'checkbox', onPress: () => {}, busy: true })],
+    ['Choice radio', 26, () => el(Choice, { label: 'Pick', title: 'Pick me', checked: false, kind: 'radio', onPress: () => {}, busy: true })],
+  ];
+  for (const [fontScale, mult] of [[1, 1], [2, 2]] as const) {
+    it.each(cases)(`CS2-19 %s at fontScale ${fontScale}: the spinner box is base x ${mult} wide and high`, (_n, base, ui) => {
+      at(fontScale);
+      render(<P>{ui()}</P>);
+      const s = spinBox();
+      const want = base * mult;
+      expect([s.width, s.height]).toEqual([want, want]);
+    });
+  }
+  it('CS2-19 at fontScale 1 IconButton is 28 and MenuRow and Choice are 26 (the base sizes)', () => {
+    at(1);
+    render(<P>{cases[0]![2]()}</P>);
+    expect([spinBox().width, spinBox().height]).toEqual([28, 28]);
+  });
+  it('CS2-19 a source scan of kit.tsx finds 0 spinBox26 or spinBox28 styles with a literal width', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src', 'native', 'kit.tsx'), 'utf8');
+    expect(src.match(/spinBox(26|28)\s*:\s*\{[^}]*width\s*:\s*\d+/g) ?? []).toEqual([]);
+  });
+});
