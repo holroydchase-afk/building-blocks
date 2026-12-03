@@ -19,11 +19,11 @@ const RANGE = [{ key: 'day', label: 'Day' }, { key: 'week', label: 'Week' }, { k
 const OPTIONS = [{ value: 'red', label: 'Red' }, { value: 'green', label: 'Green' }, { value: 'gold', label: 'Gold', disabled: true }, { value: 'blue', label: 'Blue' }];
 afterEach(() => { jest.restoreAllMocks(); jest.clearAllMocks(); });
 
-describe('UXR-1 ButtonGroup focus ring on the filled item (web)', () => {
+describe('UXR-1 ButtonGroup focus ring on the filled item (web, borderColor ring per CS2-13)', () => {
   it.each(COMBOS.map((c) => [c.label, c] as const))('UXR-1 %s: selected focused item rings with focusRingOnAccent; others keep focusRing', (_l, combo) => {
     const th = buildTheme({ theme: combo.theme, dark: combo.dark, highContrast: combo.highContrast });
     render(<P theme={combo.theme} dark={combo.dark} highContrast={combo.highContrast} os="web"><BG label="Range" items={RANGE} value="week" onChange={() => {}} testID="bg" /></P>);
-    const ring = (k: string) => flat(screen.getByTestId(`bg-item-${k}`).props.style).outlineColor;
+    const ring = (k: string) => flat(screen.getByTestId(`bg-item-${k}`).props.style).borderColor; // CS2-13: the web ring is a 2 wide border, clear when blurred
     fireEvent(screen.getByTestId('bg-item-week'), 'focus');
     expect(ring('week')).toBe(th.extras.focusRingOnAccent);
     expect(contrast(th.extras.focusRingOnAccent, th.c.accent)).toBeGreaterThanOrEqual(3);
