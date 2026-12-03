@@ -12,7 +12,7 @@ Put `ToastProvider` once near the app root. To sit above a tab bar, put it insid
 - `ToastProvider`: `closeLabel` (default "Close").
 - `useToast()` returns `show({ text, tone?, action?: { label, onPress }, durationMs? })`, which returns an id, and `dismiss(id)`.
 - `tone`: `info` (default), `good`, or `danger` (announced at once).
-- `durationMs`: default 5000; `0` stays until dismissed. Hover or focus (web) pauses the timer.
+- `durationMs`: default 5000; `0` stays until dismissed. A toast with an `action`, or any toast while a screen reader is on, never times out (even with a short `durationMs`); it stays until dismissed. Hover or focus (web) pauses the timer.
 - Calling `useToast` outside a `ToastProvider` throws.
 
 ## Do and don't
@@ -20,7 +20,7 @@ Put `ToastProvider` once near the app root. To sit above a tab bar, put it insid
 - Keep the message to one short sentence.
 - Keep the real state in the screen too; a toast goes away.
 
-- Give a toast with an action `durationMs: 0` or a long time, so a person who needs longer to reach it can still use it.
+- A toast with an action stays until dismissed, so a person who needs longer to reach it can still use it.
 
 **Don't**
 - Don't put the only way to do something in a toast action.

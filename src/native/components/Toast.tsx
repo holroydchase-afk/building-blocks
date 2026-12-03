@@ -19,7 +19,7 @@ export interface ToastOptions {
   /** `danger` is announced at once (assertive); the others politely. */
   tone?: ToastTone;
   action?: { label: string; onPress: () => void };
-  /** Milliseconds on screen (default 5000). 0 stays until dismissed. */
+  /** Milliseconds on screen (default 5000). 0 stays until dismissed. Ignored (stays) with a screen reader on or an action. */
   durationMs?: number;
 }
 export interface ToastApi { show: (o: ToastOptions) => string; dismiss: (id: string) => void }
@@ -60,9 +60,11 @@ export function ToastProvider({ children, closeLabel = 'Close' }: { children?: R
 }
 
 function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: string; dismiss: (id: string) => void }) {
-  const { extras } = useTheme();
+  const { extras, screenReader } = useTheme();
   const { id, text, tone = 'info', action } = item;
-  const total = item.durationMs !== undefined && Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : DEFAULT_MS;
+  // With a screen reader on, or an action to reach, the toast stays until dismissed (the Close button is always there).
+  const sticky = screenReader || !!action;
+  const total = sticky ? 0 : item.durationMs !== undefined && Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : DEFAULT_MS;
   const left = useRef(total);
   const since = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

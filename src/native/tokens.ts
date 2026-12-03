@@ -187,8 +187,8 @@ export const MIN_TARGET = 48;
 /** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */
 export const BASE_TARGET = 44;
 
-/** Tab and toolbar words grow with the phone's text size up to 1.5x, then stop. Body text has no cap. */
-export const LABEL_SCALE_CAP = 1.5;
+/** Tab and toolbar words grow with the phone's text size up to 2x (200 percent), then stop. Body text has no cap. */
+export const LABEL_SCALE_CAP = 2;
 
 /** An icon grows with the phone's text size (never shrinks), up to the same cap as its word. */
 export function iconSize(base: number, fontScale: number): number {
