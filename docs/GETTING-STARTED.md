@@ -117,4 +117,6 @@ config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')];
 module.exports = config;
 ```
 
+**Hearth gate.** Before a release, check that Hearth still works against this checkout: `scripts/hearth-gate.sh` clones Hearth, installs its app, installs this repo into it (copied, with `--no-save`), then runs Hearth's own `typecheck` and `test`. `--dry-run` prints the five steps and changes nothing; `--hearth <url-or-path>`, `--ref` and `--work` pick the source, ref and folder. It needs network and a long install, and it never pushes or publishes anything.
+
 **Publish steps (not done yet).** The package stays `"private": true` until Chase says go; nothing is published today. When he does: remove `private`, confirm the version in `package.json` matches the tag, run `npm pack --dry-run --json` and read the file list (the packaging test does the same), then `npm publish`. No build is needed.
