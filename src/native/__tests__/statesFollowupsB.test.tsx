@@ -38,3 +38,32 @@ describe('CS2-17 the disabled fill differs from the enabled fill and its ink hol
     });
   }
 });
+
+describe('CS2-18 a disabled OtpInput draws its fill on each box, not behind the gaps', () => {
+  const otp = (extra: Record<string, unknown> = {}) => el(OtpInput, { label: 'Code', value: '12', onChange: () => {}, length: 6, testID: 'o', ...extra });
+  const boxes = () => Array.from({ length: 6 }, (_, i) => screen.getByTestId(`o-box-${i}`, { includeHiddenElements: true }));
+  for (const c of COMBOS) {
+    it(`CS2-18 ${c.label}: disabled, the input is transparent and each of 6 boxes has disabledFill`, () => {
+      render(<P theme={c.theme} dark={c.dark} highContrast={c.highContrast}>{otp({ disabled: true })}</P>);
+      const x = paletteExtrasFor('ios', c.dark, c.theme, c.highContrast);
+      expect(flat(screen.getByTestId('o').props.style).backgroundColor).toBe('transparent');
+      expect(boxes()).toHaveLength(6);
+      for (const b of boxes()) expect(flat(b.props.style).backgroundColor).toBe(x.disabledFill);
+    });
+  }
+  it('CS2-18 enabled: the input is transparent and no box has the disabled fill', () => {
+    render(<P>{otp()}</P>);
+    const x = paletteExtrasFor('ios', false, 'paper', false);
+    expect(flat(screen.getByTestId('o').props.style).backgroundColor).toBe('transparent');
+    for (const b of boxes()) {
+      const bg = flat(b.props.style).backgroundColor;
+      expect(bg === undefined || bg === 'transparent' || bg !== x.disabledFill).toBe(true);
+    }
+  });
+  it('CS2-18 disabled then enabled again: the boxes lose the fill', () => {
+    const { rerender } = render(<P>{otp({ disabled: true })}</P>);
+    rerender(<P>{otp({ disabled: false })}</P>);
+    const x = paletteExtrasFor('ios', false, 'paper', false);
+    for (const b of boxes()) expect(flat(b.props.style).backgroundColor).not.toBe(x.disabledFill);
+  });
+});
