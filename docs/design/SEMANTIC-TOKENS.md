@@ -139,4 +139,13 @@ These mappings are as we read both systems on Dec 3 2026, from memory. They were
 - Status colours come with `-soft` (a tinted surface) and `-text` (readable on the page).
 - There are no hover or pressed roles per surface yet; `STATE` and `paletteExtrasFor` hold those.
 
+## theme.semantic
+
+`useTheme()` also returns `theme.semantic`: every role above as a colour string for the active theme, mode, platform and contrast setting (the same values as `semanticFor`). Without a `ThemeProvider` it is Paper light.
+
+```tsx
+const { semantic } = useTheme();
+<View style={{ backgroundColor: semantic.primary }}><Text style={{ color: semantic['primary-foreground'] }}>Save</Text></View>
+```
+
 See also `FIGMA.md` for the Figma variables payload.

@@ -140,8 +140,8 @@ describe('SEM-17 semantic.ts stays pure and additive', () => {
     expect(from.filter((f) => /theme/.test(f))).toEqual([]);
   });
 
-  it('SEM-17 theme.ts is untouched by this PR (it does not mention the semantic map yet)', () => {
-    expect(read(path.join(ROOT, 'src', 'native', 'theme.ts'))).not.toMatch(/semantic/i);
+  it('SEM-17 theme.ts imports semanticFor from ./semantic (theme.semantic follow-up supersedes "theme.ts untouched")', () => {
+    expect(read(path.join(ROOT, 'src', 'native', 'theme.ts'))).toMatch(/import\s*\{[^}]*\bsemanticFor\b[^}]*\}\s*from\s*['"]\.\/semantic['"]/);
   });
 
   it('SEM-17 package.json dependencies are the same five as before this PR', () => {
