@@ -41,5 +41,5 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Switch: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
   Tabs: base({ pressed: 'CS-1' }),
   Textarea: base({ pressed: 'n/a: text input', disabled: todo('CS-4'), error: todo('CS-6') }),
-  Toast: base({ pressed: 'CS-1' }),
+  ToastProvider: base({ pressed: 'CS-1' }),
 };

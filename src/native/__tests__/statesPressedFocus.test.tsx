@@ -118,7 +118,7 @@ describe('CS-13 the focus ring is visible in every set', () => {
 
 describe('CS-28 coverage map', () => {
   const INTERACTIVE = ['AddTile', 'AlertDialog', 'BackButton', 'Button', 'Chip', 'Choice', 'ErrorState', 'Field', 'IconButton', 'ImageTile', 'ListRow', 'MenuRow', 'SearchField',
-    'Accordion', 'AppTabBar', 'DatePicker', 'FAB', 'Link', 'Menu', 'OtpInput', 'PasswordField', 'Popover', 'Rating', 'Select', 'Slider', 'SwipeableRow', 'Switch', 'Tabs', 'Textarea', 'Toast'];
+    'Accordion', 'AppTabBar', 'DatePicker', 'FAB', 'Link', 'Menu', 'OtpInput', 'PasswordField', 'Popover', 'Rating', 'Select', 'Slider', 'SwipeableRow', 'Switch', 'Tabs', 'Textarea', 'ToastProvider'];
   const KEYS = ['pressed', 'disabled', 'busy', 'focus', 'error'] as const;
   const load = () => require('../stateCoverage') as { STATE_COVERAGE: Record<string, Record<string, string>> };
   it('CS-28 stateCoverage exports STATE_COVERAGE', () => {
