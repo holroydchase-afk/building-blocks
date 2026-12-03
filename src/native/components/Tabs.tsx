@@ -109,7 +109,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
               styles.tab,
               { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled: off }) },
               segmented
-                ? { backgroundColor: on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
+                ? { backgroundColor: off ? (on ? extras.disabledFill : CLEAR) : on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },
               web && focused === t.key ? ring(extras.focusRing) : null,
             ]}
