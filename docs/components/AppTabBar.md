@@ -23,7 +23,7 @@ Needs a `SafeAreaProvider` above it (as `Screen` does).
 
 ## Do and don't
 **Do**
-- Keep labels to one short word; they stop growing at 1.5x text size.
+- Keep labels to one short word; they stop growing at 2x (200 percent) text size, and the bar grows taller to hold them.
 - Give every tab a real label even with `iconOnly`: it is the spoken name.
 
 **Don't**
