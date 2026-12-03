@@ -4,7 +4,7 @@ Source: project gap study (private), P0 "AGENT.md and llms.txt" and P1 "package 
 
 Decision recorded here, not new: the package stays **source-only** (exports point at `src`, no `dist`). It stays `private: true` until Chase says go to publish. Reason: every consumer is an Expo or Metro app that compiles the source, the create-app bin already strips types itself, and a dist build would add a second code path to keep in step.
 
-Reading of "conformance gate" (coordinator's note; no definition found in this repo or the Hearth intakes, so this is an assumption for Chase to confirm): a test that fails when AGENT.md or llms.txt drift from the code, so an agent never reads a stale rule. It checks every export subpath, every documented component, and the 44 and 48 point targets against the real preset.
+Two different checks go by "conformance gate" and this spec builds only the first. (1) A docs-drift test (AD-3, AD-4): fails when AGENT.md or llms.txt disagree with the code, so an agent never reads a stale rule. (2) The first consuming app's own tests must pass against each new Building Blocks version (QA-R12 in the master plan, per the coordinator); that needs a script that clones that app and runs its tests with this build, and is a separate item, not part of these two PRs. Chase (Dec 3): that app breaking for a day is acceptable, so (2) is lower priority than the accessibility work.
 
 ## PR 1: AGENT.md and llms.txt (AD-1..AD-6)
 
@@ -12,7 +12,7 @@ Reading of "conformance gate" (coordinator's note; no definition found in this r
 - AD-2 `llms.txt` at the repo root, written by `node scripts/gen-llms.mjs` (one line per layer and per `docs/components/*.md` page, summary taken from the page's "What it is for" paragraph). `node scripts/gen-llms.mjs --check` exits 1 when the committed file differs.
 - AD-3 Conformance gate: a jest test checks that every `exports` subpath appears in AGENT.md, every component name exported from `src/native/index.ts` that has a docs page appears in llms.txt, and the generated file equals the committed one.
 - AD-4 AGENT.md states the targets as 44 pt baseline and 48 pt with Easy view, and a test compares both numbers with `STANDARD_PRESET.minTarget` and the Easy view preset in `src/easy-view`.
-- AD-5 No product words (hearth, family, photo, grandparent) and no advice to turn off font scaling in AGENT.md or llms.txt.
+- AD-5 No product words (the banned list in CLAUDE.md hard rules) and no advice to turn off font scaling in AGENT.md or llms.txt.
 - AD-6 Both files carry no secrets or personal data (`scripts/check-private.mjs` passes) and are linked from README.md.
 
 ## PR 2: packaging (PK-1..PK-6)
@@ -44,6 +44,6 @@ risk: AGENT.md goes stale as layers are added | AD-3
 cut: npm publish | waits for Chase's go
 cut: dist build | source-only decision above
 cut: blocks layer | no verdict from Chase yet
-decision: Is the "Hearth conformance gate" this drift test, or something Hearth defines? | assume the drift test; confirm in the morning
+decision: Build the first consuming app gate (QA-R12) now or later? | later, after the accessibility work
 handoff: qa-tdd | failing tests for AD-1..AD-6 | red for the right reason
 ```
