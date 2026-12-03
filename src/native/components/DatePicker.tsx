@@ -6,7 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
-import { Button, Txt, useWebFocusRing } from '../kit';
+import { Button, Txt, useErrorLink, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { clampDate, dateFromParts, formatDate, partsOf, spokenValue, type PickerMode } from '../../app-kit/dateMath';
@@ -122,6 +122,7 @@ export function DatePicker({
   const box: TextStyle = os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: 'transparent', borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
+  const link = useErrorLink(error);
   const bad: TextStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
 
   // Web: Escape cancels from anywhere in the panel.
@@ -176,7 +177,7 @@ export function DatePicker({
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${spoken}`}
         accessibilityState={{ expanded: isOpen }}
-        aria-invalid={!!error}
+        {...link.input}
         onPress={open}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -187,7 +188,7 @@ export function DatePicker({
         <Text {...hidden} style={[styles.chevron, { color: c.muted }]}>{CHEVRON}</Text>
       </Pressable>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}

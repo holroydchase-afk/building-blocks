@@ -3,7 +3,7 @@
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
 // 44 pt minimum target (48 pt with the roomy preset), from theme.minTarget.
-import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -576,12 +576,28 @@ export function noWebOutline(): TextStyle {
   return (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as TextStyle;
 }
 
+/** Ties an error to its input (SPEC-COMPONENT-STATES CS-15, CS-18). `input` goes on the control: aria-invalid, the words as
+ *  accessibilityHint (what iOS and Android read), and on the web aria-describedby pointing at the alert's id (react-native-web
+ *  passes aria-describedby through to the DOM; its accessibilityHint has no DOM mapping). `alert` goes on the one alert View.
+ *  An empty or missing error gives aria-invalid false and no hint or link. */
+export function useErrorLink(error: string | undefined) {
+  const id = useId();
+  const has = !!error;
+  const web = Platform.OS === 'web';
+  return {
+    has,
+    input: { 'aria-invalid': has, accessibilityHint: has ? error : undefined, ...(web && has ? { 'aria-describedby': id } : {}) },
+    alert: web ? { id } : {},
+  };
+}
+
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 56 pt tall. */
 export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean }) {
   const { c, os, text: type, minTarget } = useTheme();
   const { label, error, style, onFocus, onBlur, underline, strongLine, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
+  const link = useErrorLink(error);
   const [focused, setFocused] = useState(false);
   // iPhone and the web: a filled rounded box with no edge. Android: Material's outlined text field.
   // `underline` writes on the surface it sits on: no fill and one rule under the words, in the quiet line colour;
@@ -604,7 +620,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
       <Txt variant="headline">{label}</Txt>
       <TextInput
         accessibilityLabel={label}
-        aria-invalid={!!error}
+        {...link.input}
         placeholderTextColor={c.muted}
         {...rest}
         onFocus={(e) => { typing.onFocus(); setFocused(true); onFocus?.(e); }}
@@ -612,7 +628,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
         style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, style]}
       />
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}

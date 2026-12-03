@@ -3,7 +3,7 @@
 // CG-20 OTP input: ONE real text input (autofill and paste work) drawn as `length` boxes, one digit each.
 import React, { useEffect, useRef, useState } from 'react';
 import { I18nManager, StyleSheet, TextInput, View } from 'react-native';
-import { noWebOutline, Txt } from '../kit';
+import { noWebOutline, Txt, useErrorLink } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE, RADIUS } from '../tokens';
 import { useTypingField } from '../typing';
@@ -36,6 +36,7 @@ export interface OtpInputProps {
 
 /** A one-time code. The boxes are decoration for the eye; a screen reader sees one field. */
 export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, testID }: OtpInputProps) {
+  const link = useErrorLink(error);
   const { c, minTarget } = useTheme();
   const typing = useTypingField();
   const [focused, setFocused] = useState(false);
@@ -69,7 +70,7 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
         <TextInput
           testID={testID}
           accessibilityLabel={`${label}, ${digitsText ?? `${count} digits`}`}
-          aria-invalid={!!error}
+          {...link.input}
           value={digits}
           onChangeText={change}
           keyboardType="number-pad"
@@ -84,7 +85,7 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
         />
       </View>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}

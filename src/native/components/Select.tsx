@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
-import { BottomSheet, Field, Txt, useWebFocusRing } from '../kit';
+import { BottomSheet, Field, Txt, useErrorLink, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -102,6 +102,7 @@ export function Select({
   const box: TextStyle = os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: 'transparent', borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
+  const link = useErrorLink(error);
   const bad: TextStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
 
   const list = (
@@ -155,7 +156,7 @@ export function Select({
         accessibilityRole={web ? 'combobox' : 'button'}
         accessibilityLabel={`${label}, ${shownWord}, ${isOpen ? 'expanded' : 'collapsed'}`}
         accessibilityState={{ expanded: isOpen }}
-        aria-invalid={!!error}
+        {...link.input}
         onPress={show}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -167,7 +168,7 @@ export function Select({
         <Text {...hidden} style={[styles.chevron, { color: c.muted }]}>{CHEVRON}</Text>
       </Pressable>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}
