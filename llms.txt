@@ -82,5 +82,6 @@
 - [Switch](docs/components/Switch.md): A standalone on/off control for toolbars, cards and custom rows.
 - [Tabs](docs/components/Tabs.md): In-screen tabs: a strip of tabs that switches between a few views of one screen ("Inbox", "Sent", "Drafts"), with an optional panel under it.
 - [Textarea](docs/components/Textarea.md): A multi-line text box: a `Field` with a few lines showing, a box that grows with what is typed up to a limit, and an optional "n of max" counter.
+- [ThemeProvider](docs/components/ThemeProvider.md): Sets the theme for everything inside it, and follows the phone's accessibility settings so an app that forgets to pass them still respects them.
 - [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 - [Txt](docs/components/Txt.md): Every piece of text.
