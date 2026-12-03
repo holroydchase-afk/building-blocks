@@ -1,0 +1,1 @@
+{"pattern":"test-edited-in-fix-commit","text":"Fix commits edited tests (foundation literal, Toast name, Show Secret label); verify flags them. Fix the test in a separate qa:red/qa:post commit."}
