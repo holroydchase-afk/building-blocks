@@ -108,3 +108,40 @@ describe('CS2-4 a selected disabled segmented tab uses the disabled fill and ink
   });
   }
 });
+
+describe('CS2-5 on the web only an enabled tab is a tab stop', () => {
+  const stops = () => ['a', 'b', 'c'].map((k) => tab(k).props.tabIndex);
+  it('CS2-5 value b disabled: tab a is 0, b and c are -1', () => {
+    render(<P os="web">{tabs()}</P>);
+    expect(stops()).toEqual([0, -1, -1]);
+  });
+  it('CS2-5 all 3 tabs disabled: all 3 are -1', () => {
+    render(<P os="web">{tabs({ tabs: TABS.map((t) => ({ ...t, disabled: true })) })}</P>);
+    expect(stops()).toEqual([-1, -1, -1]);
+  });
+  it('CS2-5 value c enabled: only c is 0', () => {
+    render(<P os="web">{tabs({ value: 'c' })}</P>);
+    expect(stops()).toEqual([-1, -1, 0]);
+  });
+  it('CS2-5 value a enabled: only a is 0 (regression guard)', () => {
+    render(<P os="web">{tabs({ value: 'a' })}</P>);
+    expect(stops()).toEqual([0, -1, -1]);
+  });
+});
+
+describe('CS2-6 the arrow keys skip a disabled tab and the underline variant keeps its ink contrast', () => {
+  it('CS2-6 web: ArrowRight on a goes to c, b skipped, onChange called once with c', () => {
+    const onChange = jest.fn();
+    render(<P os="web">{tabs({ value: 'a', onChange })}</P>);
+    fireEvent(tab('a'), 'keyDown', { key: 'ArrowRight', preventDefault: () => {} });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('c');
+  });
+  it.each(COMBOS.map((c) => [c.label, c] as const))('CS2-6 underline disabled ink is 3:1 on the page: %s', (_l, c) => {
+    render(<P theme={c.theme} dark={c.dark} highContrast={c.highContrast}>{tabs({ variant: 'underline', value: 'a' })}</P>);
+    const x = paletteExtrasFor('ios', c.dark, c.theme, c.highContrast);
+    const ink = flat(within(tab('b')).getByText('Beta').props.style).color as string;
+    expect(ink).toBe(x.disabledInk);
+    expect(contrast(ink, paletteFor('ios', c.dark, c.theme, c.highContrast).bg)).toBeGreaterThanOrEqual(3);
+  });
+});
