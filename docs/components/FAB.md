@@ -14,6 +14,8 @@ import { FAB } from '@holroyd/building-blocks/native';
 - `extended`: `true` (default) shows icon and word; `false` shows the icon alone with the word as a caption under it.
 - `position`: `end` (default) or `center`.
 - `testID`: the button; the layer is `${testID}-layer`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded), on the disabled fill.
+- `busy`: presses are ignored, a spinner replaces the icon, label and size stay; reported to screen readers as busy.
 
 ## Do and don't
 **Do**

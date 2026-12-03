@@ -21,7 +21,7 @@ Dark mode on iOS and web gives null: use `extras.raised` (levels 1-2) or `extras
 
 ## Extra colours (27 keys)
 - Surfaces: `raised`, `overlay`, `inverseSurface`, `inverseInk`, `inverseAccent`.
-- Ink: `disabledInk` (3:1), `placeholder` (4.5:1), `disabledFill`.
+- Ink: `disabledInk` (3:1 against the page and `disabledFill`), `placeholder` (4.5:1), `disabledFill`.
 - Interaction: `accentHover`, `accentPressed` (accent ink stays 4.5:1), `hoverFill`, `pressedFill`, `selectedFill`, `focusRing`, `focusRingOnAccent`.
 - Status: `dangerSoft`; `warning`, `warningSoft`, `onWarning`, `warningText`; `info`, `infoSoft`, `onInfo`, `infoText`. `*Text` is 4.5:1 on the page and its soft tint; `on*` is 4.5:1 on its solid.
 - Controls: `track`, `trackOn` (3:1 on the page), `edge` (alias of `tabLine`).

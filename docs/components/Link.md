@@ -16,6 +16,7 @@ import { Link } from '@holroyd/building-blocks/native';
 - `tone` (default `'accent'`, or `'ink'`).
 - `inline`: for a link beside other items in a row (it cannot wrap inside a paragraph of text); keeps the line height and reaches the target size with `hitSlop`. Without it the link is a block at least `theme.minTarget` tall.
 - `testID`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded), still underlined. A disabled link with `href` does not open it.
 
 ## Do and don't
 **Do**

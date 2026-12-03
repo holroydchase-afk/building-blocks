@@ -12,6 +12,7 @@ import { ListRow } from '@holroyd/building-blocks/native';
 - `leading`: an `Icon` (`{ sf, md }`) or any node.
 - `badge`: `BadgeProps` (`count`, `label`, `tone`).
 - `chevron`, `onPress`, `selected`, `testID`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded), on the disabled fill. Only a row with `onPress` can be disabled.
 
 ## Do and don't
 **Do**

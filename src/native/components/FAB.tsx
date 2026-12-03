@@ -2,14 +2,14 @@
 // Copyright (C) 2026 Chase Holroyd
 // CG-15 FAB: one floating main action above the tab bar space. It steps aside while a text field is focused.
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Icon } from '../IconProvider';
-import { SystemIcon, Txt } from '../kit';
+import { pressedStyle, SystemIcon, Txt } from '../kit';
 import { useTabBarSpace } from '../tabBarSpace';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
-import { FOCUS, STATE, Z } from '../tokensExtra';
+import { FOCUS, Z } from '../tokensExtra';
 import { useTyping } from '../typing';
 
 const ICON_SIZE = 24;
@@ -24,14 +24,21 @@ export interface FABProps {
   /** Icon and word (default), or the icon alone with the word as a caption under it. */
   extended?: boolean;
   position?: 'end' | 'center';
+  /** Can't be tapped: the disabled fill and muted ink, nothing on press. */
+  disabled?: boolean;
+  /** Working: a spinner replaces the icon, presses are ignored, label and size stay. */
+  busy?: boolean;
   testID?: string;
 }
 
-export function FAB({ label, icon, onPress, extended = true, position = 'end', testID }: FABProps) {
+export function FAB({ label, icon, onPress, extended = true, position = 'end', testID, disabled, busy }: FABProps) {
   const { c, minTarget, os, extras, elevation } = useTheme();
   const space = useTabBarSpace();
   const typing = useTyping();
   const [focused, setFocused] = useState(false);
+  const off = !!disabled || !!busy;
+  const fill = disabled ? extras.disabledFill : c.accent;
+  const ink = disabled ? c.muted : c.accentInk;
   if (typing) return null;
   const sub = (s: string) => (testID ? `${testID}-${s}` : undefined);
   const ring = os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? extras.focusRingOnAccent : 'transparent' } : null;
@@ -46,21 +53,23 @@ export function FAB({ label, icon, onPress, extended = true, position = 'end', t
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+        disabled={off || undefined}
         onPress={onPress}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         android_ripple={{ color: c.accentInk }}
         style={({ pressed }) => [
           styles.button,
-          { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.accent },
+          { minHeight: minTarget, minWidth: minTarget, backgroundColor: fill },
           extended ? styles.wide : null,
           elevation(LIFT),
           ring,
-          pressed ? { opacity: STATE.pressedOpacity } : null,
+          pressedStyle(os, pressed, { disabled, busy }),
         ]}
       >
-        <SystemIcon icon={icon} color={c.accentInk} size={ICON_SIZE} />
-        {extended ? <Txt testID={sub('word')} emphasized style={{ color: c.accentInk }}>{label}</Txt> : null}
+        {busy ? <View style={styles.spin}><ActivityIndicator color={ink} /></View> : <SystemIcon icon={icon} color={ink} size={ICON_SIZE} />}
+        {extended ? <Txt testID={sub('word')} emphasized style={{ color: ink }}>{label}</Txt> : null}
       </Pressable>
       {extended ? null : (
         <View style={styles.caption}>
@@ -72,6 +81,7 @@ export function FAB({ label, icon, onPress, extended = true, position = 'end', t
 }
 
 const styles = StyleSheet.create({
+  spin: { width: ICON_SIZE, height: ICON_SIZE, alignItems: 'center', justifyContent: 'center' },
   layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.sticky, paddingHorizontal: SPACE.lg, gap: SPACE.xs },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.sm, borderRadius: RADIUS.pill },
   end: { alignItems: 'flex-end' },

@@ -12,6 +12,7 @@ import { SearchField } from '@holroyd/building-blocks/native';
 - `hint`: what a tap does, read after the name. No default; omitted when not given.
 - `onPress` (required).
 - `testID`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded), on the disabled fill.
 
 ## Do and don't
 **Do**
