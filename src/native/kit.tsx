@@ -38,6 +38,17 @@ function useRing(onAccent = false, rest: string = CLEAR) {
 }
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
+/** The base icon sizes (before the text-size scale) of the control icons; a busy spinner takes the same box as the icon it replaces. */
+const ICON_BUTTON = 28;
+const ICON_ROW = 26;
+
+/** A busy spinner in a box the size of the icon it replaces (`size` is the icon's base size, scaled like `SystemIcon`). */
+function SpinBox({ size, color }: { size: number; color: string }) {
+  const { fontScale } = useWindowDimensions();
+  const box = iconSize(size, fontScale);
+  return <View style={[styles.spinBox, { width: box, height: box }]}><ActivityIndicator color={color} /></View>;
+}
+
 /** A system symbol (decorative, hidden from screen readers), drawn by the default renderer or the IconProvider's. */
 export function SystemIcon({ icon, color, size = 22 }: { icon: Icon; color: string; size?: number }) {
   const { os } = useTheme();
@@ -178,7 +189,7 @@ export function IconButton({ label, text, icon, onPress, testID, disabled, busy 
       android_ripple={{ color: c.line, borderless: true }}
       style={({ pressed }) => [styles.iconBtn, { minHeight: minTarget + 12, minWidth: minTarget + 12, ...pressedStyle(os, pressed, { disabled, busy }) }, ring.style]}
     >
-      {busy ? <View style={styles.spinBox28}><ActivityIndicator color={c.ink} /></View> : <SystemIcon icon={icon} color={ink} size={28} />}
+      {busy ? <SpinBox size={ICON_BUTTON} color={c.ink} /> : <SystemIcon icon={icon} color={ink} size={ICON_BUTTON} />}
       {/* A toolbar word stops growing at 1.5x so the row still fits at the largest text size. */}
       <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('body'), { color: ink }]}>{text}</Text>
     </Pressable>
@@ -207,7 +218,7 @@ export function MenuRow({ text, icon, count, value, onPress, testID, disabled, b
       android_ripple={{ color: c.line }}
       style={({ pressed }) => [styles.menuRow, { minHeight: minTarget + 12, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled, busy }) }, ring.style]}
     >
-      {busy ? <View style={styles.spinBox26}><ActivityIndicator color={c.ink} /></View> : <SystemIcon icon={icon} color={ink} size={26} />}
+      {busy ? <SpinBox size={ICON_ROW} color={c.ink} /> : <SystemIcon icon={icon} color={ink} size={ICON_ROW} />}
       <Text style={[type('body'), styles.grow, { color: ink }]}>{text}</Text>
       {count ? <Text style={[type('headline'), { color: disabled ? c.muted : c.accent }]}>{count}</Text> : null}
       {value ? <Text style={[type('body'), { color: c.muted }]}>{value}</Text> : null}
@@ -543,13 +554,13 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled,
       {...ring.handlers}
       style={({ pressed }) => [styles.choice, { minHeight: minTarget + 8, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled, busy }) }, ring.style]}
     >
-      {kind === 'checkbox' ? (busy ? <View style={styles.spinBox26}><ActivityIndicator color={c.ink} /></View> : <SystemIcon icon={box} color={disabled ? c.muted : checked ? c.accent : c.muted} size={26} />) : null}
+      {kind === 'checkbox' ? (busy ? <SpinBox size={ICON_ROW} color={c.ink} /> : <SystemIcon icon={box} color={disabled ? c.muted : checked ? c.accent : c.muted} size={ICON_ROW} />) : null}
       <View style={styles.grow}>
         <Txt variant="headline" style={disabled ? { color: c.muted } : undefined}>{title}</Txt>
         {detail ? <Txt tone="muted">{detail}</Txt> : null}
       </View>
-      {kind === 'radio' ? (busy ? <View style={styles.spinBox26}><ActivityIndicator color={c.ink} /></View> :
-        <SystemIcon icon={checked ? { sf: 'checkmark.circle.fill', md: 'radio_button_checked' } : { sf: 'circle', md: 'radio_button_unchecked' }} color={disabled ? c.muted : checked ? c.accent : c.muted} size={26} />
+      {kind === 'radio' ? (busy ? <SpinBox size={ICON_ROW} color={c.ink} /> :
+        <SystemIcon icon={checked ? { sf: 'checkmark.circle.fill', md: 'radio_button_checked' } : { sf: 'circle', md: 'radio_button_unchecked' }} color={disabled ? c.muted : checked ? c.accent : c.muted} size={ICON_ROW} />
       ) : null}
       {kind === 'switch' ? (
         <View style={styles.switchBox} pointerEvents="none" {...hidden}>
@@ -984,8 +995,7 @@ const CHIP_BG = '#1C1C1E';
 const CHIP_INK = '#FFFFFF';
 const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
 const styles = StyleSheet.create({
-  spinBox26: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
-  spinBox28: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  spinBox: { alignItems: 'center', justifyContent: 'center' },
   imageShadow: { flex: 1, borderRadius: RADIUS.photo },
   imageTile: { flex: 1, overflow: 'hidden', borderRadius: RADIUS.photo },
   // A solid dark chip, the same in light and dark; white on it is well over 7:1.
