@@ -89,3 +89,22 @@ describe('CS2-3 an enabled trigger still opens (the disabled check must not bloc
   });
 });
 
+const TABS = [{ key: 'a', label: 'Alpha' }, { key: 'b', label: 'Beta', disabled: true }, { key: 'c', label: 'Gamma' }];
+const tabs = (extra: Record<string, unknown> = {}) => el(Tabs, { tabs: TABS, value: 'b', onChange: () => {}, testID: 't', ...extra });
+const tab = (k: string) => screen.getByTestId(`t-tab-${k}`);
+
+describe('CS2-4 a selected disabled segmented tab uses the disabled fill and ink in every set', () => {
+  for (const c of COMBOS) {
+  it(`CS2-4 ${c.label}`, () => {
+    render(<P theme={c.theme} dark={c.dark} highContrast={c.highContrast}>{tabs({ variant: 'segmented' })}</P>);
+    const x = paletteExtrasFor('ios', c.dark, c.theme, c.highContrast);
+    const accent = paletteFor('ios', c.dark, c.theme, c.highContrast).accent;
+    const bg = flat(tab('b').props.style).backgroundColor;
+    expect(bg).not.toBe(accent);
+    expect(bg).toBe(x.disabledFill);
+    const ink = flat(within(tab('b')).getByText('Beta').props.style).color as string;
+    expect(ink).toBe(x.disabledInk);
+    expect(contrast(ink, x.disabledFill)).toBeGreaterThanOrEqual(3);
+  });
+  }
+});
