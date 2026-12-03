@@ -92,9 +92,9 @@ Kit facts below were read from `src/native/theme.ts` and component sources by se
 | Body size | iOS 17 default; Material 16 sp body large (2) | Body 17 | Meets |
 | Text contrast 4.5:1 | WCAG AA, Apple (3) | Palette helpers and a `contrast` function; contrast tests exist per theme, mode and contrast setting | Meets (suite not re-run here) |
 | Non-text contrast 3:1 | WCAG 1.4.11 (3) | Controls and focus ring colors derived per theme | Not confirmed |
-| Higher-contrast setting | Apple Increase Contrast (3) | Theme reads the phone's contrast setting | Meets (by code reading) |
+| Higher-contrast setting | Apple Increase Contrast (3) | `ThemeProvider` follows the phone's Increase Contrast / high text contrast, Bold Text, Reduce Transparency, screen reader and text size by default (`followSystem`; an explicit prop wins), via `src/native/systemAccessibility.ts` | Meets (SA-1..SA-12 tests) |
 | Focus visible | WCAG 2.4.7 AA (4) | Focus ring color token, rings in tab bar and inputs | Meets on read components; **Gap**: 2.4.11 (not obscured) has no test |
-| Reduced motion | Apple, WCAG 2.3.3 (5) | `motion(kind)` returns duration 0 when Reduce Motion is on | Meets for durations; **Gap**: Apple also asks for fades instead of translations; spinners and carousels not confirmed |
+| Reduced motion | Apple, WCAG 2.3.3 (5) | `motion(kind)` returns duration 0 when Reduce Motion is on; the theme reads the phone's setting by default | Meets for durations; **Gap**: Apple also asks for fades instead of translations; spinners and carousels not confirmed |
 | Dark mode | Apple, Android (6) | Themes with dark mode; follows system scheme | Meets |
 | Safe areas | Apple layout (7) | Tab bar, image viewer and toast reference safe areas | Meets on those; Android insets UNVERIFIED |
 | Android reduce-motion, edge-to-edge, focus ring specifics | (4)(5)(7) | n/a | UNVERIFIED standards, so no claim either way |
