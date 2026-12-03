@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
-import { BottomSheet, Field, Txt, useErrorLink, useWebFocusRing } from '../kit';
+import { BottomSheet, Field, Txt, pressedStyle, useErrorLink, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -24,6 +24,8 @@ export interface SelectProps {
   placeholder?: string;
   /** Words under the trigger, announced as an alert; marks the trigger invalid. */
   error?: string;
+  /** Cannot be opened; reads and looks disabled. */
+  disabled?: boolean;
   /** A search Field above the list that filters by label and announces how many are left. */
   searchable?: boolean;
   closeLabel?: string;
@@ -44,7 +46,7 @@ const CHECK = '✓';
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 export function Select({
-  label, value, options, onChange, placeholder = 'Choose', error, searchable = false, closeLabel = 'Close', searchLabel = 'Search',
+  label, value, options, onChange, placeholder = 'Choose', error, disabled = false, searchable = false, closeLabel = 'Close', searchLabel = 'Search',
   resultsLabel = defaultResults, testID = 'select',
 }: SelectProps) {
   const { c, os, minTarget, extras } = useTheme();
@@ -62,7 +64,7 @@ export function Select({
 
   const shown = useMemo(() => filterOptions(options, query), [options, query]);
   const labels = useMemo(() => shown.map((o) => o.label), [shown]);
-  const disabled = useMemo(() => shown.map((o) => !!o.disabled), [shown]);
+  const rowOff = useMemo(() => shown.map((o) => !!o.disabled), [shown]);
   const current = options.find((o) => o.value === value);
   const shownWord = current ? current.label : placeholder;
 
@@ -97,12 +99,13 @@ export function Select({
     else focusNode(rows.current[active], 'option');
   }, [isOpen, anchored, searchable, active]);
 
-  const onKeyDown = useListNav({ labels, disabled, active, setActive, onEnter: pick, onEscape: close, typing: !searchable });
+  const onKeyDown = useListNav({ labels, disabled: rowOff, active, setActive, onEnter: pick, onEscape: close, typing: !searchable });
 
   const box: TextStyle = os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: 'transparent', borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
   const link = useErrorLink(error);
+  const off: TextStyle | null = disabled ? { backgroundColor: os === 'android' ? 'transparent' : extras.disabledFill } : null;
   const bad: TextStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
 
   const list = (
@@ -155,16 +158,17 @@ export function Select({
         testID={testID}
         accessibilityRole={web ? 'combobox' : 'button'}
         accessibilityLabel={`${label}, ${shownWord}, ${isOpen ? 'expanded' : 'collapsed'}`}
-        accessibilityState={{ expanded: isOpen }}
+        accessibilityState={{ expanded: isOpen, disabled }}
         {...link.input}
+        disabled={disabled || undefined}
         onPress={show}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         {...({ onKeyDown: (e: { key?: string; preventDefault?: () => void }) => { if (web && !isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault?.(); show(); } } } as object)}
         android_ripple={{ color: c.line }}
-        style={[styles.trigger, { minHeight: minTarget }, box, ring, bad]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed, { disabled }) }, box, off, ring, bad]}
       >
-        <Txt tone={current ? 'ink' : 'muted'} style={styles.value}>{shownWord}</Txt>
+        <Txt tone={current && !disabled ? 'ink' : 'muted'} style={styles.value}>{shownWord}</Txt>
         <Text {...hidden} style={[styles.chevron, { color: c.muted }]}>{CHEVRON}</Text>
       </Pressable>
       {error ? (

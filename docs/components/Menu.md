@@ -10,6 +10,7 @@ import { Menu } from '@holroyd/building-blocks/native';
 ## Props
 - `trigger` (required): `{ label, icon? }` for a standard trigger, or a function `(open) => ReactNode` to draw your own.
 - `items` (required): `{ label, icon?, onPress, tone?: 'danger', disabled? }` or the string `'separator'`.
+- `disabled`: the trigger cannot be opened and reads as disabled; a standard trigger turns muted (a trigger you draw yourself is yours to dim).
 - `label`: the menu's name (the sheet's name, and the trigger's name when you draw it yourself; default "Menu").
 - `closeLabel`: the Close button's words (default "Close").
 - `testID`: the trigger's id; items are `<id>-item-<index>`, separators `<id>-separator-<index>`.

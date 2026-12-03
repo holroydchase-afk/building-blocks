@@ -593,9 +593,9 @@ export function useErrorLink(error: string | undefined) {
 
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 56 pt tall. */
-export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean }) {
-  const { c, os, text: type, minTarget } = useTheme();
-  const { label, error, style, onFocus, onBlur, underline, strongLine, ...rest } = props;
+export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean; disabled?: boolean }) {
+  const { c, os, text: type, minTarget, extras } = useTheme();
+  const { label, error, style, onFocus, onBlur, underline, strongLine, disabled, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const link = useErrorLink(error);
   const [focused, setFocused] = useState(false);
@@ -615,6 +615,8 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
     ? ({ ...(underline ? (focused ? { borderBottomWidth: 2, borderBottomColor: c.accent } : {}) : webRing), ...noWebOutline() } as TextStyle)
     : null;
   const bad: TextStyle | null = error ? (underline ? { borderBottomWidth: 2, borderBottomColor: c.dangerText } : { borderWidth: 2, borderColor: c.dangerText }) : null;
+  // CS-20: a disabled field cannot be edited, says so, and takes the disabled fill and muted ink (no opacity on its words).
+  const off: TextStyle | null = disabled ? { color: c.muted, ...(underline ? null : { backgroundColor: extras.disabledFill }) } : null;
   return (
     <View style={styles.field}>
       <Txt variant="headline">{label}</Txt>
@@ -623,9 +625,10 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
         {...link.input}
         placeholderTextColor={c.muted}
         {...rest}
+        {...(disabled ? { editable: false, accessibilityState: { disabled: true } } : null)}
         onFocus={(e) => { typing.onFocus(); setFocused(true); onFocus?.(e); }}
         onBlur={(e) => { typing.onBlur(); setFocused(false); onBlur?.(e); }}
-        style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, style]}
+        style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, off, style]}
       />
       {error ? (
         <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">

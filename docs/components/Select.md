@@ -13,6 +13,7 @@ import { Select } from '@holroyd/building-blocks/native';
 - `options` (required): `{ value, label, detail?, disabled? }[]`. `detail` is a quiet second line.
 - `placeholder`: shown while nothing is chosen (default "Choose").
 - `error`: words under the trigger, announced as an alert; marks the trigger invalid. The error words are also the trigger's `accessibilityHint`, `aria-invalid` is true, and on the web `aria-describedby` points at the alert's id; an empty error gives none of that.
+- `disabled`: the trigger cannot be opened; it reads as disabled to screen readers and takes the disabled fill and muted words. Shows nothing when pressed.
 - `searchable`: a search field above the list that filters by label and announces how many are left.
 - `closeLabel`, `searchLabel`, `resultsLabel(count)`: the component's own words (defaults "Close", "Search", "3 results").
 - `testID`: the trigger's id; the list, sheet and rows derive theirs from it (`<id>-sheet`, `<id>-list`, `<id>-option-<value>`).

@@ -25,12 +25,14 @@ export interface PopoverProps {
   closeLabel?: string;
   /** Which side of the trigger to try first. It flips when there is no room. */
   placement?: 'bottom' | 'top';
+  /** Cannot be opened; the standard trigger reads and looks disabled. */
+  disabled?: boolean;
   testID?: string;
 }
 
 const ICON_SIZE = 22;
 
-export function Popover({ trigger, children, title, label, closeLabel = 'Close', placement = 'bottom', testID = 'popover' }: PopoverProps) {
+export function Popover({ trigger, children, title, label, closeLabel = 'Close', placement = 'bottom', testID = 'popover', disabled = false }: PopoverProps) {
   const { c, os, minTarget } = useTheme();
   const anchored = useAnchored();
   const web = os === 'web';
@@ -74,18 +76,19 @@ export function Popover({ trigger, children, title, label, closeLabel = 'Close',
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={triggerName}
-        accessibilityState={{ expanded: isOpen }}
+        accessibilityState={{ expanded: isOpen, disabled }}
         {...(web ? { 'aria-haspopup': 'dialog' as const } : null)}
+        disabled={disabled || undefined}
         onPress={show}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         android_ripple={{ color: c.line }}
-        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed) }, ring]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed, { disabled }) }, ring]}
       >
         {custom ? trigger(isOpen) : (
           <>
-            {trigger.icon ? <GlyphIcon icon={trigger.icon} color={c.accent} size={ICON_SIZE} /> : null}
-            <Txt tone="accent" emphasized>{trigger.label}</Txt>
+            {trigger.icon ? <GlyphIcon icon={trigger.icon} color={disabled ? c.muted : c.accent} size={ICON_SIZE} /> : null}
+            <Txt tone={disabled ? 'muted' : 'accent'} emphasized>{trigger.label}</Txt>
           </>
         )}
       </Pressable>

@@ -13,6 +13,7 @@ import { OtpInput } from '@holroyd/building-blocks/native';
 - `value`, `onChange`: controlled, digits only.
 - `onComplete(code)`: called once when the code reaches `length`; again after an edit that leaves full length and a refill.
 - `error`: words under the boxes (announced); every box takes the danger edge. The error words are also the input's `accessibilityHint`, `aria-invalid` is true, and on the web `aria-describedby` points at the alert's id; an empty error gives none of that.
+- `disabled`: the input cannot be edited and reads as disabled; the boxes sit on the disabled fill with muted digits.
 - `digitsText`: what a screen reader adds after the label, default "6 digits" (set it for another language).
 - `testID`: the input; its boxes are `<testID>-box-<n>`.
 

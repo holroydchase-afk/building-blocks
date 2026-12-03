@@ -13,6 +13,7 @@ Every `Field` prop (label, error, value, onChangeText, any `TextInput` prop), pl
 - `maxRows`: lines the box grows to before it scrolls (default 8; never less than `rows`).
 - `maxLength`: characters allowed. Shows "n of max" under the box and warns a screen reader.
 - `showCount`: set false to hide the "n of max" text (default true).
+- `disabled`: as on Field (not editable, disabled fill, muted ink).
 - `nearLimitText`, `limitText`: the words said at 90 percent and at the limit (defaults "Almost at the limit" and "Limit reached").
 
 ## Do and don't

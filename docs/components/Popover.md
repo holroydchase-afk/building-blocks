@@ -10,6 +10,7 @@ import { Popover } from '@holroyd/building-blocks/native';
 ## Props
 - `trigger` (required): `{ label, icon? }` for a standard trigger, or a function `(open) => ReactNode` to draw your own.
 - `children`: what the panel shows.
+- `disabled`: the trigger cannot be opened and reads as disabled; a standard trigger turns muted (a trigger you draw yourself is yours to dim).
 - `title`: a visible heading, and the panel's accessible name.
 - `label`: the popover's name when there is no title (and the trigger's name when you draw it yourself; default "Popover").
 - `placement`: `'bottom'` (default) or `'top'`, the side tried first. It flips when there is no room.
