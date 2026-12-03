@@ -583,7 +583,8 @@ export function noWebOutline(): TextStyle {
 export function useErrorLink(error: string | undefined) {
   const id = useId();
   const has = !!error;
-  const web = Platform.OS === 'web';
+  const { os } = useTheme();
+  const web = os === 'web';
   return {
     has,
     input: { 'aria-invalid': has, accessibilityHint: has ? error : undefined, ...(web && has ? { 'aria-describedby': id } : {}) },
