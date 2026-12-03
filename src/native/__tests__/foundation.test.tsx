@@ -176,9 +176,9 @@ describe('FND-1 default output is unchanged (additive only)', () => {
 });
 
 describe('FND-2 motion tokens', () => {
-  it('FND-2 durations are exactly instant 0, fast 120, base 200, slow 320 and strictly increase', () => {
+  it('FND-2 durations are exactly instant 0, fast 120, fade 150, base 200, slow 320 and strictly increase', () => {
     const m = extra().MOTION as { duration: Record<string, number> };
-    expect(m.duration).toEqual({ instant: 0, fast: 120, base: 200, slow: 320 });
+    expect(m.duration).toEqual({ instant: 0, fast: 120, fade: 150, base: 200, slow: 320 });
     const v = Object.values(m.duration);
     expect(v).toEqual([...v].sort((a, b) => a - b));
   });

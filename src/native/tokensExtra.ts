@@ -6,16 +6,16 @@
 import { contrast, mix, paletteFor, SOFT, type Colors, type OS, type ThemeName } from './tokens';
 
 export const MOTION = {
-  duration: { instant: 0, fast: 120, base: 200, slow: 320 },
+  duration: { instant: 0, fast: 120, fade: 150, base: 200, slow: 320 },
   easing: { standard: [0.2, 0, 0, 1], decelerate: [0, 0, 0, 1], accelerate: [0.3, 0, 1, 1] },
 } as const;
 
 export type MotionKind = keyof typeof MOTION.duration;
 
-/** The duration (ms) and easing curve for a kind of motion. With Reduce Motion on, every duration is 0. An unknown kind is `base`. */
+/** The duration (ms) and easing curve for a kind of motion. With Reduce Motion on, every duration is 0 except `fade` (an opacity change, which Apple asks for). An unknown kind is `base`. */
 export function motionFor(reduceMotion: boolean, kind: MotionKind): { duration: number; easing: readonly number[] } {
   const d = Object.prototype.hasOwnProperty.call(MOTION.duration, kind) ? MOTION.duration[kind] : MOTION.duration.base;
-  return { duration: reduceMotion ? 0 : d, easing: MOTION.easing.standard };
+  return { duration: reduceMotion && kind !== 'fade' ? 0 : d, easing: MOTION.easing.standard };
 }
 
 export type EasingName = keyof typeof MOTION.easing;

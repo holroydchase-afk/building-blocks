@@ -88,7 +88,7 @@ Kit facts below were read from `src/native/theme.ts` and component sources by se
 | Area | Standard (section) | Kit today | Status |
 |---|---|---|---|
 | Minimum target | iOS 44 pt hit region (1); Android 48 dp (1); WCAG AA 24 px (1) | `minTarget` is 44 (`BASE_TARGET`) at baseline, 48 (`MIN_TARGET`) only when the opt-in Easy view is on | **Gap**: Android baseline should be 48 per Material. Proposed: baseline 48 on Android, 44 on iOS; keep Easy view as a separate layer (TBR-R2) |
-| Text scales | Dynamic Type, 200 percent (2) | Text uses named styles and scales; labels carry `maxFontSizeMultiplier` (`LABEL_SCALE_CAP`) | **Gap to check**: a cap on labels may stop short of 200 percent (WCAG 1.4.4); confirm the cap value and test at 200 percent |
+| Text scales | Dynamic Type, 200 percent (2) | Text uses named styles and scales; labels carry `maxFontSizeMultiplier` (`LABEL_SCALE_CAP`) | **Meets**: the cap is 2 (200 percent, WCAG 1.4.4); the tab bar grows and avatar letters stay on one line at 2 (tested) |
 | Body size | iOS 17 default; Material 16 sp body large (2) | Body 17 | Meets |
 | Text contrast 4.5:1 | WCAG AA, Apple (3) | Palette helpers and a `contrast` function; contrast tests exist per theme, mode and contrast setting | Meets (suite not re-run here) |
 | Non-text contrast 3:1 | WCAG 1.4.11 (3) | Controls and focus ring colors derived per theme | Not confirmed |
