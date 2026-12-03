@@ -73,14 +73,14 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
           caretHidden
           onFocus={() => { typing.onFocus(); setFocused(true); }}
           onBlur={() => { typing.onBlur(); setFocused(false); }}
-          style={[styles.input, { color: CLEAR, backgroundColor: disabled ? extras.disabledFill : CLEAR, borderRadius: RADIUS.medium }, noWebOutline()]}
+          style={[styles.input, { color: CLEAR, backgroundColor: CLEAR, borderRadius: RADIUS.medium }, noWebOutline()]}
         />
         <View style={[styles.boxes, I18nManager.isRTL ? styles.reversed : null]} pointerEvents="none">
           {Array.from({ length: count }, (_, i) => {
             const ring = error ? { borderColor: c.dangerText, borderWidth: EDGE_ACTIVE }
               : focused && i === active ? { borderColor: c.accent, borderWidth: EDGE_ACTIVE } : { borderColor: c.tabLine, borderWidth: EDGE };
             return (
-              <View key={i} testID={testID ? `${testID}-box-${i}` : undefined} {...hidden} style={[styles.box, { minHeight: minTarget, borderRadius: RADIUS.medium }, ring]}>
+              <View key={i} testID={testID ? `${testID}-box-${i}` : undefined} {...hidden} style={[styles.box, { minHeight: minTarget, borderRadius: RADIUS.medium, backgroundColor: disabled ? extras.disabledFill : CLEAR }, ring]}>
                 {digits[i] ? <Txt variant="title2" tone={disabled ? 'muted' : 'ink'}>{digits[i]}</Txt> : null}
               </View>
             );

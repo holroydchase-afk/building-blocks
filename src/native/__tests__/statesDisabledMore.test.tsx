@@ -38,7 +38,7 @@ describe('CS-20 a disabled field cannot be edited and says so', () => {
     Field: () => el(Field, { label: 'Name', disabled: true }),
     Textarea: () => el(Textarea, { label: 'Notes', disabled: true }),
     PasswordField: () => el(PasswordField, { label: 'Secret', disabled: true }),
-    OtpInput: () => el(OtpInput, { label: 'Code', value: '', onChange: () => {}, disabled: true }),
+    OtpInput: () => el(OtpInput, { label: 'Code', value: '', onChange: () => {}, disabled: true, testID: 'otp' }),
   };
   const lab: Record<string, string> = { Field: 'Name', Textarea: 'Notes', PasswordField: 'Secret', OtpInput: 'Code' };
   it.each(Object.keys(fields))('CS-20 %s: not editable, disabled state, disabled fill', (n) => {
@@ -46,7 +46,14 @@ describe('CS-20 a disabled field cannot be edited and says so', () => {
     const input = screen.getAllByLabelText(new RegExp(lab[n]!)).find((x) => 'editable' in x.props || x.props.accessibilityState)!;
     expect(input.props.editable).toBe(false);
     expect(input.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(flat(input.props.style).backgroundColor).toBe(paletteExtrasFor('ios', false, 'paper', false).disabledFill);
+    const fill = paletteExtrasFor('ios', false, 'paper', false).disabledFill;
+    // CS2-18 (spec-driven change, 2026-12-03): the OtpInput fill is drawn on each box and its input is transparent; the other fields keep it on the input.
+    if (n === 'OtpInput') {
+      expect(flat(input.props.style).backgroundColor).toBe('transparent');
+      const boxes = screen.getAllByTestId(/-box-\d+$/, { includeHiddenElements: true });
+      expect(boxes.length).toBeGreaterThan(0);
+      for (const b of boxes) expect(flat(b.props.style).backgroundColor).toBe(fill);
+    } else expect(flat(input.props.style).backgroundColor).toBe(fill);
   });
   it('CS-20 PasswordField: the Show button is disabled too', () => {
     render(<P>{fields.PasswordField!()}</P>);
