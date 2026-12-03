@@ -10,6 +10,7 @@ import type { Icon } from '../IconProvider';
 import { SystemIcon, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 import { focusInto } from './_internal/focus';
 
 export interface ButtonGroupItem { key: string; label: string; icon?: Icon; disabled?: boolean; onPress?: () => void }
@@ -25,6 +26,7 @@ export interface ButtonGroupProps {
 
 const CLEAR = 'transparent';
 const DIVIDER = 1;
+const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 type KeyEvent = { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void };
 
 export function ButtonGroup({ label, items, value, onChange, testID = 'button-group' }: ButtonGroupProps) {
@@ -105,11 +107,14 @@ export function ButtonGroup({ label, items, value, onChange, testID = 'button-gr
             android_ripple={{ color: c.line }}
             style={({ pressed }) => [
               styles.item, { minHeight: minTarget, minWidth: minTarget }, corners,
-              i > 0 ? { borderStartWidth: DIVIDER, borderStartColor: c.tabLine } : null,
+              // Phones: the 1 pt divider is this item's start edge. The web draws it as its own line (below) so the ring can own the edge.
+              i > 0 && !web ? { borderStartWidth: DIVIDER, borderStartColor: c.tabLine } : null,
               { backgroundColor: on ? c.accent : pressed && !it.disabled ? extras.pressedFill : CLEAR },
-              web && focused === it.key ? { outlineStyle: 'solid', outlineWidth: 2, outlineOffset: -2, outlineColor: on ? extras.focusRingOnAccent : extras.focusRing } as ViewStyle : null,
+              // The web ring is always FOCUS.width wide (clear when not focused), so focusing never shifts the words.
+              web ? { borderWidth: FOCUS.width, borderColor: focused === it.key ? (on ? extras.focusRingOnAccent : extras.focusRing) : CLEAR } : null,
             ]}
           >
+            {web && i > 0 ? <View testID={`${testID}-divider-${it.key}`} {...hidden} pointerEvents="none" style={[styles.divider, { backgroundColor: c.tabLine }]} /> : null}
             {it.icon ? <SystemIcon icon={it.icon} color={ink} size={20} /> : null}
             <Txt emphasized={on} style={[styles.word, { color: ink }]}>{it.label}</Txt>
           </Pressable>
@@ -122,5 +127,6 @@ export function ButtonGroup({ label, items, value, onChange, testID = 'button-gr
 const styles = StyleSheet.create({
   group: { flexDirection: 'row', alignItems: 'stretch', borderWidth: 1 },
   item: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.xs, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+  divider: { position: 'absolute', top: 0, bottom: 0, start: 0, width: DIVIDER },
   word: { textAlign: 'center', flexShrink: 1 },
 });

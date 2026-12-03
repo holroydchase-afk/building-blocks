@@ -483,6 +483,8 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   cardStyle?: StyleProp<ViewStyle>; inSpot?: ReactNode; children?: ReactNode;
 }) {
   const { c, roomy, reduceMotion, text: type, minTarget } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const ring = useWebFocusRing(focused);
   const disc = roomy ? 60 : 52;
   const [scale] = useState(() => new Animated.Value(1));
   const to = (toValue: number) => {
@@ -491,7 +493,8 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   };
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)} style={[styles.addCard, { minHeight: minTarget }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[styles.addCard, { minHeight: minTarget }, ring]}>
         <View testID={testID} style={[styles.addCardBody, cardStyle]}>
           <View testID={spotTestID} style={[styles.spot, { backgroundColor: c.accentSoft }]}>
             {/* A fixed symbol in a fixed disc: it does not grow with the text (the words do). */}
