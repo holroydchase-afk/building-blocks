@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import type { Icon } from '../IconProvider';
-import { noWebOutline, SystemIcon, Txt } from '../kit';
+import { noWebOutline, pressedStyle, SystemIcon, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { useTypingField } from '../typing';
 import { RADIUS, SPACE } from '../tokens';
@@ -64,7 +64,7 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
           onBlur={() => setAddonFocused((s) => (s === side ? null : s))}
           android_ripple={{ color: c.line }}
           style={({ pressed }) => [
-            styles.addon, { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 },
+            styles.addon, { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) },
             web ? { borderWidth: 2, borderColor: on ? c.accent : CLEAR, borderRadius: RADIUS.small } : null,
           ]}
         >
