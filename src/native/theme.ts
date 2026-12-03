@@ -8,6 +8,7 @@ import { Platform, type TextStyle } from 'react-native';
 import { paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
 import { EASY_VIEW_PRESET } from '../easy-view';
 import { resolvePreset, STANDARD_PRESET, type ThemePreset } from './preset';
+import { semanticFor, type RoleName } from './semantic';
 import { elevationFor, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
 
 /** Fonts a product bundles. Weight comes from the font, never fontWeight: Android can't synthesize a weight
@@ -56,6 +57,8 @@ export interface Theme {
   extras: Extras;
   /** Duration and easing for a kind of motion; every duration is 0 when the phone's Reduce Motion is on. */
   motion: (kind: MotionKind) => { duration: number; easing: readonly number[] };
+  /** Semantic roles (background, primary, primary-foreground, ...) as colour strings for this theme, mode, platform and contrast setting. See docs/design/SEMANTIC-TOKENS.md. */
+  semantic: Record<RoleName, string>;
   /** The shadow for an elevation level 0 to 4 in this theme's mode and platform, or null. */
   elevation: (level: number) => { boxShadow: string; elevation?: number } | null;
   /** The text style for a name: size, leading and the font (the named font if the product passed fonts, else the system weight). */
@@ -91,6 +94,7 @@ export function buildTheme(o: ThemeOptions = {}): Theme {
     c, type, theme, preset, roomy: preset.roomy, easyView: preset.name === 'easy-view', dark, os, highContrast, reduceMotion, boldText, reduceTransparency, screenReader, fontScale, fonts, text, font,
     minTarget: preset.minTarget,
     extras: paletteExtrasFor(os, dark, theme, highContrast),
+    semantic: semanticFor(os, dark, theme, highContrast),
     motion: (kind) => motionFor(reduceMotion, kind),
     elevation: (level) => elevationFor(level, dark, c.ink, os),
   };

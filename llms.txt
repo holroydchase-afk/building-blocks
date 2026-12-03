@@ -3,6 +3,9 @@
 > Shared React Native base: tokens, theme, accessible components, device and app pieces. Source-only, private package `@holroyd/building-blocks`. Read AGENT.md first.
 
 ## Layers
+- [@holroyd/building-blocks/semantic.css](AGENT.md): Generated CSS variables for the semantic color roles (prefix --bb-).
+- [@holroyd/building-blocks/semantic-tokens.json](AGENT.md): The semantic roles per theme and mode, plus motion, space, radius and z as plain data.
+- [@holroyd/building-blocks/figma-variables.json](AGENT.md): Figma Variables REST payload generated from the tokens (not yet imported into Figma).
 - [@holroyd/building-blocks/native](AGENT.md): Tokens, themes, ThemeProvider and the accessible components.
 - [@holroyd/building-blocks/easy-view](AGENT.md): The opt-in Easy view preset (48 pt targets, larger text).
 - [@holroyd/building-blocks/datepicker-native](AGENT.md): Optional native date and time picker for DatePicker.
