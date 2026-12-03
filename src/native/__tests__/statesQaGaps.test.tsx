@@ -52,3 +52,17 @@ describe('QA-R3 CS-4 a disabled ImageTile reads as disabled and takes no press',
     expect(onPress).not.toHaveBeenCalled();
   });
 });
+
+describe('QA-R4 CS-28 a new export with no entry fails the drift guard', () => {
+  // Only the clearly non-interactive exports are exempt; anything else must be in STATE_COVERAGE (a test ID or n/a: reason).
+  const NOT_INTERACTIVE = ['Badge', 'Card', 'DateStamp', 'Divider', 'GroupedSection', 'IconProvider', 'KeyboardAvoidingForm', 'Loading', 'MenuLine', 'Progress', 'Row', 'Screen', 'ScreenHeader', 'Skeleton', 'Spinner', 'Stack', 'ThemeProvider', 'Txt'];
+  it('QA-R4 CS-28 every PascalCase component export is in STATE_COVERAGE or the non-interactive list', () => {
+    const { STATE_COVERAGE } = require('../stateCoverage') as { STATE_COVERAGE: Record<string, unknown> };
+    const exported = Object.keys(native).filter((k) => /^[A-Z]/.test(k) && typeof (native as Record<string, unknown>)[k] === 'function');
+    expect(exported.filter((k) => !(k in STATE_COVERAGE) && !NOT_INTERACTIVE.includes(k))).toEqual([]);
+  });
+  it('QA-R4 CS-28 every STATE_COVERAGE key is still an export (no stale rows)', () => {
+    const { STATE_COVERAGE } = require('../stateCoverage') as { STATE_COVERAGE: Record<string, unknown> };
+    expect(Object.keys(STATE_COVERAGE).filter((k) => !(k in native))).toEqual([]);
+  });
+});
