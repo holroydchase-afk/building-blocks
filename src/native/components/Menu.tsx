@@ -38,7 +38,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
   const { c, os, minTarget, extras } = useTheme();
   const anchored = useAnchored();
   const web = os === 'web';
-  const [isOpen, setOpen] = useState(defaultOpen);
+  const [isOpen, setOpen] = useState(defaultOpen && !disabled);
   const [rect, setRect] = useState<Rect | null>(null);
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -54,6 +54,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
   const rowOff = useMemo(() => items.map((it) => it === 'separator' || !!it.disabled), [items]);
 
   const show = () => {
+    if (disabled) return;
     setActive(Math.max(0, rowOff.indexOf(false)));
     setOpen(true);
     measureAnchor(node.current, setRect);
@@ -69,7 +70,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
     close();
   }, [items, close]);
 
-  useEffect(() => { if (defaultOpen) measureAnchor(node.current, setRect); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
+  useEffect(() => { if (defaultOpen && !disabled) measureAnchor(node.current, setRect); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
   useEffect(() => {
     if (isOpen && anchored) focusNode(rows.current[active], 'option');
   }, [isOpen, anchored, active]);

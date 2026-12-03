@@ -48,6 +48,7 @@ export function Popover({ trigger, children, title, label, closeLabel = 'Close',
   const name = title ?? label ?? triggerName;
 
   const show = () => {
+    if (disabled) return;
     setOpen(true);
     measureAnchor(node.current, setRect);
   };

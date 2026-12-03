@@ -84,7 +84,7 @@ export function DatePicker({
   const opts = { locale, hour12 };
 
   const open = () => {
-    if (isOpen) return;
+    if (disabled || isOpen) return;
     const today = now ?? new Date();
     // A date picker keeps the old time of day (noon with none); a time or datetime picker starts at the value's time, else now's.
     const base = value ?? (mode === 'date' ? dateFromParts(isoOf(today), NOON, 0) : today);

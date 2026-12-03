@@ -73,6 +73,7 @@ export function Select({
     return chosen >= 0 ? chosen : Math.max(0, list.findIndex((o) => !o.disabled));
   };
   const show = () => {
+    if (disabled) return;
     setQuery('');
     setActive(startIndex(options));
     setOpen(true);
