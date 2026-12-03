@@ -41,3 +41,14 @@ describe('QA-R2 CS-4 a disabled Tabs item reads as disabled and does not select'
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('QA-R3 CS-4 a disabled ImageTile reads as disabled and takes no press', () => {
+  it('QA-R3 CS-4 ImageTile disabled: state disabled, no press', () => {
+    const onPress = jest.fn();
+    render(<P>{el(ImageTile, { label: 'Beach', onPress, disabled: true, children: React.createElement('View', { testID: 'img', style: { opacity: 1 } }) })}</P>);
+    const node = screen.getByLabelText('Beach');
+    expect(node.props.accessibilityState).toMatchObject({ disabled: true });
+    fireEvent.press(node);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});
