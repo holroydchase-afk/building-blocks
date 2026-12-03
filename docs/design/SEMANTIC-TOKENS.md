@@ -72,7 +72,7 @@ The values are Paper light and Paper dark. The other nine themes change the valu
 | `track` | #928E87 | #65625D | extras.track |
 | `track-on` | #AD371D | #FF8A65 | extras.trackOn |
 | `disabled` | #EFECE5 | #24221E | extras.disabledFill |
-| `disabled-foreground` | #898783 | #6E6D69 | extras.disabledInk eased toward ink until 3:1 on the disabled fill and the page (derived) |
+| `disabled-foreground` | #898683 | #6E6D69 | extras.disabledInk eased toward ink until 3:1 on the disabled fill and the page (derived) |
 | `placeholder` | #5C564E | #B2ACA2 | extras.placeholder |
 | `overlay` | rgba(0,0,0,0.45) | rgba(0,0,0,0.45) | scrim (a dimmer behind sheets; NOT the popover surface) |
 | `raised` | #FFFFFF | #25221F | extras.raised |
