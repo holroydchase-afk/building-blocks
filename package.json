@@ -8,6 +8,26 @@
   "bin": {
     "create-app": "create-app/bin/create-app.mjs"
   },
+  "files": [
+    "src",
+    "!src/**/__tests__",
+    "!src/**/__fixtures__",
+    "!src/**/__mocks__",
+    "!src/**/fixtures",
+    "!src/**/*.stories.*",
+    "!src/**/*.test.*",
+    "!src/**/*.spec.*",
+    "create-app",
+    "docs",
+    "!docs/runs",
+    "!docs/reviews",
+    "!docs/cycles",
+    "AGENT.md",
+    "llms.txt",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
   "exports": {
     "./semantic.css": "./docs/design/semantic.css",
     "./semantic-tokens.json": "./docs/design/semantic-tokens.json",
@@ -178,7 +198,6 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^7.0.0"
   },
-  "main": "index.js",
   "peerDependenciesMeta": {
     "expo-constants": {
       "optional": true

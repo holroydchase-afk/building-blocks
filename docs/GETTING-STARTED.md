@@ -93,3 +93,28 @@ The pattern to copy: product words (names, storage-key prefixes, database names,
 ## 5. Working on the library itself
 
 `npm run typecheck`, `npm run lint`, `npm test` before every push. No product words, network calls or telemetry in `src/`. Accessibility is the contract (see `CLAUDE.md` hard rules). Handoff and open items: `HANDOFF.md`.
+
+## 6. Publishing and local development
+
+**The package is source-only.** `exports` point at `src` (TypeScript and SQL), and there is no `dist` build. Every consumer is an Expo or Metro app that compiles the source itself, and `create-app` strips types on its own, so a build step would only add a second code path to keep in step. The `files` allowlist in `package.json` keeps tests, stories, fixtures, `.storybook`, `.rnstorybook`, scripts, CI files and the on-device catalog entry (`index.js`) out of the tarball. There is no root `main`; use the subpath imports.
+
+**Using a sibling folder instead of a tag.** If you check this repo out next to your app and install it with a `file:` link, Metro needs two settings in your app's `metro.config.js`, or it will not see files outside your app folder or will load a second copy of React:
+
+```js
+const path = require('path');
+const { getDefaultConfig } = require('expo/metro-config');
+
+const lib = path.resolve(__dirname, '../building-blocks');
+const config = getDefaultConfig(__dirname);
+
+// 1. Let Metro watch the library folder.
+config.watchFolders = [lib];
+// 2. Resolve packages from your app first, so there is only one React and one React Native.
+config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')];
+// Alternative to 2: pin single copies with config.resolver.extraNodeModules = { react: path.resolve(__dirname, 'node_modules/react') };
+// With a symlinked install, also set config.resolver.unstable_enableSymlinks = true.
+
+module.exports = config;
+```
+
+**Publish steps (not done yet).** The package stays `"private": true` until Chase says go; nothing is published today. When he does: remove `private`, confirm the version in `package.json` matches the tag, run `npm pack --dry-run --json` and read the file list (the packaging test does the same), then `npm publish`. No build is needed.
