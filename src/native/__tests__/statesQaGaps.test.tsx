@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// SPEC-COMPONENT-STATES post-build gap tests from the qa-tdd review of stack S1..S4 (2026-12-03).
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { StyleSheet } from 'react-native';
+import * as native from '..';
+import { Button, Field, ImageTile, Switch, Tabs, ThemeProvider } from '..';
+
+const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
+const el = (C: unknown, props: Record<string, unknown>) => React.createElement(C as React.ComponentType<Record<string, unknown>>, props);
+const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, unknown>;
+
+describe('QA-R1 CS-9 Switch takes busy', () => {
+  it('QA-R1 CS-9 a busy Switch says busy, ignores 2 presses and keeps its label', () => {
+    const onValueChange = jest.fn();
+    render(<P>{el(Switch, { label: 'Wi-Fi', value: false, onValueChange, busy: true })}</P>);
+    const node = screen.getByLabelText('Wi-Fi');
+    expect(node.props.accessibilityState).toMatchObject({ busy: true, checked: false });
+    fireEvent.press(node);
+    fireEvent.press(node);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByText('Wi-Fi')).toBeTruthy();
+  });
+  it('QA-R1 CS-9 busy then idle lets the press through', () => {
+    const onValueChange = jest.fn();
+    const { rerender } = render(<P>{el(Switch, { label: 'Wi-Fi', value: false, onValueChange, busy: true })}</P>);
+    rerender(<P>{el(Switch, { label: 'Wi-Fi', value: false, onValueChange, busy: false })}</P>);
+    fireEvent.press(screen.getByLabelText('Wi-Fi'));
+    expect(onValueChange).toHaveBeenCalledWith(true);
+  });
+});
