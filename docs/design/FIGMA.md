@@ -1,6 +1,6 @@
 # Figma variables
 
-`figma-variables.json` is a Variables REST payload built from the same role table as the CSS. **It is not imported into a real Figma file, and nobody here has verified the shape against one.** The first real import is an owed step for a person with the right Figma access.
+**Untested, and the Variables REST API needs a Figma Enterprise plan.** `figma-variables.json` is a Variables REST payload built from the same role table as the CSS. **It is not imported into a real Figma file, and nobody here has verified the shape against one.** The first real import is an owed step for a person with the right Figma access.
 
 ## What is in it
 
@@ -10,7 +10,7 @@
 
 ## How to apply it (unverified)
 
-1. With Figma Enterprise REST access: post the payload to the file's variables endpoint (`POST /v1/files/:file_key/variables`) with a token that may write variables. Try it on a copy of a file first.
-2. Without that access: use `semantic-tokens.json` with a variables-import plugin, or Figma's own import of design tokens. We have not tried either.
+1. (Untested; needs the Enterprise plan.) Post the payload to the file's variables endpoint (`POST /v1/files/:file_key/variables`) with a token that may write variables. Try it on a copy of a file first.
+2. Without an Enterprise plan: use `semantic-tokens.json` with a variables-import plugin, or Figma's own import of design tokens. We have not tried either.
 
 Regenerate with `UPDATE_TOKENS=1 npx jest src/native/__tests__/semantic`. Role names and values are described in `SEMANTIC-TOKENS.md`.

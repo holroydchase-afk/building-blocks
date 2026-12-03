@@ -28,7 +28,7 @@ export function App() {
 
 - **Fonts.** The library uses the system font. Bundle your own in the app and pass `fonts={{ regular, medium?, semibold }}` (font names). No font package is a dependency and nothing is fetched at runtime.
 - **Icons.** Icons take `{ sf, md }` names (SF Symbol, Material Symbol). The default draws them with `expo-symbols` on iPhone and Android and a text glyph on the web; wrap your tree in `IconProvider` with a `render(icon, { color, size })` to use your own set.
-- **Tokens.** `src/native/tokens.ts` is pure data (no React or React Native). `docs/design/tokens.json` and `docs/design/themes.css` are generated from it (CSS variables for web products: `<html data-theme="avocado" data-mode="dark">`). Role names (`primary`, `primary-foreground`) are in `docs/design/SEMANTIC-TOKENS.md` with `semantic.css`; Figma variables payload generated (not imported anywhere yet): `docs/design/FIGMA.md`.
+- **Tokens.** `src/native/tokens.ts` is pure data (no React or React Native). `docs/design/tokens.json` and `docs/design/themes.css` are generated from it (CSS variables for web products: `<html data-theme="avocado" data-mode="dark">`). Role names (`primary`, `primary-foreground`) are in `docs/design/SEMANTIC-TOKENS.md` with `semantic.css` (import `@holroyd/building-blocks/semantic.css`, or copy it from `docs/design/`); Figma variables payload generated (not imported anywhere yet): `docs/design/FIGMA.md`.
 
 ## Platform
 

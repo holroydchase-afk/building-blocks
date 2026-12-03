@@ -9,6 +9,9 @@
     "create-app": "create-app/bin/create-app.mjs"
   },
   "exports": {
+    "./semantic.css": "./docs/design/semantic.css",
+    "./semantic-tokens.json": "./docs/design/semantic-tokens.json",
+    "./figma-variables.json": "./docs/design/figma-variables.json",
     "./native": {
       "types": "./src/native/index.ts",
       "default": "./src/native/index.ts"

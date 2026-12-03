@@ -8,11 +8,28 @@ const c = semanticFor('web', /* dark */ false, 'avocado', /* high contrast */ fa
 c['primary']; c['primary-foreground'];
 ```
 
-The result is the same on iPhone, Android and web. An unknown theme gives Paper.
+The arguments, in order:
+
+1. `os`: `'ios'`, `'android'` or `'web'`. The roles come out the same on all three today; the argument exists so the answer can differ per platform later.
+2. `dark`: `true` for dark mode, `false` for light.
+3. `theme`: one of `paper`, `avocado`, `pomegranate`, `blood-orange`, `kiwi`, `fig`, `dragon-fruit`, `watermelon`, `beet`, `red-cabbage` (the `THEME_NAMES` list). Default `paper`; an unknown name gives Paper.
+4. `high`: `true` for the high-contrast set, `false` for standard.
+
+It returns an object of role name to colour string (hex, or `rgba(...)` for `overlay`).
+
+Which to use: in React Native code, or anywhere you already hold the theme, mode and contrast setting in JavaScript, call `semanticFor`. In a web page styled with CSS, use the `var(--bb-*)` variables from `semantic.css`, which follow `data-theme`, `data-mode` and `data-contrast` on the html element without any script.
+
+## Which role for which job
+
+- Page and panels: `background` for the page; `card` for a panel on it; `raised` for a surface lifted above a card; `popover` for menus and floating panels; `inverse` for a dark-on-light flip such as a toast. Text on each is its `-foreground` partner.
+- Actions: `primary` for the main button (text `primary-foreground`); `secondary` for a quieter button; `muted` for a calm background with `muted-foreground` for secondary text; `accent` for a selected or highlighted row.
+- Status: `destructive`, `success`, `warning`, `info` for a solid fill with its `-foreground`; the `-soft` tint for a banner background; the `-text` role for status words on the page.
+- Form controls: `input` for a field's outline, `placeholder` for hint text, `disabled` with `disabled-foreground` for inactive controls, `track` and `track-on` for a switch.
+- Edges and focus: `border` for a quiet divider, `border-strong` when an edge must be seen, `ring` for the keyboard focus ring, `overlay` for the dimmer behind a sheet.
 
 ## The 43 roles (Paper, standard contrast)
 
-The values are Paper light and Paper dark. The last column says which palette entry each role reads.
+The values are Paper light and Paper dark. The other nine themes change the values, never the names, so do not treat this hex column as the palette. The last column says which palette entry each role reads: bare names such as `ink` or `accentInk` are keys of the base `Colors` palette in `src/native/tokens.ts`; names starting `extras.` are keys of the extra palette described in `TOKENS-EXTRA.md`. This column is mainly for maintainers.
 
 | Role | Paper light | Paper dark | Comes from |
 |---|---|---|---|
@@ -37,7 +54,7 @@ The values are Paper light and Paper dark. The last column says which palette en
 | `destructive-soft` | #F2E8E5 | #3D1B18 | extras.dangerSoft |
 | `destructive-text` | #B3261E | #FF453A | dangerText |
 | `success` | #1C6E31 | #7DD394 | safe |
-| `success-foreground` | #FFFFFF | #000000 | onDanger (white in light, black in dark) |
+| `success-foreground` | #FFFFFF | #000000 | onDanger (reused on purpose: it is white in light and black in dark, and that pair is 4.5:1 on `success`) |
 | `success-soft` | #E8EDE6 | #263528 | safeSoft |
 | `success-text` | #1C6E31 | #7DD394 | safe |
 | `warning` | #8A5300 | #FFB454 | extras.warning |
@@ -61,11 +78,21 @@ The values are Paper light and Paper dark. The last column says which palette en
 | `raised` | #FFFFFF | #25221F | extras.raised |
 
 Notes:
-- `accent` is the subtle selected fill, as in shadcn, not the brand colour. The brand colour is `primary`.
+- `accent` is the subtle selected fill, not the brand colour. The brand colour is `primary`.
 - `overlay` is the dimmer (scrim) behind sheets and dialogs. It is not `popover`, which is a surface.
 - `border` is a quiet decorative hairline (exempt from the 3:1 rule for non-text marks). The 3:1 duty sits on `border-strong`, `input`, `ring`, `track` and `track-on`.
 - `disabled-foreground` is 3:1 on `disabled` and the page; inactive controls are exempt from 4.5:1.
-- Every foreground pair, the three status text roles (and `success-text`) on the page, and `placeholder` are 4.5:1 or better in all 40 sets (10 themes, light and dark, standard and high contrast). Tests enforce it.
+- Every foreground role is at least 4.5:1 on its surface, in all 40 sets (10 themes, light and dark, standard and high contrast); so are the status text roles on the page and `placeholder`. `border-strong`, `input`, `ring` and `track` are 3:1. `border` is a decorative hairline with no contrast promise. Roles with no foreground (`overlay`, `raised`, the `-soft` tints) are not pairs. Tests enforce all of this.
+
+## Getting the files
+
+The package exports the generated files, so a bundler can import them:
+
+```css
+@import '@holroyd/building-blocks/semantic.css';
+```
+
+`@holroyd/building-blocks/semantic-tokens.json` and `@holroyd/building-blocks/figma-variables.json` resolve the same way. Without a bundler, copy the file from `docs/design/` into your project and link it. These exports are new (Dec 3 2026) and have not been tried from a published package yet.
 
 ## CSS
 
@@ -73,12 +100,16 @@ Notes:
 
 ```css
 .button { background: var(--bb-primary); color: var(--bb-primary-foreground); border: 1px solid var(--bb-border-strong); }
+.button:disabled { background: var(--bb-disabled); color: var(--bb-disabled-foreground); }
 .card { background: var(--bb-card); color: var(--bb-card-foreground); }
+.banner-error { background: var(--bb-destructive-soft); color: var(--bb-destructive-text); }
 ```
 
 To use another prefix, call `semanticCss({ prefix: 'app' })` (lowercase letters, digits and hyphens; anything else falls back to `bb`). Regenerate the files with `UPDATE_TOKENS=1 npx jest src/native/__tests__/semantic`. `semantic-tokens.json` holds the same roles for all 40 sets plus motion (with the six recipes), space, radius, target, z and state.
 
 ## Names in other systems
+
+These mappings are as we read both systems on Dec 3 2026, from memory. They were not re-verified against the current shadcn/ui or Untitled UI documentation, so check a name before relying on it.
 
 | shadcn/ui | Ours | Difference |
 |---|---|---|
@@ -88,10 +119,9 @@ To use another prefix, call `semanticCss({ prefix: 'app' })` (lowercase letters,
 | primary, primary-foreground | `primary`, `primary-foreground` | same |
 | secondary, secondary-foreground | `secondary`, `secondary-foreground` | same |
 | muted, muted-foreground | `muted`, `muted-foreground` | same |
-| accent, accent-foreground | `accent`, `accent-foreground` | different meaning of use: ours is the subtle selected fill, not a hover colour |
-| destructive | `destructive`, `destructive-foreground` | shadcn has one colour; ours adds a foreground, `destructive-soft` and `destructive-text` |
-| destructive-soft | `destructive-soft` | different: shadcn has none; ours is a soft tint for error banners |
-| border, input, ring | `border`, `input`, `ring` | `border` is the hairline; `input` and `ring` are 3:1 against the page |
+| accent, accent-foreground | `accent`, `accent-foreground` | ours: a soft selected fill, not a hover colour |
+| destructive | `destructive`, `destructive-foreground` | ours adds `destructive-soft` (a tint for error banners) and `destructive-text` |
+| border, input, ring | `border`, `input`, `ring` | `border` is the hairline; `input` and `ring` are 3:1 against the page in ours (we have not checked shadcn's) |
 | chart, sidebar | none | not included |
 
 | Untitled UI idea | Ours |
@@ -100,12 +130,12 @@ To use another prefix, call `semanticCss({ prefix: 'app' })` (lowercase letters,
 | Secondary and tertiary surfaces | `secondary`, `muted`, `raised` |
 | Border primary and secondary | `border-strong`, `border` |
 | Error, warning, success and their soft backgrounds | `destructive`, `warning`, `success` with `-soft` and `-text` |
-| Disabled fill and text | `disabled`, `disabled-foreground` (Untitled UI dims by 50 percent; ours is 40 percent, `STATE.disabledOpacity`, unchanged here) |
+| Disabled fill and text | `disabled`, `disabled-foreground` (ours dims by 40 percent, `STATE.disabledOpacity`, unchanged here; we have not checked what Untitled UI uses) |
 | Focus ring | `ring` |
 
 ## What differs from shadcn
 
-- Every role has a tested contrast pair in all 40 sets; shadcn does not promise this.
+- Every foreground role is tested at 4.5:1 or better on its surface in all 40 sets (see Notes for the 3:1 roles).
 - Status colours come with `-soft` (a tinted surface) and `-text` (readable on the page).
 - There are no hover or pressed roles per surface yet; `STATE` and `paletteExtrasFor` hold those.
 

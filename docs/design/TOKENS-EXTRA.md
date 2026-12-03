@@ -31,4 +31,15 @@ Warning and info use the same hues in every theme, like `safe` and `danger`.
 
 ## Motion recipes
 
-`MOTION_RECIPES` names six shared patterns (`press`, `fade`, `slide`, `sheet`, `toast`, `collapse`), each with a duration kind, an easing name and the properties that animate. `cssEasing(name)` gives an easing as a `cubic-bezier(...)` string (an unknown name is `standard`). Both are exported from the native entry.
+`MOTION_RECIPES` names six shared patterns (`press`, `fade`, `slide`, `sheet`, `toast`, `collapse`), each with a duration kind, an easing name and the properties that animate. `cssEasing(name)` gives an easing as a `cubic-bezier(...)` string (an unknown name is `standard`). Both are exported from the native entry. The same recipes are in `semantic-tokens.json` under `recipes`.
+
+| Recipe | Duration | Easing | Animates |
+|---|---|---|---|
+| `press` | fast (120 ms) | standard | opacity, transform |
+| `fade` | base (200 ms) | standard | opacity |
+| `slide` | base (200 ms) | decelerate | transform |
+| `sheet` | slow (320 ms) | decelerate | transform |
+| `toast` | base (200 ms) | decelerate | opacity, transform |
+| `collapse` | base (200 ms) | standard | height, opacity |
+
+Reduce Motion: a recipe holds a duration kind, not a fixed time. Read it through `theme.motion(kind)`, which returns a duration of 0 when the phone's Reduce Motion setting is on, so components that use it need no check of their own. Code that reads `MOTION` or `MOTION_RECIPES` directly gets the full duration and must honour Reduce Motion itself.
