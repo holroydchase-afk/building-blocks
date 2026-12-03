@@ -16,6 +16,9 @@ const outFile = path.resolve(ROOT, val('--out', 'llms.txt'));
 
 const LAYERS = {
   './native': 'Tokens, themes, ThemeProvider and the accessible components.',
+  './semantic.css': 'Generated CSS variables for the semantic color roles (prefix --bb-).',
+  './semantic-tokens.json': 'The semantic roles per theme and mode, plus motion, space, radius and z as plain data.',
+  './figma-variables.json': 'Figma Variables REST payload generated from the tokens (not yet imported into Figma).',
   './easy-view': 'The opt-in Easy view preset (48 pt targets, larger text).',
   './datepicker-native': 'Optional native date and time picker for DatePicker.',
   './platform': 'Device pieces: key/value storage, secure session, haptics, bytes, base64, random.',
