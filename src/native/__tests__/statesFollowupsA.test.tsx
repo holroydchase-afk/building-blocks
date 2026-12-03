@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// SPEC-COMPONENT-STATES-2 PR A (M2.1), written first (red), 2026-12-03: CS2-1..CS2-6. A disabled Select, Menu, Popover
+// and DatePicker must not open by any route (keyboard, defaultOpen, a direct onPress); a selected disabled segmented
+// tab uses the disabled fill and ink; only an enabled tab is a web tab stop; the arrow keys skip a disabled tab.
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import React from 'react';
+import { StyleSheet, Text } from 'react-native';
+import { contrast, DatePicker, Menu, paletteExtrasFor, paletteFor, Popover, Select, Tabs, ThemeProvider } from '..';
+import { COMBOS } from './modes';
+
+const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
+const el = (C: unknown, props: Record<string, unknown>) => React.createElement(C as React.ComponentType<Record<string, unknown>>, props);
+const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, unknown>;
+
+type Inst = ReturnType<typeof screen.UNSAFE_root.findAll>[number];
+/** The composite trigger (the Pressable) that carries expanded state, so its handlers can be called directly. */
+const trigger = (): Inst => {
+  const all = screen.UNSAFE_root.findAll((n) => typeof n.type !== 'string' && !!n.props.accessibilityState && 'expanded' in (n.props.accessibilityState as object) && typeof n.props.onPress === 'function');
+  return all[all.length - 1]!;
+};
+const expanded = () => (trigger().props.accessibilityState as { expanded?: boolean }).expanded;
+const rowsWithRole = (role: string) => screen.UNSAFE_root.findAll((n) => typeof n.type === 'string' && (n.props.role === role || n.props.accessibilityRole === role));
+
+const select = (extra: Record<string, unknown> = {}) => el(Select, { label: 'Colour', value: null, options: [{ value: 'a', label: 'Red' }, { value: 'b', label: 'Blue' }], onChange: () => {}, ...extra });
+const picker = (extra: Record<string, unknown> = {}) => el(DatePicker, { label: 'Day', value: null, onChange: () => {}, ...extra });
+const menu = (extra: Record<string, unknown> = {}) => el(Menu, { trigger: { label: 'Actions' }, items: [{ label: 'Rename', onPress: () => {} }, { label: 'Delete', onPress: () => {} }], ...extra });
+const popover = (extra: Record<string, unknown> = {}) => el(Popover, { trigger: { label: 'Info' }, title: 'Hello', children: <Text>Popover body</Text>, ...extra });
+
+describe('CS2-1 a disabled Select or DatePicker does not open by keyboard or a direct press', () => {
+  it('CS2-1 Select web: ArrowDown then ArrowUp on the trigger leave it closed with 0 options', () => {
+    render(<P os="web">{select({ disabled: true })}</P>);
+    act(() => { trigger().props.onKeyDown({ key: 'ArrowDown', preventDefault: () => {} }); });
+    act(() => { trigger().props.onKeyDown({ key: 'ArrowUp', preventDefault: () => {} }); });
+    expect(expanded()).toBe(false);
+    expect(screen.queryByText('Red')).toBeNull();
+    expect(screen.queryByText('Blue')).toBeNull();
+    expect(rowsWithRole('option')).toHaveLength(0);
+  });
+  it('CS2-1 Select: a direct onPress on the trigger leaves it closed', () => {
+    render(<P>{select({ disabled: true })}</P>);
+    act(() => { trigger().props.onPress(); });
+    expect(expanded()).toBe(false);
+    expect(screen.queryByText('Red')).toBeNull();
+  });
+  it('CS2-1 DatePicker: a direct onPress on the trigger renders 0 calendar days', () => {
+    render(<P os="web">{picker({ disabled: true })}</P>);
+    act(() => { trigger().props.onPress(); });
+    expect(expanded()).toBe(false);
+    expect(screen.queryByText('15')).toBeNull();
+    expect(screen.queryByText('Done')).toBeNull();
+  });
+});
+
+describe('CS2-2 a disabled Menu or Popover does not open by defaultOpen or a direct press', () => {
+  it('CS2-2 Menu disabled with defaultOpen: 0 menu items, trigger not expanded', () => {
+    render(<P>{menu({ disabled: true, defaultOpen: true })}</P>);
+    expect(screen.queryByText('Rename')).toBeNull();
+    expect(screen.queryByText('Delete')).toBeNull();
+    expect(expanded()).toBe(false);
+  });
+  it('CS2-2 Menu disabled: a direct onPress on the trigger leaves it closed', () => {
+    render(<P>{menu({ disabled: true })}</P>);
+    act(() => { trigger().props.onPress(); });
+    expect(screen.queryByText('Rename')).toBeNull();
+    expect(expanded()).toBe(false);
+  });
+  it('CS2-2 Popover disabled: a direct onPress on the trigger renders 0 panel nodes', () => {
+    render(<P>{popover({ disabled: true })}</P>);
+    act(() => { trigger().props.onPress(); });
+    expect(screen.queryByText('Popover body')).toBeNull();
+    expect(expanded()).toBe(false);
+  });
+});
+
+describe('CS2-3 an enabled trigger still opens (the disabled check must not block the normal path)', () => {
+  const cases: Array<[string, () => React.ReactElement, string]> = [
+    ['Select', () => select(), 'Red'],
+    ['Menu', () => menu(), 'Rename'],
+    ['Popover', () => popover(), 'Popover body'],
+    ['DatePicker', () => picker(), 'Done'],
+  ];
+  it.each(cases)('CS2-3 %s: pressed once, the panel renders and expanded is true', (_n, ui, word) => {
+    render(<P os="web">{ui()}</P>);
+    expect(screen.queryByText(word)).toBeNull();
+    act(() => { trigger().props.onPress(); });
+    expect(expanded()).toBe(true);
+    expect(screen.getAllByText(word)).toHaveLength(1);
+  });
+});
+
