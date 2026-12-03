@@ -8,7 +8,7 @@ import { Tabs } from '@holroyd/building-blocks/native';
 ```
 
 ## Props
-- `tabs` (required): `{ key, label, icon?, badge? }[]`. `badge` is a count; 0, negative or not-a-number shows nothing, over 99 reads "99+".
+- `tabs` (required): `{ key, label, icon?, badge?, disabled? }[]`. A `disabled` tab says so to screen readers, takes no press, shows the muted disabled ink (not faded) and is skipped by the arrow keys, Home and End. `badge` is a count; 0, negative or not-a-number shows nothing, over 99 reads "99+".
 - `value` (required): the active tab's key. A value that matches no tab leaves every tab unselected.
 - `onChange` (required): called with the key when a tab is tapped or chosen with the keyboard.
 - `variant`: `underline` (default, a line under the active tab) or `segmented` (a pill track like Chip's look).

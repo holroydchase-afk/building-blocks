@@ -9,7 +9,7 @@ import type { Icon } from '../IconProvider';
 import { SystemIcon, pressedStyle } from '../kit';
 import { focusInto } from './_internal/focus';
 
-export type TabItem = { key: string; label: string; icon?: Icon; badge?: number };
+export type TabItem = { key: string; label: string; icon?: Icon; badge?: number; disabled?: boolean };
 export type TabsProps = {
   tabs: readonly TabItem[];
   value: string;
@@ -57,10 +57,19 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
   const onKey = (i: number) => (e: KeyEvent) => {
     const k = e.nativeEvent?.key ?? e.key;
     const flip = I18nManager.isRTL ? -1 : 1;
-    const last = tabs.length - 1;
-    const to = k === 'ArrowRight' ? (i + flip + tabs.length) % tabs.length
-      : k === 'ArrowLeft' ? (i - flip + tabs.length) % tabs.length
-      : k === 'Home' ? 0 : k === 'End' ? last : null;
+    // Roving skips disabled tabs: step the same way until an enabled one (or back where we started).
+    const step = (from: number, dir: number) => {
+      for (let n = 1; n <= tabs.length; n += 1) {
+        const j = (from + dir * n + tabs.length * n) % tabs.length;
+        if (!tabs[j]?.disabled) return j;
+      }
+      return null;
+    };
+    const firstOn = tabs.findIndex((t) => !t.disabled);
+    const lastOn = tabs.map((t) => !t.disabled).lastIndexOf(true);
+    const to = k === 'ArrowRight' ? step(i, flip)
+      : k === 'ArrowLeft' ? step(i, -flip)
+      : k === 'Home' ? (firstOn < 0 ? null : firstOn) : k === 'End' ? (lastOn < 0 ? null : lastOn) : null;
     if (to === null) return;
     e.preventDefault?.();
     go(to);
@@ -80,7 +89,8 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
       {tabs.map((t, i) => {
         const on = t.key === value;
         const n = badgeText(t.badge);
-        const ink = segmented ? (on ? c.accentInk : c.ink) : (on ? c.ink : c.muted);
+        const off = !!t.disabled;
+        const ink = off ? extras.disabledInk : segmented ? (on ? c.accentInk : c.ink) : (on ? c.ink : c.muted);
         return (
           <Pressable
             key={t.key}
@@ -89,14 +99,15 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
             testID={sub(`tab-${t.key}`)}
             accessibilityRole="tab"
             accessibilityLabel={n ? `${t.label}, ${n}` : t.label}
-            accessibilityState={{ selected: on }}
+            accessibilityState={off ? { selected: on, disabled: true } : { selected: on }}
             aria-selected={on}
             {...(web ? { tabIndex: on ? 0 : -1, onKeyDown: onKey(i), onFocus: () => setFocused(t.key), onBlur: () => setFocused((k) => (k === t.key ? null : k)) } : {})}
-            onPress={() => onChange(t.key)}
+            disabled={off || undefined}
+            onPress={() => { if (!off) onChange(t.key); }}
             android_ripple={{ color: c.line }}
             style={({ pressed }) => [
               styles.tab,
-              { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) },
+              { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled: off }) },
               segmented
                 ? { backgroundColor: on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },
