@@ -243,8 +243,8 @@ describe('FND-4 interaction state, focus and layering constants', () => {
   it('FND-4 STATE holds the values the kit already uses and the review\'s layers', () => {
     expect(extra().STATE).toEqual({ pressedOpacity: 0.7, disabledOpacity: 0.4, hoverLayer: 0.08, focusLayer: 0.1, pressedLayer: 0.1 });
   });
-  it('FND-4 STATE.pressedOpacity equals the 0.7 literal the kit uses today', () => {
-    expect(read('src', 'native', 'kit.tsx')).toContain('? 0.7 : 1');
+  it('FND-4 the kit takes its pressed opacity from STATE.pressedOpacity via pressedStyle (CS-1)', () => {
+    expect(read('src', 'native', 'kit.tsx')).toContain('STATE.pressedOpacity');
   });
   it('FND-4 FOCUS is a 2 pt ring with a 2 pt offset', () => { expect(extra().FOCUS).toEqual({ width: 2, offset: 2 }); });
   it('FND-4 Z is exactly the review\'s scale and strictly increases, toast above modal', () => {

@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// SPEC-COMPONENT-STATES CS-28: for every interactive component, where each state is proved. A value is a test ID
+// ("CS-1"), or "n/a: reason" when the state does not apply, or "todo: ID batch" while it is still owed. Internal: not
+// exported from the entry. Tests in `__tests__/statesPressedFocus.test.tsx` read it.
+type Entry = { pressed: string; disabled: string; busy: string; focus: string; error: string };
+
+const NA_ERR = 'n/a: no error state';
+const NA_BUSY = 'n/a: never busy';
+const NA_OFF = 'n/a: cannot be disabled';
+const todo = (id: string) => `todo: ${id} batch M1.3`;
+const base = (over: Partial<Entry>): Entry => ({ pressed: 'CS-1', disabled: NA_OFF, busy: NA_BUSY, focus: 'CS-12', error: NA_ERR, ...over });
+
+export const STATE_COVERAGE: Record<string, Entry> = {
+  AddTile: base({}),
+  AlertDialog: base({ pressed: 'todo: CS-1 own fill, batch M1.3' }),
+  BackButton: base({}),
+  Button: base({ disabled: 'CS-3', busy: 'CS-3', focus: 'CS-12' }),
+  Chip: base({ disabled: 'CS-3' }),
+  Choice: base({ disabled: 'CS-3' }),
+  ErrorState: base({ pressed: 'n/a: not itself pressable (its Button is)', focus: 'n/a: not itself focusable (its Button is)' }),
+  Field: base({ pressed: 'n/a: text input', disabled: todo('CS-4'), focus: todo('CS-12 accent edge'), error: todo('CS-6') }),
+  IconButton: base({}),
+  ImageTile: base({}),
+  ListRow: base({}),
+  MenuRow: base({}),
+  SearchField: base({}),
+  Accordion: base({ pressed: todo('CS-1'), disabled: todo('CS-4'), focus: todo('CS-12') }),
+  AppTabBar: base({ pressed: 'CS-1' }),
+  DatePicker: base({ pressed: todo('CS-1'), disabled: todo('CS-4'), error: todo('CS-6') }),
+  FAB: base({ pressed: 'CS-1', busy: todo('CS-5') }),
+  Link: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
+  Menu: base({ pressed: 'CS-1' }),
+  OtpInput: base({ pressed: 'n/a: text input', disabled: todo('CS-4'), error: todo('CS-6') }),
+  PasswordField: base({ pressed: 'n/a: text input', disabled: todo('CS-4'), error: todo('CS-6') }),
+  Popover: base({ pressed: 'CS-1' }),
+  Rating: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
+  Select: base({ pressed: todo('CS-1'), disabled: todo('CS-4'), error: todo('CS-6') }),
+  Slider: base({ pressed: 'n/a: drag', disabled: todo('CS-4') }),
+  SwipeableRow: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
+  Switch: base({ pressed: todo('CS-1'), disabled: todo('CS-4') }),
+  Tabs: base({ pressed: 'CS-1' }),
+  Textarea: base({ pressed: 'n/a: text input', disabled: todo('CS-4'), error: todo('CS-6') }),
+  Toast: base({ pressed: 'CS-1' }),
+};

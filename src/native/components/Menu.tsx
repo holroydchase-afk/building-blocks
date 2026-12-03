@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNod
 import { Pressable, StyleSheet, View } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
 import type { Icon } from '../IconProvider';
-import { BottomSheet, Txt, useWebFocusRing } from '../kit';
+import { BottomSheet, Txt, useWebFocusRing, pressedStyle } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -114,7 +114,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
         onBlur={() => setFocused(false)}
         {...({ onKeyDown: (e: { key?: string; preventDefault?: () => void }) => { if (web && !isOpen && e.key === 'ArrowDown') { e.preventDefault?.(); show(); } } } as object)}
         android_ripple={{ color: c.line }}
-        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }, ring]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed) }, ring]}
       >
         {custom ? trigger(isOpen) : (
           <>

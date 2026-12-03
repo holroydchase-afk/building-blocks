@@ -11,8 +11,8 @@ Source: `src/native/tokensExtra.ts` (pure data, no React). Import from `@holroyd
 
 ## Constants
 - `MOTION.duration`: instant 0, fast 120, base 200, slow 320 ms. `MOTION.easing`: standard, decelerate, accelerate (cubic-bezier numbers).
-- `STATE`: pressedOpacity 0.7, disabledOpacity 0.4, hoverLayer 0.08, focusLayer 0.1, pressedLayer 0.1.
-- `FOCUS`: ring width 2, offset 2. Colour is `extras.focusRing` (`focusRingOnAccent` on an accent fill).
+- `STATE`: pressedOpacity 0.7 (the kit applies it through `pressedStyle(os, pressed, { disabled, busy })`: iPhone and web dim while pressed, Android shows only its ripple, nothing shows while disabled or busy), disabledOpacity 0.4, hoverLayer 0.08, focusLayer 0.1, pressedLayer 0.1.
+- `FOCUS`: ring width 2, offset 2. Colour is `extras.focusRing` (`focusRingOnAccent` on an accent fill). On the web every pressable draws it with the same width at rest (clear) and focused, so focus never shifts the words; `useWebFocusRing(focused, onAccent?)` returns it.
 - `Z`: base 0, raised 10, sticky 100, dropdown 1000, overlay 1100, modal 1200, popover 1300, toast 1400.
 
 ## Elevation

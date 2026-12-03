@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useRef, useState, type ReactNode } from 
 import { Pressable, StyleSheet, View } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
 import type { Icon } from '../IconProvider';
-import { BottomSheet, Txt, useWebFocusRing } from '../kit';
+import { BottomSheet, Txt, useWebFocusRing, pressedStyle } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { AnchoredLayer } from './_internal/AnchoredLayer';
@@ -80,7 +80,7 @@ export function Popover({ trigger, children, title, label, closeLabel = 'Close',
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         android_ripple={{ color: c.line }}
-        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }, ring]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed) }, ring]}
       >
         {custom ? trigger(isOpen) : (
           <>

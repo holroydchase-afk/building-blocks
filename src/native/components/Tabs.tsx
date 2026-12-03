@@ -6,7 +6,7 @@ import { useTheme } from '../theme';
 import { FOCUS } from '../tokensExtra';
 import { RADIUS, SPACE } from '../tokens';
 import type { Icon } from '../IconProvider';
-import { SystemIcon } from '../kit';
+import { SystemIcon, pressedStyle } from '../kit';
 import { focusInto } from './_internal/focus';
 
 export type TabItem = { key: string; label: string; icon?: Icon; badge?: number };
@@ -96,7 +96,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
             android_ripple={{ color: c.line }}
             style={({ pressed }) => [
               styles.tab,
-              { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 },
+              { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) },
               segmented
                 ? { backgroundColor: on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },

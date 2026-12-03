@@ -14,11 +14,28 @@ import { ArcTrack } from './components/_internal/ArcTrack';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
 import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
-import { switchColors } from './tokensExtra';
+import { FOCUS, STATE, switchColors } from './tokensExtra';
 import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
 const CLEAR = 'transparent';
+
+/** The pressed look (CS-1..3): iPhone and the web dim to STATE.pressedOpacity while pressed; Android shows its ripple
+ *  only (opacity stays 1). Nothing shows while the control is disabled, busy or waiting. */
+export function pressedStyle(os: string, pressed: boolean, off?: { disabled?: boolean; busy?: boolean; waiting?: boolean }): { opacity: number } {
+  const inert = !!(off?.disabled || off?.busy || off?.waiting);
+  return { opacity: pressed && os !== 'android' && !inert ? STATE.pressedOpacity : 1 };
+}
+
+/** The web focus ring for a pressable (CS-12): the same FOCUS.width at rest and focused, so focusing never shifts the
+ *  words; clear (or `rest`, the control's own edge) when not focused. Empty on phones, which keep their own focus look.
+ *  Spread `handlers` on the Pressable. */
+function useRing(onAccent = false, rest: string = CLEAR) {
+  const { os, extras } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const style: ViewStyle | null = os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? (onAccent ? extras.focusRingOnAccent : extras.focusRing) : rest } : null;
+  return { style, handlers: { onFocus: () => setFocused(true), onBlur: () => setFocused(false) } };
+}
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 /** A system symbol (decorative, hidden from screen readers), drawn by the default renderer or the IconProvider's. */
@@ -105,6 +122,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const fg = waiting ? c.muted : { primary: c.accentInk, secondary: c.ink, tinted: c.accent, danger: c.onDanger, quiet: ink ? c.ink : c.accent }[variant];
   const border = variant === 'secondary' && material ? c.muted : bg;
   const words = text ?? label;
+  const ring = useRing(variant === 'primary' || variant === 'danger', selected ? c.accent : border);
   // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
   const name = typeof text === 'string' && !label.toLowerCase().includes(text.trim().toLowerCase()) ? text : label;
   return (
@@ -117,12 +135,14 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line }}
+      {...ring.handlers}
       style={({ pressed }) => [
         styles.btn,
         { minHeight: minTarget, minWidth: minTarget },
         variant === 'tinted' ? styles.capsule : null,
-        { backgroundColor: bg, borderColor: border, opacity: !waiting && pressed && !material ? 0.7 : 1 },
+        { backgroundColor: bg, borderColor: border, ...pressedStyle(os, pressed, { waiting: waiting || !!busy }) },
         selected ? { borderColor: c.accent, borderWidth: 2, backgroundColor: c.accentSoft } : null,
+        ring.style,
         style,
       ]}
     >
@@ -140,17 +160,19 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
 /** A compact toolbar button for common actions: the icon over a short word, like a tab. Never icon-only; the word stays
  *  17 pt or more and the target 44 pt. */
 export function IconButton({ label, text, icon, onPress, testID }: { label: string; text: string; icon: Icon; onPress: () => void; testID?: string }) {
-  const { c, text: type, minTarget } = useTheme();
+  const { c, os, text: type, minTarget } = useTheme();
+  const ring = useRing();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      {...ring.handlers}
       accessibilityShowsLargeContentViewer
       accessibilityLargeContentTitle={text}
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line, borderless: true }}
-      style={({ pressed }) => [styles.iconBtn, { minHeight: minTarget + 12, minWidth: minTarget + 12, opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.iconBtn, { minHeight: minTarget + 12, minWidth: minTarget + 12, ...pressedStyle(os, pressed) }, ring.style]}
     >
       <SystemIcon icon={icon} color={c.ink} size={28} />
       {/* A toolbar word stops growing at 1.5x so the row still fits at the largest text size. */}
@@ -166,14 +188,16 @@ const CHEVRON: Icon = { sf: 'chevron.forward', md: 'chevron_right' };
 export function MenuRow({ text, icon, count, value, onPress, testID }: { text: string; icon: Icon; count?: string | null; value?: string | null; onPress: () => void; testID?: string }) {
   const { c, os, text: type, minTarget } = useTheme();
   const extra = [count, value].filter(Boolean).join(', ');
+  const ring = useRing();
   return (
     <Pressable
+      {...ring.handlers}
       accessibilityRole="button"
       accessibilityLabel={extra ? `${text}, ${extra}` : text}
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.menuRow, { minHeight: minTarget + 12, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.menuRow, { minHeight: minTarget + 12, minWidth: minTarget, ...pressedStyle(os, pressed) }, ring.style]}
     >
       <SystemIcon icon={icon} color={c.ink} size={26} />
       <Text style={[type('body'), styles.grow, { color: c.ink }]}>{text}</Text>
@@ -253,6 +277,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
   title: string; subtitle?: string; leading?: Icon | ReactNode; value?: string; badge?: BadgeProps; chevron?: boolean; onPress?: () => void; selected?: boolean; testID?: string;
 }) {
   const { c, os, minTarget } = useTheme();
+  const ring = useRing();
   const spec = badge ? badgeSpec(badge) : null;
   const name = [title, subtitle, value, spec?.spoken].filter(Boolean).join(', ');
   const isIcon = !!leading && typeof leading === 'object' && 'sf' in leading && 'md' in leading;
@@ -285,10 +310,11 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
       accessibilityRole="button"
       accessibilityLabel={name}
       accessibilityState={selected === undefined ? undefined : { selected }}
+      {...ring.handlers}
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [...look, { opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [...look, pressedStyle(os, pressed), ring.style]}
     >
       {body}
     </Pressable>
@@ -332,13 +358,15 @@ export function BackButton({ to, onPress, label, ink, style }: {
 }) {
   const { c, os, text: type, minTarget } = useTheme();
   const color = ink ? c.ink : c.accent;
+  const ring = useRing();
   return (
     <Pressable
+      {...ring.handlers}
       accessibilityRole="button"
       accessibilityLabel={label ?? `Back to ${to}`}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.back, { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }, style]}
+      style={({ pressed }) => [styles.back, { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) }, ring.style, style]}
     >
       <SystemIcon icon={BACK} color={color} />
       <Text style={[type('body'), { color }]}>{to}</Text>
@@ -375,15 +403,17 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   const disc = [c.fill, c.surface, c.bg].find((d) => contrast(c.ink, d) >= need) ?? c.bg;
   const ring = picked ? c.accentSoft : c.bg; // the dots and tick sit on the tile's own fill
   const words = plural(count, unit);
+  const focus = useRing();
   return (
     <View style={{ width: `${(100 / across).toFixed(3)}%` as `${number}%` }}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${words}, ${picked ? 'picked' : 'not picked'}`}
       {...(os === 'web' ? { 'aria-pressed': picked } : { accessibilityState: { selected: picked } })}
+      {...focus.handlers}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.tile, { minHeight: minTarget, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.tile, { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) }, focus.style]}
     >
       <View style={[styles.tileRing, { borderWidth: edge, borderColor: picked ? c.accent : c.tabLine, backgroundColor: picked ? c.accentSoft : c.bg, paddingVertical: 12 - edge }]}>
         <View style={styles.tileStack}>
@@ -410,9 +440,10 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
 /** An outlined "add" tile beside small items: a dashed edge and no fill, with the plus and the word in the accent. */
 export function AddTile({ label, text = 'Add', onPress }: { label: string; text?: string; onPress: () => void }) {
   const { c, os, text: type } = useTheme();
+  const ring = useRing(false, c.tabLine);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.addTile, { borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }} {...ring.handlers}
+      style={({ pressed }) => [styles.addTile, { borderColor: c.tabLine, ...pressedStyle(os, pressed) }, ring.style]}>
       <SystemIcon icon={{ sf: 'plus', md: 'add' }} color={c.accent} />
       <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), { color: c.accent }]}>{text}</Text>
     </Pressable>
@@ -481,6 +512,7 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
 }) {
   const { c, os, dark, text: type, minTarget } = useTheme();
   const sw = switchColors(c, dark);
+  const ring = useRing();
   const box: Icon = checked ? { sf: 'checkmark.circle', md: 'check_box' } : { sf: 'circle', md: 'check_box_outline_blank' };
   return (
     <Pressable
@@ -492,7 +524,8 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
       disabled={disabled || undefined}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.choice, { minHeight: minTarget + 8, minWidth: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      {...ring.handlers}
+      style={({ pressed }) => [styles.choice, { minHeight: minTarget + 8, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled }) }, ring.style]}
     >
       {kind === 'checkbox' ? <SystemIcon icon={box} color={checked ? c.accent : c.muted} size={26} /> : null}
       <View style={styles.grow}>
@@ -514,12 +547,12 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled 
   );
 }
 
-/** On the web a rounded field draws its own focus ring: a 2 pt accent edge that follows its corners (the browser's square
+/** On the web a rounded field draws its own focus ring: a FOCUS.width edge in the focus-ring colour (3:1 in every set) that follows its corners (the browser's square
  *  outline is turned off on the input; see `noWebOutline`). At rest the edge is clear, so focusing never shifts the
  *  words. Phones keep their own focus look, so this is empty there. */
-export function useWebFocusRing(focused: boolean): ViewStyle | null {
-  const { c, os } = useTheme();
-  return os === 'web' ? { borderWidth: 2, borderColor: focused ? c.accent : CLEAR } : null;
+export function useWebFocusRing(focused: boolean, onAccent = false): ViewStyle | null {
+  const { os, extras } = useTheme();
+  return os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? (onAccent ? extras.focusRingOnAccent : extras.focusRing) : CLEAR } : null;
 }
 
 /** The browser's own outline off, for a text input inside a field that draws `useWebFocusRing`. Empty on phones. */
@@ -671,17 +704,24 @@ export function EmptyState({ title, line, button, testID }: { title: string; lin
 
 /** A quiet pill with an icon and words; once `set`, the words are stronger. 44 pt tall (48 in the roomy preset); the label may
  *  take two lines (any number when roomy) and is clipped with an ellipsis after that. */
-export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string }) {
+export function Chip({ icon, label, set, onPress, testID, disabled }: {
+  icon: Icon; label: string; set: boolean; onPress: () => void; testID?: string;
+  /** Can't be tapped: no press, no dimming while pressed. */
+  disabled?: boolean;
+}) {
   const { c, os, roomy, minTarget } = useTheme();
+  const ring = useRing(false, c.tabLine);
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: set }}
+      accessibilityState={disabled ? { selected: set, disabled: true } : { selected: set }}
+      disabled={disabled || undefined}
       onPress={onPress}
       android_ripple={{ color: c.line }}
-      style={({ pressed }) => [styles.chip, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.accentSoft, borderColor: c.tabLine, opacity: pressed && os !== 'android' ? 0.7 : 1 }]}
+      {...ring.handlers}
+      style={({ pressed }) => [styles.chip, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.accentSoft, borderColor: c.tabLine, ...pressedStyle(os, pressed, { disabled }) }, ring.style]}
     >
       <SystemIcon icon={icon} color={c.accent} />
       <Txt variant={set ? 'headline' : 'body'} numberOfLines={roomy ? undefined : 2} style={styles.grow}>{label}</Txt>
@@ -692,7 +732,8 @@ export function Chip({ icon, label, set, onPress, testID }: { icon: Icon; label:
 /** Drawn as a field, but one button (44 pt, 48 in the roomy preset): a tap opens search on another screen, where the typing happens. A quiet gray
  *  fill, never the accent. `hint` is read after the name; leave it out when the name says enough. */
 export function SearchField({ label, hint, onPress, testID }: { label: string; hint?: string; onPress: () => void; testID?: string }) {
-  const { c, minTarget } = useTheme();
+  const { c, os, minTarget } = useTheme();
+  const ring = useRing();
   return (
     <Pressable
       testID={testID}
@@ -700,7 +741,9 @@ export function SearchField({ label, hint, onPress, testID }: { label: string; h
       accessibilityLabel={label}
       accessibilityHint={hint}
       onPress={onPress}
-      style={({ pressed }) => [styles.searchField, { minHeight: minTarget, backgroundColor: c.fill, opacity: pressed ? 0.7 : 1 }]}
+      android_ripple={{ color: c.line }}
+      {...ring.handlers}
+      style={({ pressed }) => [styles.searchField, { minHeight: minTarget, backgroundColor: c.fill, ...pressedStyle(os, pressed) }, ring.style]}
     >
       <SystemIcon icon={{ sf: 'magnifyingglass', md: 'search' }} color={c.muted} />
       <Txt tone="muted" style={styles.grow}>{label}</Txt>
@@ -713,13 +756,9 @@ export function SearchField({ label, hint, onPress, testID }: { label: string; h
 export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
   title: string; body?: string; keep: string; destroy: string; onKeep: () => void; onDestroy: () => void;
 }) {
-  const { c, os, text: type, font, minTarget } = useTheme();
+  const { c, os } = useTheme();
   const words = (label: string, color: string, weight: 'regular' | 'semibold', onPress: () => void, first: boolean) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
-        { backgroundColor: pressed ? c.fill : CLEAR }]}>
-      <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
-    </Pressable>
+    <AlertButton label={label} color={color} weight={weight} onPress={onPress} first={first} />
   );
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onKeep}>
@@ -736,6 +775,18 @@ export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
         </View>
       </View>
     </Modal>
+  );
+}
+
+function AlertButton({ label, color, weight, onPress, first }: { label: string; color: string; weight: 'regular' | 'semibold'; onPress: () => void; first: boolean }) {
+  const { c, text: type, font, minTarget } = useTheme();
+  const ring = useRing();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...ring.handlers}
+      style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
+        { backgroundColor: pressed ? c.fill : CLEAR }, ring.style]}>
+      <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -782,7 +833,8 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
 export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
   children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; testID?: string;
 }) {
-  const { c, dark, text: type, minTarget } = useTheme();
+  const { c, os, dark, text: type, minTarget } = useTheme();
+  const ring = useRing();
   const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
   const named = typeof label === 'string' && label !== '' ? label : undefined;
   const body = (
@@ -799,7 +851,7 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   return (
     <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
       {onPress ? (
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} style={look}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed), ring.style]}>
           {body}
         </Pressable>
       ) : named ? (

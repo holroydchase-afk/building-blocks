@@ -6,11 +6,10 @@ import React, { useContext, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import type { Icon } from '../IconProvider';
-import { SystemIcon, useWebFocusRing } from '../kit';
+import { pressedStyle, SystemIcon, useWebFocusRing } from '../kit';
 import { TabBarSpaceContext } from '../tabBarSpace';
 import { useTheme } from '../theme';
 import { LABEL_SCALE_CAP, RADIUS, SPACE } from '../tokens';
-import { STATE } from '../tokensExtra';
 import { useTyping } from '../typing';
 
 /** Sizes a preset might raise, in one place. */
@@ -42,7 +41,7 @@ export interface AppTabBarProps {
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 function TabItem({ tab, selected, iconOnly, onPress, testID }: { tab: AppTab; selected: boolean; iconOnly: boolean; onPress: () => void; testID: string }) {
-  const { c, extras, minTarget, text } = useTheme();
+  const { c, os, extras, minTarget, text } = useTheme();
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
   const count = typeof tab.badge === 'number' && Number.isFinite(tab.badge) && tab.badge > 0 ? Math.floor(tab.badge) : 0;
@@ -62,7 +61,7 @@ function TabItem({ tab, selected, iconOnly, onPress, testID }: { tab: AppTab; se
       style={[styles.tab, { minHeight: minTarget, minWidth: minTarget, backgroundColor: fill }, ring]}
     >
       {({ pressed }) => {
-        const opacity = pressed ? STATE.pressedOpacity : 1;
+        const { opacity } = pressedStyle(os, pressed);
         return (
         <View style={[styles.content, { opacity }]}>
           <View>
