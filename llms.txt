@@ -1,0 +1,86 @@
+# Building Blocks
+
+> Shared React Native base: tokens, theme, accessible components, device and app pieces. Source-only, private package `@holroyd/building-blocks`. Read AGENT.md first.
+
+## Layers
+- [@holroyd/building-blocks/native](AGENT.md): Tokens, themes, ThemeProvider and the accessible components.
+- [@holroyd/building-blocks/easy-view](AGENT.md): The opt-in Easy view preset (48 pt targets, larger text).
+- [@holroyd/building-blocks/datepicker-native](AGENT.md): Optional native date and time picker for DatePicker.
+- [@holroyd/building-blocks/platform](AGENT.md): Device pieces: key/value storage, secure session, haptics, bytes, base64, random.
+- [@holroyd/building-blocks/platform/secure-session.web](AGENT.md): Web version of encrypted session storage.
+- [@holroyd/building-blocks/platform/upload-store.web](AGENT.md): Web version of the upload queue store.
+- [@holroyd/building-blocks/app-kit](AGENT.md): Small app helpers: error boundary, formatting, navigation context, parseStored, withTimeout.
+- [@holroyd/building-blocks/crypto](AGENT.md): AES-GCM and media sealing helpers.
+- [@holroyd/building-blocks/media-cache](AGENT.md): Cache and kept store for downloaded media.
+- [@holroyd/building-blocks/messenger](AGENT.md): End-to-end encrypted group messaging engine (MLS) with relay template.
+- [@holroyd/building-blocks/chat](AGENT.md): Chat screen for talking to an assistant: controller, model port and component registry.
+- [@holroyd/building-blocks/media](AGENT.md): Clean, compress and prepare images and short videos on the device.
+- [@holroyd/building-blocks/media/expo](AGENT.md): Expo adapters for the media layer.
+- [@holroyd/building-blocks/media/testing](AGENT.md): Fixture builders for media tests.
+- [@holroyd/building-blocks/upload](AGENT.md): Resumable upload queue that sends prepared items in steps.
+- [@holroyd/building-blocks/upload/testing](AGENT.md): In-memory server and helpers for upload tests.
+- [@holroyd/building-blocks/visibility](AGENT.md): Who-can-see-what core: Postgres registry of kinds and can_see.
+- [@holroyd/building-blocks/visibility/supabase.sql](AGENT.md): SQL template for the visibility core (copy into your migrations).
+- [@holroyd/building-blocks/visibility/test.sql](AGENT.md): SQL conformance kit for the visibility core.
+
+## Components
+- [Accordion](docs/components/Accordion.md): A stack of headers, each opening a body of content: questions and answers, grouped settings, long details kept out of the way.
+- [AddCard](docs/components/AddCard.md): An empty card that is one big button.
+- [AddTile](docs/components/AddTile.md): An outlined "add" tile that sits beside small items: dashed edge, no fill, a plus and a word in the accent.
+- [AlertDialog](docs/components/AlertDialog.md): A two-choice alert over the screen: a short title, optional body, a safe choice (`keep`) and a destructive one (`destroy`).
+- [AppTabBar](docs/components/AppTabBar.md): The floating bar at the bottom of an app: one icon and one word per section, a count on a tab, and room left for the screens above it.
+- [Avatar](docs/components/Avatar.md): A person's picture, or their letters on a soft accent disc when there is no picture.
+- [AvatarTile](docs/components/AvatarTile.md): One choosable tile for a group of people: up to three avatars (initials) in a pill, the group's whole name below, and its count in words.
+- [BackButton](docs/components/BackButton.md): A way back, top left above a screen's title: a chevron and the previous place's word ("< Settings") as a plain text button.
+- [Badge](docs/components/Badge.md): A small pill that says something is new: a count ("2", "99+" over 99) or, with no count, its label as a visible word.
+- [Banner](docs/components/Banner.md): A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close.
+- [BottomSheet](docs/components/BottomSheet.md): A sheet from the bottom of the screen for a short list of options or a small task.
+- [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt (48 pt with Easy view on).
+- [Card](docs/components/Card.md): A padded group of related content with no fill and no outline: content sits on the plain page.
+- [Carousel](docs/components/Carousel.md): A row of slides that you page through sideways: a few tips, a short tour, a handful of pictures.
+- [Chip](docs/components/Chip.md): A quiet pill with an icon and words that asks for one small choice ("Pick a day").
+- [Choice](docs/components/Choice.md): A whole-row checkbox, radio or switch: the full row is the target, in the plain grouped style of the phone's own settings.
+- [DatePicker](docs/components/DatePicker.md): Choosing a day, a time, or both, from a field-looking button.
+- [DateStamp](docs/components/DateStamp.md): A small decorative stamp for a card's top-right corner, marked with the month, then the day (today by default).
+- [Divider](docs/components/Divider.md): A 1 pt separator line, optionally with a word centered in it ("or").
+- [EmptyState](docs/components/EmptyState.md): A list with nothing in it says what to do next, with at most one verb button.
+- [ErrorState](docs/components/ErrorState.md): Says a list or screen could not load, in plain words, with one "Try again" button.
+- [FAB](docs/components/FAB.md): The one main action of a screen, floating at the bottom edge ("Add item").
+- [Field](docs/components/Field.md): A text field with its label above it.
+- [GroupedSection](docs/components/GroupedSection.md): The Settings-style grouped section: a surface-colored block with rounded corners (an outlined card on Android), for lists of settings and rows.
+- [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.
+- [ImageTile](docs/components/ImageTile.md): One rounded tile that holds an image the app draws: 16 pt corners, a soft shadow in light mode, clipped content and an optional solid dark "+N" chip.
+- [ImageViewer](docs/components/ImageViewer.md): A full-screen look at one picture of several, with Previous and Next, zoom and Close.
+- [KeyboardAvoidingForm](docs/components/KeyboardAvoidingForm.md): A form container that stays out of the keyboard's way: the fields scroll, the focused field is brought into view, and a footer (the submit button) stays above the keyboard.
+- [Link](docs/components/Link.md): Underlined accent text that opens a web address or runs a handler.
+- [ListRow](docs/components/ListRow.md): A row for a list: a title, an optional subtitle, leading icon, value, badge and chevron.
+- [Loading](docs/components/Loading.md): A spinner with words, so people know something is happening and what.
+- [Menu](docs/components/Menu.md): A popup list of actions behind one trigger (a "More" button on a card or row).
+- [MenuLine](docs/components/MenuLine.md): The thin line between two `MenuRow`s, inset to start where the words start (after the icon and its gap), like the phone's own Settings lists.
+- [MenuRow](docs/components/MenuRow.md): A big list row that goes somewhere: an icon, a word, an optional count or value, and a chevron, all one target.
+- [Modal](docs/components/Modal.md): The general container for a focused task: a titled card centred over a dimmed screen, or the whole screen (`size="full"`), with a scrolling body and optional footer actions.
+- [Mosaic](docs/components/Mosaic.md): A list of images as at most 4 rounded tiles: 1 alone in its own shape (4:5 to 3:2), 2 side by side, 3 = one wide and two squares, 4 or more = one wide and three squares, the last with a "+N" chip.
+- [Notice](docs/components/Notice.md): A short message in the flow of the screen, with an optional visible OK button to hide it.
+- [OtpInput](docs/components/OtpInput.md): Entering a one-time code (a text message or email sign-in code).
+- [PasswordField](docs/components/PasswordField.md): A `Field` for a password: the text is hidden, and a Show or Hide button with its word sits at the end of the box.
+- [Popover](docs/components/Popover.md): A small panel of anything (a sentence of help, a short form, a picture) that opens from one trigger and closes with it.
+- [Progress](docs/components/Progress.md): A bar showing how far along something is, or a moving bar when the amount is not known.
+- [PullToRefresh](docs/components/PullToRefresh.md): Wraps one scroll (ScrollView, FlatList, SectionList) so pulling down refreshes it, and adds a visible Refresh button for people who cannot pull (web, switch access, screen readers).
+- [Rating](docs/components/Rating.md): A row of marks showing a value out of a few ("4 of 5"), either read-only (a review score) or tappable (asking for one).
+- [Row](docs/components/Row.md): A layout view that lays children out in a row with a gap from the spacing tokens.
+- [Screen](docs/components/Screen.md): A whole screen on the theme's page color, inside the safe area, scrolling by default, with an optional footer fixed under the words.
+- [ScreenHeader](docs/components/ScreenHeader.md): The large title at the top of a screen that folds into a compact bar when the screen scrolls.
+- [SearchField](docs/components/SearchField.md): Drawn as a field, but it is one button (44 pt, 48 pt in Easy view): a tap opens search on another screen, where the typing happens.
+- [Select](docs/components/Select.md): Choosing one thing from a short list (a sort order, a country, a size).
+- [Skeleton](docs/components/Skeleton.md): A quiet placeholder shape shown where content will appear, so a screen does not jump when it loads.
+- [Slider](docs/components/Slider.md): Pick a number in a range by dragging, tapping the track, swiping up or down with a screen reader, or the keyboard.
+- [Spinner](docs/components/Spinner.md): The bare busy indicator.
+- [Stack](docs/components/Stack.md): A layout view that stacks children in a column with a gap from the spacing tokens.
+- [Stepper](docs/components/Stepper.md): Shows where a person is in a short sequence: a marker per step with its name under it.
+- [StickySectionList](docs/components/StickySectionList.md): A list in titled sections whose headers stay at the top while their section scrolls.
+- [SwipeableRow](docs/components/SwipeableRow.md): A list row that reveals actions (Archive, Delete) when swiped.
+- [Switch](docs/components/Switch.md): A standalone on/off control for toolbars, cards and custom rows.
+- [Tabs](docs/components/Tabs.md): In-screen tabs: a strip of tabs that switches between a few views of one screen ("Inbox", "Sent", "Drafts"), with an optional panel under it.
+- [Textarea](docs/components/Textarea.md): A multi-line text box: a `Field` with a few lines showing, a box that grows with what is typed up to a limit, and an optional "n of max" counter.
+- [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
+- [Txt](docs/components/Txt.md): Every piece of text.
