@@ -50,7 +50,7 @@ describe('CS-20 a disabled field cannot be edited and says so', () => {
   });
   it('CS-20 PasswordField: the Show button is disabled too', () => {
     render(<P>{fields.PasswordField!()}</P>);
-    expect(screen.getByLabelText('Show').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByLabelText('Show Secret').props.accessibilityState).toMatchObject({ disabled: true });
   });
   it.each(COMBOS.slice(0, 4).map((c) => [c.label, c] as const))('CS-20 Field fill follows the set %s', (_l, c) => {
     render(<P theme={c.theme} dark={c.dark} highContrast={c.highContrast}>{fields.Field!()}</P>);
