@@ -867,8 +867,8 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
  *  it is a button named `label`. Without `onPress`, a `label` makes it one image stop (role image, named `label`, the "+N"
  *  chip is not a separate stop); with neither it is a plain decorative view. `extra` above 0 draws a solid dark "+extra"
  *  chip bottom-right. `compact` is a hint for the content the app draws (it does nothing visual here). */
-export function ImageTile({ children, onPress, label, extra, compact: _compact, testID }: {
-  children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; testID?: string;
+export function ImageTile({ children, onPress, label, extra, compact: _compact, disabled, testID }: {
+  children?: ReactNode; onPress?: () => void; label?: string; extra?: number; compact?: boolean; disabled?: boolean; testID?: string;
 }) {
   const { c, os, dark, text: type, minTarget } = useTheme();
   const ring = useRing();
@@ -888,7 +888,7 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   return (
     <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
       {onPress ? (
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} onPress={onPress} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed), ring.style]}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} accessibilityState={disabled ? { disabled: true } : undefined} disabled={disabled || undefined} onPress={() => { if (!disabled) onPress(); }} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed, { disabled }), ring.style]}>
           {body}
         </Pressable>
       ) : named ? (

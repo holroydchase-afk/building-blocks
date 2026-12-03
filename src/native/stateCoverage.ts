@@ -21,7 +21,7 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   ErrorState: base({ pressed: 'n/a: not itself pressable (its Button is)', busy: 'CS-10', focus: 'n/a: not itself focusable (its Button is)' }),
   Field: base({ pressed: 'n/a: text input', disabled: 'CS-20', focus: todo('CS-12 accent edge'), error: 'CS-15' }),
   IconButton: base({ disabled: 'CS-4', busy: 'CS-9' }),
-  ImageTile: base({}),
+  ImageTile: base({ disabled: 'CS-4' }),
   ListRow: base({ disabled: 'CS-4' }),
   MenuRow: base({ disabled: 'CS-4', busy: 'CS-9' }),
   SearchField: base({ disabled: 'CS-4' }),
