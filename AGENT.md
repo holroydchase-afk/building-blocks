@@ -1,0 +1,63 @@
+# AGENT.md: using Building Blocks
+
+Building Blocks is the studio's shared React Native base: design tokens, a theme, accessible components, and device and app pieces. It runs on iPhone, Android and the web (React Native Web). Package `@holroyd/building-blocks`.
+
+It is **source-only** (exports point at `src`, there is no `dist`) and **private**: there is no npm publish yet. Consumers are Expo or Metro apps that compile the source.
+
+## Install
+
+By git tag, not from npm:
+
+```
+npm install github:holroydchase-afk/building-blocks#<tag>
+```
+
+or start a new app with `node create-app/bin/create-app.mjs "My App" --out-dir ../my-app` from a clone. See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
+
+## Layers
+
+| Import | What it is for |
+|---|---|
+| `@holroyd/building-blocks/native` | Tokens, ten themes, `ThemeProvider` and the accessible components (`Txt`, `Button`, `Field`, `Screen`, ...). Pages in `docs/components/`. |
+| `@holroyd/building-blocks/easy-view` | `EASY_VIEW_PRESET`, the opt-in preset with 48 pt targets and larger text. |
+| `@holroyd/building-blocks/datepicker-native` | Optional native date and time picker; pass it to `DatePicker` as `nativePicker`. |
+| `@holroyd/building-blocks/platform` | Device pieces: key/value storage, secure session, haptics, bytes, base64, random. |
+| `@holroyd/building-blocks/platform/secure-session.web` | Web version of encrypted session storage. |
+| `@holroyd/building-blocks/platform/upload-store.web` | Web version of the upload queue store. |
+| `@holroyd/building-blocks/app-kit` | Error boundary, formatting, navigation context, `parseStored`, `withTimeout`. |
+| `@holroyd/building-blocks/crypto` | AES-GCM and media sealing helpers. |
+| `@holroyd/building-blocks/media-cache` | Cache and kept store for downloaded media. |
+| `@holroyd/building-blocks/messenger` | End-to-end encrypted group messaging engine (MLS) plus a relay template. |
+| `@holroyd/building-blocks/chat` | Chat screen for talking to an assistant: controller, model port, component registry. |
+| `@holroyd/building-blocks/media` | Clean, compress and prepare images and short videos on the device. |
+| `@holroyd/building-blocks/media/expo` | Expo adapters for the media layer. |
+| `@holroyd/building-blocks/media/testing` | Fixture builders for media tests. |
+| `@holroyd/building-blocks/upload` | Resumable upload queue that sends prepared items in steps. |
+| `@holroyd/building-blocks/upload/testing` | In-memory server and helpers for upload tests. |
+| `@holroyd/building-blocks/visibility` | Who-can-see-what core for Postgres (Supabase). |
+| `@holroyd/building-blocks/visibility/supabase.sql` | SQL template to copy into your migrations. |
+| `@holroyd/building-blocks/visibility/test.sql` | SQL conformance kit for the visibility core. |
+
+`llms.txt` lists every layer and every documented component with a one-line summary. It is generated: `node scripts/gen-llms.mjs` (and `--check` to detect drift).
+
+## Theme
+
+```tsx
+import { ThemeProvider, Screen, Txt } from '@holroyd/building-blocks/native';
+
+<ThemeProvider theme="paper" dark={false}>
+  <Screen><Txt variant="largeTitle" role="header">Settings</Txt></Screen>
+</ThemeProvider>
+```
+
+Props, all optional: `theme` (Paper or one of nine fruit themes), `dark`, `preset`, `highContrast`, `reduceMotion`, `os` and `fonts` (bundle fonts in the app; nothing is fetched). For Easy view pass `preset={EASY_VIEW_PRESET}` from `/easy-view`. Components take sizes from the active preset (`theme.minTarget`); never hard-code them. Tokens in `src/native/tokens.ts` are pure data.
+
+## Rules for agents
+
+- **Accessibility is the contract, in two tiers.** Baseline, always: an accessibility label on every tappable control, a visible word, a 44 pt minimum target, text that scales with the phone's text size, 4.5:1 contrast for text. Easy view, opt-in: 48 pt targets, every style at 17 or more, 7:1 ink on the page.
+- Never set `allowFontScaling={false}`.
+- No product words in `src/`, stories or docs (a test greps `src/`). Product words become options.
+- No network, telemetry or analytics. Fonts are bundled by the app.
+- Strict TypeScript and an SPDX header on every source file; public API from one entry per layer.
+- Source-only and private: do not add a `dist` build and do not run `npm publish`; publishing waits for the owner's go.
+- Keep this file and `llms.txt` in step with the code; `tests/agent-docs.test.ts` fails on drift.
