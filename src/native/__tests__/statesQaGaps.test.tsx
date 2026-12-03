@@ -3,13 +3,11 @@
 // SPEC-COMPONENT-STATES post-build gap tests from the qa-tdd review of stack S1..S4 (2026-12-03).
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import * as native from '..';
-import { Button, Field, ImageTile, Switch, Tabs, ThemeProvider } from '..';
+import { ImageTile, Switch, Tabs, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const el = (C: unknown, props: Record<string, unknown>) => React.createElement(C as React.ComponentType<Record<string, unknown>>, props);
-const flat = (s: unknown) => (StyleSheet.flatten(s as never) ?? {}) as Record<string, unknown>;
 
 describe('QA-R1 CS-9 Switch takes busy', () => {
   it('QA-R1 CS-9 a busy Switch says busy, ignores 2 presses and keeps its label', () => {
