@@ -45,6 +45,8 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
   const web = os === 'web';
   const segmented = variant === 'segmented';
   const active = tabs.find((t) => t.key === value);
+  // The one web tab stop: the selected tab when enabled, else the first enabled tab, else none.
+  const stopKey = active && !active.disabled ? active.key : tabs.find((t) => !t.disabled)?.key;
   const idOf = (key: string) => `${baseId}-${key}`;
   const sub = (name: string) => (testID ? `${testID}-${name}` : undefined);
 
@@ -101,7 +103,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
             accessibilityLabel={n ? `${t.label}, ${n}` : t.label}
             accessibilityState={off ? { selected: on, disabled: true } : { selected: on }}
             aria-selected={on}
-            {...(web ? { tabIndex: on ? 0 : -1, onKeyDown: onKey(i), onFocus: () => setFocused(t.key), onBlur: () => setFocused((k) => (k === t.key ? null : k)) } : {})}
+            {...(web ? { tabIndex: t.key === stopKey ? 0 : -1, onKeyDown: onKey(i), onFocus: () => setFocused(t.key), onBlur: () => setFocused((k) => (k === t.key ? null : k)) } : {})}
             disabled={off || undefined}
             onPress={() => { if (!off) onChange(t.key); }}
             android_ripple={{ color: c.line }}
@@ -109,7 +111,7 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
               styles.tab,
               { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed, { disabled: off }) },
               segmented
-                ? { backgroundColor: on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
+                ? { backgroundColor: off ? (on ? extras.disabledFill : CLEAR) : on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },
               web && focused === t.key ? ring(extras.focusRing) : null,
             ]}
