@@ -162,11 +162,10 @@ export function ImageViewer({
   visible, items, index, onIndexChange, onClose, closeLabel = 'Close', previousLabel = 'Previous', nextLabel = 'Next',
   zoomInLabel = 'Zoom in', zoomOutLabel = 'Zoom out', counterText = (n, total) => `${n} of ${total}`, testID = 'viewer',
 }: ImageViewerProps) {
-  const { reduceMotion } = useTheme();
   const open = visible && items.length > 0;
   const at = Math.max(0, Math.min(items.length - 1, Number.isFinite(index) ? Math.round(index) : 0));
   return (
-    <Modal transparent visible={open} animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose} statusBarTranslucent>
+    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       {open ? (
         <Body items={items} at={at} onIndexChange={onIndexChange} onClose={onClose} counterText={counterText} testID={testID}
           words={{ close: closeLabel, previous: previousLabel, next: nextLabel, zoomIn: zoomInLabel, zoomOut: zoomOutLabel }} />
