@@ -13,6 +13,7 @@ import { ErrorState } from '@holroyd/building-blocks/native';
 - `title`: an optional heading above the line.
 - `retryLabel`: the button's name and words (default "Try again").
 - `testID`.
+- `retrying`: the retry button is busy and presses are ignored. Only one alert node is exposed (the outer view).
 
 ## Do and don't
 **Do**

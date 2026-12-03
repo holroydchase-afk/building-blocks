@@ -13,7 +13,7 @@ export type PasswordFieldProps = ComponentProps<typeof Field> & {
   hideLabel?: string;
 };
 
-export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, style, onLayout, ...rest }: PasswordFieldProps) {
+export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, style, onLayout, disabled, ...rest }: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
   const [box, setBox] = useState<{ y: number; height: number } | null>(null);
   const [toggleWidth, setToggleWidth] = useState(0);
@@ -27,6 +27,7 @@ export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, s
         autoCorrect={false}
         {...rest}
         label={label}
+        disabled={disabled}
         secureTextEntry={!shown}
         onLayout={(e: LayoutChangeEvent) => { const { y, height } = e.nativeEvent.layout; setBox({ y, height }); onLayout?.(e); }}
         style={[{ paddingRight: toggleWidth + SPACE.sm }, style]}
@@ -36,7 +37,7 @@ export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, s
         onLayout={(e: LayoutChangeEvent) => setToggleWidth(e.nativeEvent.layout.width)}
         pointerEvents="box-none"
       >
-        <Button variant="quiet" label={`${word} ${label}`} text={word} onPress={() => setShown((v) => !v)} />
+        <Button variant="quiet" label={`${word} ${label}`} text={word} disabled={disabled} onPress={() => setShown((v) => !v)} />
       </View>
     </View>
   );

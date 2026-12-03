@@ -12,6 +12,7 @@ import { Chip } from '@holroyd/building-blocks/native';
 - `label` (required): the words, also the spoken name. Up to two lines, then clipped with an ellipsis; in Easy view there is no line limit.
 - `set` (required): true once a value is chosen.
 - `onPress` (required).
+- `disabled`: no press, and no dimming while pressed. Reported to screen readers as disabled.
 - `testID`.
 
 ## Do and don't

@@ -11,6 +11,7 @@ import { PasswordField } from '@holroyd/building-blocks/native';
 Every `Field` prop (label, error, value, onChangeText, underline, any `TextInput` prop), plus:
 - `showLabel`: the toggle's word while the text is hidden (default "Show").
 - `hideLabel`: the toggle's word while the text is shown (default "Hide").
+- `disabled`: as on Field; the Show or Hide button is disabled too.
 
 Defaults the app can override: `autoComplete="password"`, `textContentType="password"`, `autoCapitalize="none"`, `autoCorrect={false}`. For a sign-up form pass `autoComplete="new-password"` and `textContentType="newPassword"`.
 

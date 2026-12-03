@@ -42,7 +42,7 @@
         "track": "#928E87",
         "track-on": "#AD371D",
         "disabled": "#EFECE5",
-        "disabled-foreground": "#898783",
+        "disabled-foreground": "#898683",
         "placeholder": "#5C564E",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FFFFFF"
@@ -132,7 +132,7 @@
         "track": "#77736C",
         "track-on": "#822F1B",
         "disabled": "#EFECE5",
-        "disabled-foreground": "#898783",
+        "disabled-foreground": "#898683",
         "placeholder": "#59534B",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FFFFFF"
@@ -406,7 +406,7 @@
         "track": "#C4797D",
         "track-on": "#B3122F",
         "disabled": "#F4E5CA",
-        "disabled-foreground": "#BE6C72",
+        "disabled-foreground": "#BE6C71",
         "placeholder": "#9D5157",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F9F0DF"
@@ -496,7 +496,7 @@
         "track": "#AD454F",
         "track-on": "#AC162F",
         "disabled": "#F4E5CA",
-        "disabled-foreground": "#BE6C72",
+        "disabled-foreground": "#BE6C71",
         "placeholder": "#9C2634",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F9F0DF"
@@ -770,7 +770,7 @@
         "track": "#928F85",
         "track-on": "#497522",
         "disabled": "#E6EEC0",
-        "disabled-foreground": "#89857C",
+        "disabled-foreground": "#89867D",
         "placeholder": "#786750",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F0F3D6"
@@ -860,7 +860,7 @@
         "track": "#6B675F",
         "track-on": "#3C591D",
         "disabled": "#E6EEC0",
-        "disabled-foreground": "#89857C",
+        "disabled-foreground": "#89867D",
         "placeholder": "#5D503D",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F0F3D6"
@@ -952,7 +952,7 @@
         "track": "#998592",
         "track-on": "#B12F45",
         "disabled": "#F0DBC9",
-        "disabled-foreground": "#8E7888",
+        "disabled-foreground": "#8D7788",
         "placeholder": "#715C6E",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F3E6D7"
@@ -1042,7 +1042,7 @@
         "track": "#775E74",
         "track-on": "#922E47",
         "disabled": "#F0DBC9",
-        "disabled-foreground": "#8E7888",
+        "disabled-foreground": "#8D7788",
         "placeholder": "#614860",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#F3E6D7"
@@ -1134,7 +1134,7 @@
         "track": "#91908F",
         "track-on": "#B92A66",
         "disabled": "#F8DDE4",
-        "disabled-foreground": "#838181",
+        "disabled-foreground": "#838281",
         "placeholder": "#5E5D5D",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FAEBED"
@@ -1224,7 +1224,7 @@
         "track": "#6A6868",
         "track-on": "#8A2550",
         "disabled": "#F8DDE4",
-        "disabled-foreground": "#838181",
+        "disabled-foreground": "#838281",
         "placeholder": "#545353",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FAEBED"
@@ -1498,7 +1498,7 @@
         "track": "#B48294",
         "track-on": "#AB3960",
         "disabled": "#F7DAE5",
-        "disabled-foreground": "#A97084",
+        "disabled-foreground": "#A97085",
         "placeholder": "#865668",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FAE8EF"
@@ -1588,7 +1588,7 @@
         "track": "#945069",
         "track-on": "#993457",
         "disabled": "#F7DAE5",
-        "disabled-foreground": "#A97084",
+        "disabled-foreground": "#A97085",
         "placeholder": "#823F58",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#FAE8EF"
@@ -1680,7 +1680,7 @@
         "track": "#9984A4",
         "track-on": "#6C3482",
         "disabled": "#E4D7E7",
-        "disabled-foreground": "#8B7497",
+        "disabled-foreground": "#8B7397",
         "placeholder": "#70587B",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#EEE5F0"
@@ -1770,7 +1770,7 @@
         "track": "#755A84",
         "track-on": "#612F76",
         "disabled": "#E4D7E7",
-        "disabled-foreground": "#8B7497",
+        "disabled-foreground": "#8B7397",
         "placeholder": "#644871",
         "overlay": "rgba(0,0,0,0.45)",
         "raised": "#EEE5F0"

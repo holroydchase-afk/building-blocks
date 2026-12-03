@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNod
 import { Pressable, StyleSheet, View } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
 import type { Icon } from '../IconProvider';
-import { BottomSheet, Txt, useWebFocusRing } from '../kit';
+import { BottomSheet, Txt, useWebFocusRing, pressedStyle } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -24,6 +24,8 @@ export interface MenuProps {
   /** The menu's name: the sheet's name, and the trigger's name when you draw it yourself. */
   label?: string;
   closeLabel?: string;
+  /** Cannot be opened; the standard trigger reads and looks disabled. */
+  disabled?: boolean;
   testID?: string;
   /** Start open (a story or a test that must show the list; a person opens it by tapping the trigger). */
   defaultOpen?: boolean;
@@ -32,7 +34,7 @@ export interface MenuProps {
 const ICON_SIZE = 22;
 const CLEAR = 'transparent';
 
-export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu', defaultOpen = false }: MenuProps) {
+export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu', defaultOpen = false, disabled = false }: MenuProps) {
   const { c, os, minTarget, extras } = useTheme();
   const anchored = useAnchored();
   const web = os === 'web';
@@ -49,10 +51,10 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
   const triggerName = custom ? name : trigger.label;
   // Separators count as rows that cannot be reached, so an index is an index into `items`.
   const labels = useMemo(() => items.map((it) => (it === 'separator' ? '' : it.label)), [items]);
-  const disabled = useMemo(() => items.map((it) => it === 'separator' || !!it.disabled), [items]);
+  const rowOff = useMemo(() => items.map((it) => it === 'separator' || !!it.disabled), [items]);
 
   const show = () => {
-    setActive(Math.max(0, disabled.indexOf(false)));
+    setActive(Math.max(0, rowOff.indexOf(false)));
     setOpen(true);
     measureAnchor(node.current, setRect);
   };
@@ -72,7 +74,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
     if (isOpen && anchored) focusNode(rows.current[active], 'option');
   }, [isOpen, anchored, active]);
 
-  const onKeyDown = useListNav({ labels, disabled, active, setActive, onEnter: run, onEscape: close });
+  const onKeyDown = useListNav({ labels, disabled: rowOff, active, setActive, onEnter: run, onEscape: close });
 
   const list = items.map((it, i) => {
     if (it === 'separator') {
@@ -107,19 +109,20 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
         accessibilityRole="button"
         accessibilityLabel={triggerName}
         accessibilityHint="menu"
-        accessibilityState={{ expanded: isOpen }}
+        accessibilityState={{ expanded: isOpen, disabled }}
         {...(web ? { 'aria-haspopup': 'menu' as const } : null)}
+        disabled={disabled || undefined}
         onPress={show}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         {...({ onKeyDown: (e: { key?: string; preventDefault?: () => void }) => { if (web && !isOpen && e.key === 'ArrowDown') { e.preventDefault?.(); show(); } } } as object)}
         android_ripple={{ color: c.line }}
-        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, opacity: pressed && os !== 'android' ? 0.7 : 1 }, ring]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed, { disabled }) }, ring]}
       >
         {custom ? trigger(isOpen) : (
           <>
-            {trigger.icon ? <GlyphIcon icon={trigger.icon} color={c.accent} size={ICON_SIZE} /> : null}
-            <Txt tone="accent" emphasized>{trigger.label}</Txt>
+            {trigger.icon ? <GlyphIcon icon={trigger.icon} color={disabled ? c.muted : c.accent} size={ICON_SIZE} /> : null}
+            <Txt tone={disabled ? 'muted' : 'accent'} emphasized>{trigger.label}</Txt>
           </>
         )}
       </Pressable>

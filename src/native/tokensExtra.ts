@@ -102,7 +102,7 @@ export function paletteExtrasFor(os: OS, dark: boolean, theme: ThemeName = 'pape
   return {
     raised: dark ? mix(c.surface, c.ink, 0.04) : reach(reach(c.surface, '#FFFFFF', [c.ink], 7), '#FFFFFF', [c.muted], 4.5),
     overlay: dark ? mix(c.surface, c.ink, 0.08) : '#FFFFFF',
-    disabledInk: reach(mix(c.ink, c.bg, 0.62), c.ink, [c.bg], 3),
+    disabledInk: reach(mix(c.ink, c.bg, 0.62), c.ink, [c.bg, c.fill], 3),
     disabledFill: c.fill,
     placeholder: reach(c.muted, c.ink, [c.bg, c.surface], 4.5),
     inverseSurface,

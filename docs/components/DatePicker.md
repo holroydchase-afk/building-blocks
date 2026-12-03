@@ -15,7 +15,8 @@ import { NativeDateTimePicker } from '@holroyd/building-blocks/datepicker-native
 - `onChange(date)`: called once, when Done is pressed, with a local `Date` clamped into `min` and `max`. Cancel and Escape never call it.
 - `mode`: `'date'` (default), `'time'` or `'datetime'` (the day first, then the time).
 - `min`, `max`: the earliest and latest allowed. Days outside are disabled; times are clamped on Done. If `min` is after `max`, `min` wins.
-- `error`: words under the trigger, announced as an alert; marks the trigger invalid.
+- `error`: words under the trigger, announced as an alert; marks the trigger invalid. The error words are also the trigger's `accessibilityHint`, `aria-invalid` is true, and on the web `aria-describedby` points at the alert's id; an empty error gives none of that.
+- `disabled`: the trigger cannot be opened; it reads as disabled to screen readers and takes the disabled fill and muted words. Shows nothing when pressed.
 - `locale`: a BCP 47 tag. With one, the trigger's words come from `Intl.DateTimeFormat`; without, fixed English tables ("3 March 2026", "3:05 PM"). The calendar's month and day names stay English: this version has English tables only.
 - `hour12` (default `true`), `minuteStep` (default 5).
 - Words, all with plain defaults: `placeholder` "Choose", `doneLabel`, `cancelLabel`, `nextLabel`, `backLabel`, `previousMonthLabel`, `nextMonthLabel`.

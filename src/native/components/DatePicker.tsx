@@ -6,7 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
-import { Button, Txt, useWebFocusRing } from '../kit';
+import { Button, Txt, pressedStyle, useErrorLink, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { clampDate, dateFromParts, formatDate, partsOf, spokenValue, type PickerMode } from '../../app-kit/dateMath';
@@ -37,6 +37,8 @@ export interface DatePickerProps {
   max?: Date;
   /** Words under the trigger, announced as an alert; marks the trigger invalid. */
   error?: string;
+  /** Cannot be opened; reads and looks disabled. */
+  disabled?: boolean;
   /** A BCP 47 tag. With one, the trigger's words come from Intl; without, English tables. */
   locale?: string;
   /** 12 hour clock with AM/PM (default) or 24 hour. */
@@ -63,7 +65,7 @@ const CHEVRON = '▾';
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 export function DatePicker({
-  label, value, onChange, mode = 'date', min, max, error, locale, hour12 = true, minuteStep = 5, placeholder = 'Choose', doneLabel = 'Done', cancelLabel = 'Cancel',
+  disabled = false, label, value, onChange, mode = 'date', min, max, error, locale, hour12 = true, minuteStep = 5, placeholder = 'Choose', doneLabel = 'Done', cancelLabel = 'Cancel',
   nextLabel = 'Next', backLabel = 'Back', previousMonthLabel = 'Previous month', nextMonthLabel = 'Next month', now, nativePicker, testID = 'datepicker',
 }: DatePickerProps) {
   const { c, os, minTarget, extras } = useTheme();
@@ -122,6 +124,8 @@ export function DatePicker({
   const box: TextStyle = os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: 'transparent', borderRadius: RADIUS.small }
     : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
+  const link = useErrorLink(error);
+  const off: TextStyle | null = disabled ? { backgroundColor: os === 'android' ? 'transparent' : extras.disabledFill } : null;
   const bad: TextStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
 
   // Web: Escape cancels from anywhere in the panel.
@@ -175,19 +179,20 @@ export function DatePicker({
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${spoken}`}
-        accessibilityState={{ expanded: isOpen }}
-        aria-invalid={!!error}
+        accessibilityState={{ expanded: isOpen, disabled }}
+        {...link.input}
+        disabled={disabled || undefined}
         onPress={open}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         android_ripple={{ color: c.line }}
-        style={[styles.trigger, { minHeight: minTarget }, box, ring, bad]}
+        style={({ pressed }) => [styles.trigger, { minHeight: minTarget, ...pressedStyle(os, pressed, { disabled }) }, box, off, ring, bad]}
       >
-        <Txt tone={value ? 'ink' : 'muted'} style={styles.value}>{shownWord}</Txt>
+        <Txt tone={value && !disabled ? 'ink' : 'muted'} style={styles.value}>{shownWord}</Txt>
         <Text {...hidden} style={[styles.chevron, { color: c.muted }]}>{CHEVRON}</Text>
       </Pressable>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}

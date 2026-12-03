@@ -12,6 +12,7 @@ import { Switch } from '@holroyd/building-blocks/native';
 - `label` (required): what it controls; visible and the accessible name.
 - `value`, `onValueChange(next)` (required).
 - `disabled`: cannot be changed; the label and word turn muted (still 4.5:1, never faded) and the platform's control looks off.
+- `busy`: working on it. Says busy to screen readers, ignores presses (two quick taps change nothing) and keeps the label; a spinner replaces the control in a box the same size, so nothing shifts. Not a loading look for the label.
 - `showWord` (default true): shows "On" or "Off" beside the control.
 - `testID`.
 

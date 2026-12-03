@@ -3,7 +3,7 @@
 // CG-20 OTP input: ONE real text input (autofill and paste work) drawn as `length` boxes, one digit each.
 import React, { useEffect, useRef, useState } from 'react';
 import { I18nManager, StyleSheet, TextInput, View } from 'react-native';
-import { noWebOutline, Txt } from '../kit';
+import { noWebOutline, Txt, useErrorLink } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE, RADIUS } from '../tokens';
 import { useTypingField } from '../typing';
@@ -29,14 +29,17 @@ export interface OtpInputProps {
   onComplete?: (value: string) => void;
   /** Words under the boxes, announced; the boxes take the danger edge. */
   error?: string;
+  /** Cannot be edited; the boxes take the disabled fill. */
+  disabled?: boolean;
   /** Said after the label ("Code, 6 digits"). Default `${length} digits`. */
   digitsText?: string;
   testID?: string;
 }
 
 /** A one-time code. The boxes are decoration for the eye; a screen reader sees one field. */
-export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, testID }: OtpInputProps) {
-  const { c, minTarget } = useTheme();
+export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, disabled = false, testID }: OtpInputProps) {
+  const link = useErrorLink(error);
+  const { c, minTarget, extras } = useTheme();
   const typing = useTypingField();
   const [focused, setFocused] = useState(false);
   const count = Math.max(1, Math.floor(length));
@@ -55,21 +58,11 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
     <View style={styles.field}>
       <Txt variant="headline">{label}</Txt>
       <View style={styles.wrap}>
-        <View style={[styles.boxes, I18nManager.isRTL ? styles.reversed : null]} pointerEvents="none">
-          {Array.from({ length: count }, (_, i) => {
-            const ring = error ? { borderColor: c.dangerText, borderWidth: EDGE_ACTIVE }
-              : focused && i === active ? { borderColor: c.accent, borderWidth: EDGE_ACTIVE } : { borderColor: c.tabLine, borderWidth: EDGE };
-            return (
-              <View key={i} testID={testID ? `${testID}-box-${i}` : undefined} {...hidden} style={[styles.box, { minHeight: minTarget, borderRadius: RADIUS.medium }, ring]}>
-                {digits[i] ? <Txt variant="title2">{digits[i]}</Txt> : null}
-              </View>
-            );
-          })}
-        </View>
         <TextInput
           testID={testID}
           accessibilityLabel={`${label}, ${digitsText ?? `${count} digits`}`}
-          aria-invalid={!!error}
+          {...link.input}
+          {...(disabled ? { editable: false, accessibilityState: { disabled: true } } : null)}
           value={digits}
           onChangeText={change}
           keyboardType="number-pad"
@@ -80,11 +73,22 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
           caretHidden
           onFocus={() => { typing.onFocus(); setFocused(true); }}
           onBlur={() => { typing.onBlur(); setFocused(false); }}
-          style={[styles.input, { color: CLEAR, backgroundColor: CLEAR }, noWebOutline()]}
+          style={[styles.input, { color: CLEAR, backgroundColor: disabled ? extras.disabledFill : CLEAR, borderRadius: RADIUS.medium }, noWebOutline()]}
         />
+        <View style={[styles.boxes, I18nManager.isRTL ? styles.reversed : null]} pointerEvents="none">
+          {Array.from({ length: count }, (_, i) => {
+            const ring = error ? { borderColor: c.dangerText, borderWidth: EDGE_ACTIVE }
+              : focused && i === active ? { borderColor: c.accent, borderWidth: EDGE_ACTIVE } : { borderColor: c.tabLine, borderWidth: EDGE };
+            return (
+              <View key={i} testID={testID ? `${testID}-box-${i}` : undefined} {...hidden} style={[styles.box, { minHeight: minTarget, borderRadius: RADIUS.medium }, ring]}>
+                {digits[i] ? <Txt variant="title2" tone={disabled ? 'muted' : 'ink'}>{digits[i]}</Txt> : null}
+              </View>
+            );
+          })}
+        </View>
       </View>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}
@@ -99,6 +103,6 @@ const styles = StyleSheet.create({
   boxes: { flexDirection: 'row', gap: SPACE.xs },
   reversed: { flexDirection: 'row-reverse' },
   box: { flex: 1, maxWidth: BOX_MAX_WIDTH, alignItems: 'center', justifyContent: 'center' },
-  // Over the boxes, invisible, full size: every tap and paste lands in the one real input.
+  // Behind the boxes (which let touches through), full size, text invisible: every tap and paste lands in the one real input.
   input: { ...StyleSheet.absoluteFill },
 });
