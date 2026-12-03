@@ -194,11 +194,25 @@ describe('AX-4 toast timing follows the phone', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
     expect(dismissBtn()).toBeTruthy();
   });
-  it('AX-4 an action toast with an explicit short durationMs still stays (my reading: the action rule wins over the number)', () => {
+  it('AX-4 an explicit durationMs wins over the action rule (CS-21): gone at 1000 ms', () => {
     mount();
     show({ text: 'Deleted', durationMs: 1000, action: { label: 'Undo', onPress: () => {} } });
-    tick(10000);
+    tick(999);
     expect(screen.getByText('Deleted')).toBeTruthy();
+    tick(1);
+    expect(screen.queryByText('Deleted')).toBeNull();
+  });
+  it('AX-4 a danger toast with no action and no number stays until dismissed (CS-21)', () => {
+    mount();
+    show({ text: 'Failed', tone: 'danger' });
+    tick(60000);
+    expect(screen.getByText('Failed')).toBeTruthy();
+  });
+  it('AX-4 a screen reader keeps a toast even with an explicit short durationMs (CS-22)', () => {
+    mount({ screenReader: true });
+    show({ text: 'Saved', durationMs: 1000 });
+    tick(10000);
+    expect(screen.getByText('Saved')).toBeTruthy();
   });
   it('AX-4 neither: it is still there at 4999 ms and gone at 5000 ms', () => {
     mount();
