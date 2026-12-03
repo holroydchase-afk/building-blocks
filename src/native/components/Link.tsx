@@ -4,7 +4,7 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { useTheme } from '../theme';
-import { useWebFocusRing } from '../kit';
+import { pressedStyle, useWebFocusRing } from '../kit';
 
 /** What the spoken label adds for a link that leaves the app. */
 const EXTERNAL_WORDS = ', opens in browser';
@@ -28,7 +28,7 @@ interface Common {
 export type LinkProps = Common & ({ onPress: () => void; href?: never } | { href: string; onPress?: never });
 
 export function Link({ children, onPress, href, external, tone = 'accent', inline, testID, disabled }: LinkProps) {
-  const { c, text, minTarget } = useTheme();
+  const { c, os, text, minTarget } = useTheme();
   const [focused, setFocused] = React.useState(false);
   const ring = useWebFocusRing(focused);
   const body = text('body');
@@ -44,7 +44,7 @@ export function Link({ children, onPress, href, external, tone = 'accent', inlin
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       hitSlop={inline ? { top: slop, bottom: slop, left: slop, right: slop } : undefined}
-      style={[inline ? { minHeight: Number(body.lineHeight ?? 0) } : [styles.block, { minHeight: minTarget }], ring]}
+      style={({ pressed }) => [inline ? { minHeight: Number(body.lineHeight ?? 0) } : [styles.block, { minHeight: minTarget }], pressedStyle(os, pressed, { disabled }), ring]}
     >
       <Text style={[body, styles.underline, { color: disabled ? c.muted : tone === 'ink' ? c.ink : c.accent }]}>{children}</Text>
     </Pressable>

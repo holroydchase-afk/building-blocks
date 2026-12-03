@@ -7,7 +7,7 @@
 import React, { useRef, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import type { Icon } from '../IconProvider';
-import { SystemIcon, Txt } from '../kit';
+import { pressedStyle, SystemIcon, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -109,7 +109,7 @@ export function ButtonGroup({ label, items, value, onChange, testID = 'button-gr
               styles.item, { minHeight: minTarget, minWidth: minTarget }, corners,
               // Phones: the 1 pt divider is this item's start edge. The web draws it as its own line (below) so the ring can own the edge.
               i > 0 && !web ? { borderStartWidth: DIVIDER, borderStartColor: c.tabLine } : null,
-              { backgroundColor: on ? c.accent : pressed && !it.disabled ? extras.pressedFill : CLEAR },
+              { backgroundColor: on ? c.accent : CLEAR, ...pressedStyle(os, pressed, { disabled: it.disabled }) },
               // The web ring is always FOCUS.width wide (clear when not focused), so focusing never shifts the words.
               web ? { borderWidth: FOCUS.width, borderColor: focused === it.key ? (on ? extras.focusRingOnAccent : extras.focusRing) : CLEAR } : null,
             ]}

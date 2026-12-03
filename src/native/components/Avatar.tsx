@@ -3,7 +3,7 @@
 // CG-14 Avatar: a person's picture, or their letters on a soft accent disc. The name is the spoken label.
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useWebFocusRing } from '../kit';
+import { pressedStyle, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { contrast, LABEL_SCALE_CAP, RADIUS } from '../tokens';
 
@@ -36,7 +36,7 @@ function lettersOf(name: string): string {
 }
 
 export function Avatar({ name, src, size = 'md', status, onPress, decorative, testID }: AvatarProps) {
-  const { c, minTarget, highContrast, text } = useTheme();
+  const { c, os, minTarget, highContrast, text } = useTheme();
   // The address that failed, so a new `src` gets its own try.
   const [failed, setFailed] = useState<string | undefined>();
   const [focused, setFocused] = useState(false);
@@ -100,7 +100,7 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       {...hide}
-      style={[styles.hit, { minWidth: Math.max(side, minTarget), minHeight: Math.max(side, minTarget) }, ring]}
+      style={({ pressed }) => [styles.hit, { minWidth: Math.max(side, minTarget), minHeight: Math.max(side, minTarget) }, pressedStyle(os, pressed), ring]}
     >
       {disc}
     </Pressable>

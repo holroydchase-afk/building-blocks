@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch as NativeSwitch, View 
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 import { switchColors } from '../tokensExtra';
-import { Txt, useWebFocusRing } from '../kit';
+import { pressedStyle, Txt, useWebFocusRing } from '../kit';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
@@ -32,7 +32,7 @@ export interface SwitchProps {
 
 /** A labelled switch. The whole row (label, word and control) is one tap target at least `theme.minTarget` tall. */
 export function Switch({ label, value, onValueChange, disabled, busy, showWord = true, testID }: SwitchProps) {
-  const { c, dark, minTarget } = useTheme();
+  const { c, dark, os, minTarget } = useTheme();
   const sw = switchColors(c, dark);
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
@@ -49,7 +49,7 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
       onPress={() => { if (!inert) onValueChange(!value); }}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={[styles.row, { minHeight: minTarget }, ring]}
+      style={({ pressed }) => [styles.row, { minHeight: minTarget }, pressedStyle(os, pressed, { disabled, busy }), ring]}
     >
       <View style={styles.grow}><Txt tone={tone}>{label}</Txt></View>
       {showWord ? <Txt variant="headline" tone={tone}>{value ? 'On' : 'Off'}</Txt> : null}

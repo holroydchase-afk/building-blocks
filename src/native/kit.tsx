@@ -482,7 +482,7 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   label: string; title: string; icon: Icon; onPress: () => void; testID?: string; spotTestID?: string;
   cardStyle?: StyleProp<ViewStyle>; inSpot?: ReactNode; children?: ReactNode;
 }) {
-  const { c, roomy, reduceMotion, text: type, minTarget } = useTheme();
+  const { c, os, roomy, reduceMotion, text: type, minTarget } = useTheme();
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
   const disc = roomy ? 60 : 52;
@@ -494,7 +494,7 @@ export function AddCard({ label, title, icon, onPress, testID, spotTestID, cardS
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)}
-        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[styles.addCard, { minHeight: minTarget }, ring]}>
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={({ pressed }) => [styles.addCard, { minHeight: minTarget }, pressedStyle(os, pressed), ring]}>
         <View testID={testID} style={[styles.addCardBody, cardStyle]}>
           <View testID={spotTestID} style={[styles.spot, { backgroundColor: c.accentSoft }]}>
             {/* A fixed symbol in a fixed disc: it does not grow with the text (the words do). */}
@@ -831,12 +831,12 @@ export function AlertDialog({ title, body, keep, destroy, onKeep, onDestroy }: {
 }
 
 function AlertButton({ label, color, weight, onPress, first }: { label: string; color: string; weight: 'regular' | 'semibold'; onPress: () => void; first: boolean }) {
-  const { c, text: type, font, minTarget } = useTheme();
+  const { c, os, text: type, font, minTarget } = useTheme();
   const ring = useRing();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...ring.handlers}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }} {...ring.handlers}
       style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
-        { backgroundColor: pressed ? c.fill : CLEAR }, ring.style]}>
+        pressedStyle(os, pressed), ring.style]}>
       <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
     </Pressable>
   );
