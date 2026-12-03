@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import type { Icon } from '../IconProvider';
-import { noWebOutline, pressedStyle, SystemIcon, Txt } from '../kit';
+import { noWebOutline, pressedStyle, SystemIcon, Txt, useErrorLink } from '../kit';
 import { useTheme } from '../theme';
 import { useTypingField } from '../typing';
 import { RADIUS, SPACE } from '../tokens';
@@ -39,7 +39,10 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
   const [inputFocused, setInputFocused] = useState(false);
   const [addonFocused, setAddonFocused] = useState<'start' | 'end' | null>(null);
   const web = os === 'web';
-  const hint = [start, end].flatMap((a) => (a?.kind === 'text' ? [a.text] : [])).join(' ');
+  const link = useErrorLink(error);
+  const addonWords = [start, end].flatMap((a) => (a?.kind === 'text' ? [a.text] : [])).join(' ');
+  // The error is read first, then the addon words, so a screen reader hears what is wrong before the unit.
+  const hint = [error, addonWords].filter(Boolean).join('. ');
 
   // Like Field: a filled rounded box on iPhone and the web, Material's outlined box on Android. The web box is always 2 pt
   // wide so the ring appears without moving the words.
@@ -100,8 +103,8 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
         {start ? divider('start') : null}
         <TextInput
           accessibilityLabel={label}
+          {...link.input}
           accessibilityHint={hint || undefined}
-          aria-invalid={!!error}
           placeholderTextColor={c.muted}
           {...rest}
           testID={testID}
@@ -115,7 +118,7 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
         {addon(end, 'end')}
       </View>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}

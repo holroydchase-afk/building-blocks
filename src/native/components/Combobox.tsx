@@ -6,7 +6,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
-import { BottomSheet, Field, noWebOutline, Txt, useWebFocusRing } from '../kit';
+import { BottomSheet, Field, noWebOutline, Txt, useErrorLink, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
 import { FOCUS } from '../tokensExtra';
@@ -64,6 +64,7 @@ export function Combobox({
   const wrap = useRef<ViewNode>(null);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const ring = useWebFocusRing(focused);
+  const link = useErrorLink(error);
 
   const matches = useMemo(() => filterOptions(options, query ?? ''), [options, query]);
   const shown = useMemo(() => matches.slice(0, COMBOBOX_MAX_ROWS), [matches]);
@@ -160,7 +161,7 @@ export function Combobox({
           accessibilityRole="combobox"
           accessibilityLabel={label}
           accessibilityState={{ expanded: isOpen }}
-          aria-invalid={!!error}
+          {...link.input}
           {...(web ? { role: 'combobox' as const, 'aria-expanded': isOpen, 'aria-controls': isOpen ? `${testID}-list` : undefined, 'aria-autocomplete': 'list' as const } : null)}
           {...(activeId ? { 'aria-activedescendant': activeId } : null)}
           value={anchored ? (query ?? current?.label ?? '') : (current?.label ?? '')}
@@ -176,7 +177,7 @@ export function Combobox({
         {anchored ? region : null}
       </View>
       {error ? (
-        <View accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Txt variant="subheadline" tone="danger">{error}</Txt>
         </View>
       ) : null}
