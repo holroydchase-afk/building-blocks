@@ -18,6 +18,24 @@ export function motionFor(reduceMotion: boolean, kind: MotionKind): { duration: 
   return { duration: reduceMotion ? 0 : d, easing: MOTION.easing.standard };
 }
 
+export type EasingName = keyof typeof MOTION.easing;
+
+/** The named motion patterns components share: a duration kind, an easing name and the properties that animate. */
+export const MOTION_RECIPES = {
+  press: { duration: 'fast', easing: 'standard', properties: ['opacity', 'transform'] },
+  fade: { duration: 'base', easing: 'standard', properties: ['opacity'] },
+  slide: { duration: 'base', easing: 'decelerate', properties: ['transform'] },
+  sheet: { duration: 'slow', easing: 'decelerate', properties: ['transform'] },
+  toast: { duration: 'base', easing: 'decelerate', properties: ['opacity', 'transform'] },
+  collapse: { duration: 'base', easing: 'standard', properties: ['height', 'opacity'] },
+} as const satisfies Record<string, { duration: MotionKind; easing: EasingName; properties: readonly string[] }>;
+
+/** An easing curve as a CSS `cubic-bezier(...)` string. An unknown name (including an inherited one) is `standard`. */
+export function cssEasing(name: EasingName): string {
+  const c = Object.prototype.hasOwnProperty.call(MOTION.easing, name) ? MOTION.easing[name] : MOTION.easing.standard;
+  return `cubic-bezier(${c.join(', ')})`;
+}
+
 export const STATE = { pressedOpacity: 0.7, disabledOpacity: 0.4, hoverLayer: 0.08, focusLayer: 0.1, pressedLayer: 0.1 } as const;
 export const FOCUS = { width: 2, offset: 2 } as const;
 export const Z = { base: 0, raised: 10, sticky: 100, dropdown: 1000, overlay: 1100, modal: 1200, popover: 1300, toast: 1400 } as const;
