@@ -30,3 +30,14 @@ describe('QA-R1 CS-9 Switch takes busy', () => {
     expect(onValueChange).toHaveBeenCalledWith(true);
   });
 });
+
+describe('QA-R2 CS-4 a disabled Tabs item reads as disabled and does not select', () => {
+  it('QA-R2 CS-4 Tabs item', () => {
+    const onChange = jest.fn();
+    render(<P>{el(Tabs, { tabs: [{ key: 'a', label: 'First' }, { key: 'b', label: 'Second', disabled: true }], value: 'a', onChange })}</P>);
+    const node = screen.getByLabelText(/Second/);
+    expect(node.props.accessibilityState).toMatchObject({ disabled: true });
+    fireEvent.press(node);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
