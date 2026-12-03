@@ -293,12 +293,12 @@ describe('SEM-15 Foundation collection', () => {
   // ASSUMED names: space/<k>, motion/duration/<k>, motion/easing/<k>, z/<k>, state/<k>.
   const under = (p: string) => vars.filter((v) => v.name.startsWith(p));
 
-  it('SEM-15 the numbers are FLOAT: space 6, motion duration 0, 120, 200, 320, z 8, state 5', () => {
+  it('SEM-15 the numbers are FLOAT: space 6, motion duration 0, 120, 150, 200, 320, z 8, state 5', () => {
     expect(foundation).toBeDefined();
     expect(under('space/')).toHaveLength(6);
     expect(under('z/')).toHaveLength(8);
     expect(under('state/')).toHaveLength(5);
-    expect(under('motion/duration/').map(value).sort((x, y) => (x as number) - (y as number))).toEqual([0, 120, 200, 320]);
+    expect(under('motion/duration/').map(value).sort((x, y) => (x as number) - (y as number))).toEqual([0, 120, 150, 200, 320]);
     for (const v of [...under('space/'), ...under('z/'), ...under('state/'), ...under('motion/duration/')]) expect([v.name, v.resolvedType]).toEqual([v.name, 'FLOAT']);
     expect(value(under('state/').find((v) => v.name === 'state/disabledOpacity')!)).toBe(0.4);
   });

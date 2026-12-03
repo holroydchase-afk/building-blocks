@@ -3061,6 +3061,12 @@
       "resolvedType": "FLOAT"
     },
     {
+      "id": "bb:Foundation:motion/duration/fade",
+      "name": "motion/duration/fade",
+      "variableCollectionId": "bb:collection:Foundation",
+      "resolvedType": "FLOAT"
+    },
+    {
       "id": "bb:Foundation:motion/duration/base",
       "name": "motion/duration/base",
       "variableCollectionId": "bb:collection:Foundation",
@@ -20549,6 +20555,11 @@
       "variableId": "bb:Foundation:motion/duration/fast",
       "modeId": "bb:mode:Foundation:Default",
       "value": 120
+    },
+    {
+      "variableId": "bb:Foundation:motion/duration/fade",
+      "modeId": "bb:mode:Foundation:Default",
+      "value": 150
     },
     {
       "variableId": "bb:Foundation:motion/duration/base",
