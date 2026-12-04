@@ -19,7 +19,7 @@ export interface ToastOptions {
   /** `danger` is announced at once (assertive); the others politely. */
   tone?: ToastTone;
   action?: { label: string; onPress: () => void };
-  /** Milliseconds on screen (default 5000). 0 stays until dismissed. With a screen reader on it stays. Without a number, a toast with an action or a danger tone stays until dismissed. */
+  /** Milliseconds on screen (default 5000). 0 stays until dismissed. With a screen reader on it stays (not on the web, where that signal is unreliable; hover or focus pauses it there). Without a number, a toast with an action or a danger tone stays until dismissed. */
   durationMs?: number;
 }
 export interface ToastApi { show: (o: ToastOptions) => string; dismiss: (id: string) => void }
@@ -65,7 +65,10 @@ function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: stri
   // Time-boxing (CS-21, CS-22): a screen reader on keeps it until dismissed; else an explicit durationMs wins; else an action or
   // a danger tone stays until dismissed and a plain info toast lasts DEFAULT_MS. The Close button is always there.
   const explicit = item.durationMs !== undefined && Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : undefined;
-  const total = screenReader ? 0 : explicit ?? (action || tone === 'danger' ? 0 : DEFAULT_MS);
+  // react-native-web's isScreenReaderEnabled() always resolves true, so on the web that signal is not trusted (QA-R6);
+  // hovering or focusing the toast pauses its timer instead (WCAG 2.2.1).
+  const holdForReader = screenReader && Platform.OS !== 'web';
+  const total = holdForReader ? 0 : explicit ?? (action || tone === 'danger' ? 0 : DEFAULT_MS);
   const left = useRef(total);
   const since = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
