@@ -20,5 +20,15 @@ const render = () => (
   </>
 );
 
+/** A disabled tab that is also the selected one: it keeps the selected look in its muted ink and cannot be pressed. */
+const renderDisabledSelected = () => (
+  <>
+    <Tabs tabs={[{ key: 'inbox', label: 'Inbox', disabled: true }, { key: 'sent', label: 'Sent' }, { key: 'drafts', label: 'Drafts' }]} value="inbox" onChange={() => {}} variant="underline" renderPanel={(k) => <Txt>{`The ${k} panel`}</Txt>} />
+    <Tabs tabs={[{ key: 'inbox', label: 'Inbox', disabled: true }, { key: 'sent', label: 'Sent' }, { key: 'drafts', label: 'Drafts' }]} value="inbox" onChange={() => {}} variant="segmented" renderPanel={(k) => <Txt>{`The ${k} panel`}</Txt>} />
+  </>
+);
+
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
+export const DisabledSelected = { render: renderDisabledSelected, globals: LIGHT };
+export const DisabledSelectedDark = { render: renderDisabledSelected, globals: DARK };

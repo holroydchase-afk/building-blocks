@@ -20,7 +20,7 @@ export interface ThemeOptions {
   dark?: boolean;
   /** A preset (type set, smallest target, roominess). Wins over `easyView`. Invalid or partial presets fall back to standard. */
   preset?: ThemePreset;
-  /** @deprecated Use `preset: EASY_VIEW_PRESET` from '@holroyd/building-blocks/easy-view'. An explicit `preset` wins. */
+  /** @deprecated Use `preset: EASY_VIEW_PRESET` from the easy-view layer. An explicit `preset` wins. */
   easyView?: boolean;
   /** The phone's Increase Contrast / High contrast text setting. */
   highContrast?: boolean;
