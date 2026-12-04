@@ -43,9 +43,11 @@ A. Site (part of step 2 above, cheap): the toolbar loses the theme and Easy view
 B. Library split (its own small track after the site pages are approved):
 1. Core keeps one black and white palette, light and dark, plus the phone's Increase Contrast setting (baseline accessibility, kept unless Chase says otherwise). ThemeProvider gets two plug-in points: `palette` (colours) and `preset` (sizes). Defaults are the core ones.
 2. Themes move to a separate package, the existing `fruit-palettes` repo being the natural home; it exports palettes that plug into `palette`.
-3. Easy view moves out as a preset that plugs into `preset`. Home: Hearth itself (its only user, plus the dad app later) or a tiny shared package; default Hearth.
+3. Easy view moves out as its own add-on package (like the themes) that plugs into `preset`, so Hearth and the dad app can keep using it.
 4. Tests: core checks 4 sets (light and dark, normal and high contrast) at 4.5:1 and 44 pt. The 40-set matrix moves with the themes as a conformance kit: the themes package and Hearth run it against the core components, so nothing loses coverage.
-5. Hearth keeps working: it switches its imports to the theme and Easy view packages in one PR, merged together with the core change. Hearth's own tests must pass before the core release is tagged.
+5. Hearth keeps working unchanged: it pins a tagged release, and no tag is cut overnight. This thread does not edit the Hearth repo (Hearth's project owns it); it files an `intake` issue on Hearth describing the switch-over (pm-tools docs/INTAKE.md).
 6. Update the CLAUDE.md accessibility rule to the new split in the same PR.
 
-Risks: Hearth breakage (handled by step 5 and a pinned tag), and the dad app's Dad screen, which also uses Easy view.
+Risks: Hearth breakage (handled by step 5: pinned tag, intake issue), and the dad app's Dad screen, which also uses Easy view.
+
+Overnight go (Chase, Dec 3, 11:39 PM ET): run all of it overnight; small PRs, merge on green, Storybook deploys allowed; no npm publish or tag.
