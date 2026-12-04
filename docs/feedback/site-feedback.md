@@ -20,7 +20,7 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 ## F2. One page per component, only high-level groups in the left menu
 
 - Date: Dec 3, 10:55 PM ET. Status: `collected`.
-- References (screenshots): shadcn-style docs (groups Getting started, Blocks, Components; each component is one flat entry such as "Aspect Ratio"; the page has a title, one-line description, Preview/Code tabs, Platform picker, previous/next arrows); Tamagui (groups Base, Forms; one entry per component, a "Copy-paste / Styled" switch, a version picker, "Copy markdown", "Open llms.txt", "Copy prompt"); Untitled UI (collapsible groups, flat entries, "On this page" rail on the right, Preview/Code tabs, CLI/Manual install tabs, breadcrumb, search, dark-mode toggle).
+- References (screenshots): React Native Reusables, the black screenshots (groups Getting started, Blocks, Components; each component is one flat entry such as "Aspect Ratio"; the page has a title, one-line description, Preview/Code tabs, Platform picker, previous/next arrows); Tamagui (groups Base, Forms; one entry per component, a "Copy-paste / Styled" switch, a version picker, "Copy markdown", "Open llms.txt", "Copy prompt"); Untitled UI (collapsible groups, flat entries, "On this page" rail on the right, Preview/Code tabs, CLI/Manual install tabs, breadcrumb, search, dark-mode toggle).
 - What he likes: the menu shows only high-level categories (Blocks, Forms and so on) and one line per component, like "Button". Everything about a component lives on one scrollable page, and nobody shows the lower levels (the sub-pages or variants) in the menu.
 - How ours compares: ours is the stock Storybook sidebar with a light theme. Groups are Native, Chat and Blocks, and each component expands to its own stories (Light, Dark, Easy view, error and so on), so the menu shows the lower levels the others hide. We order the top groups in `.storybook/preview.tsx` and have no custom sidebar.
 - His message was cut off after "then at the bottom it says" (the end of the page); the rest is still to come.
@@ -36,5 +36,5 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 ## F4. Untitled UI and React Native Reusables share a layout
 
 - Date: Dec 3, 10:56 PM ET. Status: `collected`.
-- Chase's observation: the two have very similar layouts (left menu of groups with one line per component, one long page per component, an on-page contents rail on the right, Preview/Code tabs). Untitled UI is the screenshot we have; React Native Reusables was not in the screenshots, so its details are from his word only.
+- Chase's observation: the two have very similar layouts (left menu of groups with one line per component, one long page per component, an on-page contents rail on the right, Preview/Code tabs). Untitled UI is the screenshot we have; React Native Reusables is the black Aspect Ratio and menu screenshots (see F2).
 - Why it matters: this is the pattern to compare ours against, since two of the references agree on it.
