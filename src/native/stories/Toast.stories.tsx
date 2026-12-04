@@ -23,11 +23,26 @@ function ShowOnMount() {
   return null;
 }
 
+// The docs site's live example (SITE-22, B2): one trigger whose toast goes away on its own, so every press shows one.
+function ShowToast() {
+  const toast = useToast();
+  return <Button label="Show toast" onPress={() => toast.show({ text: 'Saved.' })} />;
+}
+
 // The page height comes from a decorator, so the first story's code (the site's Usage) is only what an app writes.
+const decorators = [(Story: () => React.ReactNode) => <Frame><Story /></Frame>];
+
+export const Default = {
+  render: () => (
+    <ToastProvider><ShowToast /></ToastProvider>
+  ),
+  globals: LIGHT,
+  decorators,
+};
+
 const render = () => (
   <ToastProvider><Buttons /></ToastProvider>
 );
-const decorators = [(Story: () => React.ReactNode) => <Frame><Story /></Frame>];
 
 export const Light = { render, globals: LIGHT, decorators };
 export const Dark = { render, globals: DARK, decorators };
