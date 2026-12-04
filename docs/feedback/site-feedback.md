@@ -84,3 +84,16 @@ Direction he stated: "start by aligning with React Native Reusables first and ad
 ## F15. Reusables is the model; the others are selling something (Dec 3, 11:09 PM ET)
 
 - Chase's read: maybe Reusables built a solid layout and the others followed. Untitled UI and Tamagui are selling something (Pro plan, services), Reusables is the plain open-source reference. Untested guess about who copied whom; what is true is that his screenshots show the same layout on all three. Reason to align with Reusables first and leave out the sales parts (Get PRO, "Build your app" bar, promo card).
+
+## F16. Overlays preview from one trigger button (Dec 3, 11:31 PM ET)
+
+- Status: `collected`. Reference: Reusables Alert Dialog, Dialog and Context Menu pages.
+- What the reference does: the preview box holds one centred trigger ("Show Alert Dialog", "Open Dialog", "Right click here"); opening it dims the whole page and shows the real dialog or menu over it, with realistic content (Edit profile form, browser-style menu with shortcuts, sub-menu, radio items).
+- How ours compares: not yet checked page by page; our overlay stories are separate Light/Dark stories.
+
+## Bugs Chase found (Dec 3, 11:31 PM ET)
+
+Logged only; fixing them is a build and waits for Chase's go. He wondered whether they are Storybook limits; not yet diagnosed.
+
+- B1. VerifyCode block: the resend countdown moves all the text around it as the number changes. Expected: the layout holds still (likely needs fixed-width digits or a reserved width).
+- B2. Toast (and maybe similar components): whichever trigger button you click first ("Show a message", "Show an action" and so on) stays stuck; the others then don't work. Cause unknown (component state or the story).
