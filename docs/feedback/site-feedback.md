@@ -16,3 +16,19 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - What the reference shows: short plain headings in a column; sub-items (API reference children) are indented with a smaller type size; the line bends in at each nesting level; the active heading is brighter and bold with the marker beside it.
 - How ours compares: our docs pages have no on-page contents rail configured (nothing for it in `.storybook/`), so there is nothing to scroll along and no active-section marker. Not checked against the live site, only the repo's Storybook config.
 - Note for later: it is likely custom on their docs site, not a Tamagui library component, so it would be our own small piece (SVG or CSS path plus an IntersectionObserver), not an install.
+
+## F2. One page per component, only high-level groups in the left menu
+
+- Date: Dec 3, 10:55 PM ET. Status: `collected`.
+- References (screenshots): shadcn-style docs (groups Getting started, Blocks, Components; each component is one flat entry such as "Aspect Ratio"; the page has a title, one-line description, Preview/Code tabs, Platform picker, previous/next arrows); Tamagui (groups Base, Forms; one entry per component, a "Copy-paste / Styled" switch, a version picker, "Copy markdown", "Open llms.txt", "Copy prompt"); Untitled UI (collapsible groups, flat entries, "On this page" rail on the right, Preview/Code tabs, CLI/Manual install tabs, breadcrumb, search, dark-mode toggle).
+- What he likes: the menu shows only high-level categories (Blocks, Forms and so on) and one line per component, like "Button". Everything about a component lives on one scrollable page, and nobody shows the lower levels (the sub-pages or variants) in the menu.
+- How ours compares: ours is the stock Storybook sidebar with a light theme. Groups are Native, Chat and Blocks, and each component expands to its own stories (Light, Dark, Easy view, error and so on), so the menu shows the lower levels the others hide. We order the top groups in `.storybook/preview.tsx` and have no custom sidebar.
+- His message was cut off after "then at the bottom it says" (the end of the page); the rest is still to come.
+
+## F3. Details on the reference pages worth noting
+
+- Date: Dec 3, 10:55 PM ET. Status: `collected` (observations from his screenshots, not requests).
+- Each page opens with a title, one plain sentence and quick links, then the live preview with Preview/Code tabs.
+- Right rail on the page: contents or "On this page" with a marker on the active heading (see F1); Tamagui adds Copy markdown, Open llms.txt and Copy prompt above it.
+- Install choice as tabs (CLI or Manual) on the page.
+- Dark, high-contrast look with one accent colour; a floating "Build your app" bar from the last screenshot (a promo, probably not wanted).
