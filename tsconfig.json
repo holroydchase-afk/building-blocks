@@ -7,6 +7,6 @@
     "types": ["jest", "node"],
     "jsx": "react-jsx"
   },
-  "include": ["src", ".storybook", ".rnstorybook", "tests", "jest.setup.js"],
-  "exclude": ["node_modules", "storybook-static"]
+  "include": ["src", ".storybook", ".rnstorybook", "site", "tests", "jest.setup.js"],
+  "exclude": ["node_modules", "storybook-static", "site-dist"]
 }
