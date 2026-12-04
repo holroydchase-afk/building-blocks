@@ -12,6 +12,8 @@ import { RADIUS, SPACE } from '../tokens';
 import { FOCUS, STATE, Z } from '../tokensExtra';
 
 const DEFAULT_MS = 5000;
+const TOAST_MAX = 420;
+const TEXT_MIN = 120;
 
 export type ToastTone = 'info' | 'good' | 'danger';
 export interface ToastOptions {
@@ -19,7 +21,7 @@ export interface ToastOptions {
   /** `danger` is announced at once (assertive); the others politely. */
   tone?: ToastTone;
   action?: { label: string; onPress: () => void };
-  /** Milliseconds on screen (default 5000). 0 stays until dismissed. With a screen reader on it stays. Without a number, a toast with an action or a danger tone stays until dismissed. */
+  /** Milliseconds on screen (default 5000). 0 stays until dismissed. With a screen reader on it stays (not on the web, where that signal is unreliable; hover or focus pauses it there). Without a number, a toast with an action or a danger tone stays until dismissed. */
   durationMs?: number;
 }
 export interface ToastApi { show: (o: ToastOptions) => string; dismiss: (id: string) => void }
@@ -65,7 +67,10 @@ function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: stri
   // Time-boxing (CS-21, CS-22): a screen reader on keeps it until dismissed; else an explicit durationMs wins; else an action or
   // a danger tone stays until dismissed and a plain info toast lasts DEFAULT_MS. The Close button is always there.
   const explicit = item.durationMs !== undefined && Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : undefined;
-  const total = screenReader ? 0 : explicit ?? (action || tone === 'danger' ? 0 : DEFAULT_MS);
+  // react-native-web's isScreenReaderEnabled() always resolves true, so on the web that signal is not trusted (QA-R6);
+  // hovering or focusing the toast pauses its timer instead (WCAG 2.2.1).
+  const holdForReader = screenReader && Platform.OS !== 'web';
+  const total = holdForReader ? 0 : explicit ?? (action || tone === 'danger' ? 0 : DEFAULT_MS);
   const left = useRef(total);
   const since = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -93,7 +98,7 @@ function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: stri
       onPointerLeave={run}
       style={[styles.toast, { backgroundColor: extras.inverseSurface }]}
     >
-      <View accessible accessibilityRole={tone === 'danger' ? 'alert' : undefined} accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}>
+      <View style={styles.text} accessible accessibilityRole={tone === 'danger' ? 'alert' : undefined} accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}>
         <Txt style={{ color: extras.inverseInk }}>{text}</Txt>
       </View>
       <View style={styles.buttons}>
@@ -123,8 +128,11 @@ function ToastButton({ label, color, onPress }: { label: string; color: string; 
 }
 
 const styles = StyleSheet.create({
-  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.toast, paddingHorizontal: SPACE.md },
-  toast: { borderRadius: RADIUS.medium, padding: SPACE.md, gap: SPACE.sm },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm },
+  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.toast, paddingHorizontal: SPACE.lg },
+  // One row when it fits (words left, buttons right), centred and at most TOAST_MAX wide; the buttons wrap under the
+  // words only when the words would get less than TEXT_MIN (a toast under about 280 px, or very large text). UXR-R1.
+  toast: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: TOAST_MAX, borderRadius: RADIUS.medium, padding: SPACE.lg, gap: SPACE.sm },
+  text: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: TEXT_MIN },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm, marginLeft: 'auto' },
   button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.md, borderRadius: RADIUS.small },
 });

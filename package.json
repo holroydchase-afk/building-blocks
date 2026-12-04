@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
+    "building-blocks": "cli/bin.mjs",
     "create-app": "create-app/bin/create-app.mjs"
   },
   "files": [
@@ -17,6 +18,7 @@
     "!src/**/*.stories.*",
     "!src/**/*.test.*",
     "!src/**/*.spec.*",
+    "cli",
     "create-app",
     "docs",
     "!docs/runs",
@@ -118,6 +120,8 @@
     "test:scripts": "node --test scripts/tests/*.test.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "build-site": "vite build --config site/vite.config.ts",
+    "check-site-base": "node scripts/site-base-check.mjs site-dist/index.html",
     "storybook:device": "expo start",
     "storybook:device:generate": "STORYBOOK_DISABLE_TELEMETRY=1 sb-rn-get-stories --config-path .rnstorybook"
   },

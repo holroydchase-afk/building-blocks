@@ -5,11 +5,11 @@
 // defaults below (Paper, light, standard text, system font).
 import { createContext, useContext } from 'react';
 import { Platform, type TextStyle } from 'react-native';
-import { paletteFor, TYPE, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
+import { paletteFor, paletteFromCustom, resolvePalette, TYPE, type ColorPalette, type Colors, type FontWeightName, type OS, type TextStyleName, type TextStyleSpec, type ThemeName } from './tokens';
 import { EASY_VIEW_PRESET } from '../easy-view';
 import { resolvePreset, STANDARD_PRESET, type ThemePreset } from './preset';
-import { semanticFor, type RoleName } from './semantic';
-import { elevationFor, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
+import { semanticFor, semanticFrom, type RoleName } from './semantic';
+import { elevationFor, extrasFrom, motionFor, paletteExtrasFor, type Extras, type MotionKind } from './tokensExtra';
 
 /** Fonts a product bundles. Weight comes from the font, never fontWeight: Android can't synthesize a weight
  *  from one font. Without this map the library uses the system font. */
@@ -18,9 +18,12 @@ export interface Fonts { regular: string; medium?: string; semibold: string }
 export interface ThemeOptions {
   theme?: ThemeName;
   dark?: boolean;
+  /** A whole look: two complete Colors records, `{ light, dark }`. A valid palette wins over `theme`; the phone's high
+   *  contrast is applied on top, and the extras and semantic roles derive from it. Partial or malformed palettes are ignored. */
+  palette?: ColorPalette;
   /** A preset (type set, smallest target, roominess). Wins over `easyView`. Invalid or partial presets fall back to standard. */
   preset?: ThemePreset;
-  /** @deprecated Use `preset: EASY_VIEW_PRESET` from '@holroyd/building-blocks/easy-view'. An explicit `preset` wins. */
+  /** @deprecated Use `preset: EASY_VIEW_PRESET` from the easy-view layer. An explicit `preset` wins. */
   easyView?: boolean;
   /** The phone's Increase Contrast / High contrast text setting. */
   highContrast?: boolean;
@@ -88,13 +91,16 @@ export function buildTheme(o: ThemeOptions = {}): Theme {
     const s = type[name];
     return { ...font(emphasized ? 'semibold' : s.weight), fontSize: s.fontSize, lineHeight: s.lineHeight };
   };
-  const base = paletteFor(os, dark, theme, highContrast);
+  const custom = o.palette === undefined ? null : resolvePalette(o.palette);
+  const base = custom ? paletteFromCustom(custom, dark, highContrast) : paletteFor(os, dark, theme, highContrast);
+  const extras = custom ? extrasFrom(base, paletteFromCustom(custom, !dark, highContrast), dark) : paletteExtrasFor(os, dark, theme, highContrast);
+  const semantic = custom ? semanticFrom(base, extras) : semanticFor(os, dark, theme, highContrast);
   const c = reduceTransparency ? { ...base, scrim: SCRIM_OPAQUE } : base;
   return {
     c, type, theme, preset, roomy: preset.roomy, easyView: preset.name === 'easy-view', dark, os, highContrast, reduceMotion, boldText, reduceTransparency, screenReader, fontScale, fonts, text, font,
     minTarget: preset.minTarget,
-    extras: paletteExtrasFor(os, dark, theme, highContrast),
-    semantic: semanticFor(os, dark, theme, highContrast),
+    extras,
+    semantic,
     motion: (kind) => motionFor(reduceMotion, kind),
     elevation: (level) => elevationFor(level, dark, c.ink, os),
   };

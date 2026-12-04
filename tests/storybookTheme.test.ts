@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // SB-1..SB-4: the Storybook chrome theme (.storybook/manager.ts). Read as text, no Storybook runtime.
+// SB-2 updated for SITE-15 (docs/product/SPEC-SITE-REUSABLES.md lists the emerald pin as stale in PR 4):
+// the catalog published at /building-blocks/storybook/ follows the site's black and white, greys only.
 import fs from 'fs';
 import path from 'path';
 
@@ -11,8 +13,18 @@ describe('Storybook chrome theme (.storybook/manager.ts)', () => {
     expect(src).toMatch(/brandTitle:\s*['"]Building Blocks['"]/);
   });
 
-  it('SB-2 accent is emerald #0B7A4B and the page background is white', () => {
-    expect(src).toMatch(/colorPrimary:\s*['"]#0B7A4B['"]/i);
+  it('SB-2 SITE-15 chrome is black and white: every colour a grey (R, G, B within 6), no emerald, white page', () => {
+    const code = src.replace(/^\s*\/\/.*$/gm, '');
+    expect(code).not.toMatch(/#0B7A4B/i);
+    const hexes = code.match(/#[0-9a-f]{6}\b/gi) ?? [];
+    expect(hexes.length).toBeGreaterThan(0);
+    const notGrey = hexes.filter((h) => {
+      const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return Math.max(...rgb) - Math.min(...rgb) > 6;
+    });
+    expect(notGrey).toEqual([]);
+    expect(code).not.toMatch(/#[0-9a-f]{3}\b['"]/i); // short hex would dodge the grey check
+    expect(code).not.toMatch(/rgba?\(|hsla?\(/i);
     expect(src).toMatch(/appBg:\s*['"]#FFFFFF['"]/i);
   });
 

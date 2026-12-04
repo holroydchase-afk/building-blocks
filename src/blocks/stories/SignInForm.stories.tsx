@@ -3,9 +3,9 @@
 import React from 'react';
 import { SignInForm } from '..';
 
-// The same three globals the other stories use (the toolbar in .storybook/preview.tsx reads them).
-const LIGHT = { mode: 'light', easy: 'off' } as const;
-const DARK = { mode: 'dark', easy: 'off' } as const;
+// The same mode global the other stories use (the toolbar in .storybook/preview.tsx reads it).
+const LIGHT = { mode: 'light' } as const;
+const DARK = { mode: 'dark' } as const;
 const noop = () => {};
 
 export default { title: 'Blocks/SignInForm', component: SignInForm };

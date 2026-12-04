@@ -5,7 +5,8 @@
 // storybook-static/ every test here skips with a message (the Storybook CI job builds it, so it runs there).
 // Optional: SB_BUILD_LOG=<file> points at a saved build log to scan for MDX compile errors (SB-11).
 // Baseline: scripts/tests/fixtures/storybook-story-ids.txt is the story and docs id list from the build before the front
-// door existed (239 ids, Dec 4). Adding stories is fine; losing one fails. Written first (red) by qa-tdd, 2026-12-04.
+// door existed (239 ids, Dec 4; 212 after SITE-2 removed the 27 Easy View stories, QA-R10). Lines starting with # are
+// comments. Adding stories is fine; losing one fails. Written first (red) by qa-tdd, 2026-12-04.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -53,7 +54,7 @@ test("SB-11 the front-door entries are docs pages compiled from src/docs/*.mdx",
 });
 
 test("SB-11 index.json still lists every story id from before the front door", { skip }, () => {
-  const before = fs.readFileSync(BASELINE, "utf8").split("\n").filter(Boolean);
+  const before = fs.readFileSync(BASELINE, "utf8").split("\n").filter((l) => l && !l.startsWith("#"));
   assert.ok(before.length > 0, "baseline fixture is empty");
   const now = new Set(keys());
   const lost = before.filter((id) => !now.has(id));

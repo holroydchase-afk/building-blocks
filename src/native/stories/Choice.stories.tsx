@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 import React, { useState } from 'react';
 import { Choice, GroupedSection } from '..';
-import { DARK, EASY, LIGHT } from './helpers';
+import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Choice', component: Choice };
 
@@ -21,6 +21,15 @@ function Demo() {
 }
 const render = () => <Demo />;
 
+const renderDisabled = () => (
+  <GroupedSection>
+    <Choice kind="switch" label="Bigger text" title="Bigger text" detail="Turned off by your administrator." checked disabled onPress={noop} />
+    <Choice kind="checkbox" label="Remind me" title="Remind me" detail="Not available right now." checked={false} disabled onPress={noop} />
+    <Choice kind="radio" label="Option A" title="Option A" detail="Not available right now." checked disabled onPress={noop} />
+  </GroupedSection>
+);
+
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
+export const Disabled = { render: renderDisabled, globals: LIGHT };
+export const DisabledDark = { render: renderDisabled, globals: DARK };

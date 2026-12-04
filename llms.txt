@@ -2,6 +2,9 @@
 
 > Shared React Native base: tokens, theme, accessible components, device and app pieces. Source-only, private package `@holroyd/building-blocks`. Read AGENT.md first.
 
+## Copy into an existing app
+- Own the source instead of importing it: in an Expo app run `building-blocks init` (theme foundation, writes building-blocks.json), `building-blocks add <component>` (the component and what it needs; `--dry-run`, `--overwrite`, `--dir`) and `building-blocks list` (names). From a clone: `node cli/bin.mjs init`. Offline; prints one `npx expo install` line and never runs it. See AGENT.md.
+
 ## Layers
 - [@holroyd/building-blocks/semantic.css](AGENT.md): Generated CSS variables for the semantic color roles (prefix --bb-).
 - [@holroyd/building-blocks/semantic-tokens.json](AGENT.md): The semantic roles per theme and mode, plus motion, space, radius and z as plain data.
@@ -39,7 +42,7 @@
 - [Badge](docs/components/Badge.md): A small pill that says something is new: a count ("2", "99+" over 99) or, with no count, its label as a visible word.
 - [Banner](docs/components/Banner.md): A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close.
 - [BottomSheet](docs/components/BottomSheet.md): A sheet from the bottom of the screen for a short list of options or a small task.
-- [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt (48 pt with Easy view on).
+- [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt.
 - [ButtonGroup](docs/components/ButtonGroup.md): Buttons that share one outer edge, with square inner corners and thin dividers.
 - [Card](docs/components/Card.md): A padded group of related content with no fill and no outline: content sits on the plain page.
 - [Carousel](docs/components/Carousel.md): A row of slides that you page through sideways: a few tips, a short tour, a handful of pictures.

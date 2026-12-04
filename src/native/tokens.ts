@@ -182,6 +182,60 @@ export function paletteFor(_os: OS, dark: boolean, theme: ThemeName = 'paper', h
   return high ? highContrastOf(base) : base;
 }
 
+/** A whole look for `ThemeProvider`'s `palette` prop: two complete Colors records, one per mode. */
+export interface ColorPalette { light: Colors; dark: Colors }
+
+/** The Colors role names, in order. */
+export const COLOR_ROLES: readonly (keyof Colors)[] = [
+  'bg', 'surface', 'ink', 'muted', 'line', 'accent', 'accentInk', 'accentSoft', 'fill',
+  'safe', 'safeSoft', 'danger', 'onDanger', 'dangerText', 'scrim', 'photo', 'tabLine',
+];
+
+function colorsOf(v: unknown): Colors | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const rec = v as Record<string, unknown>;
+  const out: Partial<Record<keyof Colors, string>> = {};
+  for (const k of COLOR_ROLES) {
+    const x = rec[k];
+    if (typeof x !== 'string' || x === '') return null;
+    out[k] = x;
+  }
+  return out as Colors;
+}
+
+/** A clean copy of a palette when it has both modes and every role as a string; otherwise null (the caller falls back). */
+export function resolvePalette(v: unknown): ColorPalette | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const rec = v as Record<string, unknown>;
+  const light = colorsOf(rec.light);
+  const dark = colorsOf(rec.dark);
+  return light && dark ? { light, dark } : null;
+}
+
+/** The colors a custom palette gives for one mode and contrast set; the high-contrast set is derived the same way as a
+ *  built-in theme's. Pass a palette from `resolvePalette`. */
+export function paletteFromCustom(p: ColorPalette, dark: boolean, high = false): Colors {
+  const base = dark ? p.dark : p.light;
+  return high ? highContrastOf(base) : base;
+}
+
+/** A ready black and white look: greys only, the shared status colours kept. Ink, muted and accent reach 4.5:1 on the page
+ *  in light, dark, normal and high contrast. Use it with `<ThemeProvider palette={MONO_PALETTE}>`. */
+export const MONO_PALETTE: ColorPalette = {
+  light: {
+    bg: '#FFFFFF', surface: '#FFFFFF', ink: '#0A0A0A', muted: '#525252', line: '#E5E5E5',
+    accent: '#0A0A0A', accentInk: '#FFFFFF', accentSoft: '#F2F2F2', fill: '#F5F5F5',
+    safe: SAFE.light, safeSoft: '#E8F1EA', danger: '#B3261E', onDanger: '#FFFFFF',
+    dangerText: '#B3261E', scrim: SCRIM, photo: '#F5F5F5', tabLine: '#A3A3A3',
+  },
+  dark: {
+    bg: '#000000', surface: '#0A0A0A', ink: '#FAFAFA', muted: '#A3A3A3', line: '#262626',
+    accent: '#FAFAFA', accentInk: '#000000', accentSoft: '#262626', fill: '#171717',
+    safe: SAFE.dark, safeSoft: '#16261B', danger: '#FF453A', onDanger: '#000000',
+    dangerText: '#FF453A', scrim: SCRIM, photo: '#171717', tabLine: '#525252',
+  },
+};
+
 export const MIN_TARGET = 48;
 
 /** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */

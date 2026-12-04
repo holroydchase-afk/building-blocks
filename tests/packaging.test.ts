@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 const exists = (...p: string[]) => fs.existsSync(path.join(ROOT, ...p));
 
-const pkg = JSON.parse(read('package.json')) as { main?: string; exports: Record<string, unknown> };
+const pkg = JSON.parse(read('package.json')) as { main?: string; bin?: Record<string, string>; exports: Record<string, unknown> };
 
 let cached: string[] | undefined;
 const packed = (): string[] => {
@@ -60,10 +60,30 @@ describe('PK-1 the tarball is an allowlist', () => {
       notice: files.includes('NOTICE'),
       createApp: has((f) => f.startsWith('create-app/')),
       createAppBin: files.includes('create-app/bin/create-app.mjs'),
+      cli: has((f) => f.startsWith('cli/')),
+      cliBin: files.includes('cli/bin.mjs'),
+      cliIndex: files.includes('cli/index.mjs'),
       src: has((f) => f.startsWith('src/')),
       components: has((f) => f.startsWith('docs/components/')),
       gettingStarted: files.includes('docs/GETTING-STARTED.md'),
-    }).toEqual({ agent: true, llms: true, readme: true, license: true, notice: true, createApp: true, createAppBin: true, src: true, components: true, gettingStarted: true });
+    }).toEqual({ agent: true, llms: true, readme: true, license: true, notice: true, createApp: true, createAppBin: true, cli: true, cliBin: true, cliIndex: true, src: true, components: true, gettingStarted: true });
+  });
+});
+
+describe('PK-1 / CLI-15 the copy-in CLI ships and nothing else from scripts or tests does', () => {
+  it('CLI-15 PK-1 cli/ is in the tarball, as plain JavaScript (no .ts under cli/)', () => {
+    const cli = packed().filter((f) => f.startsWith('cli/'));
+    expect(cli).toEqual(expect.arrayContaining(['cli/bin.mjs', 'cli/index.mjs']));
+    expect(cli.filter((f) => /\.tsx?$/.test(f))).toEqual([]);
+  });
+  it('CLI-15 PK-1 the files allowlist names cli, and nothing from scripts/ or tests/ sneaks in with it', () => {
+    const p = JSON.parse(read('package.json')) as { files?: string[] };
+    expect(p.files).toContain('cli');
+    expect(packed().filter((f) => /^(scripts|tests)\//.test(f))).toEqual([]);
+  });
+  it('CLI-15 PK-1 no test or story file under cli/ is packed', () => {
+    expect(packed()).toContain('cli/bin.mjs');
+    expect(packed().filter((f) => f.startsWith('cli/') && /(__tests__|\.test\.|\.spec\.|\.stories\.|fixtures)/.test(f))).toEqual([]);
   });
 });
 
@@ -82,6 +102,23 @@ describe('PK-3 every exports target is in the tarball', () => {
     expect(targets.length).toBeGreaterThanOrEqual(20);
     const files = new Set(packed());
     expect(targets.filter((t) => !files.has(t))).toEqual([]);
+  });
+});
+
+describe('CLI-15 PK-3 the bins', () => {
+  it('CLI-15 PK-3 bin has both create-app and building-blocks, and every bin target is in the tarball', () => {
+    expect(Object.keys(pkg.bin ?? {}).sort()).toEqual(['building-blocks', 'create-app']);
+    expect(pkg.bin!['building-blocks']!.replace(/^\.\//, '')).toBe('cli/bin.mjs');
+    const files = new Set(packed());
+    expect(Object.values(pkg.bin!).map((t) => t.replace(/^\.\//, '')).filter((t) => !files.has(t))).toEqual([]);
+  });
+  it('CLI-15 PK-3 the building-blocks bin is the one npx picks for the unscoped package name (bin named like the package)', () => {
+    const unscoped = (JSON.parse(read('package.json')) as { name: string }).name.split('/').pop();
+    expect(Object.keys(pkg.bin ?? {})).toContain(unscoped);
+  });
+  it('CLI-15 PK-3 the bin files start with a node shebang', () => {
+    expect(Object.values(pkg.bin ?? {}).map((t) => [t, read(t).split('\n')[0]])).toEqual(Object.values(pkg.bin ?? {}).map((t) => [t, '#!/usr/bin/env node']));
+    expect(Object.keys(pkg.bin ?? {}).length).toBe(2);
   });
 });
 

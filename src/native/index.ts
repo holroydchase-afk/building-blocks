@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Chase Holroyd
 // The one public entry of the /native layer: import from '@holroyd/building-blocks/native', never a deep path.
 export {
-  BASE_TARGET, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, nativeScheme, paletteFor, photoShadow,
-  pinchZoom, portableTokens, RADIUS, SCREEN_LOOKS, SPACE, STAMP_MARK, statusBarStyle, TEXT_STYLES, textStyle, THEME_NAMES, themesCss, TYPE,
-  type Colors, type FontWeightName, type OS, type PortableTokensOptions, type ScreenLook, type TextStyleName, type TextStyleSpec, type ThemeName, type ThemesCssOptions,
+  BASE_TARGET, COLOR_ROLES, contrast, dialogRadius, EMOJI_GLYPH, FONT_STACK, iconSize, isDark, LABEL_SCALE_CAP, MATERIAL_ROLES, MIN_TARGET, mix, MONO_PALETTE, nativeScheme, paletteFor, paletteFromCustom, photoShadow,
+  pinchZoom, portableTokens, RADIUS, resolvePalette, SCREEN_LOOKS, SPACE, STAMP_MARK, statusBarStyle, TEXT_STYLES, textStyle, THEME_NAMES, themesCss, TYPE,
+  type ColorPalette, type Colors, type FontWeightName, type OS, type PortableTokensOptions, type ScreenLook, type TextStyleName, type TextStyleSpec, type ThemeName, type ThemesCssOptions,
   type TokenFont,
 } from './tokens';
 export { useTheme, type Fonts, type Theme, type ThemeOptions } from './theme';
@@ -22,10 +22,10 @@ export {
 } from './kit';
 export { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 export {
-  cssEasing, elevationFor, FOCUS, MOTION, MOTION_RECIPES, motionFor, paletteExtrasFor, STATE, Z,
+  cssEasing, elevationFor, extrasFrom, FOCUS, MOTION, MOTION_RECIPES, motionFor, paletteExtrasFor, STATE, Z,
   type EasingName, type Extras, type MotionKind,
 } from './tokensExtra';
-export { figmaVariables, ROLE_NAMES, SEMANTIC_ROLES, semanticCss, semanticFor, semanticTokens, type RoleName, type SemanticCssOptions } from './semantic';
+export { figmaVariables, ROLE_NAMES, SEMANTIC_ROLES, semanticCss, semanticFor, semanticFrom, semanticTokens, type RoleName, type SemanticCssOptions } from './semantic';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';

@@ -1,7 +1,7 @@
 # Button
 
 ## What it is for
-A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt (48 pt with Easy view on).
+A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt. With the Easy view preset (larger targets) it is 48 pt.
 
 ```tsx
 import { Button } from '@holroyd/building-blocks/native';

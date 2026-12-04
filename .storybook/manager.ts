@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The Storybook chrome: white page, ink text, emerald accent, system fonts (nothing fetched from a CDN).
+// The Storybook chrome: black and white like the docs site (SITE-15), greys only, system fonts (nothing fetched from a CDN).
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
 
@@ -10,19 +10,19 @@ addons.setConfig({
   theme: create({
     base: 'light',
     brandTitle: 'Building Blocks',
-    colorPrimary: '#0B7A4B',
-    colorSecondary: '#0B7A4B',
+    colorPrimary: '#171717',
+    colorSecondary: '#171717',
     appBg: '#FFFFFF',
     appContentBg: '#FFFFFF',
     appPreviewBg: '#FFFFFF',
-    appBorderColor: '#D6DDD9',
+    appBorderColor: '#E5E5E5',
     appBorderRadius: 8,
-    textColor: '#111A15',
+    textColor: '#0A0A0A',
     textInverseColor: '#FFFFFF',
     barBg: '#FFFFFF',
-    barTextColor: '#4A5A51',
-    barSelectedColor: '#0B7A4B',
-    inputBorder: '#9AA8A0',
+    barTextColor: '#525252',
+    barSelectedColor: '#171717',
+    inputBorder: '#A3A3A3',
     fontBase,
   }),
 });

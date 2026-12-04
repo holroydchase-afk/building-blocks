@@ -631,6 +631,8 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
     ? ({ ...(underline ? (focused ? { borderBottomWidth: 2, borderBottomColor: c.accent } : {}) : webRing), ...noWebOutline() } as TextStyle)
     : null;
   const bad: TextStyle | null = error ? (underline ? { borderBottomWidth: 2, borderBottomColor: c.dangerText } : { borderWidth: 2, borderColor: c.dangerText }) : null;
+  // A focused error field on the web keeps its danger edge and adds an outer ring in the focus-ring colour, so focus still shows.
+  const errorRing = webRing && error && focused ? ({ boxShadow: `0 0 0 ${FOCUS.width}px ${extras.focusRing}` } as unknown as TextStyle) : null;
   // CS-20: a disabled field cannot be edited, says so, and takes the disabled fill and muted ink (no opacity on its words).
   const off: TextStyle | null = disabled ? { color: c.muted, ...(underline ? null : { backgroundColor: extras.disabledFill }) } : null;
   return (
@@ -644,7 +646,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
         {...(disabled ? { editable: false, accessibilityState: { disabled: true } } : null)}
         onFocus={(e) => { typing.onFocus(); setFocused(true); onFocus?.(e); }}
         onBlur={(e) => { typing.onBlur(); setFocused(false); onBlur?.(e); }}
-        style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, off, style]}
+        style={[styles.input, { minHeight: minTarget + 12 }, type('body'), { color: c.ink }, box, ring, bad, errorRing, off, style]}
       />
       {error ? (
         <View {...link.alert} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">

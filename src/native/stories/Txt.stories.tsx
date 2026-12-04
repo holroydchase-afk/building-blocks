@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 import React from 'react';
 import { Card, Txt } from '..';
-import { DARK, EASY, LIGHT } from './helpers';
+import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/Txt', component: Txt };
 
@@ -20,4 +20,3 @@ const render = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };

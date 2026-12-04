@@ -3,7 +3,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Row, Txt } from '..';
-import { DARK, EASY, LIGHT } from './helpers';
+import { DARK, LIGHT } from './helpers';
 
 const narrow = StyleSheet.create({ box: { width: 320 } });
 
@@ -19,7 +19,6 @@ const render = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
 
 /** A long wrapped Row in a 320 pt wide box: the children wrap to the next line instead of clipping. */
 export const LongWrapped320 = {
