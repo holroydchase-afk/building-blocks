@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // Writes llms.txt: one line per layer (package.json exports) and one per docs/components page.
 //   node scripts/gen-llms.mjs [--check] [--docs <dir>] [--out <file>]
-// Default docs dir docs/components, default out llms.txt. --check writes nothing and exits 1 on drift.
+// Default docs dir docs/components, default out llms.txt. The Blocks section reads docs/blocks (when it exists). --check writes nothing and exits 1 on drift.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +19,7 @@ const LAYERS = {
   './semantic.css': 'Generated CSS variables for the semantic color roles (prefix --bb-).',
   './semantic-tokens.json': 'The semantic roles per theme and mode, plus motion, space, radius and z as plain data.',
   './figma-variables.json': 'Figma Variables REST payload generated from the tokens (not yet imported into Figma).',
+  './blocks': 'Ready-made parts of a screen built from the components: SignInForm, VerifyCode, UserMenu, SettingsList.',
   './easy-view': 'The opt-in Easy view preset (48 pt targets, larger text).',
   './datepicker-native': 'Optional native date and time picker for DatePicker.',
   './platform': 'Device pieces: key/value storage, secure session, haptics, bytes, base64, random.',
@@ -53,16 +54,20 @@ const lines = [
 for (const sub of Object.keys(pkg.exports).filter((k) => k !== './package.json')) {
   lines.push(`- [@holroyd/building-blocks/${sub.slice(2)}](AGENT.md): ${LAYERS[sub] ?? 'See AGENT.md.'}`);
 }
-lines.push('', '## Components');
-const pages = fs.readdirSync(docsDir).filter((f) => f.endsWith('.md')).sort();
-for (const f of pages) {
-  const name = f.replace(/\.md$/, '');
-  const text = fs.readFileSync(path.join(docsDir, f), 'utf8');
-  const m = text.match(/## What it is for\n+([\s\S]*?)(?:\n\s*\n|\n## |$)/);
-  const para = (m ? m[1] : '').replace(/\s+/g, ' ').trim();
-  const first = para.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? para;
-  lines.push(`- [${name}](docs/components/${f}): ${first}`);
-}
+const section = (title, dir, rel) => {
+  lines.push('', `## ${title}`);
+  if (!fs.existsSync(dir)) return;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+    const name = f.replace(/\.md$/, '');
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = text.match(/## What it is for\n+([\s\S]*?)(?:\n\s*\n|\n## |$)/);
+    const para = (m ? m[1] : '').replace(/\s+/g, ' ').trim();
+    const first = para.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? para;
+    lines.push(`- [${name}](${rel}/${f}): ${first}`);
+  }
+};
+section('Components', docsDir, 'docs/components');
+section('Blocks', path.join(ROOT, 'docs', 'blocks'), 'docs/blocks');
 const out = lines.join('\n') + '\n';
 
 if (flag('--check')) {

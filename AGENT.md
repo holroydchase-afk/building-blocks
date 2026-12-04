@@ -28,6 +28,7 @@ To own the source rather than import it, run the CLI from the Expo app's root (o
 | Import | What it is for |
 |---|---|
 | `@holroyd/building-blocks/native` | Tokens, ten themes, `ThemeProvider` and the accessible components (`Txt`, `Button`, `Field`, `Screen`, ...). Pages in `docs/components/`. |
+| `@holroyd/building-blocks/blocks` | Ready-made parts of a screen, the `./blocks` export: `SignInForm`, `VerifyCode`, `UserMenu`, `SettingsList`. Pages in `docs/blocks/`. |
 | `@holroyd/building-blocks/easy-view` | `EASY_VIEW_PRESET`, the opt-in preset with 48 pt targets and larger text. |
 | `@holroyd/building-blocks/semantic.css` | Generated CSS variables for the semantic color roles (`--bb-primary`, `--bb-primary-foreground`, ...). Roles and use: `docs/design/SEMANTIC-TOKENS.md`. |
 | `@holroyd/building-blocks/semantic-tokens.json` | The same roles per theme and mode, plus motion, space, radius and z, as plain data. |
@@ -51,6 +52,22 @@ To own the source rather than import it, run the CLI from the Expo app's root (o
 | `@holroyd/building-blocks/visibility/test.sql` | SQL conformance kit for the visibility core. |
 
 `llms.txt` lists every layer and every documented component with a one-line summary. It is generated: `node scripts/gen-llms.mjs` (and `--check` to detect drift).
+
+## Blocks
+
+Blocks are bigger pieces built only from the `/native` components: drop one in, pass callbacks, change nothing inside. They own no auth, no network and no navigation; every word is a prop with a plain English default, and every block is meant to pass the same accessibility matrix as the kit (labels, 44 pt targets, text that scales, 4.5:1) without a review of its own.
+
+```tsx
+import { SignInForm } from '@holroyd/building-blocks/blocks';
+<SignInForm onSubmit={({ email, password }) => signIn(email, password)} busy={busy} error={error} />
+```
+
+- `SignInForm`: email and password with checks and autofill hints; `onSubmit` gets the trimmed email and the password.
+- `VerifyCode`: one-time code boxes, Verify, and Resend with a cooldown (30 s by default, `resendSeconds` to change it).
+- `UserMenu`: an Avatar button that opens who is signed in, your items and "Sign out".
+- `SettingsList`: titled groups of link, toggle and value rows, plus a footer action that can ask first.
+
+Pages: `docs/blocks/`. Stories: `src/blocks/stories/`.
 
 ## Theme
 

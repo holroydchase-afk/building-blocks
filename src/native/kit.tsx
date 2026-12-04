@@ -334,6 +334,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
       accessibilityLabel={name}
       accessibilityState={off ? { ...(selected === undefined ? {} : { selected }), disabled: true } : selected === undefined ? undefined : { selected }}
       disabled={off || undefined}
+      focusable={off ? false : undefined}
       {...ring.handlers}
       onPress={onPress}
       testID={testID}
@@ -608,9 +609,9 @@ export function useErrorLink(error: string | undefined) {
 
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 56 pt tall. */
-export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean; disabled?: boolean }) {
+export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean; edge?: boolean; disabled?: boolean }) {
   const { c, os, text: type, minTarget, extras } = useTheme();
-  const { label, error, style, onFocus, onBlur, underline, strongLine, disabled, ...rest } = props;
+  const { label, error, style, onFocus, onBlur, underline, strongLine, edge, disabled, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const link = useErrorLink(error);
   const [focused, setFocused] = useState(false);
@@ -621,7 +622,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
     ? { borderBottomWidth: 1, borderBottomColor: strongLine ? c.tabLine : c.line, backgroundColor: CLEAR, paddingHorizontal: 0, paddingTop: 4, paddingBottom: 8 }
     : os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: CLEAR, borderRadius: RADIUS.small }
-    : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
+    : { borderWidth: edge ? 1 : 0, ...(edge ? { borderColor: c.tabLine } : null), backgroundColor: c.fill, borderRadius: RADIUS.medium };
   // On the web a rounded field draws its own 2 pt focus edge that follows its corners; at rest the edge is clear so
   // focusing never shifts the words. Phones keep their own focus look.
   // With `underline` only the bottom rule changes, so the field keeps its look and its words never shift.
@@ -835,6 +836,7 @@ function AlertButton({ label, color, weight, onPress, first }: { label: string; 
   const ring = useRing();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }} {...ring.handlers}
+      {...({ autoFocus: first } as object)}
       style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
         pressedStyle(os, pressed), ring.style]}>
       <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
@@ -863,7 +865,7 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
     <Modal transparent visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
       <View style={styles.sheetScrim}>
         {/* A tap outside closes it. Not a second Close for screen readers: the visible Close button below is the one. */}
-        <Pressable testID={`${testID}-scrim`} accessible={false} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+        <Pressable testID={`${testID}-scrim`} accessible={false} accessibilityLabel={closeLabel} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.scrim }]} />
         <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal
           style={[styles.menu, { backgroundColor: c.surface, borderTopLeftRadius: corner, borderTopRightRadius: corner }]}>
           {/* The swipe lives on the grabber strip, so a swipe inside tall content scrolls it instead of closing. */}

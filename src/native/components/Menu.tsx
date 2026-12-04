@@ -29,16 +29,29 @@ export interface MenuProps {
   testID?: string;
   /** Start open (a story or a test that must show the list; a person opens it by tapping the trigger). */
   defaultOpen?: boolean;
+  /** Controlled: whether the menu is open. With it, the menu opens and closes only through `onOpenChange`. */
+  open?: boolean;
+  /** Called when the menu asks to open or close (a tap, Escape, a choice, the scrim). */
+  onOpenChange?: (open: boolean) => void;
+  /** Words above the list, not part of it (who is signed in). Not a button and not reached by the arrow keys. */
+  header?: ReactNode;
+  /** The trigger's spoken hint. Default "menu". */
+  triggerHint?: string;
 }
 
 const ICON_SIZE = 22;
 const CLEAR = 'transparent';
 
-export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu', defaultOpen = false, disabled = false }: MenuProps) {
+export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'menu', defaultOpen = false, disabled = false, open, onOpenChange, header, triggerHint = 'menu' }: MenuProps) {
   const { c, os, minTarget, extras } = useTheme();
   const anchored = useAnchored();
   const web = os === 'web';
-  const [isOpen, setOpen] = useState(defaultOpen && !disabled);
+  const [innerOpen, setInnerOpen] = useState(defaultOpen && !disabled);
+  const isOpen = open ?? innerOpen;
+  const setOpen = useCallback((next: boolean) => {
+    if (open === undefined) setInnerOpen(next);
+    onOpenChange?.(next);
+  }, [open, onOpenChange]);
   const [rect, setRect] = useState<Rect | null>(null);
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
@@ -62,7 +75,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
   const close = useCallback(() => {
     setOpen(false);
     if (anchored) focusNode(node.current, 'trigger');
-  }, [anchored]);
+  }, [anchored, setOpen]);
   const run = useCallback((i: number) => {
     const it = items[i];
     if (!it || it === 'separator' || it.disabled) return;
@@ -109,7 +122,7 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={triggerName}
-        accessibilityHint="menu"
+        accessibilityHint={triggerHint}
         accessibilityState={{ expanded: isOpen, disabled }}
         {...(web ? { 'aria-haspopup': 'menu' as const } : null)}
         disabled={disabled || undefined}
@@ -127,9 +140,9 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
           </>
         )}
       </Pressable>
-      {isOpen && !anchored ? <BottomSheet testID={`${testID}-sheet`} label={name} onClose={close} closeLabel={closeLabel}>{list}</BottomSheet> : null}
+      {isOpen && !anchored ? <BottomSheet testID={`${testID}-sheet`} label={name} onClose={close} closeLabel={closeLabel}>{header}{list}</BottomSheet> : null}
       {isOpen && anchored ? (
-        <AnchoredLayer id={testID} anchor={rect} role="menu" onClose={close} onKeyDown={onKeyDown} closeLabel={closeLabel}>{list}</AnchoredLayer>
+        <AnchoredLayer id={testID} anchor={rect} role="menu" onClose={close} onKeyDown={onKeyDown} closeLabel={closeLabel}>{header}{list}</AnchoredLayer>
       ) : null}
     </View>
   );

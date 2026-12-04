@@ -13,6 +13,7 @@ import { Field } from '@holroyd/building-blocks/native';
 - `disabled`: cannot be edited (`editable` false), reads as disabled to screen readers, takes the disabled fill (`extras.disabledFill`) and muted ink; no opacity on its words. Textarea and PasswordField inherit it.
 - `underline`: no fill; one 1 pt rule under the words, for writing on the surface the field sits on. The rule is drawn in the quiet line colour (`c.line`). On the web, focus and error thicken only that rule.
 - `strongLine` (with `underline`): draws the rule in the stronger edge colour (`c.tabLine`, 3:1 against the page and surface in every theme and mode), for a field on a card where the quiet line is too faint. Does nothing without `underline`, and is never passed on to the text input.
+- `edge`: the filled box (iPhone and web) also draws a 1 pt outline in `c.tabLine` (3:1 against the page in every theme and mode), for a form where the fill alone is too faint. Focus and error edges still replace it. Android already outlines its field.
 - Every `TextInput` prop (`value`, `onChangeText`, `placeholder`, `keyboardType`, ...).
 
 ## Do and don't
