@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Building Blocks</title>
+    <!-- storybook-redirect: ARC-R5, old Storybook links (?path=...) on the site root go to the catalog. Root page only, no network. -->
+    <script>if (new URLSearchParams(location.search).has('path')) location.replace('/building-blocks/storybook/' + location.search + location.hash);</script>
+    <!-- /storybook-redirect -->
   </head>
   <body>
     <div id="root"></div>

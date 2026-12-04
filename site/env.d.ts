@@ -20,5 +20,5 @@ declare module 'virtual:site-pages' {
     props: SiteProp[]; sections: string[]; storybookId: string;
   }
   export const site: { pages: SitePage[]; blocks: { name: string; storybookId: string }[]; install: string };
-  export const stories: Record<string, Record<string, { render?: () => ReactNode } | undefined>>;
+  export const stories: Record<string, Record<string, { render?: () => ReactNode; decorators?: ((Story: () => ReactNode) => ReactNode)[] } | undefined>>;
 }

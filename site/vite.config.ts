@@ -29,7 +29,8 @@ function sitePages(): Plugin {
     generateBundle(_opts, bundle) {
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') return;
-      const html = String(index.source);
+      // Component pages get the same shell minus the root-only ARC-R5 redirect.
+      const html = String(index.source).replace(/\s*<!-- storybook-redirect:[\s\S]*?<!-- \/storybook-redirect -->/, '');
       for (const p of data.pages) {
         this.emitFile({
           type: 'asset',

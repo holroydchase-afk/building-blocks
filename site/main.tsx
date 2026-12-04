@@ -14,15 +14,20 @@ import './site.css';
 const BASE = '/building-blocks/';
 const STORAGE_KEY = 'building-blocks-site-mode';
 const STORYBOOK = `${BASE}storybook/`;
+const PORTFOLIO = 'https://chaseholroyd.com/';
+const INTRO_LEAD = 'Accessible React Native components and screen blocks, with a Storybook catalog. Built by Chase Holroyd.';
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 type Mode = 'light' | 'dark';
 
-/** ?mode= wins (side-by-side shots), then the saved choice, then light. Storage can throw (private mode, QA-R3). */
+/** ?mode= wins (side-by-side shots), then the saved choice, then the system setting (UXR-R5). Storage can throw (private mode, QA-R3). */
 function initialMode(): Mode {
   const q = new URLSearchParams(location.search).get('mode');
   if (q === 'dark' || q === 'light') return q;
-  try { return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* storage off: fall through to the system setting */ }
+  if (saved === 'dark' || saved === 'light') return saved;
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 function saveMode(mode: Mode) {
   try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* storage off: the choice lasts this page only */ }
@@ -74,10 +79,12 @@ function Side({ page, query }: { page: SitePage | null; query: string }) {
 function Top({ mode, setMode, query, setQuery }: { mode: Mode; setMode: (m: Mode) => void; query: string; setQuery: (q: string) => void }) {
   return (
     <header className="top">
+      <a className="top-brand" href={BASE}>Building Blocks</a>
       <label className="search">
         <Icon d={SEARCH} size={15} />
         <input type="search" placeholder="Search" aria-label="Search the menu" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
+      <a className="portfolio" href={PORTFOLIO}>chaseholroyd.com</a>
       <div className="mode" role="group" aria-label="Light or dark">
         <button type="button" aria-label="Light" aria-pressed={mode === 'light'} onClick={() => setMode('light')}><Icon d={SUN} /></button>
         <button type="button" aria-label="Dark" aria-pressed={mode === 'dark'} onClick={() => setMode('dark')}><Icon d={MOON} /></button>
@@ -116,7 +123,8 @@ function Rail({ sections }: { sections: string[] }) {
 
 /** The live example: the first story's render, in the site's mode and the black and white palette. */
 function Preview({ page, mode }: { page: SitePage; mode: Mode }) {
-  const render = stories[page.slug]?.[page.firstStory]?.render;
+  const story = stories[page.slug]?.[page.firstStory];
+  const render = story?.render && (story.decorators ?? []).reduce<() => ReactNode>((inner, d) => () => d(inner), story.render);
   return (
     <div className="preview" data-preview={page.slug}>
       <div className="stage">
@@ -189,6 +197,7 @@ function Introduction() {
   return (
     <>
       <div className="head"><h1>Introduction</h1></div>
+      <p className="lead">{INTRO_LEAD}</p>
       <h2 id="installation">Installation</h2>
       <pre><code>{site.install}</code></pre>
       <h2 id="components">Components</h2>
