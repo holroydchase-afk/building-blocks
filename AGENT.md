@@ -14,6 +14,18 @@ npm install github:holroydchase-afk/building-blocks#<tag>
 
 or start a new app with `node create-app/bin/create-app.mjs "My App" --out-dir ../my-app` from a clone. See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
 
+## Copy into an existing app
+
+To own the source rather than import it, run these in an Expo app's root (Node 22.18 or newer, offline, nothing installed for you):
+
+- `building-blocks init` copies the theme foundation (tokens, theme, `ThemeProvider`, Easy view preset) into `src/building-blocks` (or `building-blocks` when there is no `src/`) and writes `building-blocks.json`. Running it twice changes nothing.
+- `building-blocks add <component...>` copies each component and the files it needs, keeping layout (`native/`, `easy-view/`, `app-kit/`) so relative imports work. It prints the import path and one `npx expo install` line, which you run yourself. `Button`, `Card`, `Txt` and the other kit names live in one `kit.tsx`, so adding one copies them all.
+- `building-blocks list` prints the component names; names with no docs page say so.
+- Options: `--dir <folder>`, `--dry-run`, `--overwrite`. An edited copy is kept unless `--overwrite`. Nothing is written outside the folder.
+- From a clone use `node cli/bin.mjs <command>`; from a tag that carries the bin, `npx github:holroydchase-afk/building-blocks#<tag> <command>`. An app named like a command needs `building-blocks create <name>`.
+
+Copied files are strict TypeScript and keep their SPDX headers; there is no `update`, so re-add with `--overwrite` to upgrade.
+
 ## Layers
 
 | Import | What it is for |

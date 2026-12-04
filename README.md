@@ -59,4 +59,16 @@ MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's firs
 
 ## Start a new app
 
-`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). Run it from a clone of this repo; there is no `bin` entry, so `npx` and global installs do not work. Not yet checked on a phone.
+`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). The package has a `building-blocks` bin (and keeps `create-app`), so from a tag that carries it `npx github:holroydchase-afk/building-blocks#<tag> "My App"` works too; from a clone, run the script above. Not yet checked on a phone.
+
+## Copy into an existing app
+
+Already have an Expo app? Copy the source in and own it (no network, nothing installed for you):
+
+```
+node building-blocks/cli/bin.mjs init              # theme foundation + building-blocks.json (from a tag: npx github:holroydchase-afk/building-blocks#<tag> init)
+node building-blocks/cli/bin.mjs add Button Field  # the components and what they need
+node building-blocks/cli/bin.mjs list              # every component name
+```
+
+With the bin on your path the commands read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`; options are `--dir`, `--dry-run` and `--overwrite`. Files land in `src/building-blocks` (or `building-blocks` with no `src/`), keep their SPDX headers, and an edited copy is never overwritten without `--overwrite`. Copied files are strict TypeScript, so an app with other settings may report its own errors; there is no `update` command (re-add with `--overwrite`). An app named `init`, `add`, `list` or `create` needs `building-blocks create <name>`. Spec: `docs/product/SPEC-COPY-IN-CLI.md`.

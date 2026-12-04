@@ -77,6 +77,10 @@ It refuses a non-empty `--out-dir`, never overwrites, and makes no network calls
 
 **Status:** generation is tested (90 of 90). It has **not been proved on a phone** (CA-17); until that is recorded in `HANDOFF.md`, treat the first boot as a check, not a promise.
 
+### Copy into an existing app
+
+Already have an Expo app and want to own the source? From its root, run `building-blocks init`, then `building-blocks add Button Field`, then `building-blocks list` to see every name. From a clone that is `node ../building-blocks/cli/bin.mjs init` and so on; from a tag that carries the bin, `npx github:holroydchase-afk/building-blocks#<tag> init`. Files go in `src/building-blocks` (or `building-blocks` with no `src/`; `--dir` changes it), keep their SPDX headers, and an edited copy is kept unless you pass `--overwrite`. Wrap your app in the `ThemeProvider` that `init` prints, and run the one `npx expo install` line it prints (the CLI never runs it). Known limits: copied files are strict TypeScript, there is no `update` (re-add with `--overwrite`), and an app named `init`, `add`, `list` or `create` needs `building-blocks create <name>`. Spec: `docs/product/SPEC-COPY-IN-CLI.md`.
+
 ## 4. Worked example: how Hearth uses it
 
 Hearth (a private family photo app) is the source of truth for Building Blocks: generic code moves here, and Hearth imports it back. Hearth pins one commit of this repo in `app/package.json` and imports:
