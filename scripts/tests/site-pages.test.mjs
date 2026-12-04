@@ -1,0 +1,401 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// SITE-9..15 (docs/product/SPEC-SITE-REUSABLES.md, PR 4): the generated component pages of the static docs site in
+// site/ (docs/eng/ADR-001-docs-site-base.md), checked on a FRESH `npm run build-site` served under /building-blocks/
+// the way Pages serves it. Pages: Button, Checkbox (its own page, PR 2 QA-R1), Accordion, Toast.
+// Contract these tests pin (the engineer builds to it):
+//   - each component page is a real file at components/<lowercase name>/index.html (deep links work on Pages, no
+//     SPA fallback); ?mode=dark opens it dark (PR 2 QA-R2); the switch is two buttons named "Light" and "Dark";
+//   - a preview box is `.preview` or `[data-preview]`; the contents rail is the complementary landmark "On this page";
+//   - scripts/site-pages.mjs exports sectionsFor({ props }) -> the h2 list (SITE-9's 0-props case).
+// Browser cases need Playwright with Chromium and skip, labeled, where it is missing (CI's npm test job).
+// SITE_DIST=<built folder> reuses a build you just made instead of building fresh.
+// Pixel numbers: +-8 px (spec); font size and radius +-2 px. Written first (red) by qa-tdd, 2026-12-04.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildSite, hasPlaywright, serveUnder, SITE_BASE } from "./site-fixture.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const NO_PW = hasPlaywright() ? false : "Playwright not installed here (CI npm test job); run locally";
+const PAGES = ["Button", "Checkbox", "Accordion", "Toast"];
+const W = 1886;
+const H = 858;
+const near = (actual, want, tol, what) => assert.ok(Math.abs(actual - want) <= tol, `${what}: ${actual} px, want ${want} +-${tol}`);
+
+let site = null;
+let srv = null;
+let browser = null;
+
+before(async () => {
+  if (NO_PW) return;
+  site = process.env.SITE_DIST || buildSite(ROOT);
+  srv = await serveUnder(site);
+  const { loadPlaywright } = await import(pathToFileURL(path.join(ROOT, "scripts", "site-code-check.mjs")).href);
+  browser = await loadPlaywright().chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  srv?.server.close();
+  if (site && !process.env.SITE_DIST) fs.rmSync(site, { recursive: true, force: true });
+});
+
+const pageUrl = (name, mode) => `${srv.base}components/${name.toLowerCase()}/${mode ? `?mode=${mode}` : ""}`;
+
+/** Opens a component page and waits for its h1 to read the component name. */
+async function open(name, { width = W, height = H, mode } = {}) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  const res = await page.goto(pageUrl(name, mode), { waitUntil: "load" });
+  assert.equal(res?.status(), 200, `${name}: no page at ${SITE_BASE}components/${name.toLowerCase()}/ (HTTP ${res?.status()})`);
+  await page.getByRole("heading", { level: 1, name, exact: true }).waitFor({ timeout: 15000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  return page;
+}
+
+/** h2 texts in order. */
+const h2s = (page) => page.getByRole("heading", { level: 2 }).allInnerTexts().then((a) => a.map((t) => t.trim()));
+
+/** Text of the first <pre> after the h2 with that text, or null. */
+const preAfter = (page, heading) => page.evaluate((h) => {
+  let seen = false;
+  for (const el of document.querySelectorAll("h2, pre")) {
+    if (el.tagName === "H2") { if (seen) return null; seen = el.textContent.trim() === h; continue; }
+    if (seen) return el.innerText;
+  }
+  return null;
+}, heading);
+
+// ---------- story source (SITE-10) ----------
+function storiesFiles(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) storiesFiles(p, out);
+    else if (/\.stories\.tsx?$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+/** The stories file whose default title's last segment is the name (like SITE-4's docs match). */
+export function storyFileFor(name) {
+  const hits = storiesFiles(path.join(ROOT, "src")).filter((f) => {
+    const m = fs.readFileSync(f, "utf8").match(/export default\s*\{[^}]*?title:\s*['"]([^'"]+)['"]/);
+    return m && m[1].split("/").pop().trim().toLowerCase() === name.toLowerCase();
+  });
+  assert.equal(hits.length, 1, `${name}: want exactly 1 stories file titled .../${name}, found ${hits.length} (${hits.map((f) => path.relative(ROOT, f)).join(", ")})`);
+  return hits[0];
+}
+
+/** The JSX the first exported story renders: `render: () => (...)` inline, or `render: fn` / `render,` -> `const fn = () => ...`. */
+export function firstStoryJsx(src) {
+  const start = src.search(/export default/);
+  const m = /export const (\w+)\s*(?::[^=]+)?=\s*\{/g;
+  m.lastIndex = Math.max(0, start);
+  const story = m.exec(src);
+  if (!story) throw new Error("no exported story");
+  const next = src.indexOf("export const", story.index + 1);
+  const body = src.slice(story.index, next === -1 ? undefined : next);
+  let at;
+  const inline = body.match(/render\s*:\s*\(\s*\)\s*=>/);
+  if (inline) at = story.index + inline.index + inline[0].length;
+  else {
+    const ref = body.match(/render\s*:\s*([A-Za-z_$][\w$]*)/) ?? body.match(/[{,]\s*(render)\s*[,}]/);
+    if (!ref) throw new Error(`first story ${story[1]} has no render function`);
+    const def = new RegExp(`const ${ref[1]}\\s*=\\s*\\(\\s*\\)\\s*=>`).exec(src);
+    if (!def) throw new Error(`first story ${story[1]}: no "const ${ref[1]} = () =>" found`);
+    at = def.index + def[0].length;
+  }
+  while (/\s/.test(src[at])) at++;
+  if (src[at] === "(") {
+    let depth = 0;
+    for (let i = at; i < src.length; i++) {
+      if (src[i] === "(") depth++;
+      else if (src[i] === ")" && --depth === 0) return src.slice(at + 1, i).trim();
+    }
+    throw new Error("unbalanced render");
+  }
+  return src.slice(at, src.indexOf(";", at)).trim();
+}
+
+const lines = (t) => String(t).split("\n").map((l) => l.trim()).filter(Boolean);
+const containsRun = (hay, needle) => hay.some((_, i) => needle.every((l, j) => hay[i + j] === l));
+const INSTALL_LINE = fs.readFileSync(path.join(ROOT, "docs", "GETTING-STARTED.md"), "utf8").split("\n").find((l) => /^npm install /.test(l.trim()))?.trim();
+
+// ---------- SITE-9 headings ----------
+test("SITE-9 sectionsFor: 0 documented props gives 3 headings, no API Reference; props give 4", async () => {
+  const { sectionsFor } = await import(pathToFileURL(path.join(ROOT, "scripts", "site-pages.mjs")).href);
+  assert.deepEqual(sectionsFor({ props: [] }), ["Preview", "Installation", "Usage"]);
+  assert.deepEqual(sectionsFor({ props: [{ name: "label" }] }), ["Preview", "Installation", "Usage", "API Reference"]);
+});
+
+for (const name of PAGES) {
+  test(`SITE-9 ${name} page h2 headings are Preview, Installation, Usage, API Reference in order`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name);
+    try { assert.deepEqual(await h2s(page), ["Preview", "Installation", "Usage", "API Reference"]); } finally { await page.close(); }
+  });
+}
+
+test("SITE-9 Button API Reference lists its documented props label and onPress", { skip: NO_PW, timeout: 60000 }, async () => {
+  const page = await open("Button");
+  try {
+    const api = await page.evaluate(() => {
+      const h = [...document.querySelectorAll("h2")].find((e) => e.textContent.trim() === "API Reference");
+      let t = "";
+      for (let el = h?.nextElementSibling; el && el.tagName !== "H2"; el = el.nextElementSibling) t += ` ${el.innerText}`;
+      return t;
+    });
+    assert.match(api, /\blabel\b/);
+    assert.match(api, /\bonPress\b/);
+  } finally { await page.close(); }
+});
+
+// ---------- SITE-10 install line and usage ----------
+test("SITE-10 GETTING-STARTED has one shared install line to compare against", () => {
+  assert.ok(INSTALL_LINE, "no line starting 'npm install ' in docs/GETTING-STARTED.md");
+});
+
+for (const name of PAGES) {
+  test(`SITE-10 ${name} Installation shows the GETTING-STARTED install line, string-equal`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name);
+    try { assert.equal((await preAfter(page, "Installation"))?.trim(), INSTALL_LINE); } finally { await page.close(); }
+  });
+
+  test(`SITE-10 ${name} Usage code is the first story's source`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const jsx = firstStoryJsx(fs.readFileSync(storyFileFor(name), "utf8"));
+    const page = await open(name);
+    try {
+      const usage = await preAfter(page, "Usage");
+      assert.ok(usage, `${name}: no code block under "Usage"`);
+      assert.ok(containsRun(lines(usage), lines(jsx)), `${name}: Usage code does not contain the first story's JSX.\n--- story ---\n${jsx}\n--- usage ---\n${usage}`);
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- SITE-11 menu ----------
+test("SITE-11 menu: groups Getting started, Blocks, Components in order; one link per component; no Light, Dark or Easy View entries", { skip: NO_PW, timeout: 90000 }, async () => {
+  const page = await open("Button");
+  try {
+    const menu = await page.evaluate(() => {
+      const navs = [...document.querySelectorAll("nav, [role=navigation]")].map((n) => ({ n, r: n.getBoundingClientRect() }))
+        .filter(({ r }) => r.left < 10 && r.width > 100).sort((a, b) => b.r.height - a.r.height);
+      const nav = navs[0]?.n;
+      if (!nav) return null;
+      return {
+        lines: nav.innerText.split("\n").map((l) => l.trim()).filter(Boolean),
+        links: [...nav.querySelectorAll("a")].filter((a) => a.getBoundingClientRect().height > 0).map((a) => ({ text: a.innerText.trim(), href: a.href })),
+      };
+    });
+    assert.ok(menu, "no left navigation landmark");
+    const groups = menu.lines.filter((l) => ["Getting started", "Blocks", "Components"].includes(l));
+    assert.deepEqual(groups, ["Getting started", "Blocks", "Components"]);
+    const names = menu.links.map((l) => l.text);
+    assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), [], "duplicate menu entries");
+    assert.deepEqual(names.filter((n) => /^(light|dark|easy ?view)$/i.test(n)), [], "story-variant entries in the menu");
+    const afterComponents = menu.lines.slice(menu.lines.indexOf("Components") + 1);
+    for (const n of PAGES) {
+      assert.ok(afterComponents.includes(n), `${n} is not listed under Components`);
+      const link = menu.links.find((l) => l.text === n);
+      assert.ok(link, `no ${n} link`);
+      assert.ok(new URL(link.href).pathname.startsWith(SITE_BASE), `${n} link leaves ${SITE_BASE}: ${link.href}`);
+      const res = await page.request.get(link.href);
+      assert.equal(res.status(), 200, `${n} link ${link.href} -> ${res.status()}`);
+    }
+    await page.getByRole("link", { name: "Checkbox", exact: true }).first().click();
+    await page.getByRole("heading", { level: 1, name: "Checkbox", exact: true }).waitFor({ timeout: 15000 });
+  } finally { await page.close(); }
+});
+
+// ---------- SITE-12 layout ----------
+test("SITE-12 layout at 1886 x 858: menu 255, title 30/600, column 796, preview box, top bar 48", { skip: NO_PW, timeout: 60000 }, async () => {
+  const page = await open("Button");
+  try {
+    const m = await page.evaluate(() => {
+      const box = (el) => el?.getBoundingClientRect();
+      const nav = [...document.querySelectorAll("nav, [role=navigation]")].filter((n) => box(n).left < 10 && box(n).width > 100)
+        .sort((a, b) => box(b).height - box(a).height)[0];
+      const h1 = document.querySelector("h1");
+      const heads = [h1, ...document.querySelectorAll("h2")];
+      let col = h1?.parentElement;
+      while (col && !heads.every((h) => col.contains(h))) col = col.parentElement;
+      const cs = col ? getComputedStyle(col) : null;
+      const header = [...document.querySelectorAll("header, [role=banner]")].filter((e) => box(e).top <= 1 && box(e).height > 0)
+        .sort((a, b) => box(b).width - box(a).width)[0];
+      const pv = document.querySelector("[data-preview], .preview");
+      const ps = pv ? getComputedStyle(pv) : null;
+      let u = null;
+      if (pv) for (const el of pv.querySelectorAll("*")) {
+        const r = el.getBoundingClientRect();
+        if (el.childElementCount || r.width === 0 || r.height === 0) continue;
+        u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      }
+      const pr = box(pv);
+      return {
+        nav: nav ? box(nav).width : null,
+        h1Size: h1 ? parseFloat(getComputedStyle(h1).fontSize) : null,
+        h1Weight: h1 ? Number(getComputedStyle(h1).fontWeight) : null,
+        col: col ? col.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : null,
+        header: header ? box(header).height : null,
+        pv: pv ? { h: pr.height, borders: ["Top", "Right", "Bottom", "Left"].map((s) => parseFloat(ps[`border${s}Width`])), radius: parseFloat(ps.borderTopLeftRadius) } : null,
+        gap: pv && u ? { l: u.l - pr.left - 1, r: pr.right - 1 - u.r, t: u.t - pr.top - 1, b: pr.bottom - 1 - u.b } : null,
+      };
+    });
+    assert.ok(m.nav !== null, "no left menu"); near(m.nav, 255, 8, "menu width");
+    assert.ok(m.h1Size !== null, "no title"); near(m.h1Size, 30, 2, "title font size");
+    assert.ok(m.h1Weight >= 600, `title weight ${m.h1Weight}, want 600 or more`);
+    assert.ok(m.col !== null, "no content column"); near(m.col, 796, 8, "content column width");
+    assert.ok(m.header !== null, "no top bar"); near(m.header, 48, 8, "top bar height");
+    assert.ok(m.pv, "no preview box (.preview or [data-preview])");
+    assert.ok(m.pv.h >= 450 - 8, `preview ${m.pv.h} px tall, want at least 450`);
+    assert.deepEqual(m.pv.borders, [1, 1, 1, 1], "preview border 1 px on every side");
+    near(m.pv.radius, 8, 2, "preview radius");
+    assert.ok(m.gap, "preview has no visible content");
+    for (const [side, g] of Object.entries(m.gap)) assert.ok(g >= 32 - 8, `preview content ${side} gap ${g.toFixed(1)} px, want at least 32`);
+    near(m.gap.l, m.gap.r, 8, "preview content centred left/right (left gap vs right gap)");
+    near(m.gap.t, m.gap.b, 8, "preview content centred top/bottom (top gap vs bottom gap)");
+  } finally { await page.close(); }
+});
+
+// ---------- SITE-13 contents rail ----------
+const rail = (page) => page.getByRole("complementary", { name: /on this page/i });
+const activeRail = (page) => rail(page).locator("a[aria-current]:not([aria-current=false])").allInnerTexts().then((a) => a.map((t) => t.trim()));
+
+async function waitActive(page, want) {
+  let got = [];
+  for (let i = 0; i < 20; i++) { got = await activeRail(page); if (got.length === 1 && got[0] === want) return got; await page.waitForTimeout(100); }
+  return got;
+}
+
+test("SITE-13 rail at about x 1620 with a 1 px vertical line; scrolling Usage to the top makes it active, back to top gives Preview", { skip: NO_PW, timeout: 60000 }, async () => {
+  const page = await open("Button");
+  try {
+    const r = rail(page);
+    await r.waitFor({ timeout: 5000 });
+    const geo = await r.evaluate((el) => ({
+      left: el.getBoundingClientRect().left,
+      line: [el, ...el.querySelectorAll("*")].some((e) => {
+        const s = getComputedStyle(e); const b = e.getBoundingClientRect();
+        return (s.borderLeftStyle !== "none" && parseFloat(s.borderLeftWidth) === 1 && b.height >= 40) || (Math.round(b.width) === 1 && b.height >= 40);
+      }),
+    }));
+    near(geo.left, 1620, 8, "rail left");
+    assert.ok(geo.line, "no 1 px vertical line in the rail");
+    await page.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent.trim() === "Usage").scrollIntoView({ block: "start" }));
+    assert.deepEqual(await waitActive(page, "Usage"), ["Usage"]);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    assert.deepEqual(await waitActive(page, "Preview"), ["Preview"]);
+  } finally { await page.close(); }
+});
+
+for (const name of PAGES) {
+  test(`SITE-13 ${name} rail lists exactly the page's h2 headings, in order`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name);
+    try {
+      const items = (await rail(page).locator("a").allInnerTexts()).map((t) => t.trim());
+      assert.deepEqual(items, await h2s(page));
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- SITE-14 one switch (and PR 2 QA-R2: the docs page follows the mode) ----------
+const rgb = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
+const looks = (page) => page.evaluate(() => {
+  const bgOf = (el) => { for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return "rgb(255, 255, 255)"; };
+  const h1 = document.querySelector("h1");
+  return {
+    page: bgOf(document.body),
+    title: h1 ? getComputedStyle(h1).color : "",
+    previews: [...document.querySelectorAll("[data-preview], .preview")].map((p) => ({
+      box: bgOf(p),
+      paint: [...p.querySelectorAll("*")].map((e) => { const s = getComputedStyle(e); return `${s.color}|${s.backgroundColor}|${s.borderTopColor}`; }).join(";"),
+    })),
+  };
+});
+const within = (c, want, tol) => rgb(c).slice(0, 3).every((v, i) => Math.abs(v - want[i]) <= tol);
+
+test("SITE-14 choosing Dark darkens the page and every preview at once; Light brings it back", { skip: NO_PW, timeout: 60000 }, async () => {
+  const page = await open("Button");
+  try {
+    const light = await looks(page);
+    assert.ok(within(light.page, [255, 255, 255], 12), `light page ${light.page}, want near white`);
+    assert.ok(light.previews.length >= 1, "no preview on the page");
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await page.waitForTimeout(300);
+    const dark = await looks(page);
+    assert.ok(within(dark.page, [0, 0, 0], 12), `dark page ${dark.page}, want rgb(0, 0, 0) within 12`);
+    assert.ok(rgb(dark.title).slice(0, 3).every((v) => v >= 230), `dark title ${dark.title}, want near white`);
+    assert.equal(dark.previews.length, light.previews.length);
+    dark.previews.forEach((p, i) => {
+      assert.ok(within(p.box, [0, 0, 0], 30), `preview ${i + 1} box ${p.box} stayed light in dark mode`);
+      assert.notEqual(p.paint, light.previews[i].paint, `preview ${i + 1} content did not change with the switch`);
+    });
+    await page.getByRole("button", { name: "Light", exact: true }).click();
+    await page.waitForTimeout(300);
+    const back = await looks(page);
+    assert.ok(within(back.page, [255, 255, 255], 12), `light again: page ${back.page}`);
+    assert.deepEqual(back.previews.map((p) => p.paint), light.previews.map((p) => p.paint), "previews did not return to light");
+  } finally { await page.close(); }
+});
+
+for (const name of PAGES) {
+  test(`SITE-14 QA-R2 ${name} opened with ?mode=dark is dark, previews included (what a dark side-by-side captures)`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name, { mode: "dark" });
+    try {
+      const d = await looks(page);
+      assert.ok(within(d.page, [0, 0, 0], 12), `${name} ?mode=dark page ${d.page}`);
+      assert.ok(d.previews.length >= 1, `${name}: no preview`);
+      d.previews.forEach((p, i) => assert.ok(within(p.box, [0, 0, 0], 30), `${name} preview ${i + 1} box ${p.box} light under ?mode=dark`));
+      await page.getByRole("button", { name: "Light", exact: true }).click();
+      await page.waitForTimeout(300);
+      const l = await looks(page);
+      assert.ok(within(l.page, [255, 255, 255], 12), `${name} Light after ?mode=dark: page ${l.page}`);
+      l.previews.forEach((p, i) => assert.notEqual(p.paint, d.previews[i].paint, `${name} preview ${i + 1} ignored the switch`));
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- SITE-15 black and white ----------
+for (const name of PAGES) {
+  for (const mode of ["light", "dark"]) {
+    test(`SITE-15 ${name} ${mode}: chrome colours are greys (R, G, B within 6) and #0B7A4B appears 0 times`, { skip: NO_PW, timeout: 60000 }, async () => {
+      const page = await open(name, { mode });
+      try {
+        const r = await page.evaluate(() => {
+          const pvs = [...document.querySelectorAll("[data-preview], .preview")];
+          const offenders = []; let emerald = 0;
+          for (const el of document.querySelectorAll("body *")) {
+            const s = getComputedStyle(el);
+            if (s.display === "none") continue;
+            const props = ["color", "backgroundColor"];
+            for (const side of ["Top", "Right", "Bottom", "Left"]) if (s[`border${side}Style`] !== "none" && parseFloat(s[`border${side}Width`]) > 0) props.push(`border${side}Color`);
+            if (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) props.push("outlineColor");
+            if (el instanceof SVGElement) props.push("fill", "stroke");
+            const chrome = !pvs.some((p) => p.contains(el));
+            for (const p of props) {
+              const v = s[p]; const n = (v.match(/[\d.]+/g) ?? []).map(Number);
+              if (n.length < 3 || (n.length > 3 && n[3] === 0)) continue;
+              if (n[0] === 11 && n[1] === 122 && n[2] === 75) emerald++;
+              if (chrome && Math.max(n[0], n[1], n[2]) - Math.min(n[0], n[1], n[2]) > 6) offenders.push(`${el.tagName.toLowerCase()}.${el.className?.baseVal ?? el.className} ${p} ${v}`);
+            }
+          }
+          return { offenders: [...new Set(offenders)].slice(0, 10), emerald };
+        });
+        assert.deepEqual(r.offenders, [], "coloured chrome");
+        assert.equal(r.emerald, 0, "#0B7A4B (emerald) painted on the page");
+      } finally { await page.close(); }
+    });
+  }
+}
+
+// ---------- SITE-25 pre-check (manual on the live site; automated here on the build) ----------
+for (const name of PAGES) {
+  test(`SITE-25 ${name} at 390 px wide has no sideways scroll`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name, { width: 390, height: 844 });
+    try {
+      const sw = await page.evaluate(() => document.scrollingElement.scrollWidth);
+      assert.ok(sw <= 390, `${name}: page is ${sw} px wide at 390`);
+    } finally { await page.close(); }
+  });
+}
