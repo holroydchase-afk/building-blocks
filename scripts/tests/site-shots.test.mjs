@@ -125,3 +125,24 @@ test("SITE-5 CLI: a page with no docs entry fails by name and writes no PNG for 
     assert.equal(pngs(out).length, 1);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test("SITE-5 post: parseArgs takes pairs then out-dir; --mode only light or dark", async () => {
+  const { parseArgs } = await mod();
+  const a = parseArgs(["--mode", "dark", "Button", "r1.png", "Toast", "r2.png", "/tmp/out"]);
+  assert.equal(a.mode, "dark");
+  assert.equal(a.outDir, "/tmp/out");
+  assert.deepEqual(a.pairs, [{ page: "Button", ref: "r1.png" }, { page: "Toast", ref: "r2.png" }]);
+  assert.throws(() => parseArgs(["--mode", "dim", "Button", "r.png", "/tmp/o"]), /light or dark/);
+  assert.throws(() => parseArgs(["--frobnicate", "Button", "r.png", "/tmp/o"]), /unknown option/);
+  assert.equal(run("--mode", "dim", "Button", "r.png", tmpDir("site5-m")).status, 2);
+});
+
+test("SITE-5 post: pngSize rejects non-PNG, zero and oversize images", async () => {
+  const { pngSize: size } = await mod();
+  assert.deepEqual(size(solidPng(7, 3)), { width: 7, height: 3 });
+  assert.throws(() => size(Buffer.from("hello world, not a png at all")), /not a PNG/);
+  const zero = solidPng(1, 1); zero.writeUInt32BE(0, 16);
+  assert.throws(() => size(zero), /unusable/);
+  const huge = solidPng(1, 1); huge.writeUInt32BE(9000, 16);
+  assert.throws(() => size(huge), /unusable/);
+});

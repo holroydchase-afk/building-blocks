@@ -67,3 +67,13 @@ test("SITE-6 check-private stays clean with no ref shots (prefref.png and ours-r
     assert.equal(r.status, 0, r.stdout + r.stderr);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("SITE-6 post: a studio-checks skip rule cannot hide a ref-*.png", () => {
+  const dir = repoWith(["docs/feedback/ref-a.png"]);
+  try {
+    fs.writeFileSync(path.join(dir, "checks.json"), JSON.stringify({ private: { skip: ["^docs/"] } }));
+    const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: "utf8", env: { ...process.env, STUDIO_CHECKS: "checks.json" } });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /docs\/feedback\/ref-a\.png/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
