@@ -90,8 +90,12 @@ const STATUS = {
 
 /** The extra colours for a platform, mode, theme and contrast setting, all derived from `paletteFor`. The same on every platform. */
 export function paletteExtrasFor(os: OS, dark: boolean, theme: ThemeName = 'paper', high = false): Extras {
-  const c = paletteFor(os, dark, theme, high);
-  const other = paletteFor(os, !dark, theme, high);
+  return extrasFrom(paletteFor(os, dark, theme, high), paletteFor(os, !dark, theme, high), dark);
+}
+
+/** The extras derived from any colours: `c` for this mode, `other` for the opposite mode (used for the inverse accent).
+ *  `paletteExtrasFor` is this over a built-in theme; ThemeProvider's `palette` prop uses it over a custom palette. */
+export function extrasFrom(c: Colors, other: Colors, dark: boolean): Extras {
   const mode = dark ? 'dark' : 'light';
   const st = STATUS[mode];
   const soft = (color: string) => mix(color, c.bg, SOFT[mode]);

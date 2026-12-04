@@ -12,10 +12,10 @@ export interface ThemeProviderProps extends ThemeOptions {
   system?: SystemAccessibilityStore;
 }
 
-/** Sets the theme, dark mode, preset, accessibility settings, platform and fonts for everything inside it. All props are optional;
+/** Sets the theme (or a custom `palette`), dark mode, preset, accessibility settings, platform and fonts for everything inside it. All props are optional;
  *  settings left unset follow the phone unless `followSystem` is false. */
 export function ThemeProvider({
-  children, theme, dark, preset, easyView, highContrast, reduceMotion, boldText, reduceTransparency, screenReader, fontScale, os, fonts,
+  children, theme, dark, palette, preset, easyView, highContrast, reduceMotion, boldText, reduceTransparency, screenReader, fontScale, os, fonts,
   followSystem = true, system,
 }: ThemeProviderProps) {
   const sys = useSystemAccessibility(followSystem ? system : NO_SYSTEM_ACCESSIBILITY);
@@ -26,8 +26,8 @@ export function ThemeProvider({
   const sr = screenReader ?? sys.screenReader;
   const fs = fontScale ?? sys.fontScale;
   const value = useMemo(
-    () => buildTheme({ theme, dark, preset, easyView, highContrast: hc, reduceMotion: rm, boldText: bt, reduceTransparency: rt, screenReader: sr, fontScale: fs, os, fonts }),
-    [theme, dark, preset, easyView, hc, rm, bt, rt, sr, fs, os, fonts],
+    () => buildTheme({ theme, dark, palette, preset, easyView, highContrast: hc, reduceMotion: rm, boldText: bt, reduceTransparency: rt, screenReader: sr, fontScale: fs, os, fonts }),
+    [theme, dark, palette, preset, easyView, hc, rm, bt, rt, sr, fs, os, fonts],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

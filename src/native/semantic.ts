@@ -54,8 +54,11 @@ export const SEMANTIC_ROLES: Record<RoleName, Pick2> = {
 
 /** The 43 roles for one theme, mode and contrast set. Same on every OS. An unknown theme gives Paper. */
 export function semanticFor(os: OS, dark: boolean, theme: ThemeName = 'paper', high = false): Record<RoleName, string> {
-  const c = paletteFor(os, dark, theme, high);
-  const x = paletteExtrasFor(os, dark, theme, high);
+  return semanticFrom(paletteFor(os, dark, theme, high), paletteExtrasFor(os, dark, theme, high));
+}
+
+/** The semantic roles over any colours and their extras (ThemeProvider's `palette` prop uses it over a custom palette). */
+export function semanticFrom(c: Colors, x: Extras): Record<RoleName, string> {
   return Object.fromEntries(ROLE_NAMES.map((r) => [r, SEMANTIC_ROLES[r](c, x)])) as Record<RoleName, string>;
 }
 
