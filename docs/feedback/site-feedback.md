@@ -52,3 +52,12 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - Left menu: small groups (Base, Forms) that collapse, one line per component, active one marked with a bar.
 - Page: big title, grey subtitle, one plain sentence, a Copy-paste / Styled switch, a live preview with Show code, a features checklist, a version picker with View source, View on npm and Report an issue.
 - Right: Copy markdown, Open llms.txt, Copy prompt, then the Contents rail (F1). Here the rail's line bends in at each nesting level, down to a third level.
+
+## F7. Untitled UI Checkbox page (Dec 3, 10:57 PM ET)
+
+- Status: `collected` (Chase sent it with just "untitled"; observations, not requests).
+- Light theme reference (the others are dark). Top: breadcrumb (Base components > Components > Checkboxes), search, dark-mode toggle, Sign in, Get PRO.
+- Left menu: collapsible groups (Resources, Base components), one line per component, active one shaded.
+- Page: title with a FREE tag, two plain sentences, link chips (GitHub, React Aria, Figma), a Copy menu and previous/next arrows at the top right, then "Checkbox example" with a light/dark toggle, copy button, Preview/Code tabs and a roomy preview card.
+- Right: "On this page" rail (Installation, examples, Base, With label, With label and hint, Disabled, Sizes, API reference). A plain line, no bend.
+- Page order: example first, then Installation with CLI or Manual.
