@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-23 Stepper: where you are in a few steps. Markers with the step names under them; finished steps can be tapped to go back.
-import React from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Txt } from '../kit';
+import React, { useState } from 'react';
+import { Pressable, type StyleProp, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { Txt, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 
@@ -55,12 +55,21 @@ export function Stepper({ steps, current, onStepPress, testID }: StepperProps) {
         );
         const box = [styles.step, { minHeight: minTarget, minWidth: minTarget }];
         return state === 'complete' && onStepPress ? (
-          <Pressable key={name + i} testID={suffix('step', i)} accessibilityRole="button" accessibilityLabel={spoken} onPress={() => onStepPress(i)} style={box}>{body}</Pressable>
+          <StepButton key={name + i} testID={suffix('step', i)} label={spoken} onPress={() => onStepPress(i)} style={box}>{body}</StepButton>
         ) : (
           <View key={name + i} testID={suffix('step', i)} accessible accessibilityLabel={spoken} role="listitem" style={box}>{body}</View>
         );
       })}
     </View>
+  );
+}
+
+/** A finished step as a button. On the web it draws the shared focus ring: a FOCUS.width edge, clear at rest so focusing never shifts the words. */
+function StepButton({ testID, label, onPress, style, children }: { testID?: string; label: string; onPress: () => void; style: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  const [focused, setFocused] = useState(false);
+  const ring = useWebFocusRing(focused);
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[style, ring]}>{children}</Pressable>
   );
 }
 
