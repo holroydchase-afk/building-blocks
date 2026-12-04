@@ -29,3 +29,23 @@ About 70 component story files and 2 written pages. No Installation or Usage tex
 ## Dropped from v1
 - The morning Allow ask to research the Platform picker (F14 is deferred, so it would cost a tap for nothing).
 - Separate steps for padding and dark mode (folded into step 2).
+
+## v3 addition: take themes and Easy view out (Chase, Dec 3, 11:39 PM ET)
+
+Chase: "comment out" the theme work and the Easy view work; he would rather have them out of the site and the library, separated entirely. The core is black and white with light and dark only. Plan only.
+
+Facts today: 10 themes (`paper` and 9 fruit) live in `src/native/tokens.ts`; Easy view runs through `tokens.ts`, `theme.ts` and `ThemeProvider.tsx`; the tests check contrast across 40 sets (themes x light/dark x normal/high contrast); Hearth uses Easy view as its opt-in preset (PR 81) and picks a theme. The repo's CLAUDE.md hard rule currently requires both accessibility tiers to be tested for every component, so this changes a written rule (Chase's call, made here).
+
+Two tracks, in this order:
+
+A. Site (part of step 2 above, cheap): the toolbar loses the theme and Easy view switches, no Easy View stories, and the site shows only the core look. Nothing is deleted from the library yet.
+
+B. Library split (its own small track after the site pages are approved):
+1. Core keeps one black and white palette, light and dark, plus the phone's Increase Contrast setting (baseline accessibility, kept unless Chase says otherwise). ThemeProvider gets two plug-in points: `palette` (colours) and `preset` (sizes). Defaults are the core ones.
+2. Themes move to a separate package, the existing `fruit-palettes` repo being the natural home; it exports palettes that plug into `palette`.
+3. Easy view moves out as a preset that plugs into `preset`. Home: Hearth itself (its only user, plus the dad app later) or a tiny shared package; default Hearth.
+4. Tests: core checks 4 sets (light and dark, normal and high contrast) at 4.5:1 and 44 pt. The 40-set matrix moves with the themes as a conformance kit: the themes package and Hearth run it against the core components, so nothing loses coverage.
+5. Hearth keeps working: it switches its imports to the theme and Easy view packages in one PR, merged together with the core change. Hearth's own tests must pass before the core release is tagged.
+6. Update the CLAUDE.md accessibility rule to the new split in the same PR.
+
+Risks: Hearth breakage (handled by step 5 and a pinned tag), and the dad app's Dad screen, which also uses Easy view.
