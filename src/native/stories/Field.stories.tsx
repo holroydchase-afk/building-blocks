@@ -17,7 +17,17 @@ function Demo() {
   );
 }
 const render = () => <Demo />;
+const renderStates = () => (
+  <Card>
+    <Field label="Locked name" value="Sam" disabled />
+    <Field label="Locked email" value="sam@" disabled error="Enter a full email address." />
+    <Field label="Email address" value="sam@" error="Enter a full email address." />
+    <Field label="Add a note (optional)" underline value="" error="That note is too long." />
+  </Card>
+);
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
 export const EasyView = { render, globals: EASY };
+export const DisabledAndError = { render: renderStates, globals: LIGHT };
+export const DisabledAndErrorDark = { render: renderStates, globals: DARK };

@@ -13,6 +13,15 @@ const render = () => (
   </Card>
 );
 
+const renderDisabled = () => (
+  <Card>
+    <IconButton label="Add an item (unavailable)" text="Add" icon={{ sf: 'plus', md: 'add' }} disabled onPress={noop} />
+    <IconButton label="Close this window (unavailable)" text="Close" icon={{ sf: 'xmark', md: 'close' }} disabled onPress={noop} />
+  </Card>
+);
+
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
 export const EasyView = { render, globals: EASY };
+export const Disabled = { render: renderDisabled, globals: LIGHT };
+export const DisabledDark = { render: renderDisabled, globals: DARK };
