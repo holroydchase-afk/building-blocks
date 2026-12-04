@@ -79,3 +79,21 @@ for (const view of VIEWS) {
     } finally { await page.close(); }
   });
 }
+
+for (const mode of ["light", "dark"]) {
+  for (const [slug, trigger] of [["button", "Save changes"], ["toast", "Show toast"]]) {
+    test(`UXR-R2 AC-R2 at 1440 px ${mode}, the ${slug} preview is 450 px tall with "${trigger}" centred in it`, { skip: NO_PW, timeout: 180000 }, async () => {
+      const page = await open(slug, { width: 1440, height: 900, mode });
+      try {
+        const btn = page.locator(".preview").getByRole("button", { name: trigger, exact: true });
+        assert.equal(await btn.count(), 1, `want one "${trigger}" button in the ${slug} preview`);
+        const b = await btn.boundingBox();
+        const p = await page.locator(".preview").boundingBox();
+        const where = `preview ${JSON.stringify(box(p))}, "${trigger}" ${JSON.stringify(box(b))}`;
+        assert.ok(Math.abs(p.height - 450) <= 0.5, `the ${slug} preview is ${p.height} px tall, want 450 (${where})`);
+        const dx = (b.x + b.width / 2) - (p.x + p.width / 2), dy = (b.y + b.height / 2) - (p.y + p.height / 2);
+        assert.ok(Math.abs(dx) <= 4 && Math.abs(dy) <= 4, `"${trigger}" is ${dx.toFixed(1)} px across and ${dy.toFixed(1)} px down from the preview's centre, want within 4 (${where})`);
+      } finally { await page.close(); }
+    });
+  }
+}
