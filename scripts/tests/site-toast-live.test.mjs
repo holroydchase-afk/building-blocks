@@ -46,6 +46,19 @@ async function open(viewport) {
   return page;
 }
 
+for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+  test(`SITE-22 QA-R7 at ${viewport.width} px, pressing "Show toast" draws the toast inside the window`, { skip: NO_PW, timeout: 180000 }, async () => {
+    const page = await open(viewport);
+    try {
+      await page.getByRole("button", { name: "Show toast" }).click();
+      await page.waitForTimeout(500);
+      const shown = await toasts(page);
+      assert.equal(shown.length, 1, `want 1 toast after one press, got ${JSON.stringify(shown)}`);
+      assert.ok(shown[0].inView, `the toast is outside the window (y ${shown[0].y})`);
+    } finally { await page.close(); }
+  });
+}
+
 test('SITE-22 QA-R6 on the web, each of 3 presses of "Show toast" (6 s apart) shows a toast that goes away on its own', { skip: NO_PW, timeout: 180000 }, async () => {
   const page = await open({ width: 1280, height: 900 });
   try {
