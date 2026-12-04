@@ -80,3 +80,7 @@ Direction he stated: "start by aligning with React Native Reusables first and ad
 - F12. No separate Light and Dark sections. One site-wide light/dark switch. Ours: Light, Dark and Easy view are separate stories per component today.
 - F13. The whole site black and white, not the paper look (ours is white page, ink text, emerald accent). Themes can come later.
 - F14. Worry that every library shows Web and Native with a QR code to try it on a phone, and that ours lacks it ("am I going to look stupid"). The Reusables screenshots do show a Platform: Web picker; what Native shows there is not verified. Ours: web Storybook plus an on-device Storybook (docs/ON-DEVICE-STORYBOOK.md), no Platform picker or QR on the site.
+
+## F15. Reusables is the model; the others are selling something (Dec 3, 11:09 PM ET)
+
+- Chase's read: maybe Reusables built a solid layout and the others followed. Untitled UI and Tamagui are selling something (Pro plan, services), Reusables is the plain open-source reference. Untested guess about who copied whom; what is true is that his screenshots show the same layout on all three. Reason to align with Reusables first and leave out the sales parts (Get PRO, "Build your app" bar, promo card).
