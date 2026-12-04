@@ -399,3 +399,222 @@ for (const name of PAGES) {
     } finally { await page.close(); }
   });
 }
+
+// ---------- PR 4 review round 1 (docs/runs/2026-12-04-ux-reviewer-site-pr4.md) and ARC-R5 ----------
+// Written first (red) by qa-tdd, 2026-12-04. Not covered here: UXR-R7 (Storybook chrome, later PR) and UXR-R10 (dark
+// page near pure black and white): a deliberate exception, Chase asked for black and white; SITE-14 keeps pinning
+// the dark page to rgb(0, 0, 0) within 12, so do not "fix" it toward #0a0a0a / #ededed without his call.
+const PORTFOLIO = "https://chaseholroyd.com";
+const ALL = [null, ...PAGES]; // null = Introduction
+const label = (name) => name ?? "Introduction";
+
+/** Opens the Introduction (name null) or a component page. extra: { colorScheme, query, storage } for the context. */
+async function openAny(name, { width = W, height = H, mode, colorScheme, query = "", storage } = {}) {
+  if (name && !colorScheme && !query && !storage) return open(name, { width, height, mode });
+  const ctx = await browser.newContext({ viewport: { width, height }, ...(colorScheme ? { colorScheme } : {}) });
+  if (storage) await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, storage);
+  const page = await ctx.newPage();
+  page.once("close", () => ctx.close().catch(() => {}));
+  const q = query || (mode ? `?mode=${mode}` : "");
+  const url = name ? `${pageUrl(name)}${q}` : `${srv.base}${q}`;
+  const res = await page.goto(url, { waitUntil: "load" });
+  assert.equal(res?.status(), 200, `${label(name)}: HTTP ${res?.status()} at ${url}`);
+  await page.getByRole("heading", { level: 1, name: label(name), exact: true }).waitFor({ timeout: 15000 });
+  await page.waitForTimeout(300);
+  return page;
+}
+
+/** The text of the first paragraph after the h1 and before the first h2 (the page's lead), or null. */
+const leadText = (page) => page.evaluate(() => {
+  const h1 = document.querySelector("h1");
+  if (!h1) return null;
+  for (const el of document.querySelectorAll("h1 ~ *, h1 ~ * *, .head ~ *, .head ~ * *")) {
+    if (el.tagName === "H2") return null;
+    if (el.tagName === "P" && (h1.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return el.innerText.trim();
+  }
+  return null;
+});
+
+/** Visible links inside the top bar (banner landmark at the top of the page). */
+const barLinks = (page) => page.evaluate(() => {
+  const bars = [...document.querySelectorAll("header, [role=banner]")].filter((e) => e.getBoundingClientRect().top <= 1 && e.getBoundingClientRect().height > 0);
+  return bars.flatMap((b) => [...b.querySelectorAll("a")]).filter((a) => {
+    const r = a.getBoundingClientRect(); const s = getComputedStyle(a);
+    return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && r.right > 0 && r.left < innerWidth;
+  }).map((a) => ({ text: a.innerText.trim(), name: (a.getAttribute("aria-label") || a.innerText).trim(), href: a.href, raw: a.getAttribute("href") }));
+});
+
+// ---------- UXR-R1 (P0): what this is, who built it, and a way back to the portfolio ----------
+for (const width of [390, W]) {
+  test(`UXR-R1 Introduction at ${width} px: a lead under the heading says what Building Blocks is and "Built by Chase Holroyd", on the first screen`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await openAny(null, { width, height: width === 390 ? 844 : H });
+    try {
+      const lead = await leadText(page);
+      assert.ok(lead, "Introduction has no lead paragraph between the heading and the first section");
+      assert.match(lead, /React Native/i, `lead does not say what it is: "${lead}"`);
+      assert.match(lead, /Built by Chase Holroyd/, `lead has no "Built by Chase Holroyd": "${lead}"`);
+      const box = await page.locator("p", { hasText: "Built by Chase Holroyd" }).first().boundingBox();
+      assert.ok(box && box.y + box.height <= (width === 390 ? 844 : H), `lead is below the first screen (${box?.y})`);
+    } finally { await page.close(); }
+  });
+}
+
+for (const name of ALL) {
+  for (const width of [390, W]) {
+    test(`UXR-R1 ${label(name)} at ${width} px: the top bar has a visible link to ${PORTFOLIO}`, { skip: NO_PW, timeout: 60000 }, async () => {
+      const page = await openAny(name, { width, height: width === 390 ? 844 : H });
+      try {
+        const links = await barLinks(page);
+        const home = links.find((l) => /^https:\/\/chaseholroyd\.com\/?$/.test(l.raw ?? ""));
+        assert.ok(home, `no top bar link to ${PORTFOLIO}; top bar links: ${JSON.stringify(links.map((l) => l.raw))}`);
+        assert.ok(home.name.length > 0, "portfolio link has no name");
+      } finally { await page.close(); }
+    });
+  }
+}
+
+// ---------- UXR-R2 (P1): brand link in the top bar under 900 px ----------
+for (const name of ALL) {
+  test(`UXR-R2 ${label(name)} at 390 px: the top bar shows a "Building Blocks" link to ${SITE_BASE}`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await openAny(name, { width: 390, height: 844 });
+    try {
+      const links = await barLinks(page);
+      const brand = links.find((l) => l.text === "Building Blocks");
+      assert.ok(brand, `no visible "Building Blocks" link in the top bar at 390; top bar links: ${JSON.stringify(links.map((l) => l.text))}`);
+      assert.equal(new URL(brand.href).pathname, SITE_BASE, `brand link goes to ${brand.href}`);
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- UXR-R3 (P1): the API table fits its box ----------
+for (const name of PAGES) {
+  test(`UXR-R3 ${name} at ${W} px: the API Reference table fits its container (no sideways scroll)`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await open(name);
+    try {
+      const t = await page.evaluate(() => { const el = document.querySelector(".table") ?? document.querySelector("table")?.parentElement; return el ? { sw: el.scrollWidth, cw: el.clientWidth } : null; });
+      assert.ok(t, `${name}: no API table`);
+      assert.ok(t.sw <= t.cw + 1, `${name}: API table is ${t.sw} px wide in a ${t.cw} px box`);
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- UXR-R4: unselected "Code" tab text reaches 4.5:1 ----------
+const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+for (const name of PAGES) {
+  for (const mode of ["light", "dark"]) {
+    test(`UXR-R4 ${name} ${mode}: the unselected "Code" tab text reaches 4.5:1 on its background`, { skip: NO_PW, timeout: 60000 }, async () => {
+      const page = await open(name, { mode });
+      try {
+        const tab = page.getByRole("tab", { name: "Code", exact: true });
+        assert.equal(await tab.getAttribute("aria-selected"), "false", "Code tab should start unselected");
+        const c = await tab.evaluate((el) => {
+          const bgOf = (e) => { for (; e; e = e.parentElement) { const v = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(v)) return v; } return getComputedStyle(document.documentElement).backgroundColor; };
+          return { fg: getComputedStyle(el).color, bg: bgOf(el) };
+        });
+        const r = ratio(rgb(c.fg).slice(0, 3), rgb(c.bg).slice(0, 3));
+        assert.ok(r >= 4.5, `${name} ${mode}: Code tab ${c.fg} on ${c.bg} is ${r.toFixed(2)}:1, want 4.5:1`);
+      } finally { await page.close(); }
+    });
+  }
+}
+
+// ---------- UXR-R5: with nothing saved, follow the system appearance ----------
+const isDarkPage = (page) => looks(page).then((l) => within(l.page, [0, 0, 0], 30));
+for (const name of [null, "Button"]) {
+  test(`UXR-R5 ${label(name)} with nothing saved opens in the system setting (dark system -> dark, light -> light); a saved choice and ?mode still win`, { skip: NO_PW, timeout: 60000 }, async () => {
+    let page = await openAny(name, { colorScheme: "dark" });
+    try { assert.ok(await isDarkPage(page), `${label(name)}: system dark, nothing saved, page is ${(await looks(page)).page}`); } finally { await page.close(); }
+    page = await openAny(name, { colorScheme: "light" });
+    try { assert.ok(!(await isDarkPage(page)), `${label(name)}: system light, page is dark`); } finally { await page.close(); }
+    page = await openAny(name, { colorScheme: "dark", storage: { "building-blocks-site-mode": "light" } });
+    try { assert.ok(!(await isDarkPage(page)), `${label(name)}: saved light on a dark system, page is dark`); } finally { await page.close(); }
+    page = await openAny(name, { colorScheme: "dark", query: "?mode=light" });
+    try { assert.ok(!(await isDarkPage(page)), `${label(name)}: ?mode=light on a dark system, page is dark`); } finally { await page.close(); }
+  });
+}
+
+// ---------- UXR-R6: the switch is a 44 x 44 target on a phone ----------
+for (const name of [null, "Button"]) {
+  test(`UXR-R6 ${label(name)} at 390 px: Light and Dark each have at least a 44 x 44 tap area`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await openAny(name, { width: 390, height: 844 });
+    try {
+      for (const b of ["Light", "Dark"]) {
+        const box = await page.getByRole("button", { name: b, exact: true }).boundingBox();
+        assert.ok(box, `no ${b} button`);
+        assert.ok(box.width >= 44 && box.height >= 44, `${b} tap area ${box.width} x ${box.height}, want at least 44 x 44`);
+      }
+    } finally { await page.close(); }
+  });
+}
+
+// ---------- UXR-R8: Usage code uses only what the package exports (no story-only wrappers) ----------
+const nativeExports = () => {
+  const src = fs.readFileSync(path.join(ROOT, "src", "native", "index.ts"), "utf8");
+  return new Set([...src.matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().replace(/^type\s+/, "").split(/\s+as\s+/).pop()).filter(Boolean)));
+};
+const declaredIn = (code) => new Set([...code.matchAll(/\b(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]));
+const importedFrom = (code, from) => new Set([...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)].filter((m) => m[2] === from).flatMap((m) => m[1].split(",").map((s) => s.trim()).filter(Boolean)));
+
+for (const name of PAGES) {
+  test(`UXR-R8 ${name} Usage code has no <Frame> and every component tag is exported by the package or defined in the snippet`, async () => {
+    const { pageData } = await import(pathToFileURL(path.join(ROOT, "scripts", "site-pages.mjs")).href);
+    const usage = pageData(name).usage;
+    assert.doesNotMatch(usage, /<Frame\b/, `${name}: Usage wraps the example in the story-only <Frame>`);
+    const exported = nativeExports();
+    const imported = importedFrom(usage, "@holroyd/building-blocks/native");
+    for (const n of imported) assert.ok(exported.has(n), `${name}: Usage imports ${n}, which @holroyd/building-blocks/native does not export`);
+    const local = declaredIn(usage);
+    const tags = [...new Set([...usage.matchAll(/<([A-Z][\w$]*)/g)].map((m) => m[1]))];
+    const unknown = tags.filter((t) => !(imported.has(t) && exported.has(t)) && !local.has(t));
+    assert.deepEqual(unknown, [], `${name}: Usage uses tags that are neither exported nor defined:\n${usage}`);
+  });
+}
+
+// QA-R1 (found writing UXR-R8): Button and Toast Usage call `noop`, a story helper the snippet neither imports nor
+// defines, so the copied code throws "noop is not defined". No story helper may appear in Usage undeclared.
+for (const name of PAGES) {
+  test(`QA-R1 ${name} Usage code uses no story helper (noop, Frame, LIGHT, DARK...) it does not define`, async () => {
+    const { pageData } = await import(pathToFileURL(path.join(ROOT, "scripts", "site-pages.mjs")).href);
+    const usage = pageData(name).usage;
+    const helpers = [...fs.readFileSync(path.join(ROOT, "src", "native", "stories", "helpers.tsx"), "utf8").matchAll(/export\s+(?:const|function|let)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+    const local = declaredIn(usage);
+    const used = helpers.filter((h) => new RegExp(`(^|[^\\w$.'"])${h.replace("$", "\\$")}(?![\\w$])`).test(usage) && !local.has(h));
+    assert.deepEqual(used, [], `${name}: Usage uses story helpers it does not define:\n${usage}`);
+  });
+}
+
+// ---------- UXR-R9: no page lead says "Easy view" ----------
+test("UXR-R9 the generated lead of every component page avoids the jargon \"Easy view\"", async () => {
+  const { pageData } = await import(pathToFileURL(path.join(ROOT, "scripts", "site-pages.mjs")).href);
+  const bad = PAGES.map((n) => [n, pageData(n).lead]).filter(([, l]) => /easy\s*view/i.test(l));
+  assert.deepEqual(bad, [], "leads that say Easy view");
+});
+
+for (const name of ALL) {
+  test(`UXR-R9 ${label(name)} page lead as shown does not say "Easy view"`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await openAny(name);
+    try { assert.doesNotMatch((await leadText(page)) ?? "", /easy\s*view/i); } finally { await page.close(); }
+  });
+}
+
+// ---------- ARC-R5: old Storybook ?path= links on the site root land in Storybook ----------
+for (const p of ["/docs/native-button--docs", "/story/native-button--light"]) {
+  test(`ARC-R5 ${SITE_BASE}?path=${p} redirects to ${SITE_BASE}storybook/?path=${p}`, { skip: NO_PW, timeout: 60000 }, async () => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${srv.base}?path=${p}`, { waitUntil: "load" });
+      const want = `${srv.base}storybook/?path=${p}`;
+      await page.waitForURL((u) => u.pathname === `${SITE_BASE}storybook/` && u.searchParams.get("path") === p, { timeout: 5000 }).catch(() => {});
+      const got = new URL(page.url());
+      assert.equal(`${got.origin}${got.pathname}?path=${got.searchParams.get("path")}`, want, `stayed at ${page.url()}`);
+    } finally { await page.close(); }
+  });
+}
+
+test(`ARC-R5 guard: ${SITE_BASE} and ${SITE_BASE}?mode=dark stay on the Introduction (no redirect without ?path=)`, { skip: NO_PW, timeout: 60000 }, async () => {
+  for (const q of ["", "?mode=dark"]) {
+    const page = await openAny(null, { query: q });
+    try { assert.equal(new URL(page.url()).pathname, SITE_BASE, `${q || "(no query)"} left the Introduction: ${page.url()}`); } finally { await page.close(); }
+  }
+});
