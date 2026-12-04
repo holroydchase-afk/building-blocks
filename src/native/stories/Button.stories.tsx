@@ -6,6 +6,14 @@ import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/Button', component: Button };
 
+// The docs site shows the first story as its live example: one button (SITE-19). The full set follows in Light and Dark.
+export const Default = {
+  render: () => (
+    <Button label="Save changes" text="Save" onPress={() => {}} />
+  ),
+  globals: LIGHT,
+};
+
 const render = () => (
   <Card>
     <Button label="Save changes" text="Save" onPress={() => {}} />

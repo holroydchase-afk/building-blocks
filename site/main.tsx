@@ -6,7 +6,7 @@
 // (scripts/site-pages.mjs): no prose is written here per component. No network calls.
 import React, { useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { MONO_PALETTE, ThemeProvider } from '../src/native';
 import { site, stories, type SitePage } from 'virtual:site-pages';
 import './site.css';
@@ -16,6 +16,8 @@ const STORAGE_KEY = 'building-blocks-site-mode';
 const STORYBOOK = `${BASE}storybook/`;
 const PORTFOLIO = 'https://chaseholroyd.com/';
 const INTRO_LEAD = 'Accessible React Native components and screen blocks, with a Storybook catalog. Built by Chase Holroyd.';
+const FRAME = { x: 0, y: 0, width: 390, height: 844 };
+const NO_INSETS = { top: 0, left: 0, right: 0, bottom: 0 };
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 type Mode = 'light' | 'dark';
@@ -125,8 +127,10 @@ function Rail({ sections }: { sections: string[] }) {
 function Preview({ page, mode }: { page: SitePage; mode: Mode }) {
   const story = stories[page.slug]?.[page.firstStory];
   const render = story?.render && (story.decorators ?? []).reduce<() => ReactNode>((inner, d) => () => d(inner), story.render);
+  // Storybook's `layout: 'fullscreen'`: the story fills the whole preview box (a toast needs the box's width, UXR-R1).
+  const fill = story?.parameters?.layout === 'fullscreen';
   return (
-    <div className="preview" data-preview={page.slug}>
+    <div className={fill ? 'preview fill' : 'preview'} data-preview={page.slug}>
       <div className="stage">
         <ThemeProvider palette={MONO_PALETTE} dark={mode === 'dark'} os="web">
           {render ? render() : null}
@@ -217,14 +221,16 @@ function App() {
   let body: ReactNode = <Introduction />;
   if (page) body = <ComponentPage page={page} mode={mode} />;
   return (
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+    // Fixed metrics, not SafeAreaProvider: on the web it measures its own box, and a page taller than the window reads as
+    // a bottom inset of that overflow (QA-R7: the toast layer got ~1105 px of padding and drew above the window).
+    <SafeAreaFrameContext.Provider value={FRAME}><SafeAreaInsetsContext.Provider value={NO_INSETS}>
       <Side page={page} query={query} />
       <Top mode={mode} setMode={setMode} query={query} setQuery={setQuery} />
       <main className="main">
         <article className="col">{body}</article>
       </main>
       <Rail sections={page ? page.sections : INTRO_SECTIONS} />
-    </SafeAreaProvider>
+    </SafeAreaInsetsContext.Provider></SafeAreaFrameContext.Provider>
   );
 }
 
