@@ -5,6 +5,7 @@ Weakened-test check: 13224ad..cc7fbf0 touches no test or fixture file. Exports: 
 Prior QA-R2 (semantic and extras follow the palette) is resolved by the build. Prior QA-R3 (type-only export removals not caught) still open; checked by hand for this PR, none removed.
 
 QA-R1 | P2 | tests/site-slots.test.tsx SITE-18 | export diff counts runtime names only; type-only export removals are not caught (carried from the red run; none removed in cc7fbf0, checked by hand) | none
+QA-R2 | P2 | qa-cycle gate, commit cc7fbf0 | engineer build commit has no [qa:...] tag, so gate --base ddd8cab trips (gate from cc7fbf0 passes); history not rewritten | none
 
 ```agentrun
 date: 2026-12-04
@@ -21,7 +22,7 @@ tool: Bash | ok | ran typecheck, lint, jest, test:scripts, build-site plus check
 tool: qa-cycle | ok | verify --base cc7fbf0 passed
 tool: agent-guard | ok | only-tests --base cc7fbf0 passed
 verdict: green
-findings: 1
+findings: 2
 p0: 0
 artifact: tests/site-mono-contrast.test.tsx
 escalated: yes
