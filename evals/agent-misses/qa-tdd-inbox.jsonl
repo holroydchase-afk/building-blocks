@@ -1,1 +1,2 @@
 {"pattern":"stale-test-not-in-spec","text":"pre-build tests for a removal (SITE-2) did not check which existing tests (CL-19) assert the removed thing"}
+{"pattern":"tag-position","text":"qa:pre tag put at end of commit subject; parseTag needs it first, ledger counted 0 pre tests"}
