@@ -3,7 +3,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Mosaic } from '..';
-import { DARK, EASY, LIGHT, noop } from './helpers';
+import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Mosaic', component: Mosaic };
 
@@ -18,7 +18,6 @@ const render = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
 
 const oddAspect = () => <Mosaic items={[{ id: 'tall', width: 1000, height: 3000 }]} renderItem={draw} labelFor={labelFor} onOpen={noop} />;
 const longCount = () => <Mosaic items={items(1238)} renderItem={draw} labelFor={labelFor} onOpen={noop} />; // +1234 chip

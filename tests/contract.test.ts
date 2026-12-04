@@ -85,11 +85,14 @@ describe('CL-10 no product words', () => {
 describe('CL-19 stories and docs for every component', () => {
   const stories = walk(path.join(ROOT, 'src', 'native')).filter((f) => /\.stories\.tsx?$/.test(f));
   for (const name of COMPONENTS) {
-    it(`CL-19 ${name} has a story file with Light, Dark and EasyView stories`, () => {
+    // Updated for SITE-2 (SPEC-SITE-REUSABLES PR 1): the site has no Easy View stories, so each file has Light and Dark
+    // and no EasyView export. The library's Easy view keeps its own tests.
+    it(`CL-19 ${name} has a story file with Light and Dark stories and no EasyView story`, () => {
       const f = stories.find((p) => path.basename(p).startsWith(`${name}.stories.`));
       expect({ name, story: f ? path.relative(ROOT, f) : null }).not.toEqual({ name, story: null });
       const src = f ? fs.readFileSync(f, 'utf8') : '';
-      for (const s of ['Light', 'Dark', 'EasyView']) expect({ name, s, has: new RegExp(`export const ${s}\\b`).test(src) }).toEqual({ name, s, has: true });
+      for (const s of ['Light', 'Dark']) expect({ name, s, has: new RegExp(`export const ${s}\\b`).test(src) }).toEqual({ name, s, has: true });
+      expect({ name, easyView: /export const EasyView\b/.test(src) }).toEqual({ name, easyView: false });
     });
 
     it(`CL-19 docs/components/${name}.md says what it is for, its props, do and don't, and an accessibility note`, () => {

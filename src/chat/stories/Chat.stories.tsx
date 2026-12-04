@@ -3,11 +3,10 @@
 // A scripted chat on the fake adapter (never for real use). The second reply asks a question with ChoiceButtons.
 import React, { useState } from 'react';
 import { ChatScreen, createChat, createComponentRegistry, createFakeChatAdapter, registerBuiltIns } from '..';
+import { ThemeProvider } from '../../native';
 
-const LIGHT = { mode: 'light', easy: 'off' } as const;
-const DARK = { mode: 'dark', easy: 'off' } as const;
-const EASY = { mode: 'light', easy: 'on' } as const;
-const HIGH = { mode: 'light', easy: 'off', contrast: 'more' } as const;
+const LIGHT = { mode: 'light' } as const;
+const DARK = { mode: 'dark' } as const;
 
 export default { title: 'Chat/ChatScreen', component: ChatScreen };
 
@@ -43,6 +42,6 @@ const renderError = () => <div style={TALL}><Demo start="error" /></div>;
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
-export const HighContrast = { render, globals: HIGH };
+/** The high-contrast set, from the library prop (the site toolbar has no contrast switch). */
+export const HighContrast = { render: () => <ThemeProvider highContrast>{render()}</ThemeProvider>, globals: LIGHT };
 export const ErrorStart = { render: renderError, globals: LIGHT };

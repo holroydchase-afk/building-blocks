@@ -3,7 +3,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ImageTile, useTheme } from '..';
-import { DARK, EASY, LIGHT, noop } from './helpers';
+import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/ImageTile', component: ImageTile };
 
@@ -23,6 +23,5 @@ const render = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
 
 const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 8 }, cell: { flex: 1, aspectRatio: 1 }, picture: { flex: 1 } });
