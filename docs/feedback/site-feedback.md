@@ -69,3 +69,14 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - Left menu: Getting started (Introduction, Installation, Customization, CLI, Figma, Changelog), Blocks (Authentication), then Components, one line per component, active one in a dark pill.
 - Page: title with prev/next arrows, one plain sentence, Docs and API Reference chips, Preview/Code tabs with a Platform picker (Web), a roomy preview showing the states stacked (checked, with hint, disabled, in a bordered card), then Installation and Usage.
 - Right: a short "On this page" rail (Preview, Installation, Usage) and a small promo card ("Want to work with us?").
+
+## Dec 3, 11:07 PM ET batch (Chase, with two Reusables Accordion screenshots, light and dark)
+
+Direction he stated: "start by aligning with React Native Reusables first and adding some flavor later." Recorded as direction, not a go: he asked for research first, so no build until he says go.
+
+- F9. Start with the left menu and the one long page per component, using the standard headings. Reusables pages run Preview, Installation, Usage, and sometimes API Reference. Research asked for; the rendered Reusables pages could not be fetched without a browser (they load client-side), so the heading list above comes only from his screenshots.
+- F10. Inside the preview box, components fill the width with padding on all sides (edge to edge in the box). Ours: stories render in Storybook's own canvas with its own padding. Not yet compared.
+- F11. "Show code" does nothing on some components and works on others. Ours: Storybook's Show code depends on each story's source being captured; not yet checked which stories fail.
+- F12. No separate Light and Dark sections. One site-wide light/dark switch. Ours: Light, Dark and Easy view are separate stories per component today.
+- F13. The whole site black and white, not the paper look (ours is white page, ink text, emerald accent). Themes can come later.
+- F14. Worry that every library shows Web and Native with a QR code to try it on a phone, and that ours lacks it ("am I going to look stupid"). The Reusables screenshots do show a Platform: Web picker; what Native shows there is not verified. Ours: web Storybook plus an on-device Storybook (docs/ON-DEVICE-STORYBOOK.md), no Platform picker or QR on the site.
