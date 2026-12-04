@@ -51,3 +51,24 @@ B. Library split (its own small track after the site pages are approved):
 Risks: Hearth breakage (handled by step 5: pinned tag, intake issue), and the dad app's Dad screen, which also uses Easy view.
 
 Overnight go (Chase, Dec 3, 11:39 PM ET): run all of it overnight; small PRs, merge on green, Storybook deploys allowed; no npm publish or tag.
+
+## v4: pixel-perfect, and the second review (Dec 3, 11:41 PM ET)
+
+Chase: "I want it to be the pixel perfect version, similar to Reusables and Untitled." That settles step 0: match their look closely, not just a Storybook skin. Second fresh-context review: Fix first (PLN-R1..R3), all applied below.
+
+What changes:
+- The architect picks the base first: (a) Storybook with a fully custom docs page and sidebar, or (b) a separate static docs site (the kind Reusables uses) that renders our stories, deployed to the same Pages path. Chosen by a measured spike, not by guess: build the Button page both ways, screenshot each beside Reusables at the same size, pick the closer one. A new docs framework is a new dependency, so it needs the architect's sign-off.
+- Black and white core replaces `paper` as the default look; logged under Decisions to review.
+
+Tonight (stop points after each PR; a green check, not a green suite alone, gates each merge):
+1. Track A: remove the theme and Easy view toolbar switches and the Easy View stories. Library unchanged.
+2. Add the checks first (PLN-R3): fails when a docs page renders without code, or the toolbar still shows theme or Easy view switches; plus a screenshot script that puts our page and the Reusables reference side by side.
+3. Architect plus spike on Button, both bases; pick one.
+4. Shared page template (generated Preview, Installation, Usage, API) plus the code-renders test.
+5. Checkbox, Accordion and Toast (one trigger each; fixes B2), and the B1 countdown fix.
+6. Track B, additive only (PLN-R2): add `palette` and `preset` slots with today's themes and Easy view kept as defaults. No export or test removed tonight.
+7. File the Hearth intake issue naming what will change (`THEME_NAMES`, `paletteFor`, `./easy-view`; Hearth pins commit 6b8c07f).
+
+Stop there (PLN-R1): night log ends at "four pages deployed, awaiting Chase". Waits for his eye: rollout to all ~70 components, removing themes and Easy view from the core, the fruit-palettes move, the CLAUDE.md rule rewrite.
+
+Don't interleave unrelated merges: leave dependabot PRs alone tonight.
