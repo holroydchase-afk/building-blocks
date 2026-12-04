@@ -16,12 +16,12 @@ About 70 component story files and 2 written pages. No Installation or Usage tex
 ## Steps
 0. One-tap choice for Chase first: a Storybook-native look (cheap, close) or a pixel copy of Reusables (a custom docs site, much bigger). Default: Storybook-native.
 1. Spike on Button (about 1 hour). It must prove the three risky parts in Storybook 10 with react-native-web: a runtime dark/light switch for the whole site chrome (likely needs a small addon), readable Show code source, and the built-in contents rail. Output: Button in both modes, next to the Reusables screenshot.
-2. Three pages end to end (PLN-R3): Button, Checkbox and Accordion with the new menu (stories hidden, Light/Dark stories removed because the mode switch replaces them), the generated page template (PLN-R2), one live working example per component in the Reusables style (F16: overlays open from a single trigger and dim the page), preview padding (one decorator), contents rail, black and white. One PR. Chase approves them next to Reusables.
+2. Four pages end to end (PLN-R3, plus Toast per Chase 11:33 PM): Button, Checkbox, Accordion and Toast (one trigger, fixes B2 stuck buttons) with the new menu (stories hidden, Light/Dark stories removed because the mode switch replaces them), the generated page template (PLN-R2), one live working example per component in the Reusables style (F16: overlays open from a single trigger and dim the page), preview padding (one decorator), contents rail, black and white. One PR. Chase approves them next to Reusables.
 3. Roll out to all components, with a test that every docs page in the built index renders code (replaces the screenshot-only check for Show code).
 4. Later, not now: Platform picker and phone QR (F14), themes, flavour.
 
 ## Done means
-- Button, Checkbox and Accordion screenshots beside the Reusables originals, approved by Chase.
+- Button, Checkbox, Accordion and Toast screenshots beside the Reusables originals, approved by Chase.
 - Every component page has the same sections from one template; the code test passes for all.
 - The menu shows only the three groups and one line per component; one switch changes the whole site.
 - Chase says "ship it" or names one fix.
