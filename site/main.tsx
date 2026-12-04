@@ -127,8 +127,10 @@ function Rail({ sections }: { sections: string[] }) {
 function Preview({ page, mode }: { page: SitePage; mode: Mode }) {
   const story = stories[page.slug]?.[page.firstStory];
   const render = story?.render && (story.decorators ?? []).reduce<() => ReactNode>((inner, d) => () => d(inner), story.render);
+  // Storybook's `layout: 'fullscreen'`: the story fills the whole preview box (a toast needs the box's width, UXR-R1).
+  const fill = story?.parameters?.layout === 'fullscreen';
   return (
-    <div className="preview" data-preview={page.slug}>
+    <div className={fill ? 'preview fill' : 'preview'} data-preview={page.slug}>
       <div className="stage">
         <ThemeProvider palette={MONO_PALETTE} dark={mode === 'dark'} os="web">
           {render ? render() : null}

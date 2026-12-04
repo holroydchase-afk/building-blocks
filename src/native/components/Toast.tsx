@@ -12,6 +12,8 @@ import { RADIUS, SPACE } from '../tokens';
 import { FOCUS, STATE, Z } from '../tokensExtra';
 
 const DEFAULT_MS = 5000;
+const TOAST_MAX = 420;
+const TEXT_MIN = 120;
 
 export type ToastTone = 'info' | 'good' | 'danger';
 export interface ToastOptions {
@@ -96,7 +98,7 @@ function ToastView({ item, closeLabel, dismiss }: { item: Item; closeLabel: stri
       onPointerLeave={run}
       style={[styles.toast, { backgroundColor: extras.inverseSurface }]}
     >
-      <View accessible accessibilityRole={tone === 'danger' ? 'alert' : undefined} accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}>
+      <View style={styles.text} accessible accessibilityRole={tone === 'danger' ? 'alert' : undefined} accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}>
         <Txt style={{ color: extras.inverseInk }}>{text}</Txt>
       </View>
       <View style={styles.buttons}>
@@ -126,8 +128,11 @@ function ToastButton({ label, color, onPress }: { label: string; color: string; 
 }
 
 const styles = StyleSheet.create({
-  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.toast, paddingHorizontal: SPACE.md },
-  toast: { borderRadius: RADIUS.medium, padding: SPACE.md, gap: SPACE.sm },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm },
+  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: Z.toast, paddingHorizontal: SPACE.lg },
+  // One row when it fits (words left, buttons right), centred and at most TOAST_MAX wide; the buttons wrap under the
+  // words only when the words would get less than TEXT_MIN (a toast under about 280 px, or very large text). UXR-R1.
+  toast: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: TOAST_MAX, borderRadius: RADIUS.medium, padding: SPACE.lg, gap: SPACE.sm },
+  text: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: TEXT_MIN },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm, marginLeft: 'auto' },
   button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.md, borderRadius: RADIUS.small },
 });
