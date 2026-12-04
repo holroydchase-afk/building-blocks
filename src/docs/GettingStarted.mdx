@@ -1,0 +1,64 @@
+{/* SPDX-License-Identifier: MIT */}
+{/* Copyright (C) 2026 Chase Holroyd */}
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Getting started" />
+
+# Getting started
+
+## 1. Install
+
+Building Blocks is not on npm. It installs from GitHub. Pin a tag or a full commit, never the moving `main`.
+
+```
+npm install github:holroydchase-afk/building-blocks#v0.2.0
+```
+
+It needs Node 22.18 or newer, Expo SDK 58, React Native 0.88 and React 19.3. The package ships TypeScript source, so your bundler and jest must transform it.
+
+Peers: each layer needs only the Expo modules it touches, and they are declared as peer dependencies. Install the ones your layers use, at the SDK 58 versions in the package's `package.json`.
+
+Always import from a layer entry (`@holroyd/building-blocks/native`), never from `src/...`.
+
+## 2. A minimal screen
+
+```tsx
+import { ThemeProvider, Screen, Txt, Button } from '@holroyd/building-blocks/native';
+
+export function App() {
+  return (
+    <ThemeProvider theme="paper" dark={false} easyView={false}>
+      <Screen footer={<Button label="Save changes" text="Save" onPress={save} />}>
+        <Txt variant="largeTitle" role="header">Settings</Txt>
+      </Screen>
+    </ThemeProvider>
+  );
+}
+```
+
+## 3. Pick your layers
+
+One package, many subpath layers. Take only the ones you need.
+
+- `/native`: Tokens, ten themes, `ThemeProvider`, Easy view and the accessible components.
+- `/platform`: Storage, encrypted session storage, haptics, bytes, secure random, push. Each has a phone version, a web twin and a test fake.
+- `/app-kit`: App plumbing: formatting, error boundary, error reports, saved prefs and fake-backend pieces.
+- `/media`: The on-device image and video pipeline: strips location and camera data, re-encodes, makes thumbnails.
+- `/crypto`: AES-256-GCM providers and the chunked media seal format.
+- `/media-cache`: View encrypted media: fetch, decrypt in memory, optional encrypted copy kept on the phone.
+- `/upload`: A restart-safe upload queue with retries and no duplicates.
+- `/messenger`: End-to-end encrypted group messenger (MLS) with relay, roster and store ports. Not externally audited.
+- `/chat`: A chat screen for talking to an assistant, with a validated component registry.
+- `/visibility`: "Who can see what" for Supabase: a SQL template plus a conformance kit.
+
+## 4. Start a new app
+
+With Node 22.18 or newer, run create-app straight from GitHub (no clone; pin a tag):
+
+```
+npx github:holroydchase-afk/building-blocks#v0.2.0 "My App" --out-dir my-app
+```
+
+On v0.2.0 npm refuses the peer ranges, so prefix the command with `npm_config_legacy_peer_deps=true`. The full guide is `docs/GETTING-STARTED.md` in the repo.
+
+<style>{`.sbdocs .docblock-source * { white-space: pre-wrap !important; overflow-wrap: anywhere; } .sbdocs .docblock-source [data-radix-scroll-area-viewport] > div { display: block !important; min-width: 0 !important; }`}</style>

@@ -99,7 +99,8 @@ describe('SB-3 Getting started page', () => {
     expect(missing).toEqual([]);
   });
   it('SB-3 part 3: the pick-your-layers table has one row for each of the ten layers', () => {
-    const rows = started().split('\n').filter((l) => l.trim().startsWith('|'));
+    // UX-R1: the layers are list lines ("- `/native`: ...") now that MDX has no table support.
+    const rows = started().split('\n').filter((l) => l.trim().startsWith('|') || l.startsWith('- `'));
     const layers = ['/native', '/platform', '/app-kit', '/media', '/crypto', '/media-cache', '/upload', '/messenger', '/chat', '/visibility'];
     const missing = layers.filter((layer) => !rows.some((r) => r.includes(`\`${layer}\``)));
     expect(missing).toEqual([]);
@@ -161,9 +162,10 @@ describe('SB-8 search stays on (read only; manager.ts belongs to PR 110)', () =>
   });
 });
 
-describe('SB-9 the Introduction says "/" jumps to search', () => {
-  it('SB-9 mentions the / shortcut next to the word search', () => {
-    expect(intro()).toMatch(/(`\/`|<kbd>\/<\/kbd>)[^\n]*search|search[^\n]*(`\/`|<kbd>\/<\/kbd>)/i);
+// Spec correction 2026-12-04: the spec assumed "/" focuses search; the built manager binds Ctrl/Cmd+K (checked in a browser).
+describe('SB-9 the Introduction names the real search shortcut (Ctrl/Cmd+K)', () => {
+  it('SB-9 mentions the K shortcut next to the word search', () => {
+    expect(intro()).toMatch(/<kbd>K<\/kbd>[^\n]*search|search[^\n]*<kbd>K<\/kbd>/i);
   });
 });
 
@@ -177,5 +179,19 @@ describe('SB-14 claim parity: every command in the pages is a line in docs/GETTI
     const g = guideLines();
     const orphans = commands(read(`src/docs/${name}`)).filter((c) => !g.has(c));
     expect(orphans).toEqual([]);
+  });
+});
+
+// UX-R1 (ux-reviewer, 2026-12-04, P1): MDX here has no GFM, so a pipe table rendered as raw text. Written red before the fix.
+describe('UX-R1 no raw pipe table in the docs pages', () => {
+  it.each(PAGES)('UX-R1 %s has no markdown table rows', (page) => {
+    const src = readFileSync(join(DOCS_DIR, page), 'utf8');
+    expect(src.split('\n').filter((l) => /^\s*\|.*\|\s*$/.test(l))).toEqual([]);
+  });
+  it('UX-R1 the layers are a list: one "- `/layer`" line each', () => {
+    const lines = readFileSync(join(DOCS_DIR, 'GettingStarted.mdx'), 'utf8').split('\n');
+    for (const layer of ['/native', '/platform', '/app-kit', '/media', '/crypto', '/media-cache', '/upload', '/messenger', '/chat', '/visibility']) {
+      expect(lines.some((l) => l.startsWith(`- \`${layer}\``))).toBe(true);
+    }
   });
 });

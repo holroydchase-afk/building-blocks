@@ -20,7 +20,7 @@ Stop rule: no product words in `src/docs/` (CLAUDE.md hard rule: grep `hearth|fa
 - SB-6 `.storybook/main.ts` `stories` includes `../src/**/*.mdx` and still includes `*.stories`. Given an MDX file in `src/docs/`, then Storybook lists it. (auto)
 - SB-7 `.storybook/preview.tsx` sets `parameters.options.storySort.order` to `['Introduction', 'Getting started', 'Native', 'Chat']` followed by `'*'`, so every other group follows. (auto, file read)
 - SB-8 Search stays on: `.storybook/manager.ts` and `main.ts` contain no `showSearch: false` and no `sidebar` override that removes search. (auto, read only; manager.ts is not edited)
-- SB-9 The Introduction has a hint that `/` jumps to search. Storybook's shortcut for this is `/`; the test only checks the page says it. (auto)
+- SB-9 The Introduction has a hint that Ctrl/Cmd+K jumps to search (corrected Dec 4: the first draft said `/`, but the built Storybook binds Ctrl/Cmd+K and `/` does nothing). The test checks the page says it. (auto)
 
 ## Built check
 
