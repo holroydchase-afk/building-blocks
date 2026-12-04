@@ -32,3 +32,9 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - Right rail on the page: contents or "On this page" with a marker on the active heading (see F1); Tamagui adds Copy markdown, Open llms.txt and Copy prompt above it.
 - Install choice as tabs (CLI or Manual) on the page.
 - Dark, high-contrast look with one accent colour; a floating "Build your app" bar from the last screenshot (a promo, probably not wanted).
+
+## F4. Untitled UI and React Native Reusables share a layout
+
+- Date: Dec 3, 10:56 PM ET. Status: `collected`.
+- Chase's observation: the two have very similar layouts (left menu of groups with one line per component, one long page per component, an on-page contents rail on the right, Preview/Code tabs). Untitled UI is the screenshot we have; React Native Reusables was not in the screenshots, so its details are from his word only.
+- Why it matters: this is the pattern to compare ours against, since two of the references agree on it.
