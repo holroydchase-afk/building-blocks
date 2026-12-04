@@ -11,7 +11,7 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 ## F1. Contents rail that follows the menu's shape and tracks the active section
 
 - Date: Dec 3, 10:40 PM ET. Status: `collected`.
-- Reference: "Contents" table of contents on the Adapt page. Source unconfirmed: first logged as Tamagui docs, but Chase says the black screenshots are React Native Reusables. "Adapt" is a Tamagui component name, so it may be Tamagui; to confirm with Chase.
+- Reference: "Contents" table of contents on the Adapt page. Tamagui docs (Chase confirmed Dec 3, 10:57 PM, with a full Checkbox page screenshot showing the same rail).
 - What he likes: a thin line runs down the left of the list, steps in and curves to follow the nested items, and a bright marker slides to the section you are reading (scroll spy). He called the experience beautiful.
 - What the reference shows: short plain headings in a column; sub-items (API reference children) are indented with a smaller type size; the line bends in at each nesting level; the active heading is brighter and bold with the marker beside it.
 - How ours compares: our docs pages have no on-page contents rail configured (nothing for it in `.storybook/`), so there is nothing to scroll along and no active-section marker. Not checked against the live site, only the repo's Storybook config.
@@ -20,7 +20,7 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 ## F2. One page per component, only high-level groups in the left menu
 
 - Date: Dec 3, 10:55 PM ET. Status: `collected`.
-- References (screenshots): React Native Reusables, the black screenshots (groups Getting started, Blocks, Components; each component is one flat entry such as "Aspect Ratio"; the page has a title, one-line description, Preview/Code tabs, Platform picker, previous/next arrows); Tamagui or Reusables, unconfirmed (groups Base, Forms; one entry per component, a "Copy-paste / Styled" switch, a version picker, "Copy markdown", "Open llms.txt", "Copy prompt"); Untitled UI (collapsible groups, flat entries, "On this page" rail on the right, Preview/Code tabs, CLI/Manual install tabs, breadcrumb, search, dark-mode toggle).
+- References (screenshots): React Native Reusables, the black screenshots (groups Getting started, Blocks, Components; each component is one flat entry such as "Aspect Ratio"; the page has a title, one-line description, Preview/Code tabs, Platform picker, previous/next arrows); Tamagui, the Checkbox page, confirmed by Chase (groups Base, Forms; one entry per component, a "Copy-paste / Styled" switch, a version picker, "Copy markdown", "Open llms.txt", "Copy prompt"); Untitled UI (collapsible groups, flat entries, "On this page" rail on the right, Preview/Code tabs, CLI/Manual install tabs, breadcrumb, search, dark-mode toggle).
 - What he likes: the menu shows only high-level categories (Blocks, Forms and so on) and one line per component, like "Button". Everything about a component lives on one scrollable page, and nobody shows the lower levels (the sub-pages or variants) in the menu.
 - How ours compares: ours is the stock Storybook sidebar with a light theme. Groups are Native, Chat and Blocks, and each component expands to its own stories (Light, Dark, Easy view, error and so on), so the menu shows the lower levels the others hide. We order the top groups in `.storybook/preview.tsx` and have no custom sidebar.
 - His message was cut off after "then at the bottom it says" (the end of the page); the rest is still to come.
@@ -44,3 +44,11 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - Date: Dec 3, 10:56 PM ET. Status: `collected`.
 - Chase's words: "the dark mode", after saying the black screenshots are React Native Reusables. Read as: he likes the dark look of those pages (black page, white title, grey text, one accent colour). If he means something else, this entry needs correcting.
 - How ours compares: our Storybook chrome is white only (`.storybook/manager.ts`, base light); components have Dark stories, but the site itself has no dark theme or toggle.
+
+## F6. Tamagui page chrome (full-page screenshot, Dec 3, 10:57 PM ET)
+
+- Status: `collected` (observations, not requests).
+- Top bar: theme toggle, search, GitHub link, version picker, logo centred, then Core, Components, Theme.
+- Left menu: small groups (Base, Forms) that collapse, one line per component, active one marked with a bar.
+- Page: big title, grey subtitle, one plain sentence, a Copy-paste / Styled switch, a live preview with Show code, a features checklist, a version picker with View source, View on npm and Report an issue.
+- Right: Copy markdown, Open llms.txt, Copy prompt, then the Contents rail (F1). Here the rail's line bends in at each nesting level, down to a third level.
