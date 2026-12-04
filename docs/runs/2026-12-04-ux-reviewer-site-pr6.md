@@ -78,3 +78,27 @@ artifact: docs/runs/2026-12-04-ux-reviewer-site-pr6.md
 escalated: yes
 escalation_reason: harness showed no token or cost count
 ```
+
+## Round 2 (2026-12-04, re-check of 4e61c55)
+
+Build: claude/project-thread-pc25h3 @ a92ece6 (fix 4e61c55), `npm run build-site`, site-dist served under /building-blocks/. Shots: `docs/runs/shots-site-pr6/round2/` (our pages only: Button and Toast, 1440x900 and 390x844, plus Toast at 320x700; light and dark; deviceScaleFactor 1; Toast after clicking Show toast). Rechecked: yes.
+
+### Verdict: Ready (score 8/10, bar 8)
+- Hiring manager, laptop: the toast is now one dark 420x76 bar, "Saved." left, Close right, centered in the preview, 16 px off its bottom edge. It reads as a toast, not a sticky note.
+- Recruiter, phone: Show toast works first tap; the toast fills the preview minus 16 px each side (326 px at 390) and lands in view (y 679 to 755 of 844). No sideways scroll at 390 or 320.
+- Critic: "Fine, that one looks like it came out of a real phone."
+
+### Round 1 findings
+| ID | Status | Evidence |
+|---|---|---|
+| UXR-R1 | Closed | Toast 420x76 at 1440, 326x76 at 390, 256x76 at 320 (preview width minus 32), all inside .preview. "Saved." center y 709 and Close center y 709 (1440): one row, at every width measured. 12 px radius, 17 px text, Close 75x44. toast-wide-light-shown.png, toast-phone-dark-shown.png, toast-320-light-shown-preview.png |
+| UXR-R2 | Closed | Button and Toast previews both 796x450 at 1440 (358x450 at 390); trigger center 538 equals preview center 538 on both pages. button-wide-dark.png, toast-wide-light-shown.png |
+
+New at P0 or P1: none. ux-rules: 0 failures on Toast (5 views, --click Show toast) and Button (3 views). 0 console errors in 10 page loads. At 320 the toast is 256 px, under AC-R1's 280 floor only because the preview itself is 288 px; it stays one row, so not a finding.
+
+Hard rules checked: DARK-1 pass (dark from prefers-color-scheme, no ?mode), DARK-4 pass by recorded exception (UXR-R10, SITE-14), DARK-5 pass (preview #0a0a0a with 1px border, toast #fafafa on it, no shadow), CONTRAST-1 pass (toast #fff on #0a0a0a light, #000 on #fafafa dark), CONTRAST-2 pass (preview border and toast edge visible both modes), CONTRAST-3 pass (selected tab by fill and weight), CLEAN-1 pass (450 px preview, toast 16 px inset), CLEAN-2 pass (2 families: system-ui, ui-monospace), CLEAN-3 pass (primary #0a0a0a, secondary #737373, neutrals #fafafa/#e5e5e5), CLEAN-4 pass (h1, lead, tabs and preview on one 310 px left edge at 1440), CLEAN-5 pass (both previews 450 px, trigger centered)
+
+```findings
+verdict: Ready
+score: 8/10
+```
