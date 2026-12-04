@@ -18,6 +18,9 @@ jobs:
           STUDIO_LINT_STRICT: '1'
       - run: npm test
       - run: npm run build-storybook
+      # The docs site (ADR-001): a PR that breaks the site build or its /building-blocks/ base fails here, not on main.
+      - run: npm run build-site
+      - run: npm run check-site-base
       - run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/device-catalog"
         env:
           STORYBOOK_DISABLE_TELEMETRY: '1'
