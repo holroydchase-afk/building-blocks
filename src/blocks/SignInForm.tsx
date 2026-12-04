@@ -54,7 +54,8 @@ const WORDS: Required<SignInFormLabels> = {
 };
 
 /** Something, a dot, something, and no spaces: a hint that catches "ab", not a promise the address exists. */
-const LOOKS_LIKE_EMAIL = /^\S+\.\S+$/;
+// Linear time on purpose (CodeQL): no whitespace, and a dot with at least one character on each side.
+const looksLikeEmail = (v: string): boolean => !/\s/.test(v) && v.indexOf('.', 1) > 0 && v.lastIndexOf('.') < v.length - 1 && v.indexOf('.', 1) <= v.length - 2;
 
 /** A phone's TextInput ref can focus itself; the type does not say so. */
 const focus = (input: TextInput | null) => (input as { focus?: () => void } | null)?.focus?.();
@@ -78,7 +79,7 @@ export function SignInForm({ onSubmit, busy = false, error, initialEmail = '', o
   const submit = () => {
     if (busy) return;
     const trimmed = email.trim();
-    const nextEmail = !trimmed ? words.emailRequired : !LOOKS_LIKE_EMAIL.test(trimmed) ? words.emailInvalid : undefined;
+    const nextEmail = !trimmed ? words.emailRequired : !looksLikeEmail(trimmed) ? words.emailInvalid : undefined;
     const nextPassword = !password.trim() ? words.passwordRequired : undefined;
     setEmailError(nextEmail);
     setPasswordError(nextPassword);

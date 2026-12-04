@@ -193,3 +193,28 @@ describe('BLK-18 long email (automatic half; the 320 pt / 200% story check is ma
     expect(isDisabled(submit())).toBe(false);
   });
 });
+
+describe('BLK-12 email check runs in linear time (CodeQL polynomial regex alert)', () => {
+  it('BLK-12 a 200000-character "!." email is judged in under 200 ms and is valid', () => {
+    const onSubmit = jest.fn();
+    mount('SignInForm', { onSubmit });
+    const long = '!.'.repeat(100000) + 'a';
+    fireEvent.changeText(email(), long);
+    fireEvent.changeText(pass(), 'pw');
+    const t0 = Date.now();
+    fireEvent.press(submit());
+    expect(Date.now() - t0).toBeLessThan(200);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+  it('BLK-12 "a.", ".a", "a b.c" and "abc" are invalid; "a.b" is valid', () => {
+    for (const [v, ok] of [['a.', false], ['.a', false], ['a b.c', false], ['abc', false], ['a.b', true]] as const) {
+      const onSubmit = jest.fn();
+      const { unmount } = mount('SignInForm', { onSubmit });
+      fireEvent.changeText(email(), v);
+      fireEvent.changeText(pass(), 'pw');
+      fireEvent.press(submit());
+      expect(onSubmit).toHaveBeenCalledTimes(ok ? 1 : 0);
+      unmount();
+    }
+  });
+});
