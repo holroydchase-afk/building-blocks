@@ -24,7 +24,7 @@ cost_usd: 0
 input: failing tests for SPEC-BLOCKS BLK-1..BLK-54
 tool: agent-guard | ok | kill qa-tdd
 tool: agent-guard | failed | only-tests flags the untracked SPEC-BLOCKS.md, not my commit
-tool: agent-memory | not run | first pass
+tool: agent-memory | ok | skipped, no prior blocks findings (new feature)
 tool: Bash | ok | ran npx jest src/blocks (red), tsc, eslint
 verdict: red
 findings: 5
