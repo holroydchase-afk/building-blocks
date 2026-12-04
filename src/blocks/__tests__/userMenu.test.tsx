@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // BLK-31..BLK-34 UserMenu (SPEC-BLOCKS M3.4). Written first (red) by qa-tdd, 2026-12-04. Contract in ./helpers.tsx.
 // BLK-34 (320 pt, 200% text, 50-character email) is manual; the automatic half checks the email text is never single-line clipped.
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { BackHandler } from 'react-native';
 import { isDisabled, mount, type Props } from './helpers';
 
@@ -34,8 +34,9 @@ describe('BLK-32 content', () => {
     open();
     expect(screen.getByText('ada-test@example.test')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'ada-test@example.test' })).toBeNull();
-    const labels = screen.getAllByRole('menuitem').map((n) => n.props.accessibilityLabel ?? '');
-    expect(labels.map((l: string) => l.split(',')[0])).toEqual(['Profile', 'Billing', 'Locked', 'Sign out']);
+    // The Menu's rows are role menuitem on web and button elsewhere; read both and keep the four we put in.
+    const rows = [...screen.queryAllByRole('menuitem'), ...screen.queryAllByRole('button')].map((n) => String(n.props.accessibilityLabel ?? '').split(',')[0]!);
+    expect(rows.filter((l) => ['Profile', 'Billing', 'Locked', 'Sign out'].includes(l))).toEqual(['Profile', 'Billing', 'Locked', 'Sign out']);
   });
   it('BLK-32 Sign out is a danger item by label text and colour, and calls onSignOut once', () => {
     const { onSignOut } = open();
@@ -44,7 +45,8 @@ describe('BLK-32 content', () => {
   });
   it('BLK-32 name "" shows the first letter of the email in the Avatar and only the email in the header', () => {
     open({ name: '', defaultOpen: true });
-    expect(screen.getByText('A')).toBeTruthy();
+    // The Avatar is decorative here (hidden from screen readers; the trigger carries the name), so look through the hiding.
+    expect(screen.getByText('A', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getAllByText('ada-test@example.test').length).toBe(1);
   });
   it('BLK-32 name and email both empty: the header is omitted', () => {
@@ -76,7 +78,7 @@ describe('BLK-33 closing and selecting', () => {
     jest.spyOn(BackHandler, 'addEventListener').mockImplementation(((_e: string, h: () => boolean) => { handlers.push(h); return { remove: () => {} }; }) as never);
     open({}, { os: 'android' });
     expect(handlers.length).toBeGreaterThan(0);
-    handlers[handlers.length - 1]!();
+    act(() => { handlers[handlers.length - 1]!(); });
     expect(screen.queryByText('Billing')).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ const verify = () => screen.getByRole('button', { name: /^verify$/i });
 const resend = () => screen.getByRole('button', { name: /^resend code/i });
 const show = (extra: Props = {}) => { const onSubmit = jest.fn(); const onResend = jest.fn(); mount('VerifyCode', { onSubmit, onResend, now: () => t, ...extra }); return { onSubmit, onResend }; };
 const advance = (ms: number) => act(() => { t += ms; jest.advanceTimersByTime(ms); });
-beforeEach(() => { t = 0; jest.useFakeTimers(); say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}); });
+beforeEach(() => { t = 0; jest.useFakeTimers(); say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}); say.mockClear(); });
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
 
 describe('BLK-21 entering the code', () => {

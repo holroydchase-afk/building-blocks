@@ -95,7 +95,8 @@ describe('BLK-13 busy', () => {
     const { rerender } = mount('SignInForm', { onSubmit });
     fill('ada-test@example.test', 'pw');
     const B = require('..').SignInForm;
-    rerender(<B onSubmit={onSubmit} busy />);
+    const { ThemeProvider } = require('../../native');
+    rerender(<ThemeProvider><B onSubmit={onSubmit} busy /></ThemeProvider>);
     expect(email().props.value ?? email().props.defaultValue).toBe('ada-test@example.test');
   });
 });
