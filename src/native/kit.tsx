@@ -609,9 +609,9 @@ export function useErrorLink(error: string | undefined) {
 
 /** A text field with its label above, always visible and used as the accessible name. An error shows as words below,
  *  announced by screen readers, and marks the input invalid. At least 56 pt tall. */
-export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean; disabled?: boolean }) {
+export function Field(props: TextInputProps & { label: string; error?: string; underline?: boolean; strongLine?: boolean; edge?: boolean; disabled?: boolean }) {
   const { c, os, text: type, minTarget, extras } = useTheme();
-  const { label, error, style, onFocus, onBlur, underline, strongLine, disabled, ...rest } = props;
+  const { label, error, style, onFocus, onBlur, underline, strongLine, edge, disabled, ...rest } = props;
   const typing = useTypingField(); // a tab bar steps aside while this field is focused
   const link = useErrorLink(error);
   const [focused, setFocused] = useState(false);
@@ -622,7 +622,7 @@ export function Field(props: TextInputProps & { label: string; error?: string; u
     ? { borderBottomWidth: 1, borderBottomColor: strongLine ? c.tabLine : c.line, backgroundColor: CLEAR, paddingHorizontal: 0, paddingTop: 4, paddingBottom: 8 }
     : os === 'android'
     ? { borderWidth: 1, borderColor: c.muted, backgroundColor: CLEAR, borderRadius: RADIUS.small }
-    : { borderWidth: 0, backgroundColor: c.fill, borderRadius: RADIUS.medium };
+    : { borderWidth: edge ? 1 : 0, ...(edge ? { borderColor: c.tabLine } : null), backgroundColor: c.fill, borderRadius: RADIUS.medium };
   // On the web a rounded field draws its own 2 pt focus edge that follows its corners; at rest the edge is clear so
   // focusing never shifts the words. Phones keep their own focus look.
   // With `underline` only the bottom rule changes, so the field keeps its look and its words never shift.

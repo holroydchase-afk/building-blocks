@@ -76,7 +76,12 @@ export function SettingsList({ sections, footerAction, testID }: SettingsListPro
           </GroupedSection>
         </View>
       ))}
-      {footerAction ? <Button variant={footerAction.confirm ? 'danger' : 'secondary'} label={footerAction.label} onPress={act} /> : null}
+      {footerAction ? <Button
+          variant="secondary"
+          label={footerAction.label}
+          text={footerAction.confirm ? <Txt variant="headline" tone="danger">{footerAction.label}</Txt> : undefined}
+          onPress={act}
+        /> : null}
       {asking && footerAction?.confirm ? (
         <AlertDialog
           title={footerAction.confirm.title}

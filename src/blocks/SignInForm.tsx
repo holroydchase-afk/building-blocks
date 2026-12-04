@@ -19,6 +19,8 @@ export interface SignInFormLabels {
   emailRequired?: string;
   emailInvalid?: string;
   passwordRequired?: string;
+  /** The small word above the error message in the banner. Default "Couldn't sign in". */
+  errorTitle?: string;
 }
 
 export interface SignInFormProps {
@@ -48,6 +50,7 @@ const WORDS: Required<SignInFormLabels> = {
   emailRequired: 'Enter your email',
   emailInvalid: 'Enter a valid email',
   passwordRequired: 'Enter your password',
+  errorTitle: "Couldn't sign in",
 };
 
 /** Something, a dot, something, and no spaces: a hint that catches "ab", not a promise the address exists. */
@@ -96,6 +99,7 @@ export function SignInForm({ onSubmit, busy = false, error, initialEmail = '', o
       <Field
         {...emailRefProp}
         label={words.email}
+        edge
         value={email}
         onChangeText={(t) => { setEmail(t); setEmailError(undefined); }}
         error={emailError}
@@ -111,6 +115,7 @@ export function SignInForm({ onSubmit, busy = false, error, initialEmail = '', o
       <PasswordField
         {...passwordRefProp}
         label={words.password}
+        edge
         showLabel={words.showPassword}
         hideLabel={words.hidePassword}
         value={password}
@@ -123,7 +128,7 @@ export function SignInForm({ onSubmit, busy = false, error, initialEmail = '', o
         onSubmitEditing={submit}
       />
       {onForgotPassword ? <Link onPress={onForgotPassword}>{words.forgot}</Link> : null}
-      {error ? <Banner tone="danger" text={error} /> : null}
+      {error ? <Banner tone="danger" toneLabel={words.errorTitle} text={error} /> : null}
       <Button label={words.submit} onPress={submit} busy={busy} disabled={busy} />
       {onCreateAccount ? <Button variant="secondary" label={words.create} onPress={onCreateAccount} disabled={busy} /> : null}
     </View>
