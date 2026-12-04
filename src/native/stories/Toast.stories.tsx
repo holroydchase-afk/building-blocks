@@ -2,8 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 import React, { useEffect } from 'react';
 import { Button, Card, ToastProvider, useToast } from '..';
-import { Frame } from './helpers';
-import { DARK, LIGHT, noop } from './helpers';
+import { DARK, Frame, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Toast', component: ToastProvider };
 
@@ -12,7 +11,7 @@ function Buttons() {
   return (
     <Card>
       <Button label="Show a message" onPress={() => toast.show({ text: 'Saved.' })} />
-      <Button label="Show with an action" variant="secondary" onPress={() => toast.show({ text: 'Item removed.', action: { label: 'Undo', onPress: noop }, durationMs: 0 })} />
+      <Button label="Show with an action" variant="secondary" onPress={() => toast.show({ text: 'Item removed.', action: { label: 'Undo', onPress: () => {} }, durationMs: 0 })} />
       <Button label="Show a problem" variant="secondary" onPress={() => toast.show({ text: 'Could not save. Try again.', tone: 'danger', durationMs: 0 })} />
     </Card>
   );
@@ -24,14 +23,14 @@ function ShowOnMount() {
   return null;
 }
 
+// The page height comes from a decorator, so the first story's code (the site's Usage) is only what an app writes.
 const render = () => (
-  <Frame>
-    <ToastProvider><Buttons /></ToastProvider>
-  </Frame>
+  <ToastProvider><Buttons /></ToastProvider>
 );
+const decorators = [(Story: () => React.ReactNode) => <Frame><Story /></Frame>];
 
-export const Light = { render, globals: LIGHT };
-export const Dark = { render, globals: DARK };
+export const Light = { render, globals: LIGHT, decorators };
+export const Dark = { render, globals: DARK, decorators };
 // A message already on screen, so the capture shows the toast (otherwise nothing shows until a button is pressed).
 export const Open = {
   render: () => (
