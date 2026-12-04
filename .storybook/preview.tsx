@@ -22,7 +22,10 @@ type Globals = Partial<Record<'theme' | 'mode' | 'easy' | 'contrast' | 'os', str
 
 export default {
   tags: ['autodocs'],
-  parameters: { layout: 'fullscreen' },
+  parameters: {
+    layout: 'fullscreen',
+    options: { storySort: { order: ['Introduction', 'Getting started', 'Native', 'Chat', '*'] } },
+  },
   initialGlobals: { theme: 'paper', mode: 'light', easy: 'off', contrast: 'normal', os: 'web' },
   globalTypes: {
     theme: { description: 'Theme', toolbar: { title: 'Theme', icon: 'paintbrush', dynamicTitle: true, items: THEME_NAMES.map((n) => item(n, n)) } },

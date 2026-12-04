@@ -53,7 +53,7 @@ export function App() {
 
 Fonts: the default is the system font. Bundle your own and pass `fonts={{ regular, medium?, semibold }}`. Nothing is fetched at runtime. Icons: pass `{ sf, md }` names, or wrap in `IconProvider` to render your own set.
 
-Browse every component with `npm run storybook` (web) or `npm run storybook:device` (Expo Go; see `docs/ON-DEVICE-STORYBOOK.md`).
+Browse every component in the hosted Storybook, or run `npm run storybook` (web) or `npm run storybook:device` (Expo Go; see `docs/ON-DEVICE-STORYBOOK.md`).
 
 ## 3. Start a new app with create-app
 
