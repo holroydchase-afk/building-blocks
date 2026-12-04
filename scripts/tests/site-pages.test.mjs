@@ -579,7 +579,7 @@ for (const name of PAGES) {
     const usage = pageData(name).usage;
     const helpers = [...fs.readFileSync(path.join(ROOT, "src", "native", "stories", "helpers.tsx"), "utf8").matchAll(/export\s+(?:const|function|let)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
     const local = declaredIn(usage);
-    const used = helpers.filter((h) => new RegExp(`(^|[^\\w$.'"])${h.replace("$", "\\$")}(?![\\w$])`).test(usage) && !local.has(h));
+    const used = helpers.filter((h) => new RegExp(`(^|[^\\w$.'"])${h.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}(?![\\w$])`).test(usage) && !local.has(h));
     assert.deepEqual(used, [], `${name}: Usage uses story helpers it does not define:\n${usage}`);
   });
 }

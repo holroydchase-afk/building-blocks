@@ -95,7 +95,8 @@ function topLevel(src) {
   return out.map((d) => ({ name: d.name, code: d.lines.join("\n").replace(/\s+$/, "") }));
 }
 
-const uses = (code, name) => new RegExp(`(^|[^\\w$.])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(code);
+const escapeRe = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+const uses = (code, name) => new RegExp(`(^|[^\\w$.])${escapeRe(name)}(?![\\w$])`).test(code);
 
 /**
  * The Usage code for a stories file: an import from the package entry for the library names the example uses, the
