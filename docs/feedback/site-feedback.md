@@ -61,3 +61,11 @@ Statuses: `collected` (no go yet), `go` (Chase said build it), `done`.
 - Page: title with a FREE tag, two plain sentences, link chips (GitHub, React Aria, Figma), a Copy menu and previous/next arrows at the top right, then "Checkbox example" with a light/dark toggle, copy button, Preview/Code tabs and a roomy preview card.
 - Right: "On this page" rail (Installation, examples, Base, With label, With label and hint, Disabled, Sizes, API reference). A plain line, no bend.
 - Page order: example first, then Installation with CLI or Manual.
+
+## F8. React Native Reusables Checkbox page (Dec 3, 10:58 PM ET)
+
+- Status: `collected` (observations, not requests).
+- Dark theme with a light/dark toggle in the top bar, plus search with a keyboard shortcut and a collapse-menu button.
+- Left menu: Getting started (Introduction, Installation, Customization, CLI, Figma, Changelog), Blocks (Authentication), then Components, one line per component, active one in a dark pill.
+- Page: title with prev/next arrows, one plain sentence, Docs and API Reference chips, Preview/Code tabs with a Platform picker (Web), a roomy preview showing the states stacked (checked, with hint, disabled, in a bordered card), then Installation and Usage.
+- Right: a short "On this page" rail (Preview, Installation, Usage) and a small promo card ("Want to work with us?").
