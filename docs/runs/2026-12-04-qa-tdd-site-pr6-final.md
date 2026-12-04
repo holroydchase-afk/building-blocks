@@ -38,6 +38,21 @@ QA-R9 | P2 | commit 3b7ef47 | tagged [qa:fix QA-R6 QA-R7] instead of one [qa:fix
 QA-R10 | P2 | scripts/tests/fixtures/storybook-story-ids.txt | baseline still lists 27 Easy View story ids dropped on purpose in c3b874f, so SB-11 fails whenever Storybook is built | scripts/tests/storybook-front-door.test.mjs
 QA-R11 | P2 | src/native Toast on web | after the QA-R6 fix a real web screen-reader user's toast leaves after 5 s unless focus or hover reaches it; spec silent | src/native/__tests__/toastWeb.test.tsx
 
+## Addendum: QA-R10 closed (8472cc8)
+
+8472cc8 `[qa:fix QA-R10]` drops exactly the 27 `*--easy-view` ids from scripts/tests/fixtures/storybook-story-ids.txt
+(checked first: those 27 were the only baseline ids missing from storybook-static/index.json; SITE-2,
+docs/product/SPEC-SITE-REUSABLES.md, c3b874f). The other 212 ids are unchanged. The fixture gains a 3-line `#` header
+saying why, so the SB-11 reader in storybook-front-door.test.mjs now skips `#` lines (one filter, plus its comment); no
+assertion changed. With storybook-static present, `qa-run3 --name scripts -- npm run test:scripts`: 218/0 218/0 218/0, no
+skips (was 217/1). Other suites' inputs did not change (only the fixture and the test reader), so this morning's 3x results
+stand for typecheck, lint, jest, the site tests, build-site plus site-code-check and check-private.
+`qa-cycle verify --base 921cfe5` still fails: QA-R9 as before, and 8472cc8 has no red commit for QA-R10 and touches test
+paths (the fixture is test data, so a `[qa:post]` tag would have fit; the caller asked for `[qa:fix QA-R10]`) (QA-R12).
+
+QA-R10 | P2 | scripts/tests/fixtures/storybook-story-ids.txt | closed in 8472cc8: test:scripts 218/0 x3 with storybook-static | scripts/tests/storybook-front-door.test.mjs
+QA-R12 | P2 | commit 8472cc8 | tagged [qa:fix QA-R10] but changes only test paths and has no [qa:red] partner, so qa-cycle verify flags it | none
+
 ```agentrun
 date: 2026-12-04
 agent: qa-tdd
@@ -52,8 +67,10 @@ tool: agent-guard | ok | only-tests --base 3b7ef47
 tool: agent-memory | ok | searched toast safe area; QA-R2 (VoiceOver live regions) is related, none covers the web screen-reader signal
 tool: qa-cycle | failed | verify --base 921cfe5: 3b7ef47 names two ids in one [qa:fix] tag (QA-R9); no test removed or edited since the red commits
 tool: Bash | ok | ran 7 suites 3x with qa-run3, green; test:scripts with storybook-static 217/1 x3 (QA-R10, pre-existing)
+tool: Bash | ok | QA-R10: qa-run3 test:scripts with storybook-static after 8472cc8, 218/0 x3
+tool: agent-memory | ok | searched storybook baseline easy-view; only QA-R10 itself matched
 tool: Bash | ok | Playwright clicked the docs-site Toast 3 times at 1280 and 390 px and measured VerifyCode 10 to 9 s
-verdict: red
+verdict: green
 findings: 4
 p0: 0
 artifact: src/native/__tests__/toastWeb.test.tsx
