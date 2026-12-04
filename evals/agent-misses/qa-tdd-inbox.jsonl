@@ -3,3 +3,4 @@
 {"pattern":"gate-untagged-build","text":"engineer build commit cc7fbf0 untagged; qa-cycle gate from cycle start trips on it"}
 {"pattern":"test-typecheck","text":"New jest test failed tsc under noUncheckedIndexedAccess (array destructuring); run typecheck before the red commit"}
 {"pattern":"web-platform-mock","text":"SITE-22 jest tests ran on iOS with native AccessibilityInfo mocks; react-native-web reports a screen reader always on and the docs-site layout put the toast off-screen. A behavior the docs site shows needs one real-browser case, not only jest."}
+{"pattern":"skipped-suite-hides-red","text":"SB-11 baseline went stale in c3b874f and stayed hidden because the Storybook cases skip unless storybook-static is built; build it before calling test:scripts green"}
