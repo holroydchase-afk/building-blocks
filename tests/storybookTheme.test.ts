@@ -19,8 +19,8 @@ describe('Storybook chrome theme (.storybook/manager.ts)', () => {
     const hexes = code.match(/#[0-9a-f]{6}\b/gi) ?? [];
     expect(hexes.length).toBeGreaterThan(0);
     const notGrey = hexes.filter((h) => {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-      return Math.max(r, g, b) - Math.min(r, g, b) > 6;
+      const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return Math.max(...rgb) - Math.min(...rgb) > 6;
     });
     expect(notGrey).toEqual([]);
     expect(code).not.toMatch(/#[0-9a-f]{3}\b['"]/i); // short hex would dodge the grey check
