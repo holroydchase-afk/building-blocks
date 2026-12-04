@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The toolbar: theme, light/dark, Easy view, high contrast and platform. A story can set its own starting values with
-// `globals` (the Light, Dark and EasyView stories do).
+// The toolbar: one light/dark switch (SITE-1). The site uses the default palette and normal sizing; a story can set its
+// own starting mode with `globals` (the Light and Dark stories do). The phone's Increase Contrast still applies.
 import React, { useEffect, type ComponentType, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ThemeProvider, THEME_NAMES, useTheme, type OS, type ThemeName } from '../src/native';
+import { ThemeProvider, useTheme } from '../src/native';
 
 const item = (value: string, title: string) => ({ value, title });
 
@@ -18,7 +18,7 @@ function Backdrop({ children }: { children: ReactNode }) {
   return <View style={{ padding: 16, backgroundColor: c.bg }}>{children}</View>; // eslint-disable-line react-native/no-inline-styles
 }
 
-type Globals = Partial<Record<'theme' | 'mode' | 'easy' | 'contrast' | 'os', string>>;
+type Globals = Partial<Record<'mode', string>>;
 
 export default {
   tags: ['autodocs'],
@@ -26,25 +26,15 @@ export default {
     layout: 'fullscreen',
     options: { storySort: { order: ['Introduction', 'Getting started', 'Native', 'Chat', '*'] } },
   },
-  initialGlobals: { theme: 'paper', mode: 'light', easy: 'off', contrast: 'normal', os: 'web' },
+  initialGlobals: { mode: 'light' },
   globalTypes: {
-    theme: { description: 'Theme', toolbar: { title: 'Theme', icon: 'paintbrush', dynamicTitle: true, items: THEME_NAMES.map((n) => item(n, n)) } },
     mode: { description: 'Light or dark', toolbar: { title: 'Mode', icon: 'contrast', dynamicTitle: true, items: [item('light', 'Light'), item('dark', 'Dark')] } },
-    easy: { description: 'Easy view', toolbar: { title: 'Easy view', icon: 'zoom', dynamicTitle: true, items: [item('off', 'Easy view off'), item('on', 'Easy view on')] } },
-    contrast: { description: 'Contrast', toolbar: { title: 'Contrast', icon: 'accessibility', dynamicTitle: true, items: [item('normal', 'Normal contrast'), item('more', 'High contrast')] } },
-    os: { description: 'Platform', toolbar: { title: 'Platform', icon: 'mobile', dynamicTitle: true, items: [item('web', 'Web'), item('ios', 'iPhone'), item('android', 'Android')] } },
   },
   decorators: [
     (Story: ComponentType, { globals }: { globals: Globals }) => (
       // Components that read the safe area (FAB, Modal, Screen, tab bar, sheets) throw without a provider; the web canvas has no notch.
       <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-        <ThemeProvider
-          theme={(globals.theme ?? 'paper') as ThemeName}
-          dark={globals.mode === 'dark'}
-          easyView={globals.easy === 'on'}
-          highContrast={globals.contrast === 'more'}
-          os={(globals.os ?? 'web') as OS}
-        >
+        <ThemeProvider dark={globals.mode === 'dark'} os="web">
           <Backdrop><Story /></Backdrop>
         </ThemeProvider>
       </SafeAreaProvider>

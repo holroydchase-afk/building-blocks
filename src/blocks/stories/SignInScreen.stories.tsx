@@ -14,5 +14,5 @@ const render = () => (
   </Screen>
 );
 
-export const Light = { render, globals: { mode: 'light', easy: 'off' } };
-export const Dark = { render, globals: { mode: 'dark', easy: 'off' } };
+export const Light = { render, globals: { mode: 'light' } };
+export const Dark = { render, globals: { mode: 'dark' } };

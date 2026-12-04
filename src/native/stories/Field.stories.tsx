@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 import React, { useState } from 'react';
 import { Card, Field } from '..';
-import { DARK, EASY, LIGHT } from './helpers';
+import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/Field', component: Field };
 
@@ -28,6 +28,5 @@ const renderStates = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
 export const DisabledAndError = { render: renderStates, globals: LIGHT };
 export const DisabledAndErrorDark = { render: renderStates, globals: DARK };

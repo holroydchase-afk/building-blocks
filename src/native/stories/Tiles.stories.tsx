@@ -3,7 +3,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AddCard, AddTile, AvatarTile, DateStamp, ThemeProvider } from '..';
-import { DARK, EASY, LIGHT, noop } from './helpers';
+import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Tiles', component: AvatarTile };
 
@@ -21,7 +21,6 @@ const render = () => (
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };
 
 /** High contrast on a non-default theme and dark mode: where the edge and initial contrast fixes matter. */
 export const HighContrast = {
@@ -32,7 +31,7 @@ export const HighContrastDark = {
   render: () => <ThemeProvider theme="pomegranate" dark highContrast>{render()}</ThemeProvider>,
   globals: DARK,
 };
-/** Four across with long names and a long "Invite" word, in Easy view: the tiles wrap and never cut a name. */
+/** Four across with long names and a long "Invite" word: the tiles wrap and never cut a name. */
 export const LargeText = {
   render: () => (
     <View>
@@ -44,7 +43,7 @@ export const LargeText = {
       <AddTile label="Invite people" text="Invite" onPress={noop} />
     </View>
   ),
-  globals: EASY,
+  globals: LIGHT,
 };
 
 const styles = StyleSheet.create({ row: { flexDirection: 'row', flexWrap: 'wrap' } });
