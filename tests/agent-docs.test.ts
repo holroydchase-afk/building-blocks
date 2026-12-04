@@ -137,3 +137,75 @@ describe('AD-6 linked from README and clean of personal data', () => {
     expect(whole.status).toBe(0);
   });
 });
+
+// CLI-17 (docs/product/SPEC-COPY-IN-CLI.md). Written first (red) by qa-tdd, M1.1. AD-1..AD-6 above are unchanged and must still pass.
+describe('CLI-17 the copy-in commands are documented where agents and people look', () => {
+  const COMMANDS = ['init', 'add', 'list'];
+  const mentions = (text: string, c: string) => new RegExp(`building-blocks\\s+${c}\\b`).test(text);
+  it('CLI-17 AGENT.md has a "Copy into an existing app" section', () => {
+    expect(agentMd()).toMatch(/^##+ .*Copy into an existing app/m);
+  });
+  it('CLI-17 AGENT.md mentions every command (init, add, list)', () => {
+    const text = agentMd();
+    expect(text).not.toBe('');
+    expect(COMMANDS.filter((c) => !mentions(text, c))).toEqual([]);
+  });
+  it('CLI-17 llms.txt mentions every command (init, add, list)', () => {
+    const text = llms();
+    expect(text).not.toBe('');
+    expect(COMMANDS.filter((c) => !mentions(text, c))).toEqual([]);
+  });
+  it('CLI-17 gen-llms.mjs itself emits the CLI line (a regenerated llms.txt keeps it): --check is still clean', () => {
+    expect(fs.readFileSync(path.join(ROOT, 'scripts', 'gen-llms.mjs'), 'utf8')).toMatch(/building-blocks\s+(init|add)/);
+    const r = gen('--check');
+    expect({ status: r.status, missing: missingScript(r) }).toEqual({ status: 0, missing: false });
+  });
+  it('CLI-17 README says the bin exists and mentions init, add and list; the stale "there is no `bin` entry" line is gone', () => {
+    const readme = read('README.md');
+    expect(readme).not.toMatch(/there is no `bin` entry/);
+    expect(COMMANDS.filter((c) => !mentions(readme, c))).toEqual([]);
+  });
+  it('CLI-17 GETTING-STARTED has a "Copy into an existing app" path and PK-5 text no longer says there is no bin', () => {
+    const gs = read('docs', 'GETTING-STARTED.md');
+    expect(gs).toMatch(/^##+ .*Copy into an existing app/m);
+    expect(COMMANDS.filter((c) => !mentions(gs, c))).toEqual([]);
+  });
+  it('CLI-17 HANDOFF.md records the CLI (init/add/list or copy-in) and that nothing is tagged or published for it', () => {
+    const h = read('HANDOFF.md');
+    expect(h).toMatch(/copy-in|building-blocks (init|add)|SPEC-COPY-IN-CLI/i);
+  });
+  it('CLI-17 the new docs keep the AD-5 rules (no product words, no advice to turn off font scaling)', () => {
+    for (const [n, t] of [['AGENT.md', agentMd()], ['llms.txt', llms()]] as const) {
+      expect({ n, hits: t.split('\n').filter((l) => BAD.test(scrub(l))) }).toEqual({ n, hits: [] });
+    }
+  });
+});
+
+// UX-R2 and UX-R10 (docs/reviews/2026-12-04-ux-reviewer-copy-in-cli.md). Written first (red) by qa-tdd, 2026-12-04.
+describe('UX-R2 the copy-in docs lead with the command that works from a clone', () => {
+  const FIRST = 'node ../building-blocks/cli/bin.mjs init';
+  const docs: Array<[string, () => string]> = [['README.md', () => read('README.md')], ['docs/GETTING-STARTED.md', () => read('docs', 'GETTING-STARTED.md')]];
+  it.each(docs)('UX-R2 %s shows `node ../building-blocks/cli/bin.mjs init` (run from the app root, same pattern)', (_n, get) => {
+    expect(get()).toContain(FIRST);
+  });
+  it.each([...docs, ['AGENT.md', agentMd] as [string, () => string]])('UX-R2 %s: the clone command comes before the bare `building-blocks init`', (_n, get) => {
+    const t = get();
+    const bin = t.indexOf('cli/bin.mjs');
+    const bare = t.search(/(^|[^\w/.-])building-blocks (init|add|list)\b/);
+    expect(bin).toBeGreaterThanOrEqual(0);
+    expect(bare === -1 || bin < bare).toBe(true);
+  });
+  it('UX-R2 AGENT.md does not tell the reader to run `node cli/bin.mjs` without saying it runs from the app root', () => {
+    const t = agentMd();
+    expect(t).not.toMatch(/node cli\/bin\.mjs/);
+    expect(t).toMatch(/node [^\n]*cli\/bin\.mjs[^\n]*(app'?s? root|app root)/i);
+  });
+});
+
+describe('UX-R10 AGENT.md says the Node 22.18 need is for create only', () => {
+  it('UX-R10 every line that names Node 22.18 also names create', () => {
+    const lines = agentMd().split('\n').filter((l) => /22\.18/.test(l));
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.filter((l) => !/\bcreate\b/.test(l))).toEqual([]);
+  });
+});

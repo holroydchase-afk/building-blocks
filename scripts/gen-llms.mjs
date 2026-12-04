@@ -46,6 +46,9 @@ const lines = [
   '',
   '> Shared React Native base: tokens, theme, accessible components, device and app pieces. Source-only, private package `@holroyd/building-blocks`. Read AGENT.md first.',
   '',
+  '## Copy into an existing app',
+  '- Own the source instead of importing it: in an Expo app run `building-blocks init` (theme foundation, writes building-blocks.json), `building-blocks add <component>` (the component and what it needs; `--dry-run`, `--overwrite`, `--dir`) and `building-blocks list` (names). From a clone: `node cli/bin.mjs init`. Offline; prints one `npx expo install` line and never runs it. See AGENT.md.',
+  '',
   '## Layers',
 ];
 for (const sub of Object.keys(pkg.exports).filter((k) => k !== './package.json')) {
