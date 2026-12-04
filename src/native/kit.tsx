@@ -334,6 +334,7 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
       accessibilityLabel={name}
       accessibilityState={off ? { ...(selected === undefined ? {} : { selected }), disabled: true } : selected === undefined ? undefined : { selected }}
       disabled={off || undefined}
+      focusable={off ? false : undefined}
       {...ring.handlers}
       onPress={onPress}
       testID={testID}
@@ -835,6 +836,7 @@ function AlertButton({ label, color, weight, onPress, first }: { label: string; 
   const ring = useRing();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }} {...ring.handlers}
+      {...({ autoFocus: first } as object)}
       style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
         pressedStyle(os, pressed), ring.style]}>
       <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
@@ -863,7 +865,7 @@ export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', chil
     <Modal transparent visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
       <View style={styles.sheetScrim}>
         {/* A tap outside closes it. Not a second Close for screen readers: the visible Close button below is the one. */}
-        <Pressable testID={`${testID}-scrim`} accessible={false} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />
+        <Pressable testID={`${testID}-scrim`} accessible={false} accessibilityLabel={closeLabel} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.scrim }]} />
         <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal
           style={[styles.menu, { backgroundColor: c.surface, borderTopLeftRadius: corner, borderTopRightRadius: corner }]}>
           {/* The swipe lives on the grabber strip, so a swipe inside tall content scrolls it instead of closing. */}

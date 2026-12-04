@@ -7,6 +7,7 @@
 - [@holroyd/building-blocks/semantic-tokens.json](AGENT.md): The semantic roles per theme and mode, plus motion, space, radius and z as plain data.
 - [@holroyd/building-blocks/figma-variables.json](AGENT.md): Figma Variables REST payload generated from the tokens (not yet imported into Figma).
 - [@holroyd/building-blocks/native](AGENT.md): Tokens, themes, ThemeProvider and the accessible components.
+- [@holroyd/building-blocks/blocks](AGENT.md): Ready-made parts of a screen built from the components: SignInForm, VerifyCode, UserMenu, SettingsList.
 - [@holroyd/building-blocks/easy-view](AGENT.md): The opt-in Easy view preset (48 pt targets, larger text).
 - [@holroyd/building-blocks/datepicker-native](AGENT.md): Optional native date and time picker for DatePicker.
 - [@holroyd/building-blocks/platform](AGENT.md): Device pieces: key/value storage, secure session, haptics, bytes, base64, random.
@@ -91,3 +92,9 @@
 - [ThemeProvider](docs/components/ThemeProvider.md): Sets the theme for everything inside it, and follows the phone's accessibility settings so an app that forgets to pass them still respects them.
 - [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 - [Txt](docs/components/Txt.md): Every piece of text.
+
+## Blocks
+- [SettingsList](docs/blocks/SettingsList.md): Titled groups of settings rows (a link, a toggle or a read-only value) with an optional footer action such as "Sign out" or "Delete account"; it keeps no settings, every row calls back.
+- [SignInForm](docs/blocks/SignInForm.md): An email and password form with the checks, autofill hints and words a sign-in screen needs; it owns no sign-in, it hands the trimmed email and the password to `onSubmit`.
+- [UserMenu](docs/blocks/UserMenu.md): An avatar button that opens a menu with who is signed in, the app's own items and a last "Sign out"; it owns no session and only calls back.
+- [VerifyCode](docs/blocks/VerifyCode.md): A one-time code entry with boxes, paste and autofill, a Verify button and a Resend button that waits before it can be used again; it sends nothing itself.
