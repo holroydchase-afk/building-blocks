@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // SITE-1, SITE-3 (docs/product/SPEC-SITE-REUSABLES.md, PR 1 Track A): the Storybook toolbar keeps only the light/dark
-// switch, and the library itself is untouched. The built-index check (SITE-2) lives in
+// switch, and the library keeps its defaults and exports (SITE-3 rule widened for PR 5, see below). The built-index check (SITE-2) lives in
 // scripts/tests/site-reusables-index.test.mjs. Written first (red) by qa-tdd, 2026-12-04. Never edited to get green.
-import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import preview from '../.storybook/preview';
 import { THEME_NAMES } from '../src/native';
+import { buildTheme } from '../src/native/theme';
 
 const ROOT = join(__dirname, '..');
 
@@ -31,25 +31,7 @@ describe('SITE-1 Storybook toolbar: one light/dark switch', () => {
   });
 });
 
-// Git blob ids of the three core theme files on main when PR 1 started (origin/main 37e8a11, Dec 4). Computed in Node
-// (sha1 of "blob <len>\0<bytes>"), so this runs on CI's shallow checkout with no main ref. PR 5 (SITE-16..18) changes
-// these files on purpose and must update this pin in its own red-first commit.
-const PINNED_AT_MAIN: Record<string, string> = {
-  'src/native/tokens.ts': 'd3a0b27b6576ff170135aa54085574df012514cd',
-  'src/native/theme.ts': '84f5d7bf9ad7e84a22b9b7802b38a5d128faa949',
-  'src/native/ThemeProvider.tsx': 'ef037768d0f39c93a970817083c23a8657719735',
-};
-const blobId = (bytes: Buffer): string => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-
-/** The first base ref git knows (SITE3_BASE, main, origin/main), or null on a shallow checkout. */
-const baseRef = (): string | null => {
-  for (const ref of [process.env.SITE3_BASE, 'main', 'origin/main'].filter(Boolean) as string[]) {
-    if (spawnSync('git', ['rev-parse', '--verify', '-q', ref], { cwd: ROOT }).status === 0) return ref;
-  }
-  return null;
-};
-
-describe('SITE-3 library untouched in PR 1', () => {
+describe('SITE-3 library defaults and exports kept (PR 1 rule, widened for PR 5)', () => {
   it('SITE-3 THEME_NAMES.length is 10', () => {
     expect(THEME_NAMES.length).toBe(10);
   });
@@ -64,22 +46,22 @@ describe('SITE-3 library untouched in PR 1', () => {
     expect(readFileSync(file, 'utf8')).toMatch(/export const EASY_VIEW_PRESET\b/);
   });
 
-  it('SITE-3 tokens.ts, theme.ts and ThemeProvider.tsx are byte-equal to main (pinned blob ids)', () => {
-    const changed = Object.entries(PINNED_AT_MAIN)
-      .filter(([rel, id]) => blobId(readFileSync(join(ROOT, rel))) !== id)
-      .map(([rel]) => rel);
-    expect(changed).toEqual([]);
+  // Updated by qa-tdd in PR 5's red commit (Dec 4): SITE-16 and SITE-18 change tokens.ts, theme.ts and ThemeProvider.tsx on
+  // purpose, so the old blob-id pins and the `git diff main` check are replaced by the rule that outlives PR 1: defaults
+  // unchanged and exports additions only. The full checks are in tests/site-slots.test.tsx (SITE-16, SITE-18).
+  it('SITE-3 (SITE-16 rule) defaults unchanged: the bare default theme equals the seed golden Paper light colours', () => {
+    const gold = (JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'seed-tokens.json'), 'utf8')) as { themes: { paper: { light: Record<string, string> } } }).themes.paper.light;
+    const c = buildTheme({ os: 'ios' }).c as unknown as Record<string, string>;
+    expect(Object.keys(gold).filter((k) => c[k] !== gold[k])).toEqual([]);
+    expect(buildTheme({ os: 'ios' }).minTarget).toBe(44);
   });
 
-  it('SITE-3 `git diff <main> -- the three files` is empty (when a main ref is present)', () => {
-    const ref = baseRef();
-    if (!ref) {
-      // CI's shallow PR checkout has no main ref; the pinned-blob test above still guards the bytes there.
-      console.log('SITE-3 git diff: no main ref (shallow checkout); covered by the pinned blob ids');
-      return;
-    }
-    const r = spawnSync('git', ['diff', ref, '--', ...Object.keys(PINNED_AT_MAIN)], { cwd: ROOT, encoding: 'utf8' });
-    expect(r.status).toBe(0);
-    expect(r.stdout).toBe('');
+  it('SITE-3 (SITE-18 rule) tokens.ts, theme.ts and ThemeProvider.tsx export every name they exported at main (additions only)', () => {
+    const before = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'site18-exports-main.json'), 'utf8')) as Record<string, string[]>;
+    const removed = ['tokens.ts', 'theme.ts', 'ThemeProvider.tsx'].flatMap((f) => {
+      const now = Object.keys(require(join(ROOT, 'src', 'native', f)) as object);
+      return (before[`file:src/native/${f}`] ?? ['<missing from fixture>']).filter((n) => !now.includes(n)).map((n) => `${f} ${n}`);
+    });
+    expect(removed).toEqual([]);
   });
 });
