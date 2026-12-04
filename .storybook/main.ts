@@ -5,7 +5,7 @@ import type { StorybookConfig } from '@storybook/react-native-web-vite';
 
 const config: StorybookConfig = {
   framework: '@storybook/react-native-web-vite',
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: ['../src/**/*.stories.@(ts|tsx)', '../src/**/*.mdx'],
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
   core: { disableTelemetry: true },
   // expo-symbols reaches the browser with a bare require() that crashes the preview (see expo-symbols-web.tsx).
