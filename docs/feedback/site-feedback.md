@@ -89,7 +89,8 @@ Direction he stated: "start by aligning with React Native Reusables first and ad
 
 - Status: `collected`. Reference: Reusables Alert Dialog, Dialog and Context Menu pages.
 - What the reference does: the preview box holds one centred trigger ("Show Alert Dialog", "Open Dialog", "Right click here"); opening it dims the whole page and shows the real dialog or menu over it, with realistic content (Edit profile form, browser-style menu with shortcuts, sub-menu, radio items).
-- How ours compares: not yet checked page by page; our overlay stories are separate Light/Dark stories.
+- Chase's verdict (11:31 PM): the way we show users how a component works is flawed; these are his examples of the right way. One live, working example per component that you trigger yourself, not a stack of static variants or several demo buttons.
+- How ours compares: we show variants side by side and separate Light/Dark stories, and some demos (Toast, B2) use several trigger buttons.
 
 ## Bugs Chase found (Dec 3, 11:31 PM ET)
 
