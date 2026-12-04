@@ -16,15 +16,12 @@ or start a new app with `node create-app/bin/create-app.mjs "My App" --out-dir .
 
 ## Copy into an existing app
 
-To own the source rather than import it, run these in an Expo app's root (Node 22.18 or newer, offline, nothing installed for you):
+To own the source rather than import it, run the CLI from the Expo app's root (offline, nothing installed for you). With this repo cloned next to the app: `node <path-to-clone>/cli/bin.mjs <command>`, run from the app's root, for example `node ../building-blocks/cli/bin.mjs init`. Once the bin is on your path the same commands read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`. Node 22.18 is needed by `create` only; the copy-in commands are plain JavaScript. The steps, options and limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").
 
-- `building-blocks init` copies the theme foundation (tokens, theme, `ThemeProvider`, Easy view preset) into `src/building-blocks` (or `building-blocks` when there is no `src/`) and writes `building-blocks.json`. Running it twice changes nothing.
-- `building-blocks add <component...>` copies each component and the files it needs, keeping layout (`native/`, `easy-view/`, `app-kit/`) so relative imports work. It prints the import path and one `npx expo install` line, which you run yourself. `Button`, `Card`, `Txt` and the other kit names live in one `kit.tsx`, so adding one copies them all.
-- `building-blocks list` prints the component names; names with no docs page say so.
-- Options: `--dir <folder>`, `--dry-run`, `--overwrite`. An edited copy is kept unless `--overwrite`. Nothing is written outside the folder.
-- From a clone use `node cli/bin.mjs <command>`; from a tag that carries the bin, `npx github:holroydchase-afk/building-blocks#<tag> <command>`. An app named like a command needs `building-blocks create <name>`.
-
-Copied files are strict TypeScript and keep their SPDX headers; there is no `update`, so re-add with `--overwrite` to upgrade.
+- `init` copies the theme foundation (tokens, theme, `ThemeProvider`, Easy view preset) into `src/building-blocks` (or `building-blocks` when there is no `src/`) and writes `building-blocks.json`. Running it twice changes nothing.
+- `add <component...>` copies each component and the files it needs, keeping layout (`native/`, `easy-view/`, `app-kit/`) so relative imports work, and prints the import line and one `npx expo install` line, which you run yourself. `Button`, `Card`, `Txt` and the other kit names live in one `kit.tsx`, so adding one copies them all.
+- `list` prints the components, then the hooks and tokens. Run `--help` for the options.
+- An app named like a command needs `building-blocks create <name>`.
 
 ## Layers
 

@@ -79,7 +79,32 @@ It refuses a non-empty `--out-dir`, never overwrites, and makes no network calls
 
 ### Copy into an existing app
 
-Already have an Expo app and want to own the source? From its root, run `building-blocks init`, then `building-blocks add Button Field`, then `building-blocks list` to see every name. From a clone that is `node ../building-blocks/cli/bin.mjs init` and so on; from a tag that carries the bin, `npx github:holroydchase-afk/building-blocks#<tag> init`. Files go in `src/building-blocks` (or `building-blocks` with no `src/`; `--dir` changes it), keep their SPDX headers, and an edited copy is kept unless you pass `--overwrite`. Wrap your app in the `ThemeProvider` that `init` prints, and run the one `npx expo install` line it prints (the CLI never runs it). Known limits: copied files are strict TypeScript, there is no `update` (re-add with `--overwrite`), and an app named `init`, `add`, `list` or `create` needs `building-blocks create <name>`. Spec: `docs/product/SPEC-COPY-IN-CLI.md`.
+Already have an Expo app and want to own the source? Three steps, all run from your app's root (assuming this repo is cloned next to your app):
+
+1. Copy the theme foundation:
+
+   ```
+   node ../building-blocks/cli/bin.mjs init
+   ```
+
+   Once the bin is on your path the commands read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`; from a tag that carries the bin, `npx github:holroydchase-afk/building-blocks#<tag> init`.
+2. Copy the components you want, with what they need (`list` shows every name; `--dry-run` previews):
+
+   ```
+   node ../building-blocks/cli/bin.mjs add Button Field
+   ```
+
+3. Wrap your root file in the `ThemeProvider` that `init` prints, and run the one `npx expo install` line it prints (the CLI never runs it).
+
+Files go in `src/building-blocks` (or `building-blocks` with no `src/`; `--dir` changes it) and keep their SPDX headers.
+
+Limits:
+
+- Copied files are strict TypeScript, so an app with looser settings may report errors in them.
+- There is no `update`: re-add with `--overwrite` (an edited copy is otherwise kept).
+- The copy-in commands are plain JavaScript; the Node 22.18 need above is for `create`, and they have only been run on Node 22.
+
+To start a new app instead, use `building-blocks create <name>`; an app named `init`, `add`, `list` or `create` needs that form.
 
 ## 4. Worked example: how Hearth uses it
 

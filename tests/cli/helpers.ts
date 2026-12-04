@@ -87,9 +87,18 @@ export const entries = (dir: string): string[] =>
 export const readCfg = (app: string): { dir: string; version: string } => JSON.parse(fs.readFileSync(path.join(app, 'building-blocks.json'), 'utf8')) as { dir: string; version: string };
 export const pkgVersion = (): string => (JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { version: string }).version;
 
-/** Component names from `list` output (first word of each line that is an identifier; summary and header lines drop out). */
-export const listNames = (out: string): string[] =>
-  out.split('\n').map((l) => l.trim().split(/\s+/)[0] ?? '').filter((w) => /^[A-Za-z_$][\w$]*$/.test(w));
+/** Component names from `list` output: the indented lines of the "Components" section (first word). Group headers, count lines and the "Hooks and tokens" section drop out. */
+export const listNames = (out: string): string[] => {
+  const names: string[] = [];
+  let inComponents = false;
+  for (const line of out.split('\n')) {
+    if (/^\S/.test(line)) { inComponents = line.trim() === 'Components'; continue; }
+    if (!inComponents) continue;
+    const w = line.trim().split(/\s+/)[0] ?? '';
+    if (/^[A-Za-z_$][\w$]*$/.test(w)) names.push(w);
+  }
+  return names;
+};
 
 /** Specifiers of import/export-from statements in a source text. */
 export const specifiers = (text: string): string[] => {

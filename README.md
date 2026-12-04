@@ -63,12 +63,10 @@ MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's firs
 
 ## Copy into an existing app
 
-Already have an Expo app? Copy the source in and own it (no network, nothing installed for you):
+Already have an Expo app? Copy the source in and own it (offline, nothing installed for you). From your app's root, with this repo cloned next to it:
 
 ```
-node building-blocks/cli/bin.mjs init              # theme foundation + building-blocks.json (from a tag: npx github:holroydchase-afk/building-blocks#<tag> init)
-node building-blocks/cli/bin.mjs add Button Field  # the components and what they need
-node building-blocks/cli/bin.mjs list              # every component name
+node ../building-blocks/cli/bin.mjs init
 ```
 
-With the bin on your path the commands read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`; options are `--dir`, `--dry-run` and `--overwrite`. Files land in `src/building-blocks` (or `building-blocks` with no `src/`), keep their SPDX headers, and an edited copy is never overwritten without `--overwrite`. Copied files are strict TypeScript, so an app with other settings may report its own errors; there is no `update` command (re-add with `--overwrite`). An app named `init`, `add`, `list` or `create` needs `building-blocks create <name>`. Spec: `docs/product/SPEC-COPY-IN-CLI.md`.
+Then `add Button Field` and `list` work the same way; once the bin is on your path they read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`. The steps, the options and the limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").

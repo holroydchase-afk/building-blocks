@@ -23,7 +23,8 @@ Commands:
   init                  copy the theme foundation into your Expo app and write building-blocks.json
   add <component...>    copy components (and what they need) into your app
   list                  list the components you can add
-  create <name> ...     make a new app (same as create-app); a first argument that is not a command is treated as a name
+  create <name> [--out-dir <folder>]
+                        make a new app; run create-app --help for the other options
 
 Options:
   --dir <folder>        where the source goes (default: src/building-blocks when src/ exists, else building-blocks)
@@ -31,11 +32,26 @@ Options:
   --overwrite           replace files that differ from the source (your edits are kept otherwise)
   --help                show this help
 
+Examples:
+  building-blocks init
+  building-blocks add Button Field
+  building-blocks add Select --dry-run
+
 An app named init, add, list or create needs: building-blocks create <name>.`;
 
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg); };
 const out = (s = '') => process.stdout.write(`${s}\n`);
+const COMMANDS = ['init', 'add', 'list', 'create'];
+const editDistance = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+/** The command a bare first argument was probably meant to be (1 edit, or 2 for names of 4+ letters). */
+const mistypedCommand = (name) => COMMANDS.find((c) => { const d = editDistance(name.toLowerCase(), c); return d <= 1 || (d <= 2 && name.length >= 4); });
+const classify = (name) => (/^use[A-Z]/.test(name) ? 'hook' : /^[A-Z][A-Za-z0-9]*$/.test(name) && !/^[A-Z0-9_]+$/.test(name) ? 'component' : /^[A-Z0-9_]+$/.test(name) ? 'constant' : 'token');
 const posix = (p) => p.split(path.sep).join('/');
 
 // ---- source tree --------------------------------------------------------------------------------------------------------------
@@ -95,7 +111,11 @@ function closure(entries) {
     for (const spec of specifiers(fs.readFileSync(abs, 'utf8'))) {
       if (spec.startsWith('.')) {
         const target = resolveFile(path.resolve(path.dirname(abs), spec));
-        if (target) add(posix(path.relative(SRC, target)));
+        if (target) {
+          const rel2 = posix(path.relative(SRC, target));
+          if (rel2 === '..' || rel2.startsWith('../') || path.isAbsolute(rel2)) fail(`${rel} imports ${spec}, which is outside the source folder; refusing to copy it. Nothing was written.`);
+          add(rel2);
+        }
         else if (!SKIP.test(spec)) fail(`${rel} imports ${spec}, which is not in the source; cannot copy a broken file.`);
       } else if (spec.startsWith('@holroyd/building-blocks')) {
         selfImports.push(rel);
@@ -112,7 +132,7 @@ function closure(entries) {
 
 function readApp(cwd) {
   const file = path.join(cwd, 'package.json');
-  if (!isFile(file)) fail('This folder is not an Expo app (no package.json). Run it from your app\'s root.');
+  if (!isFile(file)) fail('This folder is not an Expo app (no package.json). Run this from the folder that holds your app\'s package.json.');
   let pkg;
   try { pkg = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { fail('package.json is not valid JSON, so this is not an Expo app I can read.'); }
   if (!pkg || !(pkg.dependencies?.expo || pkg.devDependencies?.expo)) fail('This is not an Expo app (no "expo" in package.json dependencies).');
@@ -121,6 +141,7 @@ function readApp(cwd) {
 /** Validates a folder name from --dir or the config: inside the app, not the app itself. Returns { rel, abs }. */
 function resolveDir(cwd, dir) {
   if (typeof dir !== 'string' || dir.trim() === '') fail('The folder is empty. Give --dir a folder inside your app.');
+  if (dir.includes('\0')) fail('The folder name has an invalid character; nothing was written.');
   const abs = path.resolve(cwd, dir);
   const rel = path.relative(cwd, abs);
   if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) fail(`The folder "${dir}" must be a sub-folder of your app; nothing was written.`);
@@ -134,7 +155,7 @@ function readConfig(cwd) {
     const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (cfg && typeof cfg === 'object' && typeof cfg.dir === 'string') return cfg;
   } catch { /* falls through */ }
-  return fail(`${CONFIG} is not valid (expected {"dir": "...", "version": "..."}).`);
+  return fail(`${CONFIG} is not valid (expected {"dir": "...", "version": "..."}). Fix the file or delete it and run init again.`);
 }
 
 /** Refuses a destination whose real location is outside the app (symlinks included). */
@@ -151,13 +172,14 @@ function assertInside(cwd, dest) {
       probe = up;
     }
   }
-  const real = fs.realpathSync(probe);
+  let real;
+  try { real = fs.realpathSync(probe); } catch { fail(`${posix(path.relative(cwd, probe))} is a symlink that points nowhere. Nothing was written.`); }
   if (real !== realApp && !real.startsWith(realApp + path.sep)) fail(`${posix(path.relative(cwd, dest))} would be written outside your app (a symlink points elsewhere). Nothing was written.`);
   try { if (fs.lstatSync(dest).isSymbolicLink()) fail(`${posix(path.relative(cwd, dest))} is a symlink; refusing to write through it.`); } catch (e) { if (e instanceof Fail) throw e; }
 }
 
 /** Plans, then (unless dryRun) writes the closure under target. Returns the counts. */
-function copyFiles(cwd, target, files, { dryRun, overwrite }) {
+function copyFiles(cwd, target, files, { dryRun, overwrite }, notes = new Map()) {
   const plan = files.map((rel) => {
     const dest = path.join(target, ...rel.split('/'));
     assertInside(cwd, dest);
@@ -171,15 +193,22 @@ function copyFiles(cwd, target, files, { dryRun, overwrite }) {
     if (p.status === 'identical') { counts.identical++; continue; }
     if (p.status === 'kept') {
       counts.kept++;
-      out(`  kept (differs from the source, use --overwrite to replace): ${p.rel}`);
+      out(`  kept (differs from the source, use --overwrite to replace): ${p.rel}${notes.has(p.rel) ? ` ${notes.get(p.rel)}` : ''}`);
       continue;
     }
     counts.written++;
-    out(`  ${dryRun ? 'would write' : 'write'} ${p.rel}${p.status === 'replace' ? ' (replacing your copy)' : ''}`);
+    out(`  ${dryRun ? 'would write' : 'write'} ${p.rel}${p.status === 'replace' ? ' (replacing your copy)' : ''}${notes.has(p.rel) ? ` ${notes.get(p.rel)}` : ''}`);
     if (!dryRun) {
       fs.mkdirSync(path.dirname(p.dest), { recursive: true });
       assertInside(cwd, p.dest);
-      fs.writeFileSync(p.dest, p.data);
+      // Write a new file and rename it over the old one, so a hard link to a file outside the app is replaced, never written through.
+      const tmpFile = `${p.dest}.bb-tmp-${process.pid}`;
+      try {
+        fs.writeFileSync(tmpFile, p.data, { flag: 'wx' });
+        fs.renameSync(tmpFile, p.dest);
+      } finally {
+        fs.rmSync(tmpFile, { force: true });
+      }
     }
   }
   return counts;
@@ -193,11 +222,23 @@ const installLine = (packages) => (packages.length ? `Install what the copied fi
 function cmdList() {
   const names = readRegistry();
   const docs = path.join(PKG_ROOT, 'docs', 'components');
-  for (const name of [...names.keys()].sort((a, b) => a.localeCompare(b))) {
-    out(isFile(path.join(docs, `${name}.md`)) ? name : `${name}  (no docs page)`);
-  }
-  out(`${names.size} components`);
+  const all = [...names.keys()].sort((a, b) => a.localeCompare(b));
+  const comps = all.filter((n) => classify(n) === 'component');
+  const rest = all.filter((n) => classify(n) !== 'component');
+  const line = (name) => `  ${isFile(path.join(docs, `${name}.md`)) ? name : `${name}  (no docs page)`}`;
+  out('Components');
+  for (const n of comps) out(line(n));
+  out(`${comps.length} components`);
+  out('');
+  out('Hooks and tokens');
+  for (const n of rest) out(line(n));
+  out(`${rest.length} names`);
 }
+
+/** Import-path prefix and the lead-in line for the file the snippet goes in. */
+const hasApp = (cwd) => fs.existsSync(path.join(cwd, 'app'));
+const importLine = (name, spec) => `  import { ${name} } from ${`'${spec}'`};`;
+const importBase = (cwd) => (fs.existsSync(path.join(cwd, 'app')) ? '../' : './');
 
 function cmdInit(cwd, opts) {
   readApp(cwd);
@@ -213,22 +254,15 @@ function cmdInit(cwd, opts) {
   if (!opts.dryRun) fs.writeFileSync(path.join(cwd, CONFIG), `${JSON.stringify({ dir: rel, version }, null, 2)}\n`);
   out(summary(counts, opts.dryRun));
   out('');
-  out('Wrap your app once:');
-  out(`  import { ThemeProvider } from './${rel}/native/ThemeProvider';`);
+  out(hasApp(cwd) ? 'Wrap your app once, in app/_layout.tsx (Expo Router; in App.tsx start the path with ./ instead):' : 'Wrap your app once, in your root file (App.tsx, or app/_layout.tsx with Expo Router, where the path starts with ../ instead):');
+  out(importLine('ThemeProvider', `${importBase(cwd)}${rel}/native/ThemeProvider`));
   out('  <ThemeProvider>{/* your screens */}</ThemeProvider>');
   out('');
   out(installLine(packages));
   out('');
   out('Source is MIT, copyright Chase Holroyd; each file keeps its SPDX header.');
-  out('Next: building-blocks add <component>  (see: building-blocks list)');
+  out('Next: building-blocks add <component>');
 }
-
-const editDistance = (a, b) => {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-};
 
 function suggest(name, known) {
   const n = name.toLowerCase();
@@ -257,18 +291,23 @@ function cmdAdd(cwd, opts, names) {
   const entries = [...new Set(names.map((n) => registry.get(n)))];
   const { files, packages } = closure(entries);
   for (const n of names) {
-    const file = registry.get(n);
-    if (file === 'native/kit.tsx') {
-      const held = [...registry.values()].filter((f) => f === file).length;
-      out(`${n} lives in native/kit.tsx: kit.tsx holds ${held} components, copying all.`);
+    const kind = classify(n);
+    if (kind !== 'component') out(`${n} is a ${kind}, not a component; copying the file that holds it.`);
+  }
+  const notes = new Map();
+  for (const file of new Set(names.map((n) => registry.get(n)))) {
+    const held = [...registry.values()].filter((f) => f === file).length;
+    if (held > 1) {
+      const mine = names.filter((n) => registry.get(n) === file);
+      notes.set(file, `(${path.basename(file)} holds ${held} components, copying all; you asked for ${mine.join(' and ')})`);
     }
   }
   out(`${opts.dryRun ? 'Would copy' : 'Copying'} into ${rel}/`);
-  const counts = copyFiles(cwd, abs, files, opts);
+  const counts = copyFiles(cwd, abs, files, opts, notes);
   out(summary(counts, opts.dryRun));
   out('');
-  out('Import from your app (adjust the path for the file you import from):');
-  for (const n of names) out(`  import { ${n} } from './${rel}/${registry.get(n).replace(/\.tsx?$/, '')}';`);
+  out(hasApp(cwd) ? 'Import, written for app/_layout.tsx:' : 'Import, written for your root file (App.tsx):');
+  for (const n of names) out(importLine(n, `${importBase(cwd)}${rel}/${registry.get(n).replace(/\.tsx?$/, '')}`));
   out('');
   out(installLine(packages));
 }
@@ -295,14 +334,22 @@ function parse(args) {
 
 /** Runs the CLI for the given arguments; returns the exit code. */
 export async function main(args) {
+  process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; });
   try {
     const [first] = args;
     if (first === undefined) { process.stderr.write(`${USAGE}\n`); return 1; }
     if (first === '--help' || first === '-h' || first === 'help') { out(USAGE); return 0; }
-    if (first === 'create') return runCreate(args.slice(1));
-    if (!['init', 'add', 'list'].includes(first)) {
-      if (first.startsWith('-') && !CREATE_FLAGS.includes(first)) fail(`Unknown option ${first}. Try: building-blocks --help`);
-      return runCreate(args);
+    if (first === 'create' || !['init', 'add', 'list'].includes(first)) {
+      const forCreate = first === 'create' ? args.slice(1) : args;
+      if (first !== 'create' && !first.startsWith('-')) {
+        const near = mistypedCommand(first);
+        if (near) fail(`"${first}" looks like a mistyped command. Did you mean: ${near}? To make an app with that name, run: building-blocks create ${first}\n\n${USAGE}`);
+      }
+      for (const a of forCreate) {
+        const flag = a.split('=')[0];
+        if (a.startsWith('-') && !CREATE_FLAGS.includes(flag) && a !== '--help' && a !== '-h') fail(`Unknown option ${a}. Try: building-blocks --help`);
+      }
+      return runCreate(forCreate);
     }
     const { opts, rest } = parse(args.slice(1));
     if (opts.help) { out(USAGE); return 0; }
@@ -314,8 +361,7 @@ export async function main(args) {
     } else cmdAdd(cwd, opts, rest);
     return 0;
   } catch (e) {
-    if (!(e instanceof Fail)) throw e;
-    process.stderr.write(`${e.message}\n`);
+    process.stderr.write(`${e instanceof Fail ? e.message : `Something went wrong: ${e?.message ?? e}. Nothing more was done.`}\n`);
     return 1;
   }
 }
