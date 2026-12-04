@@ -4,6 +4,8 @@
 // SITE-4 (docs/product/SPEC-SITE-REUSABLES.md): every docs page of Button, Checkbox, Accordion and Toast in the BUILT
 // Storybook shows at least one visible code block whose text is non-empty and contains "<".
 //   node scripts/site-code-check.mjs [--storybook storybook-static] [--pages Button,Checkbox,Accordion,Toast]
+//   node scripts/site-code-check.mjs --site site-dist [--pages ...]   (the static docs site, ADR-001; QA-R1)
+// --site serves the folder under /building-blocks/ and checks components/<lowercase name>/ for each page.
 // Prints one PASS or FAIL line per page; exit 0 all pass, 1 any page fails (or 0 docs pages), 2 usage or no build.
 // Not part of `npm test` (it fails until the page PRs land); its fixture tests are scripts/tests/site-code-check.test.mjs.
 // Only network use: a static server bound to 127.0.0.1 for the built Storybook. Needs Playwright with Chromium.
@@ -45,19 +47,67 @@ export function loadPlaywright() {
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf" };
 
-/** A static server for a built Storybook folder on 127.0.0.1 (random port). */
-export function serve(root) {
+/** A static server for a built folder on 127.0.0.1 (random port); with a prefix (/building-blocks/) it serves only under it. */
+export function serve(root, prefix = "/") {
   root = path.resolve(root);
   const server = http.createServer((req, res) => {
     try {
-      const p = path.resolve(root, "." + decodeURIComponent(new URL(req.url, "http://x").pathname));
+      const pathname = decodeURIComponent(new URL(req.url, "http://x").pathname);
+      if (!pathname.startsWith(prefix)) { res.writeHead(404).end(); return; }
+      const p = path.resolve(root, "./" + pathname.slice(prefix.length));
       if (p !== root && !p.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
       const f = fs.existsSync(p) && fs.statSync(p).isDirectory() ? path.join(p, "index.html") : p;
       const data = fs.readFileSync(f);
       res.writeHead(200, { "content-type": MIME[path.extname(f)] ?? "application/octet-stream" }).end(data);
     } catch { res.writeHead(404).end(); }
   });
-  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, base: `http://127.0.0.1:${server.address().port}` })));
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, base: `http://127.0.0.1:${server.address().port}${prefix === "/" ? "" : prefix}` })));
+}
+
+export const SITE_BASE = "/building-blocks/";
+
+/** Component pages of a built static site: components/<lowercase name>/index.html. Throws "0 docs pages" when there are none. */
+export function findSitePages(site, names) {
+  const dir = path.join(site, "components");
+  const have = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, "index.html"))) : [];
+  if (have.length === 0) throw new Error(`0 docs pages in ${site}: no components/<name>/index.html`);
+  return { found: names.filter((n) => have.includes(n.toLowerCase())), missing: names.filter((n) => !have.includes(n.toLowerCase())) };
+}
+
+/** Visible <pre> texts of an open page. */
+const visiblePre = (page) => page.locator("pre").evaluateAll((els) => els
+  .filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden"; })
+  .map((el) => el.innerText));
+
+async function checkSite(site, names) {
+  let found, missing;
+  try { ({ found, missing } = findSitePages(site, names)); } catch (e) { console.error(`FAIL ${e.message}`); return 1; }
+  let failed = missing.length;
+  for (const name of missing) console.log(`FAIL ${name}: no components/${name.toLowerCase()}/index.html`);
+  if (found.length) {
+    const { chromium } = loadPlaywright();
+    const { server, base } = await serve(site, SITE_BASE);
+    const browser = await chromium.launch();
+    try {
+      for (const name of found) {
+        const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+        const url = `${base}components/${name.toLowerCase()}/`;
+        try {
+          await page.goto(url, { waitUntil: "load" });
+          await page.locator("h1").first().waitFor({ timeout: 15000 });
+          await page.waitForTimeout(300);
+          const texts = await visiblePre(page);
+          const n = texts.filter((t) => hasCode([t])).length;
+          if (n > 0) console.log(`PASS ${name} ${url} (${n} code block${n === 1 ? "" : "s"})`);
+          else { failed++; console.log(`FAIL ${name} ${url}: 0 visible code blocks containing "<" (${texts.length} pre block${texts.length === 1 ? "" : "s"} seen)`); }
+        } catch (e) {
+          failed++; console.log(`FAIL ${name} ${url}: page did not render (${String(e?.message ?? e).split("\n")[0].slice(0, 120)})`);
+        } finally { await page.close(); }
+      }
+    } finally { await browser.close(); server.close(); }
+  }
+  console.log(failed ? `site-code-check: ${failed} of ${names.length} page(s) failed` : `site-code-check: all ${found.length} docs page(s) show code`);
+  return failed ? 1 : 0;
 }
 
 /** iframe URL for a docs or story entry, with the site's light/dark global. */
@@ -86,11 +136,18 @@ export function readIndex(storybook) {
 
 async function main(argv) {
   let storybook = "storybook-static";
+  let site = null;
   let names = SITE_PAGES;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--storybook") storybook = argv[++i];
+    else if (argv[i] === "--site") site = argv[++i];
     else if (argv[i] === "--pages") names = String(argv[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    else { console.error(`usage: site-code-check.mjs [--storybook DIR] [--pages A,B]\nunknown argument: ${argv[i]}`); return 2; }
+    else { console.error(`usage: site-code-check.mjs [--storybook DIR | --site DIR] [--pages A,B]\nunknown argument: ${argv[i]}`); return 2; }
+  }
+  if (site !== null) {
+    if (!site || names.length === 0) { console.error("usage: site-code-check.mjs --site DIR [--pages A,B]"); return 2; }
+    if (!fs.existsSync(site)) { console.error(`site-code-check: no ${site}: build the site first (npm run build-site)`); return 2; }
+    return checkSite(site, names);
   }
   if (!storybook || names.length === 0) { console.error("usage: site-code-check.mjs [--storybook DIR] [--pages A,B]"); return 2; }
   let found, missing;

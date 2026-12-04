@@ -1,113 +1,224 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// SITE-7 spike (b): the Button page as a static docs site. Chrome is plain HTML and CSS (as on Reusables); the preview
-// is the real component through react-native-web. PR 4 replaces the hand-listed page data with generated data.
-import React, { useEffect, useState } from 'react';
+// The docs site (docs/eng/ADR-001-docs-site-base.md, docs/product/SPEC-SITE-REUSABLES.md PR 4). Chrome is plain HTML
+// and CSS, as on React Native Reusables; each preview is the component's first story, rendered through
+// react-native-web in the black and white palette. Every word on a component page comes from the repo
+// (scripts/site-pages.mjs): no prose is written here per component. No network calls.
+import React, { useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Button, ThemeProvider } from '../src/native';
+import { MONO_PALETTE, ThemeProvider } from '../src/native';
+import { site, stories, type SitePage } from 'virtual:site-pages';
 import './site.css';
 
-const INSTALL = 'npm install github:holroydchase-afk/building-blocks#v0.2.0';
-const USAGE = `import { Button } from '@holroyd/building-blocks/native';
-
-<Button label="Save changes" text="Save" onPress={save} />`;
-const GETTING_STARTED = ['Introduction', 'Installation'];
-const BLOCKS = ['Settings list', 'Sign in form', 'User menu', 'Verify code'];
-const COMPONENTS = ['Accordion', 'Badge', 'Button', 'Card', 'Checkbox', 'Toast'];
-const SECTIONS = ['Preview', 'Installation', 'Usage'];
+const BASE = '/building-blocks/';
+const STORAGE_KEY = 'building-blocks-site-mode';
+const STORYBOOK = `${BASE}storybook/`;
+const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 type Mode = 'light' | 'dark';
-const initialMode = (): Mode => (new URLSearchParams(location.search).get('mode') === 'dark' ? 'dark' : 'light');
 
-function Side() {
-  const link = (name: string) => (
-    <a key={name} className="item" href="#" aria-current={name === 'Button' ? 'page' : undefined}>{name}</a>
+/** ?mode= wins (side-by-side shots), then the saved choice, then light. Storage can throw (private mode, QA-R3). */
+function initialMode(): Mode {
+  const q = new URLSearchParams(location.search).get('mode');
+  if (q === 'dark' || q === 'light') return q;
+  try { return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'; } catch { return 'light'; }
+}
+function saveMode(mode: Mode) {
+  try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* storage off: the choice lasts this page only */ }
+}
+
+/** The component page this URL names, or null for the introduction. */
+function currentPage(): SitePage | null {
+  const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : location.pathname;
+  const slug = rest.match(/^components\/([^/]+)/)?.[1];
+  return site.pages.find((p) => p.slug === slug) ?? null;
+}
+
+/** `code` spans of a doc line as <code>; the rest as text. */
+function Inline({ text }: { text: string }) {
+  return <>{text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}</>;
+}
+
+const Icon = ({ d, size = 16 }: { d: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+const SUN = 'M12 3v1M12 20v1M4.2 4.2l.7.7M19.1 19.1l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M19.1 4.9l.7-.7M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z';
+const MOON = 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z';
+const LEFT = 'M19 12H5M11 18l-6-6 6-6';
+const RIGHT = 'M5 12h14M13 6l6 6-6 6';
+const OUT = 'M7 17 17 7M8 7h9v9';
+const SEARCH = 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5';
+const LINES = 'M4 6h16M4 12h10M4 18h13';
+
+function Side({ page, query }: { page: SitePage | null; query: string }) {
+  const q = query.trim().toLowerCase();
+  const show = (name: string) => !q || name.toLowerCase().includes(q);
+  const link = (name: string, href: string, current = false) => show(name) && (
+    <a key={name} className="item" href={href} aria-current={current ? 'page' : undefined}>{name}</a>
   );
   return (
     <nav className="side" aria-label="Site">
-      <div className="brand">Building Blocks</div>
+      <a className="brand" href={BASE}>Building Blocks</a>
       <div className="group">Getting started</div>
-      {GETTING_STARTED.map(link)}
+      {link('Introduction', BASE, page === null)}
+      {link('Installation', `${BASE}#installation`)}
       <div className="group">Blocks</div>
-      {BLOCKS.map(link)}
+      {site.blocks.map((b) => link(b.name, `${STORYBOOK}?path=/docs/${b.storybookId}`))}
       <div className="group">Components</div>
-      {COMPONENTS.map(link)}
+      {site.pages.map((p) => link(p.name, `${BASE}components/${p.slug}/`, p.slug === page?.slug))}
     </nav>
   );
 }
 
-function Rail() {
-  const [active, setActive] = useState(SECTIONS[0]);
+function Top({ mode, setMode, query, setQuery }: { mode: Mode; setMode: (m: Mode) => void; query: string; setQuery: (q: string) => void }) {
+  return (
+    <header className="top">
+      <label className="search">
+        <Icon d={SEARCH} size={15} />
+        <input type="search" placeholder="Search" aria-label="Search the menu" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <div className="mode" role="group" aria-label="Light or dark">
+        <button type="button" aria-label="Light" aria-pressed={mode === 'light'} onClick={() => setMode('light')}><Icon d={SUN} /></button>
+        <button type="button" aria-label="Dark" aria-pressed={mode === 'dark'} onClick={() => setMode('dark')}><Icon d={MOON} /></button>
+      </div>
+    </header>
+  );
+}
+
+/** "On this page": one link per h2, the one nearest the top (under the bar) marked current. */
+function Rail({ sections }: { sections: string[] }) {
+  const [active, setActive] = useState(sections[0] ?? '');
   useEffect(() => {
     const onScroll = () => {
-      let cur = SECTIONS[0] ?? '';
-      for (const s of SECTIONS) {
-        const el = document.getElementById(s.toLowerCase());
+      let cur = sections[0] ?? '';
+      for (const s of sections) {
+        const el = document.getElementById(anchor(s));
         if (el && el.getBoundingClientRect().top <= 80) cur = s;
       }
       setActive(cur);
     };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [sections]);
   return (
     <aside className="rail" aria-label="On this page">
-      <div className="t">On this page</div>
+      <div className="t"><Icon d={LINES} size={14} />On this page</div>
       <ol>
-        {SECTIONS.map((s) => (
-          <li key={s}><a href={`#${s.toLowerCase()}`} aria-current={s === active ? 'true' : undefined}>{s}</a></li>
+        {sections.map((s) => (
+          <li key={s}><a href={`#${anchor(s)}`} aria-current={s === active ? 'true' : undefined}>{s}</a></li>
         ))}
       </ol>
     </aside>
   );
 }
 
-function App() {
-  const [mode, setMode] = useState<Mode>(initialMode);
+/** The live example: the first story's render, in the site's mode and the black and white palette. */
+function Preview({ page, mode }: { page: SitePage; mode: Mode }) {
+  const render = stories[page.slug]?.[page.firstStory]?.render;
+  return (
+    <div className="preview" data-preview={page.slug}>
+      <div className="stage">
+        <ThemeProvider palette={MONO_PALETTE} dark={mode === 'dark'} os="web">
+          {render ? render() : null}
+        </ThemeProvider>
+      </div>
+    </div>
+  );
+}
+
+function Arrows({ page }: { page: SitePage }) {
+  const i = site.pages.indexOf(page);
+  const prev = site.pages[i - 1];
+  const next = site.pages[i + 1];
+  const arrow = (p: SitePage | undefined, label: string, d: string) => (p
+    ? <a href={`${BASE}components/${p.slug}/`} aria-label={`${label}: ${p.name}`}><Icon d={d} /></a>
+    : <span aria-hidden="true" className="off"><Icon d={d} /></span>);
+  return <div className="arrows">{arrow(prev, 'Previous', LEFT)}{arrow(next, 'Next', RIGHT)}</div>;
+}
+
+function ComponentPage({ page, mode }: { page: SitePage; mode: Mode }) {
   const [tab, setTab] = useState<'preview' | 'code'>('preview');
+  const hasApi = page.sections.includes('API Reference');
+  return (
+    <>
+      <div className="head">
+        <h1>{page.name}</h1>
+        <Arrows page={page} />
+      </div>
+      <p className="lead">{page.lead}</p>
+      <div className="chips">
+        <a className="chip" href={`${STORYBOOK}?path=/docs/${page.storybookId}`}>Docs <Icon d={OUT} size={12} /></a>
+        {hasApi && <a className="chip" href="#api-reference">API Reference <Icon d={OUT} size={12} /></a>}
+      </div>
+      <div className="block">
+        <h2 id="preview" className="sr-only">Preview</h2>
+        <div className="tabs" role="tablist" aria-label="Preview or code">
+          <button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
+          <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Code</button>
+        </div>
+        {tab === 'preview' ? <Preview page={page} mode={mode} /> : <pre className="code-tab"><code>{page.usage}</code></pre>}
+      </div>
+      <h2 id="installation">Installation</h2>
+      <pre><code>{page.install}</code></pre>
+      <h2 id="usage">Usage</h2>
+      <pre><code>{page.usage}</code></pre>
+      {hasApi && (
+        <>
+          <h2 id="api-reference">API Reference</h2>
+          <div className="table">
+            <table>
+              <thead><tr><th scope="col">Prop</th><th scope="col">Description</th></tr></thead>
+              <tbody>
+                {page.props.map((p) => (
+                  <tr key={p.name}><td><Inline text={p.name} /></td><td><Inline text={p.description} /></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+const INTRO_SECTIONS = ['Installation', 'Components'];
+
+function Introduction() {
+  return (
+    <>
+      <div className="head"><h1>Introduction</h1></div>
+      <h2 id="installation">Installation</h2>
+      <pre><code>{site.install}</code></pre>
+      <h2 id="components">Components</h2>
+      <ul className="list">
+        {site.pages.map((p) => <li key={p.slug}><a href={`${BASE}components/${p.slug}/`}>{p.name}</a></li>)}
+      </ul>
+    </>
+  );
+}
+
+function App() {
+  const [mode, setModeState] = useState<Mode>(initialMode);
+  const [query, setQuery] = useState('');
+  const page = currentPage();
+  const setMode = (m: Mode) => { setModeState(m); saveMode(m); };
   useEffect(() => { document.documentElement.classList.toggle('dark', mode === 'dark'); }, [mode]);
+  let body: ReactNode = <Introduction />;
+  if (page) body = <ComponentPage page={page} mode={mode} />;
   return (
     <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-      <Side />
-      <header className="top">
-        <button type="button" className="search" aria-label="Search">Search<kbd>Ctrl K</kbd></button>
-        <div className="mode" role="group" aria-label="Light or dark">
-          <button type="button" aria-label="Light" aria-pressed={mode === 'light'} onClick={() => setMode('light')}>☀</button>
-          <button type="button" aria-label="Dark" aria-pressed={mode === 'dark'} onClick={() => setMode('dark')}>☾</button>
-        </div>
-      </header>
+      <Side page={page} query={query} />
+      <Top mode={mode} setMode={setMode} query={query} setQuery={setQuery} />
       <main className="main">
-        <article className="col">
-          <div className="head">
-            <h1>Button</h1>
-            <div className="arrows"><a href="#" aria-label="Previous: Badge">←</a><a href="#" aria-label="Next: Card">→</a></div>
-          </div>
-          <p className="lead">A labelled button for a deliberate action, with visible words and a 44 pt target.</p>
-          <div className="chips"><span className="chip">Docs</span><span className="chip">API Reference</span></div>
-          <div className="tabs" role="tablist" id="preview">
-            <button type="button" role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>Preview</button>
-            <button type="button" role="tab" aria-selected={tab === 'code'} onClick={() => setTab('code')}>Code</button>
-          </div>
-          {tab === 'preview' ? (
-            <div className="preview">
-              <ThemeProvider dark={mode === 'dark'} os="web">
-                <Button label="Button" onPress={() => undefined} />
-              </ThemeProvider>
-            </div>
-          ) : (
-            <pre><code>{USAGE}</code></pre>
-          )}
-          <h2 id="installation">Installation</h2>
-          <pre><code>{INSTALL}</code></pre>
-          <h2 id="usage">Usage</h2>
-          <pre><code>{USAGE}</code></pre>
-        </article>
+        <article className="col">{body}</article>
       </main>
-      <Rail />
+      <Rail sections={page ? page.sections : INTRO_SECTIONS} />
     </SafeAreaProvider>
   );
 }
 
+document.documentElement.classList.toggle('dark', initialMode() === 'dark');
 const root = document.getElementById('root');
 if (root) createRoot(root).render(<App />);

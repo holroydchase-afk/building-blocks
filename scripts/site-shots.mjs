@@ -4,6 +4,7 @@
 // SITE-5 and SITE-6 (docs/product/SPEC-SITE-REUSABLES.md): side-by-side shots of our built Storybook pages next to
 // reference screenshots of other sites.
 //   node scripts/site-shots.mjs [--storybook storybook-static] [--mode light|dark] <page> <ref.png> [<page> <ref.png> ...] <out-dir>
+//   node scripts/site-shots.mjs --site site-dist [--mode light|dark] Button <ref.png> ... <out-dir>   (the static docs site)
 // <page> is an index.json entry id (native-button--docs) or a component name (Button: its docs page).
 // Writes <out-dir>/<page>-vs-<ref name>.png per pair: ours on the left, captured at the reference's width and height,
 // the reference on the right. A bad pair (missing or unreadable ref, unknown page, render error) is named and the
@@ -12,10 +13,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { findDocsPages, loadPlaywright, openEntry, readIndex, serve } from "./site-code-check.mjs";
+import { findDocsPages, loadPlaywright, openEntry, readIndex, serve, SITE_BASE } from "./site-code-check.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const USAGE = "usage: site-shots.mjs [--storybook DIR] [--mode light|dark] <page> <ref.png> [<page> <ref.png> ...] <out-dir>";
+const USAGE = "usage: site-shots.mjs [--storybook DIR | --site DIR] [--mode light|dark] <page> <ref.png> [<page> <ref.png> ...] <out-dir>";
 
 /** Real path of p, resolving symlinks on the longest part that exists (p itself may not exist yet). */
 function realish(p) {
@@ -50,10 +51,11 @@ export function pngSize(buf) {
 const slug = (s) => String(s).replace(/\.png$/i, "").replace(/[^A-Za-z0-9._-]+/g, "-");
 
 export function parseArgs(argv) {
-  const opts = { storybook: "storybook-static", mode: "light" };
+  const opts = { storybook: "storybook-static", site: null, mode: "light" };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--storybook") opts.storybook = argv[++i];
+    else if (argv[i] === "--site") opts.site = argv[++i];
     else if (argv[i] === "--mode") opts.mode = argv[++i];
     else if (argv[i].startsWith("--")) throw new Error(`unknown option ${argv[i]}`);
     else pos.push(argv[i]);
@@ -73,6 +75,14 @@ function resolvePage(index, page) {
   return found[0].id;
 }
 
+/** Opens a static-site page in a mode and waits for its title, fonts and a short settle. */
+async function openSitePage(page, base, id, mode) {
+  await page.goto(`${base}${id}?mode=${mode}`, { waitUntil: "load" });
+  await page.locator("h1").first().waitFor({ timeout: 15000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(500);
+}
+
 async function main(argv) {
   let a;
   try { a = parseArgs(argv); } catch (e) { console.error(`${USAGE}\n${e.message}`); return 2; }
@@ -80,12 +90,13 @@ async function main(argv) {
     console.error(`site-shots: refusing ${a.outDir}: it is inside the repo (${REPO}); reference shots stay outside this public repo`);
     return 1;
   }
-  let index;
-  try { index = readIndex(a.storybook); } catch (e) { console.error(`site-shots: ${e.message}`); return 2; }
+  let index = null;
+  if (a.site) { if (!fs.existsSync(path.join(a.site, "index.html"))) { console.error(`site-shots: no ${a.site}/index.html: npm run build-site first`); return 2; } }
+  else try { index = readIndex(a.storybook); } catch (e) { console.error(`site-shots: ${e.message}`); return 2; }
   fs.mkdirSync(a.outDir, { recursive: true });
   const failures = [];
   const { chromium } = loadPlaywright();
-  const { server, base } = await serve(a.storybook);
+  const { server, base } = a.site ? await serve(a.site, SITE_BASE) : await serve(a.storybook);
   const browser = await chromium.launch();
   try {
     for (const { page: name, ref } of a.pairs) {
@@ -94,11 +105,13 @@ async function main(argv) {
         const refBuf = fs.readFileSync(ref);
         let size;
         try { size = pngSize(refBuf); } catch (e) { throw new Error(`reference ${ref}: ${e.message}`); }
-        const id = resolvePage(index, name);
+        const id = a.site ? `components/${name.toLowerCase()}/` : resolvePage(index, name);
+        if (a.site && !fs.existsSync(path.join(a.site, id, "index.html"))) throw new Error(`no page ${id} in ${a.site}`);
         const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 1, colorScheme: a.mode });
         try {
           const page = await ctx.newPage();
-          await openEntry(page, base, id, a.mode);
+          if (a.site) await openSitePage(page, base, id, a.mode);
+          else await openEntry(page, base, id, a.mode);
           const ours = await page.screenshot();
           const pair = await ctx.newPage();
           await pair.setViewportSize({ width: size.width * 2, height: size.height });
