@@ -36,6 +36,10 @@
       "types": "./src/native/index.ts",
       "default": "./src/native/index.ts"
     },
+    "./blocks": {
+      "types": "./src/blocks/index.ts",
+      "default": "./src/blocks/index.ts"
+    },
     "./easy-view": {
       "types": "./src/easy-view/index.ts",
       "default": "./src/easy-view/index.ts"

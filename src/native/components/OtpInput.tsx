@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // CG-20 OTP input: ONE real text input (autofill and paste work) drawn as `length` boxes, one digit each.
 import React, { useEffect, useRef, useState } from 'react';
-import { I18nManager, StyleSheet, TextInput, View } from 'react-native';
+import { I18nManager, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { noWebOutline, Txt, useErrorLink } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE, RADIUS } from '../tokens';
@@ -33,11 +33,13 @@ export interface OtpInputProps {
   disabled?: boolean;
   /** Said after the label ("Code, 6 digits"). Default `${length} digits`. */
   digitsText?: string;
+  /** The autofill hint. Default "sms-otp"; the VerifyCode block passes "one-time-code". */
+  autoComplete?: TextInputProps['autoComplete'];
   testID?: string;
 }
 
 /** A one-time code. The boxes are decoration for the eye; a screen reader sees one field. */
-export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, disabled = false, testID }: OtpInputProps) {
+export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, disabled = false, autoComplete = 'sms-otp', testID }: OtpInputProps) {
   const link = useErrorLink(error);
   const { c, minTarget, extras } = useTheme();
   const typing = useTypingField();
@@ -68,7 +70,7 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
           keyboardType="number-pad"
           inputMode="numeric"
           textContentType="oneTimeCode"
-          autoComplete="sms-otp"
+          autoComplete={autoComplete}
           autoCorrect={false}
           caretHidden
           onFocus={() => { typing.onFocus(); setFocused(true); }}
