@@ -184,3 +184,6 @@ Rollback: nothing is deployed by this PR; to undo, revert the merge commit (the 
 
 Composer placeholder (CPH-1..CPH-9): `ChatScreen` takes an optional string `composerPlaceholder`, passed to `Composer` as `placeholder`; default stays "Type a message", an empty string or a non-string falls back to it, and the input's accessibility label stays "Message".
 Label in name (LN-1..LN-9): a button's accessible name always contains its visible text (WCAG 2.5.3); SimpleForm's submit button is named "Sent" once saved, and `Button` never lets `text` drift from `label`.
+
+## Late layout (CS-16..CS-19, Dec 5, from the front door's repro)
+On web the content-size change fires before an appended card's own `onLayout`, so the list had no box for the card and scrolled to the end or the bubble top; later parts of a long run (idea file, Copy button) stayed below the fold. Now the list does not scroll at that moment; it waits for that card's own layout, then does one scroll that brings that card into view (same rule as CS-1/CS-2), only while the reader is still following (CS-18) and only for a just-appended card (CS-19). Real export at 360x640 through the whole run: the Copy idea file button sits at 331 to 375 px in a list spanning 194 to 503 px.
