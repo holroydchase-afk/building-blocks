@@ -77,6 +77,14 @@ Why: when a stream appends cards to an existing assistant bubble (timeline + res
 - Unchanged: streamed text follows the end (CS-5), a new message keeps today's scroll-to-start or pin-to-bottom rule (CS-6), a reader who scrolled away is never moved (CS-7), an appended text part follows the end (CS-8). CS-9 proves the whole path through `ChatScreen` and the controller.
 - Not covered (needs a device): real clamping of `scrollTo` at the end of the content, animated vs reduce-motion timing, RTL.
 
+## Stay following (CS-10..CS-15, Dec 4, from the front door's real-browser repro at 360x640)
+Why: the newest card sat below the fold after a tap even after scroll-on-append. Causes found in a real export: (1) after the list scrolls itself the content keeps growing, so the measured gap to the end passes 80 and the list decided the reader had scrolled away; (2) its own animated scroll sends throttled mid-way scroll events; (3) on send, the browser clamps `scrollTop` while the content briefly shrinks and fires a scroll event that reads as "away".
+- The list remembers where it placed the reader. A scroll event at or below that position less 80 still counts as following; scrolling up past it means the reader moved (CS-10, CS-11).
+- Events between the offset it scrolled from and its target, while its own animated scroll glides (at most 1 s), are not the reader (CS-13).
+- A new user message re-pins the list for 1.5 s, so a clamp event after a send does not stop it following (CS-14); a reader who scrolled away and no send happened stays away (CS-12, CS-15).
+- If the newest bubble has not reported its layout when the size changes, the bubble's first layout finishes the alignment (no extra scroll when layout arrives first).
+- Proof: front door export at 360x640, tap an example: newest card top 456 px below the list top before, 0 after; 1280x800 unchanged and visible.
+
 ## Chat polish (CP-1..CP-14, added by qa-tdd from the front-door UX review, 5/10 at 360x640; not built yet)
 Why: the front-door product's reviewer asked for four kit-level fixes in `src/chat`. Tests: `src/chat/__tests__/polish.test.tsx`. Jest cannot measure pixels, so layout is proved through styles (a thing's left edge = the horizontal padding and margin of its host ancestors).
 1. **Card edges (CP-1..CP-4).** An InfoCard with tone `info` (or no tone) has a 1 pt border in the theme `line` colour, in light and dark. The 2 pt edge is kept for the `warning` tone (dashed ink, never red, with its word) and for `success` (`safe` colour, unchanged). Accent is never an info edge. Scope note: the kit has no tappable bordered card today (ChoiceButtons and SimpleForm draw buttons and fields, no card edge), so "accent only for tappable cards" is a rule for future kinds, not a change now.
