@@ -40,6 +40,8 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
   const lastBubble = useRef<{ id: string; y: number; height: number } | null>(null);
   const lastIndex = messages.length - 1;
   // Card layouts inside the newest bubble (y relative to the bubble), and the card an append just added to it.
+  // A card appended before it reported its own layout (the web order): wait for that layout, then bring it into view.
+  const waiting = useRef<{ id: string; index: number } | null>(null);
   const partBox = useRef(new Map<number, { y: number; height: number }>());
   const prev = useRef<{ id: string; count: number } | null>(null);
   const appended = useRef<number | null>(null);
@@ -51,7 +53,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
     const grew = !!last && !!before && before.id === last.id && last.parts.length > before.count;
     appended.current = grew && last.role === 'assistant' && last.parts[last.parts.length - 1]?.type === 'component' ? last.parts.length - 1 : null;
     quiet.current = !grew && !!last && before?.id === last.id && before.count === last.parts.length && last.parts[last.parts.length - 1]?.type === 'component';
-    if (!before || before.id !== last?.id) partBox.current.clear();
+    if (!before || before.id !== last?.id) { partBox.current.clear(); waiting.current = null; }
     prev.current = last ? { id: last.id, count: last.parts.length } : null;
   }, [messages]);
   const place = (y: number | null, end: boolean) => {
@@ -87,6 +89,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
         if (!atEnd.current || still) return;
         const bubble = lastBubble.current;
         const box = card === null ? undefined : partBox.current.get(card);
+        if (card !== null && !box && bubble && bubble.id === messages[lastIndex]?.id) { waiting.current = { id: bubble.id, index: card }; return; }
         if (bubble && box && bubble.id === messages[lastIndex]?.id) {
           // A card appended to the open reply: bring that card into view, not the end of the bubble.
           const top = Math.max(0, bubble.y + box.y - SPACE.md);
@@ -126,7 +129,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
                 return <Txt key={i} selectable label={first ? `${mine ? 'You' : 'Assistant'}: ${out}` : undefined}>{out}</Txt>;
               }
               return (
-                <View key={i} onLayout={mi === lastIndex ? (e) => { const { y, height } = e.nativeEvent.layout; partBox.current.set(i, { y, height }); } : undefined}>{out}</View>
+                <View key={i} onLayout={mi === lastIndex ? (e) => { const { y, height } = e.nativeEvent.layout; partBox.current.set(i, { y, height }); const w = waiting.current; if (w && w.index === i && w.id === m.id) { waiting.current = null; const b = lastBubble.current; if (atEnd.current && b && b.id === m.id) place(Math.max(0, b.y + y - SPACE.md), false); } } : undefined}>{out}</View>
               );
             })}
             {m.status === 'stopped' ? <Txt tone="muted">Stopped</Txt> : null}

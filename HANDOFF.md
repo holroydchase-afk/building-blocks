@@ -8,6 +8,8 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+- /chat late layout (Dec 5, branch claude/chat-append-late-layout): an appended card waits for its own onLayout before the list scrolls to it (web fires the size change first). CS-16..CS-19 red first, jest 3x green, lint and typecheck clean; real export 360x640 through the full run: Copy idea file at 331 to 375 px in a 194 to 503 px list. Not done: device check. Front door re-pins to the merge sha.
+
 - /chat stay following (Dec 4, branch claude/chat-scroll-follow): the front door's K1 (newest card below the fold after a tap) reproduced in a real export and fixed in MessageList: the list keeps following after its own scroll, ignores its own throttled glide events, and a new user message re-pins for 1.5 s. CS-10..CS-15 green (red first), jest 10726 pass 3x, lint and typecheck clean. Real browser: newest card top 456 px below the list top before, 0 after (docs/runs/2026-12-04-scroll-follow-360x640.png). Not done: phone-device check of real scrolling; QA-R2 (scrollToEnd path with growth after a short bubble) has no test of its own. Front door needs a pin bump to the merge sha.
 
 - RELEASES (Dec 5, Chase: why no CI/CD or regular releases?): `release.yml` tags and publishes a GitHub Release every morning when `main` is green, `docs/RELEASING.md`. Tags v0.1.0..v0.3.0 were cut by hand and Hearth drifted 464 commits behind a raw commit pin. Hearth gets a matching bump-PR workflow in its own PR. No npm publish (needs Chase's go). Next: first scheduled run, then check Hearth's bump PR appears.
