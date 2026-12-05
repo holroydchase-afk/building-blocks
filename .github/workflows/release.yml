@@ -1,0 +1,53 @@
+# Regular releases: every morning, if main has new commits and its CI is green,
+# tag the head and publish a GitHub Release with generated notes. Products
+# (Hearth first) pick the new tag up themselves. Git tags only; publishing to
+# npm waits for Chase's go. Run by hand to cut a release now or to bump minor/major.
+name: release
+on:
+  schedule:
+    - cron: '17 9 * * *' # about 4 AM Eastern
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version part to bump (use minor for a breaking change while on 0.x)'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      BUMP: ${{ inputs.bump || 'patch' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Tag and release
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)
+          last=${last:-v0.0.0}
+          n=$(git rev-list --count "$last..HEAD" 2>/dev/null || git rev-list --count HEAD)
+          if [ "$n" = "0" ]; then echo "Nothing new since $last." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # Only release a head whose CI finished green.
+          state=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.name=="checks")] | if length==0 then "none" elif all(.conclusion=="success") then "green" else "not green" end')
+          if [ "$state" != "green" ]; then
+            echo "Held: CI on ${sha:0:7} is $state. Next run will try again." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          IFS=. read -r maj min pat <<<"${last#v}"
+          case "$BUMP" in
+            major) maj=$((maj+1)); min=0; pat=0 ;;
+            minor) min=$((min+1)); pat=0 ;;
+            *) pat=$((pat+1)) ;;
+          esac
+          next="v$maj.$min.$pat"
+          gh release create "$next" --target "$sha" --title "$next" --generate-notes --latest
+          echo "Released $next ($n commits since $last)." | tee -a "$GITHUB_STEP_SUMMARY"

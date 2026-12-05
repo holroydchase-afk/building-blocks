@@ -53,6 +53,10 @@ npm run build-storybook
 UPDATE_TOKENS=1 npx jest tokens   # regenerate docs/design after a token change
 ```
 
+## Releases
+
+A tagged release goes out every morning when `main` is green (`docs/RELEASING.md`). Pin a tag, not a commit.
+
 ## Licence
 
 MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's first app; see `NOTICE`.
