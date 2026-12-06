@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// CL-1..CL-5 (docs/product/SPEC-LEAN-CORE-WAVE1.md, BB PR A, item 6): the screenshots under docs/runs and the whole of
-// docs/cycles and docs/reviews leave the tree; the md run logs stay (agent-memory and agent-scorecard read them);
+// CL-1..CL-5 (docs/product/SPEC-LEAN-CORE-WAVE1.md, BB PR A, item 6): the whole of docs/cycles and docs/reviews leaves
+// the tree (scope shrank on Chase's call: the screenshots under docs/runs stay); the md run logs stay (agent-memory and agent-scorecard read them);
 // git history is the archive, named by a sha in docs/runs/README.md. Written first (red) by qa-tdd, 2026-12-06.
 // CL-3 is "npm test, typecheck and lint 3x" and is a run, not a test file. CL-6..CL-8 belong to PR B and studio-agents.
 import { test } from "node:test";
@@ -31,17 +31,11 @@ test("CL-1 no file is left under docs/cycles or docs/reviews", () => {
   assert.equal(left.length, 0, `${left.length} files still there, e.g. ${left.slice(0, 3).join(", ")}`);
 });
 
-test("CL-1 no png is left under docs/runs", () => {
-  const pngs = walk(path.join(ROOT, "docs", "runs")).filter((f) => /\.png$/i.test(f)).map(rel);
-  assert.equal(pngs.length, 0, `${pngs.length} pngs still there, e.g. ${pngs.slice(0, 3).join(", ")}`);
-});
-
-test("CL-1 the run logs stay: docs/runs still holds every md log and only text", () => {
+test("CL-1 the run logs stay: docs/runs still holds every md log, and the screenshots stay too", () => {
   const files = walk(path.join(ROOT, "docs", "runs"));
   const logs = files.filter((f) => f.endsWith(".md") && path.basename(f) !== "README.md" && path.dirname(f) === path.join(ROOT, "docs", "runs"));
   assert.ok(logs.length >= MD_LOGS_AT_START, `only ${logs.length} md logs, expected at least ${MD_LOGS_AT_START}`);
-  const other = files.filter((f) => !f.endsWith(".md")).map(rel);
-  assert.deepEqual(other, [], "only md files may stay under docs/runs");
+  assert.ok(files.filter((f) => /\.png$/i.test(f)).length >= 140, "the 140 screenshots under docs/runs must stay (Chase's call)");
 });
 
 test("CL-2 docs/runs/README.md exists (the folder stays, with its archive note)", () => {
@@ -116,13 +110,13 @@ test("CL-5 docs/runs/README.md records one 40-character archive sha that is a co
   assert.equal(r.status, 0, `sha ${sha} is not a commit here (a shallow clone also fails this): ${r.stderr}`);
 });
 
-test("CL-5 the note lists removed paths from all three folders, including a png", () => {
+test("CL-5 the note lists removed paths from both removed folders", () => {
   const paths = listedPaths();
   assert.ok(paths.length >= 3, `${paths.length} paths listed, need at least 3`);
-  for (const dir of ["docs/runs", "docs/cycles", "docs/reviews"]) {
+  for (const dir of ["docs/cycles", "docs/reviews"]) {
     assert.ok(paths.some((p) => p.startsWith(`${dir}/`)), `no listed path under ${dir}`);
   }
-  assert.ok(paths.some((p) => /\.png$/i.test(p)), "no listed png");
+  assert.ok(paths.every((p) => !p.startsWith("docs/runs/")), "docs/runs files are not removed, do not list them");
 });
 
 test("CL-5 git show <sha>:<path> prints a non-empty file for 3 sampled removed paths, and the paths are gone from the tree", () => {
@@ -134,14 +128,13 @@ test("CL-5 git show <sha>:<path> prints a non-empty file for 3 sampled removed p
     const r = spawnSync("git", ["show", `${sha}:${p}`], { cwd: ROOT, encoding: "buffer", maxBuffer: 64 * 1024 * 1024 });
     assert.equal(r.status, 0, `git show ${sha}:${p} failed: ${r.stderr}`);
     assert.ok(r.stdout.length > 0, `${p} is empty at ${sha}`);
-    if (!/^docs\/runs\/.*\.md$/.test(p)) assert.ok(!fs.existsSync(path.join(ROOT, p)), `${p} is listed as removed but is still in the tree`);
+    assert.ok(!fs.existsSync(path.join(ROOT, p)), `${p} is listed as removed but is still in the tree`);
   }
 });
 
-test("CL-5 the sha predates the removal: the three folders' pngs and files are all in its tree", () => {
+test("CL-5 the sha predates the removal: docs/cycles and docs/reviews are in its tree", () => {
   const sha = archiveSha();
   assert.ok(sha, "no archive sha");
-  const tree = git("ls-tree", "-r", "--name-only", sha, "--", "docs/runs", "docs/cycles", "docs/reviews").stdout.split("\n").filter(Boolean);
+  const tree = git("ls-tree", "-r", "--name-only", sha, "--", "docs/cycles", "docs/reviews").stdout.split("\n").filter(Boolean);
   assert.ok(tree.some((p) => p.startsWith("docs/cycles/")) && tree.some((p) => p.startsWith("docs/reviews/")), "docs/cycles or docs/reviews not in the archive tree");
-  assert.ok(tree.filter((p) => /\.png$/i.test(p)).length >= 140, "the 140 pngs are not all reachable at the archive sha");
 });
