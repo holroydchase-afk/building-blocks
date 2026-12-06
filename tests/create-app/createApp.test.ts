@@ -180,8 +180,8 @@ describe('CA-13 bad names', () => {
   });
   it('CA-13 the bin writes 0 files for a bad name', () => {
     const d = wrote(); const out = path.join(d, 'out');
-    const r = spawnSync('node', [path.join(ROOT, 'create-app', 'bin', 'create-app.mjs'), '../x', '--out-dir', out], { encoding: 'utf8' });
-    expect(fs.existsSync(path.join(ROOT, 'create-app', 'bin', 'create-app.mjs'))).toBe(true);
+    const r = spawnSync('node', [path.join(ROOT, 'cli', 'bin.mjs'), '../x', '--out-dir', out], { encoding: 'utf8' });
+    expect(fs.existsSync(path.join(ROOT, 'cli', 'bin.mjs'))).toBe(true);
     expect(r.status).not.toBe(0);
     expect(r.stderr).not.toMatch(/Cannot find module/);
     expect(r.stderr + r.stdout).toMatch(/name/i);

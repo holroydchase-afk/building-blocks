@@ -1,6 +1,6 @@
 # building-blocks
 
-Building Blocks: the studio's React Native tokens, theme and components (and the device and app pieces behind them): design tokens, a theme and accessible building blocks that work on iPhone, Android and the web (React Native Web), with a Storybook catalog. Package `@holroyd/building-blocks`. **New here? Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)** (install, which blocks to pick, create-app, a worked example).
+Building Blocks: the studio's React Native tokens, theme and components (and the device and app pieces behind them): design tokens, a theme and accessible building blocks that work on iPhone, Android and the web (React Native Web), with a Storybook catalog. Package `@holroyd/building-blocks`. **New here? Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)** (install, which blocks to pick, starting a new app, a worked example).
 
 Accessibility is the contract: every tappable control has an accessibility label, a visible word and a 48 pt minimum target; text scales with the phone's text size; Easy view keeps every style at 17 or more; ink on the page is 7:1 and accent text 4.5:1 in every theme, mode and high-contrast set.
 
@@ -63,7 +63,7 @@ MIT, copyright Chase Holroyd (see `LICENSE`). Seeded once from the studio's firs
 
 ## Start a new app
 
-`node create-app/bin/create-app.mjs "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). The package has a `building-blocks` bin (and keeps `create-app`), so from a tag that carries it `npx github:holroydchase-afk/building-blocks#<tag> "My App"` works too; from a clone, run the script above. Not yet checked on a phone.
+`building-blocks create "My App" --out-dir ../my-app [--lib-dependency file:../building-blocks]` (from a clone: `node cli/bin.mjs create "My App" --out-dir ../my-app`) makes a new Expo and TypeScript app that imports this library from `/native`, `/platform` and `/app-kit` only, with strict lint, tests and the security checks (Node 22.18 or newer). The package has one bin, `building-blocks` (the old `create-app` bin is gone), so from a tag that carries it `npx github:holroydchase-afk/building-blocks#<tag> "My App"` works too. Not yet checked on a phone.
 
 ## Copy into an existing app
 

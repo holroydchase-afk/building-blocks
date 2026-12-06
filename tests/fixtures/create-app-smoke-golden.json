@@ -1,0 +1,23 @@
+{
+  ".github/workflows/ci.yml": "ee45af33cd92fea461ae61547f8695bf9b0bfa480e1ea9e5e8a9142cc058e0a3",
+  ".github/workflows/codeql.yml": "e73a06df5f03269701d4269711fdf9b61c25900fcf8e8a876bf7a6ed0a2336a9",
+  ".github/workflows/security.yml": "b7d040a44d2c70ee31a5cab4452d155bf4b5d1e91afe686b35bae5edc7fc6bd4",
+  ".gitignore": "049182973ba290df1b789eec19613039d843fbbcef5acc9a76fe778ea1ff4cee",
+  ".nvmrc": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56",
+  ".prettierignore": "ad000908014fbdfc7c34fea8c16c569e11d2216d47aa458005276048998457f4",
+  ".prettierrc.json": "d7fa1c1dee12b930b45e1f8c465b07da95fa519cfd9e3e503c76dc762617b1fb",
+  "DEPS.md": "33e8199a65f837f01207e40a883893c9c326a781640988d922c711afc7da6fb9",
+  "HANDOFF.md": "7fd6900f3284d038e989003182cd9f8b02c81cb427cc7bdffc5f4bf3dcdf5eec",
+  "README.md": "c523c8924fe792c03f9eb03b12730895a294fa06e3b4a92e24d182c4eafdb4ea",
+  "app.json": "a6d30b029b1d9f44e6112f178b91bedcc0d4a75c713e2c3b79f57b179a39c45a",
+  "eslint.config.mjs": "cd2d510d9828d6bf2baf5f83917f75f440a751cf5336bb23acf78e92c29dc5a0",
+  "eslint.studio-local.mjs": "4403174ab9a03588edfeb71267615813601750542d42c06cd38d43984c4308c0",
+  "index.ts": "e938a61119ac2d02a909dc8b2625fc3d51b181c5b3c10e667581867a664a92a0",
+  "jest.config.cjs": "58f0b5974c7ce3828108a116ad97f828631990d964cc067ab359a57848bccc7f",
+  "package.json": "76dd26292beaef702503af786f32691c88aefba5313e5660a15176a7c5a6d682",
+  "scripts/check-expo-go.sh": "5a4ce417c072317aa7a1e299b14bd193b0159fa47816325539f4150ff2a5e3a7",
+  "src/App.test.tsx": "6e1150b1710f648cf62df47942bcff25b2037a0b2078b1d72ed7b2914e75e935",
+  "src/App.tsx": "d0444c9f7c416782182cad166bbf3626be8b54886962497718c2fabb7e261ac1",
+  "src/Root.tsx": "50d8d6f77e9b4dd17cb46e9be4a5b71387b556057422a59d708865b703af2bbe",
+  "tsconfig.json": "3a02bb8441bc6e3970b0ab4ad0320ccbee036dce5e852eb66d2dbae7749e2a4d"
+}

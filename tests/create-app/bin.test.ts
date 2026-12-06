@@ -11,8 +11,9 @@ const bin = (args: string[]) => spawnSync(process.execPath, [BIN, ...args, '--no
 const snapshot = (d: string): Record<string, string> => Object.fromEntries(fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => { const p = path.join(e.parentPath, e.name); return [path.relative(d, p), fs.readFileSync(p, 'utf8')]; }));
 
 describe('CA-14 existing folder', () => {
-  it('CA-14 the bin script exists at create-app/bin/create-app.mjs', () => {
+  it('CA-14 the bin script exists at cli/bin.mjs and create-app/bin is gone (CL-10)', () => {
     expect(fs.existsSync(BIN)).toBe(true);
+    expect(fs.existsSync(path.join(path.dirname(BIN), '..', 'create-app', 'bin'))).toBe(false);
   });
   it('CA-14 a non-empty outDir: exit 1, names the folder, 0 files changed, and the second run does the same', () => {
     const out = path.join(tmp('ca14-'), 'taken');

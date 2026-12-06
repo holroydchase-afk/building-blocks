@@ -103,7 +103,7 @@ describe('CLI-16 no network, no telemetry, no child process', () => {
         ? [`${path.relative(ROOT, f)}:${i + 1}`] : [])));
     expect(bad).toEqual([]);
   });
-  it('CLI-16 child_process is imported only by the create delegation (one file, which runs create-app), never by init, add or list', () => {
+  it('CLI-16 child_process is imported only by the create delegation (one file, which runs the generator and writes the lockfile), never by init, add or list', () => {
     const files = cliFiles();
     expect(files.length).toBeGreaterThan(0);
     const users = files.filter((f) => /(?:child_process|execa|cross-spawn|shelljs)/.test(text(f)));

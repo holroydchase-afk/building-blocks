@@ -59,14 +59,14 @@ describe('PK-1 the tarball is an allowlist', () => {
       license: files.includes('LICENSE'),
       notice: files.includes('NOTICE'),
       createApp: has((f) => f.startsWith('create-app/')),
-      createAppBin: files.includes('create-app/bin/create-app.mjs'),
+      createAppBin: files.some((f) => f.startsWith('create-app/bin')),
       cli: has((f) => f.startsWith('cli/')),
       cliBin: files.includes('cli/bin.mjs'),
       cliIndex: files.includes('cli/index.mjs'),
       src: has((f) => f.startsWith('src/')),
       components: has((f) => f.startsWith('docs/components/')),
       gettingStarted: files.includes('docs/GETTING-STARTED.md'),
-    }).toEqual({ agent: true, llms: true, readme: true, license: true, notice: true, createApp: true, createAppBin: true, cli: true, cliBin: true, cliIndex: true, src: true, components: true, gettingStarted: true });
+    }).toEqual({ agent: true, llms: true, readme: true, license: true, notice: true, createApp: true, createAppBin: false, cli: true, cliBin: true, cliIndex: true, src: true, components: true, gettingStarted: true });
   });
 });
 
@@ -106,8 +106,8 @@ describe('PK-3 every exports target is in the tarball', () => {
 });
 
 describe('CLI-15 PK-3 the bins', () => {
-  it('CLI-15 PK-3 bin has both create-app and building-blocks, and every bin target is in the tarball', () => {
-    expect(Object.keys(pkg.bin ?? {}).sort()).toEqual(['building-blocks', 'create-app']);
+  it('CLI-15 PK-3 bin has only building-blocks (CL-10), and every bin target is in the tarball', () => {
+    expect(Object.keys(pkg.bin ?? {}).sort()).toEqual(['building-blocks']);
     expect(pkg.bin!['building-blocks']!.replace(/^\.\//, '')).toBe('cli/bin.mjs');
     const files = new Set(packed());
     expect(Object.values(pkg.bin!).map((t) => t.replace(/^\.\//, '')).filter((t) => !files.has(t))).toEqual([]);
@@ -118,7 +118,7 @@ describe('CLI-15 PK-3 the bins', () => {
   });
   it('CLI-15 PK-3 the bin files start with a node shebang', () => {
     expect(Object.values(pkg.bin ?? {}).map((t) => [t, read(t).split('\n')[0]])).toEqual(Object.values(pkg.bin ?? {}).map((t) => [t, '#!/usr/bin/env node']));
-    expect(Object.keys(pkg.bin ?? {}).length).toBe(2);
+    expect(Object.keys(pkg.bin ?? {}).length).toBe(1);
   });
 });
 

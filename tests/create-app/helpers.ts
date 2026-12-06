@@ -7,7 +7,8 @@ import path from 'path';
 import { createApp } from '../../src/create-app/createApp';
 
 export const ROOT = path.join(__dirname, '..', '..');
-export const BIN = path.join(ROOT, 'create-app', 'bin', 'create-app.mjs');
+/** The one bin (CL-10): `building-blocks`; the bare-name form makes an app, so tests pass the name first as before. */
+export const BIN = path.join(ROOT, 'cli', 'bin.mjs');
 export const TEMPLATE_DIR = path.join(ROOT, 'create-app', 'template');
 /** Assumed CLI flags (the spec says "reads args" without naming them); change here only if M1.2 names them differently. */
 export const FLAG_OUT = '--out-dir';
