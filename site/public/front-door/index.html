@@ -34,9 +34,9 @@ header.top .sp{flex:1}
 .chip{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#0e120f;font-size:13px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .chip.part{border-color:var(--em);color:var(--emt);font-family:var(--mono);font-size:12.5px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
-#log{font-size:14px;line-height:1.45;max-height:84px;overflow:auto}
+#log{font-size:14px;line-height:1.45;max-height:44px;overflow:auto}
 #log .u{color:var(--muted)}#log .a{color:var(--ink)}
-form.ask{display:flex;flex-wrap:wrap;gap:8px}.foot{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.dock:has(#reset:not([hidden])) #chips{display:none}.cap{font-size:12.5px;color:var(--muted)}a.btn{color:var(--ink)}
+form.ask{display:flex;flex-wrap:wrap;gap:8px}.foot{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.dock:has(#tray.on) #chips{display:none}.cap{font-size:12.5px;color:var(--muted)}a.btn{color:var(--ink)}
 form.ask input{flex:1 1 140px;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#0b0e0c;padding:0 16px;font-size:16px}
 form.ask input:focus{border-color:var(--emt);outline:none}
 details.note{font-size:12.5px;color:var(--muted)}details.note summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
@@ -64,9 +64,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 #focusbar.on{opacity:1}#fname{font-size:clamp(22px,4vw,34px);font-weight:700;letter-spacing:-.3px}#fdesc{color:var(--muted);font-size:14px;margin-top:4px}
 #back{position:absolute;left:12px;top:10px;z-index:3;background:rgba(10,12,11,.8)}
 #use{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2}
-#hero{position:absolute;left:16px;top:12px;pointer-events:none;transition:opacity .8s;max-width:70%;z-index:2}#hero.off{opacity:0}
+#hero{position:absolute;left:0;top:0;padding:12px 56px 18px 16px;background:radial-gradient(ellipse at 25% 40%,rgba(10,12,11,.8) 35%,rgba(10,12,11,0) 72%);pointer-events:none;transition:opacity .8s;max-width:70%;z-index:2}#hero.off{opacity:0}
 #hero .h{font-weight:700;margin:0;font-size:clamp(26px,5vw,44px);line-height:1.05;letter-spacing:-.5px}#hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
-#stage{background:radial-gradient(ellipse at 50% 45%,#0f2318 0,#0a0c0b 72%)}.top span{white-space:nowrap}#log{max-height:64px}.dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#stage{background:radial-gradient(ellipse at 50% 45%,#0f2318 0,#0a0c0b 72%)}.top span{white-space:nowrap}#log{max-height:44px}.dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 </style></head><body>
 <h1 class="sr">Building Blocks front door</h1>
 <header class="top"><b>Building Blocks</b><span class="sub">Accessible React Native parts</span><span class="sp"></span><a class="btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Docs</a><button class="btn" id="lv" aria-pressed="false">List view</button></header>
@@ -76,7 +76,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 <div id="tray" aria-live="polite"></div>
 <div id="log" aria-live="polite"></div>
 <div id="chips"></div>
-<form class="ask" id="f"><input id="q" type="text" placeholder="What are you building?" aria-label="What are you building?" autocomplete="off"><button class="btn pri" type="submit">Ask</button><button class="btn" type="button" id="reset" hidden>Back to swarm</button></form>
+<form class="ask" id="f"><input id="q" type="text" placeholder="What are you building?" aria-label="What are you building?" autocomplete="off"><button class="btn pri" type="submit">Ask</button></form>
 <div class="foot"><div class="cap">Sample assistant: keyword matches, not AI.</div><details class="note"><summary>About this page</summary><p>Replies are keyword matches, not a model. These are 16 of the library's parts, drawn as flat previews. Live examples of every component are under Docs in the header.</p></details></div>
 </div>
 <script src="./three.min.js"></script>
@@ -117,7 +117,7 @@ function intent(q){q=q.toLowerCase();for(const i of INTENTS)if(i.re.test(q))retu
  if(hit.length)return{t:hit.map(h=>h.n).join(' and '),p:hit.map(h=>h.n),say:hit.map(h=>h.n+': '+h.d).join(' ')};
  return null}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-function txt(x,s,a,b,sz,col,w,al){x.font=(w||500)+' '+sz+'px Inter,system-ui,sans-serif';x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='middle';x.fillText(s,a,b)}
+function txt(x,s,a,b,sz,col,w,al,mw){x.font=(w||500)+' '+sz+'px Inter,system-ui,sans-serif';x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='middle';if(mw)x.fillText(s,a,b,mw);else x.fillText(s,a,b)}
 function phone(x,top){const a=96,b=top,w=320,h=250;x.strokeStyle=MUT;x.lineWidth=3;rr(x,a,b,w,h,26);x.stroke();return[a,b,w,h]}
 const PREV={
 Button(x){rr(x,86,215,340,64,32);x.fillStyle=EM;x.fill();txt(x,'Save changes',256,247,24,'#fff',600,'center');rr(x,86,300,340,64,32);x.strokeStyle=EMT;x.lineWidth=3;x.stroke();txt(x,'Cancel',256,332,24,EMT,600,'center')},
@@ -144,9 +144,9 @@ function drawCard(c,sel,glass){const R_=glass?58:34;SURF=glass?'rgba(255,255,255
  else{rr(x,4,4,504,632,R_);x.strokeStyle=sel?EMT:LN;x.lineWidth=sel?5:3;x.stroke()}
  txt(x,c.code,34,48,22,EMT,600);txt(x,c.g.toUpperCase(),478,48,17,MUT,600,'right');
  x.save();x.beginPath();x.rect(20,80,472,360);x.clip();PREV[c.n](x);x.restore();
- txt(x,c.n,34,500,44,INK,700);
- x.font='500 22px Inter,system-ui,sans-serif';x.fillStyle=MUT;x.textAlign='left';x.textBaseline='middle';
- const words=c.d.split(' ');let line='',y=548;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>440){x.fillText(line,34,y);y+=30;line=w}else line=t}x.fillText(line,34,y);
+ txt(x,c.n,34,500,60,INK,700,'left',444);
+ x.font='500 26px Inter,system-ui,sans-serif';x.fillStyle=MUT;x.textAlign='left';x.textBaseline='middle';
+ const words=c.d.split(' ');let line='',y=560;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>440){x.fillText(line,34,y);y+=32;line=w}else line=t}x.fillText(line,34,y);
  return cv}
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function hasGL(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl')||c.getContext('experimental-webgl'))&&typeof THREE!=='undefined'}catch(e){return false}}
@@ -160,22 +160,23 @@ function chat(ui,onAsk){ // ui: {form,input,log,chips,tray}
  ['I need a sign-in form','A settings screen','Confirm before delete','Show a saved message','An FAQ'].forEach(s=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=s;b.onclick=()=>ask(s);ui.chips.appendChild(b)});
  say('a','Try one of the asks below, or type your own.');
  return{ask,say}}
-function showTray(el,names){el.classList.add('on');el.innerHTML='';const imp=[...new Set(names)];const l=document.createElement('span');l.style.cssText='font-size:12px;color:var(--muted)';l.textContent='Served:';el.appendChild(l);imp.forEach(n=>{const k=names.filter(x=>x===n).length;const s=document.createElement('span');s.className='chip part';s.textContent=n+(k>1?' ×'+k:'');el.appendChild(s)});
- const b=document.createElement('button');b.className='chip';b.textContent='Copy import';b.onclick=async()=>{const t="import { "+imp.join(', ')+" } from '@holroyd/building-blocks/native';";try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t}};el.appendChild(b)}
+function showTray(el,names,onClear){el.classList.add('on');el.innerHTML='';const imp=[...new Set(names)];const l=document.createElement('span');l.style.cssText='font-size:12px;color:var(--muted)';l.textContent='Served:';el.appendChild(l);imp.forEach(n=>{const k=names.filter(x=>x===n).length;const s=document.createElement('span');s.className='chip part';s.textContent=n+(k>1?' ×'+k:'');el.appendChild(s)});
+ const b=document.createElement('button');b.className='chip';b.textContent='Copy import';b.onclick=async()=>{const t="import { "+imp.join(', ')+" } from '@holroyd/building-blocks/native';";try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t}};el.appendChild(b);if(onClear){const c=document.createElement('button');c.className='chip';c.textContent='Clear';c.setAttribute('aria-label','Clear served parts and return to the swarm');c.onclick=onClear;el.appendChild(c)}}
 
 (()=>{
 const $=id=>document.getElementById(id);
 const ui={form:$('f'),input:$('q'),log:$('log'),chips:$('chips'),tray:$('tray')};
-const lv=$('listview'),listBtn=$('lv'),reset=$('reset'),use=$('use'),back=$('back'),stage=$('stage');
+const lv=$('listview'),listBtn=$('lv'),use=$('use'),back=$('back'),stage=$('stage');
 let picked=[],mode='swarm',list=[],fpos=0,ftarget=0,served=[];
 const glOK=hasGL();
 function setList(on){lv.classList.toggle('on',on);listBtn.setAttribute('aria-pressed',on);listBtn.textContent=on?'3D view':'List view';$('hero').classList.toggle('off',on||mode!=='swarm')}
 listBtn.onclick=()=>setList(!lv.classList.contains('on'));
-function pick(n){picked.push(n);showTray(ui.tray,picked);lv.querySelectorAll('.lcard').forEach(b=>b.classList.toggle('sel',picked.includes(b.dataset.n)))}
+function pick(n){picked.push(n);showTray(ui.tray,picked,()=>doReset());lv.querySelectorAll('.lcard').forEach(b=>b.classList.toggle('sel',picked.includes(b.dataset.n)))}
 buildList(lv,n=>pick(n));
 let enterFocus=()=>{},enterServed=()=>{},toSwarm=()=>{};
+const reset={hidden:true,click(){doReset()}};
 const api=chat(ui,i=>{served=i.p;enterServed(i.p);reset.hidden=false});
-reset.onclick=()=>{picked=[];served=[];ui.tray.classList.remove('on');reset.hidden=true;lv.querySelectorAll('.lcard').forEach(b=>b.classList.remove('sel'));toSwarm()};
+function doReset(){picked=[];served=[];ui.tray.classList.remove('on');reset.hidden=true;lv.querySelectorAll('.lcard').forEach(b=>b.classList.remove('sel'));toSwarm()}
 back.onclick=()=>{served=[];toSwarm()};
 use.onclick=()=>{const c=list[Math.round(ftarget)];if(c)pick(c)};
 if(!glOK||REDUCED){setList(true);if(!glOK){listBtn.hidden=true;return}}
@@ -185,12 +186,12 @@ const sp=[];for(let i=0;i<500;i++){const r=16+Math.random()*16,a=Math.random()*6
 const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0x3ccf8e,size:.06,transparent:true,opacity:.5})));
 const gl=document.createElement('canvas');gl.width=gl.height=128;{const x=gl.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(60,207,142,.4)');g.addColorStop(1,'rgba(60,207,142,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gl),transparent:true,opacity:.5,depthWrite:false}));glow.scale.set(16,16,1);glow.position.z=-3;S.add(glow);
-const geo=new THREE.PlaneGeometry(1.6,2);
+const SWARM_DY=-1.2;const geo=new THREE.PlaneGeometry(1.6,2);
 // one organic swarm: Fibonacci shell, mixed so categories are not grouped
 const order=[...COMPONENTS.keys()].sort((a,b)=>((a*7)%16)-((b*7)%16));
 const meshes=[];order.forEach((ci,k)=>{const c=COMPONENTS[ci];const t=new THREE.CanvasTexture(drawCard(c,false,true));t.anisotropy=4;const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));
  const y=1-(k+.5)/16*2,rr_=Math.sqrt(1-y*y),a=k*2.39996,R0=4.6*(.85+((k*37)%10)/33);
- m.userData={c,i:ci,ph:k*1.7,home:new THREE.Vector3(Math.cos(a)*rr_*R0*1.15,y*R0*.8,Math.sin(a)*rr_*R0*.9)};
+ m.userData={c,i:ci,ph:k*1.7,home:new THREE.Vector3(Math.cos(a)*rr_*R0*1.15,y*R0*.8+SWARM_DY,Math.sin(a)*rr_*R0*.9)};
  if(!REDUCED){m.position.set(0,0,0);m.scale.setScalar(.05)}else{m.position.copy(m.userData.home)}S.add(m);meshes[ci]=m});
 const lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*2*16),3));const line=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x7dffc9,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));line.frustumCulled=false;S.add(line);
 let yaw=0,pitch=0,tyaw=0,tpitch=0,dist=12,drag=null,moved=0,vx=0,asp=1;
@@ -200,7 +201,7 @@ const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
 function setMode(m){mode=m;reset.hidden=m==='swarm'&&!served.length&&!picked.length;$('hero').classList.toggle('off',m!=='swarm'||lv.classList.contains('on'));$('focusbar').classList.toggle('on',m==='focus');use.hidden=m!=='focus';back.hidden=m==='swarm'}
 function fillBar(){const c=list[Math.round(ftarget)];if(c){$('fname').textContent=c.n;$('fdesc').textContent=c.d+'  ·  '+(Math.round(ftarget)+1)+' of '+list.length;use.textContent='Use '+c.n}}
 enterFocus=(name,from)=>{list=from&&from.length>1?from.map(byName):COMPONENTS;fpos=ftarget=list.findIndex(c=>c.n===name);if(fpos<0)fpos=ftarget=0;setMode('focus');fillBar()};
-enterServed=names=>{served=names;list=[...new Set(names)].map(byName);setMode('served');reset.hidden=false;showTray(ui.tray,names);picked=names.slice()};
+enterServed=names=>{served=names;list=[...new Set(names)].map(byName);setMode('served');reset.hidden=false;showTray(ui.tray,names,()=>doReset());picked=names.slice()};
 toSwarm=()=>{setMode('swarm');list=[]};
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;vx=0;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};moved+=Math.abs(dx)+Math.abs(dy);
