@@ -232,6 +232,12 @@
     },
     "@react-native-community/datetimepicker": {
       "optional": true
+    },
+    "@react-native-async-storage/async-storage": {
+      "optional": true
+    },
+    "expo-secure-store": {
+      "optional": true
     }
   }
 }
