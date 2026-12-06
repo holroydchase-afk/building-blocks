@@ -1,6 +1,6 @@
 # Figma variables
 
-**Untested, and the Variables REST API needs a Figma Enterprise plan.** `figma-variables.json` is a Variables REST payload built from the same role table as the CSS. **It is not imported into a real Figma file, and nobody here has verified the shape against one.** The first real import is an owed step for a person with the right Figma access.
+**Untested, and the Variables REST API needs a Figma Enterprise plan.** `figma-variables.json` is a Variables REST payload built from the same role table as the CSS. **It is not committed or published.** Build it with one command from a clone: `npm run build:figma` (Node 22.18 or newer) writes `docs/design/figma-variables.json`, byte for byte what `figmaVariables()` returns, and the file is gitignored. **It is not imported into a real Figma file, and nobody here has verified the shape against one.** The first real import is an owed step for a person with the right Figma access.
 
 ## What is in it
 

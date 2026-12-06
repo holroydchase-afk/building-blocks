@@ -33,7 +33,6 @@
   "exports": {
     "./semantic.css": "./docs/design/semantic.css",
     "./semantic-tokens.json": "./docs/design/semantic-tokens.json",
-    "./figma-variables.json": "./docs/design/figma-variables.json",
     "./native": {
       "types": "./src/native/index.ts",
       "default": "./src/native/index.ts"
@@ -117,6 +116,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "jest --ci && npm run test:scripts",
+    "build:figma": "node scripts/build-figma.mjs",
     "test:scripts": "node --test scripts/tests/*.test.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
