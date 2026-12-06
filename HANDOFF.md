@@ -8,6 +8,8 @@ next: review and merge the /chat PR (ux-reviewer and privacy-security still to r
 waiting_on_chase: []
 blockers: []
 -->
+- Flaky jest (Dec 6, QA-R1 from PR 128): full suite had 2 failures in 1 of 8 runs, names not captured; passed to the docs-rollout thread to catch with `jest --json`.
+- Themes exit, step 1 (Dec 6, docs and comments only, Chase's go on the two-step plan): `docs/eng/THEMES-EXIT.md`; fruit themes copied to fruit-palettes PR 5; "Moving out" comments on `THEME_NAMES` and `EASY_VIEW_PRESET`. Nothing removed. Owner of the next step: Hearth thread, checked at its next bump PR. Next: Hearth switches (intake 255), then step 2 removes them here (Chase's go to publish).
 - /chat late layout (Dec 5, branch claude/chat-append-late-layout): an appended card waits for its own onLayout before the list scrolls to it (web fires the size change first). CS-16..CS-19 red first, jest 3x green, lint and typecheck clean; real export 360x640 through the full run: Copy idea file at 331 to 375 px in a 194 to 503 px list. Not done: device check. Front door re-pins to the merge sha.
 
 - /chat stay following (Dec 4, branch claude/chat-scroll-follow): the front door's K1 (newest card below the fold after a tap) reproduced in a real export and fixed in MessageList: the list keeps following after its own scroll, ignores its own throttled glide events, and a new user message re-pins for 1.5 s. CS-10..CS-15 green (red first), jest 10726 pass 3x, lint and typecheck clean. Real browser: newest card top 456 px below the list top before, 0 after (docs/runs/2026-12-04-scroll-follow-360x640.png). Not done: phone-device check of real scrolling; QA-R2 (scrollToEnd path with growth after a short bubble) has no test of its own. Front door needs a pin bump to the merge sha.
