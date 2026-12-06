@@ -18,6 +18,18 @@ Needs Node 22.18 or newer, Expo SDK 58, React Native 0.88, React 19.3. The packa
 
 **Peers.** Each layer needs only the Expo modules it touches, and they are declared as peer dependencies: `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-file-system`, `expo-crypto` (platform and crypto), `expo-constants` and `expo-notifications` (push), `expo-image-manipulator`, `expo-image-picker`, `expo-media-library`, `expo-video` (`/media/expo`). Install the ones your layers use, at the SDK 58 versions in `package.json`.
 
+`@react-native-async-storage/async-storage` and `expo-secure-store` are optional peers: they are loaded only when you use key/value storage or the secure session, so an app that imports only `/native`, `/blocks`, `/chat` or `/easy-view` installs without them (and without `--legacy-peer-deps`). `expo-crypto`, `expo-file-system` and `expo-haptics` stay required, because `/platform` imports them at load time. Which subpath needs which packages is in `docs/design/PEER-MAP.json` (generated from the source; `node scripts/gen-peer-map.mjs --check` fails when it is stale):
+
+| Subpath | Packages it imports at load time |
+|---|---|
+| `/native`, `/blocks`, `/chat` | `react`, `react-native`, `react-native-safe-area-context`, `expo-symbols` |
+| `/easy-view`, `/visibility`, `/media/testing` | none |
+| `/platform`, `/crypto`, `/media-cache`, `/upload` | `react`, `react-native`, `expo-crypto`, `expo-file-system`, `expo-haptics`, `@noble/ciphers` |
+| `/app-kit` | the `/platform` set plus `react-native-safe-area-context`, `expo-symbols` |
+| `/messenger` | the `/app-kit` set plus `ts-mls`, `@noble/curves`, `@noble/hashes` |
+| `/media` | `jpeg-js` |
+| `/media/expo` | `react-native`, `expo-image-manipulator`, `expo-image-picker`, `expo-media-library`, `expo-video` |
+
 Always import from a layer entry (`@holroyd/building-blocks/native`), never from `src/...`.
 
 ## 2. Pick your blocks

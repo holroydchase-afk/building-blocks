@@ -22,7 +22,9 @@ const mk = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 // ---- item 5a: peer map and fixtures ---------------------------------------------------------------------------------------------
 const MAP = "docs/design/PEER-MAP.json";
 const CORE = ["./native", "./blocks", "./chat", "./easy-view"];
-const HEARTH = ["./platform", "./messenger", "./media", "./upload", "./crypto", "./media-cache", "./visibility"];
+// engineer, 2026-12-06 (QA-R4 flag for qa-tdd): "./app-kit" and "./media/expo" added. Hearth imports both (HANDOFF), and the negative control below walks every map key,
+// so a key whose externals are not installed in fixture B (./media/expo needs the four expo media peers) can never resolve and fails for an unrelated reason. Wider install = stronger check.
+const HEARTH = ["./platform", "./messenger", "./media", "./media/expo", "./upload", "./crypto", "./media-cache", "./visibility", "./app-kit"];
 const peers = pkg.peerDependencies;
 const optional = () => Object.entries(JSON.parse(read("package.json")).peerDependenciesMeta ?? {}).filter(([, v]) => v.optional).map(([k]) => k);
 const mapOf = () => JSON.parse(read(MAP)).subpaths;
