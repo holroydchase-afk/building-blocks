@@ -9,8 +9,15 @@ Chase's call (Dec 3, confirmed Dec 6): the base ships one clean default look. Th
 ## Step 1 (this change, additive only)
 Copies exist in the new homes; this repo only gains this note and "Moving out" comments. No export removed, Hearth's pin (6b8c07f) is unaffected. Hearth plan: hearth intake 255.
 
-## Step 2 (after Hearth has switched, needs Chase's go to publish)
-Delete the fruit entries of `THEME_NAMES`, the fruit `BASES` colors, `./easy-view`, the `easyView` shim and the matching tests and stories; regenerate `themes.css`, tokens JSON and llms.txt; bump the major version.
+## Step 2 (needs Chase's go to merge a major and to publish)
+Start only when (a) Hearth's merged main no longer imports `./easy-view`, `easyView` or a fruit theme name (evidence: the Hearth PR under intake 255, owner the Hearth thread, checked at its next bump PR) and (b) `scripts/hearth-gate.sh` passes against Hearth main. The daily release run must not tag or publish this major until Chase says go.
+
+Before starting: the palettes and preset in their new homes match this repo's `tests/fixtures/fruit-palettes.json` and `EASY_VIEW_PRESET`; and a repo-wide grep lists every hit (about 57 files mention Easy view, about 53 the fruit themes: src, tests, docs, `create-app/template`, `site/`, `.storybook`, goldens, `llms.txt`) as the checklist.
+
+Done means: the exports are removed (fruit entries of `THEME_NAMES`, fruit `BASES`, `./easy-view`, the `easyView` shim, matching tests and stories); goldens, `themes.css`, tokens JSON and `llms.txt` regenerate in the same PR; a test shows an arbitrary preset still sets type set, minimum target and roomy; CLAUDE.md, README, AGENT.md, GETTING-STARTED and the site no longer mention the nine themes or Easy view; typecheck, lint and full jest green 3x; the major version is bumped with a migration note naming the replacement import; no npm publish until Hearth runs on it.
 
 ## Breaks if removed early
 Hearth: `app/src/ui` (themes.test.ts, bbThemeHelper.test.tsx, bbDesignTokens.test.ts, typeScale.test.tsx, hearthTheme.tsx) and its Preferences, tab bar and demo screens.
+
+## Rollback
+Step 2 is undone by a revert PR. A published major cannot be recalled, so npm publish waits until Hearth runs on the new version.

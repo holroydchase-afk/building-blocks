@@ -22,7 +22,7 @@ export interface Colors {
 // 4.5:1 on the page and fill; the accent 4.5:1 on the page, fills and its own soft tint, light and dark. Status
 // colors are shared by every theme, except dark dangerText (#FF6961 on every fruit, Paper keeps #FF453A).
 export type ThemeName = 'paper' | 'avocado' | 'pomegranate' | 'blood-orange' | 'kiwi' | 'fig' | 'dragon-fruit' | 'watermelon' | 'beet' | 'red-cabbage';
-// Moving out (docs/eng/THEMES-EXIT.md): the nine fruit themes go to holroydchase-afk/fruit-palettes; Paper stays. Still here until Hearth has switched.
+// Moving out (docs/eng/THEMES-EXIT.md): the nine fruit themes go to holroydchase-afk/fruit-palettes; Paper stays. Still here until the apps that use it have switched.
 export const THEME_NAMES: readonly ThemeName[] = ['paper', 'avocado', 'pomegranate', 'blood-orange', 'kiwi', 'fig', 'dragon-fruit', 'watermelon', 'beet', 'red-cabbage'];
 
 /** How far a soft tint (accentSoft, safeSoft) mixes its color into the page. */
