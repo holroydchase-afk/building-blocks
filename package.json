@@ -6,8 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "building-blocks": "cli/bin.mjs",
-    "create-app": "create-app/bin/create-app.mjs"
+    "building-blocks": "cli/bin.mjs"
   },
   "files": [
     "src",

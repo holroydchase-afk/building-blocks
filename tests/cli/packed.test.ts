@@ -56,7 +56,7 @@ describe('CLI-15 the packed tarball works from under node_modules', () => {
     expect(files.length).toBeGreaterThan(8);
     expect(files.filter((f) => /(__tests__|\.stories\.|\.test\.|\.spec\.|fixtures|__mocks__)/.test(f))).toEqual([]);
   });
-  it('CLI-15 the packed `list` works and `create` runs the packed create-app (bare name)', () => {
+  it('CLI-15 the packed `list` works and `create` runs the packed generator in-process (bare name)', () => {
     const pkg = install();
     const bin = path.join(pkg, 'cli', 'bin.mjs');
     const listed = run(['list'], tmp('cli-l-'), { bin });

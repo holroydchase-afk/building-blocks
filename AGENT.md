@@ -12,7 +12,7 @@ By git tag, not from npm:
 npm install github:holroydchase-afk/building-blocks#<tag>
 ```
 
-or start a new app with `node create-app/bin/create-app.mjs "My App" --out-dir ../my-app` from a clone. See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
+or start a new app with `npx github:holroydchase-afk/building-blocks#<tag> "My App" --out-dir ../my-app` (the same as `building-blocks create "My App"`). See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
 
 ## Copy into an existing app
 

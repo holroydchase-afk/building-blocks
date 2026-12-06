@@ -4,7 +4,7 @@
 // Written first (red) by qa-tdd, M1.1: cli/ does not exist yet.
 import fs from 'fs';
 import path from 'path';
-import { BIN as CREATE_APP_BIN } from '../create-app/helpers';
+import { gen as generate } from '../create-app/helpers';
 import { run, tree, tmp, entries } from './helpers';
 
 const gen = (args: string[], bin?: string) => {
@@ -15,20 +15,17 @@ const gen = (args: string[], bin?: string) => {
 };
 
 describe('CLI-14 the create path and the bare-name path', () => {
-  it('CLI-14 `bin.mjs "My App"` (bare name) generates exactly what create-app generates', () => {
-    const ref = gen(['My App'], CREATE_APP_BIN);
+  it('CLI-14 `bin.mjs "My App"` (bare name) generates exactly what the generator makes', () => {
     const bare = gen(['My App']);
-    expect(ref.r.status).toBe(0);
     expect(bare.r.status).toBe(0);
     const t = tree(bare.out);
     expect(Object.keys(t).length).toBeGreaterThan(10);
-    expect(t).toEqual(tree(ref.out));
+    expect(t).toEqual(generate({ name: 'My App' }));
   });
-  it('CLI-14 `bin.mjs create "My App"` generates exactly what create-app generates', () => {
-    const ref = gen(['My App'], CREATE_APP_BIN);
+  it('CLI-14 `bin.mjs create "My App"` generates exactly what the generator makes', () => {
     const viaCreate = gen(['create', 'My App']);
     expect(viaCreate.r.status).toBe(0);
-    expect(tree(viaCreate.out)).toEqual(tree(ref.out));
+    expect(tree(viaCreate.out)).toEqual(generate({ name: 'My App' }));
   });
   it('CLI-14 the bare-name and create paths agree with each other, and --lib-dependency passes through', () => {
     const a = gen(['My App', '--lib-dependency', 'file:../bb']);
@@ -47,15 +44,13 @@ describe('CLI-14 the create path and the bare-name path', () => {
     expect(r.out).toMatch(/not an Expo app/i);
     expect(entries(cwd)).toEqual([]);
   });
-  it('CLI-14 a non-empty out dir is refused with the same exit code as create-app, and nothing changes', () => {
+  it('CLI-14 a non-empty out dir is refused with exit code 1, and nothing changes', () => {
     const cwd = tmp('cli-gen-');
     const out = path.join(cwd, 'taken');
     fs.mkdirSync(out);
     fs.writeFileSync(path.join(out, 'keep.txt'), 'mine');
     const before = tree(out);
-    const ref = run(['My App', '--out-dir', out, '--no-lockfile'], cwd, { bin: CREATE_APP_BIN });
     const r = run(['My App', '--out-dir', out, '--no-lockfile'], cwd);
-    expect(ref.status).toBe(1);
     expect(r.status).toBe(1);
     expect(tree(out)).toEqual(before);
   });
