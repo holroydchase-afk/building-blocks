@@ -68,6 +68,8 @@ function lockFor(externals) {
 }
 const union = (map, keys) => [...new Set(keys.flatMap((k) => map[k] ?? []))].sort();
 
+// ARCH-R2: `npm install --package-lock-only` auto-installs REQUIRED peers, so a clean exit here proves there is no ERESOLVE and that the
+// optional peers are absent from the lock. It does not prove the whole set resolves to working versions.
 test("CL-19 fixture A (the /native set only): 0 ERESOLVE, every static external of the 4 core subpaths resolves, no optional peer installed", { timeout: 300000 }, () => {
   const map = mapOf();
   const set = union(map, CORE);
@@ -79,6 +81,9 @@ test("CL-19 fixture A (the /native set only): 0 ERESOLVE, every static external 
   for (const p of ["@react-native-async-storage/async-storage", "expo-secure-store"]) assert.ok(!have.has(p), `${p} was installed for a /native-only app`);
 });
 
+// ARCH-R2: `npm install --package-lock-only` auto-installs REQUIRED peers, so a clean exit here proves there is no ERESOLVE and that the
+// optional peers are absent from the lock. It does not prove the whole set resolves to working versions.
+// The negative control is simulated on the PEER-MAP (drop one package, list the subpaths that fail), not by a real install without it.
 test("CL-20 fixture B (the Hearth set): every static external resolves; removing one required peer fails exactly the subpaths the map lists", { timeout: 300000 }, () => {
   const map = mapOf();
   const set = union(map, [...CORE, ...HEARTH]);
