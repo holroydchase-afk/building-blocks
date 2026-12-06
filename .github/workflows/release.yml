@@ -2,6 +2,8 @@
 # tag the head and publish a GitHub Release with generated notes. Products
 # (Hearth first) pick the new tag up themselves. Git tags only; publishing to
 # npm waits for Chase's go. Run by hand to cut a release now or to bump minor/major.
+# Hold: while docs/RELEASE-HOLD.md exists, both the schedule and a manual run exit 0 without tagging.
+# Lift it by deleting that file (the PR that finishes themes step 2 does this).
 name: release
 on:
   schedule:
@@ -31,6 +33,9 @@ jobs:
       - name: Tag and release
         run: |
           set -euo pipefail
+          if [ -f docs/RELEASE-HOLD.md ]; then
+            echo "Release held: docs/RELEASE-HOLD.md exists. Delete it to resume releases." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           sha=$(git rev-parse HEAD)
           last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -1)
           last=${last:-v0.0.0}

@@ -28,7 +28,7 @@ The standard path is the default: baseline 44 pt targets, system text scaling, s
 | Rotor (headings, links) | roles | Link and header roles | Read |
 | Bold Text | `AccessibilityInfo.isBoldTextEnabled` | Theme text weights step up when on | Tested |
 | Reduce Transparency | `isReduceTransparencyEnabled` | Scrim turns opaque when on | Tested |
-| Smart Invert, grayscale | `isInvertColorsEnabled`, `isGrayscaleEnabled` | Not handled | Expose as flags; no change in look |
+| Smart Invert, grayscale | `isInvertColorsEnabled`, `isGrayscaleEnabled`, `accessibilityIgnoresInvertColors` | Photos (Avatar, ImageViewer) opt out of Smart Invert, and a source scan fails any new `<Image>` without it; grayscale is a flag only | Tested (prop set); device check pending |
 
 ## Hearing
 
@@ -62,13 +62,14 @@ The standard path is the default: baseline 44 pt targets, system text scaling, s
 
 | Phone setting | What the kit does |
 |---|---|
-| Reduce Motion | Every motion kind is 0 ms except `fade` (opacity). No translate, scale or loop runs; ImageViewer fades in; Progress and Skeleton show a static placeholder. |
+| Reduce Motion | Every motion kind is 0 ms except `fade` (opacity); Modal fades instead of snapping. No translate, scale or loop runs; ImageViewer fades in; Progress and Skeleton show a static placeholder. |
 | Increase Contrast | The high-contrast palette is used (prop overrides). |
 | Bold Text | Text weights step up one level. |
 | Reduce Transparency | The scrim is opaque. |
 | text size | Text scales with the phone; labels and icons scale up to 200 percent (`LABEL_SCALE_CAP` 2), then stop. Tab bar grows, avatar letters stay on one line. |
 | screen reader | Toasts stay until dismissed and show a Close button. |
-| Smart Invert and grayscale | Exposed on the theme as flags only; no change in look. |
+| Smart Invert | Photos keep their real colors (`accessibilityIgnoresInvertColors`); the rest of the screen inverts. |
+| grayscale | Exposed on the theme as a flag only; no change in look. |
 
 ## Android notes
 

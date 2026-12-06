@@ -60,6 +60,7 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
         {showImage ? (
           <Image
             testID={sub('image')}
+            accessibilityIgnoresInvertColors
             source={{ uri: src }}
             accessibilityElementsHidden
             importantForAccessibility="no"

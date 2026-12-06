@@ -144,7 +144,7 @@ function Body({ items, at, onIndexChange, onClose, words, counterText, testID }:
         </View>
         <View testID={`${testID}-pan`} style={styles.fill} {...pan.panHandlers}>
           <View testID={`${testID}-stage`} style={[styles.fill, { transform: [{ translateX: offset.x }, { translateY: offset.y }, { scale: zoomed ? ZOOM_SCALE : 1 }] }]}>
-            <Image testID={`${testID}-image`} accessible accessibilityRole="image" accessibilityLabel={item.label} source={item.source} resizeMode="contain" style={styles.fill} />
+            <Image testID={`${testID}-image`} accessibilityIgnoresInvertColors accessible accessibilityRole="image" accessibilityLabel={item.label} source={item.source} resizeMode="contain" style={styles.fill} />
           </View>
         </View>
         <View style={styles.bottom}>

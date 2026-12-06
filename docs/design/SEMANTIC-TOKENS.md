@@ -92,7 +92,7 @@ The package exports the generated files, so a bundler can import them:
 @import '@holroyd/building-blocks/semantic.css';
 ```
 
-`@holroyd/building-blocks/semantic-tokens.json` and `@holroyd/building-blocks/figma-variables.json` resolve the same way. Without a bundler, copy the file from `docs/design/` into your project and link it. These exports are new (Dec 3 2026) and have not been tried from a published package yet.
+`@holroyd/building-blocks/semantic-tokens.json` resolves the same way. The Figma payload is not shipped; build it with `npm run build:figma` (`docs/design/FIGMA.md`). Without a bundler, copy the file from `docs/design/` into your project and link it. These exports are new (Dec 3 2026) and have not been tried from a published package yet.
 
 ## CSS
 

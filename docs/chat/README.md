@@ -149,7 +149,7 @@ Nothing is stored except through the optional `ChatStore` you pass. The block ne
 ## Accessibility
 
 - Every control (Send, Stop, Retry, New chat, each choice, form submit) has a label, a visible word and a 48 pt target. Text scales with the phone's text size and uses the theme's type scale, so Easy view keeps everything at 17 or more.
-- Ink on bubbles is 7:1 in every theme, mode and high-contrast set; bubbles use the page colour. Yours has an accent edge; the assistant's has none; a reply with a component is full width. A reply that is only a component carries a screen-reader-only "Assistant" label.
+- Ink on bubbles is 7:1 in every theme, mode and high-contrast set; the assistant's bubble uses the page colour with no edge. Yours keeps the page colour (a darker fill would drop pomegranate light below 7:1) and has a 1 pt `line` edge, never the accent; a reply with a component is full width. A reply that is only a component carries a screen-reader-only "Assistant" label.
 - One polite live region says "Assistant is replying" once when a reply starts, never the words as they stream, and holds the whole reply once when it ends. On iPhone the same text is announced. The waiting line ("Waiting for a reply") is polite too. An error is announced once, assertively; the default error reads "Something went wrong. Tap Retry to send it again."
 
 ## Do and don't
