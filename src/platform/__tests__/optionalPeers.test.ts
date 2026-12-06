@@ -49,6 +49,8 @@ describe('CL-23 /platform with the optional peers absent (ARCH-R3)', () => {
   });
 });
 
+const escapeRe = (t: string) => t.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
 /** True when the character at `idx` sits inside a block opened by `try {`. */
 function insideTry(src: string, idx: number): boolean {
   const stack: boolean[] = [];
@@ -67,7 +69,7 @@ describe('CL-23 source guard: no bare require of an optional peer in src/platfor
       const offenders: string[] = [];
       for (const f of files) {
         const src = readFileSync(join(PLATFORM, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length)).replace(/\/\/[^\n]*/g, (m) => ' '.repeat(m.length));
-        const re = new RegExp(`require\\(\\s*['"]${peer.replace(/[/@-]/g, '\\$&')}['"]\\s*\\)`, 'g');
+        const re = new RegExp(`require\\(\\s*['"]${escapeRe(peer)}['"]\\s*\\)`, 'g');
         for (let m = re.exec(src); m; m = re.exec(src)) if (!insideTry(src, m.index)) offenders.push(`${f}:${src.slice(0, m.index).split('\n').length}`);
       }
       expect(offenders).toEqual([]);
