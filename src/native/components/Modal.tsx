@@ -37,7 +37,7 @@ type KeyEvent = { key?: string; shiftKey?: boolean; nativeEvent?: { key?: string
  *  web, and goes back to the opener on close; the page behind stops scrolling on the web. The body scrolls and the footer
  *  stays put. For a yes/no decision use AlertDialog; for a short list of choices on a phone use BottomSheet. */
 export function Modal({ visible, onClose, title, closeLabel = 'Close', children, footer, size = 'md', dismissOnBackdrop = true, testID }: ModalProps) {
-  const { c, os, dark, extras, reduceMotion, text: type } = useTheme();
+  const { c, os, dark, extras, text: type } = useTheme();
   const dialog = useRef<unknown>(null);
   const heading = useRef<unknown>(null);
   const web = os === 'web';
