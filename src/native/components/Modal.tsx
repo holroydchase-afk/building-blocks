@@ -70,7 +70,7 @@ export function Modal({ visible, onClose, title, closeLabel = 'Close', children,
   };
 
   return (
-    <CoreModal transparent visible animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose} statusBarTranslucent>
+    <CoreModal transparent visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
         {/* The dimmed area. Not a second Close for screen readers: the visible Close button is the one. */}
         <View
