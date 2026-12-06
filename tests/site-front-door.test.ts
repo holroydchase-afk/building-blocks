@@ -189,3 +189,17 @@ describe('FD-11 UX polish (UXFD-R4, R5, R8)', () => {
     expect(Math.max(...vals)).toBeLessThanOrEqual(48);
   });
 });
+
+describe('FD-12 the docs site links to the front door', () => {
+  const main = read(join(ROOT, 'site', 'main.tsx'));
+  const side = main.slice(Math.max(0, main.indexOf('function Side(')));
+  it("FD-12 Side has a 'Front door' link built as `${BASE}front-door/`", () => {
+    expect(side).toMatch(/link\(\s*'Front door'\s*,\s*`\$\{BASE\}front-door\/`/);
+  });
+  it("FD-12 the 'Front door' link sits under 'Getting started', before the 'Blocks' heading", () => {
+    const at = side.indexOf("'Front door'");
+    const start = side.indexOf('Getting started');
+    const blocks = side.indexOf('>Blocks<');
+    expect({ found: at >= 0, underGettingStarted: at > start && start >= 0, beforeBlocks: blocks >= 0 && at < blocks }).toEqual({ found: true, underGettingStarted: true, beforeBlocks: true });
+  });
+});
