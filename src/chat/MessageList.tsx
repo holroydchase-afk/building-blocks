@@ -115,7 +115,7 @@ export function MessageList({ messages, registry, send = NO_SEND, interactive = 
             key={m.id}
             onLayout={mi === lastIndex ? (e) => { const { y, height } = e.nativeEvent.layout; const fresh = lastBubble.current?.id !== m.id; lastBubble.current = { id: m.id, y, height }; if (fresh && realign.current === m.id) { realign.current = null; if (atEnd.current && viewport.current > 0 && height > viewport.current) place(y, false); } } : undefined}
             testID={mine ? 'chat-bubble-user' : 'chat-bubble-assistant'}
-            style={[styles.bubble, mine ? styles.mine : styles.theirs, m.parts.some((p) => p.type === 'component') ? styles.wide : null, { backgroundColor: c.bg, borderColor: c.accent }]}
+            style={[styles.bubble, mine ? styles.mine : styles.theirs, m.parts.some((p) => p.type === 'component') ? styles.wide : null, { backgroundColor: c.bg, borderColor: c.line }]}
           >
             {!mine && m.parts[0]?.type === 'component' ? <Txt style={styles.srOnly}>Assistant</Txt> : null}
             {m.parts.map((p, i) => {
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingVertical: SPACE.md, gap: SPACE.md },
   bubble: { maxWidth: '88%', padding: SPACE.md, gap: SPACE.sm, borderRadius: RADIUS.medium},
-  mine: { alignSelf: 'flex-end', borderWidth: 2 },
+  mine: { alignSelf: 'flex-end', borderWidth: 1 },
   theirs: { alignSelf: 'flex-start', borderWidth: 0 },
   wide: { alignSelf: 'stretch', maxWidth: '100%' },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
