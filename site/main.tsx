@@ -72,6 +72,7 @@ function Side({ page, query, onNavigate }: { page: SitePage | null; query: strin
       <div className="group">Getting started</div>
       {link('Introduction', BASE, page === null)}
       {link('Installation', `${BASE}#installation`)}
+      {link('Front door', `${BASE}front-door/`)}
       <div className="group">Blocks</div>
       {site.blocks.map((b) => link(b.name, `${STORYBOOK}?path=/docs/${b.storybookId}`))}
       <div className="group">Components</div>
