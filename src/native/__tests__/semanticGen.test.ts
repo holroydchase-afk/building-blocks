@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // SEM-7 to SEM-16 (docs/product/SPEC-SEMANTIC-TOKENS.md): the CSS, JSON and Figma generators, their committed goldens, and the motion
 // recipes. Written first (red) by qa-tdd, 2026-12-03. Expected red reason: semantic.ts and the new tokensExtra exports do not exist.
-// Goldens are docs/design/semantic.css, semantic-tokens.json and figma-variables.json; regenerate with  UPDATE_TOKENS=1 npx jest semantic
+// Goldens are docs/design/semantic.css and semantic-tokens.json (the Figma payload is built by npm run build:figma, CL-15); regenerate with  UPDATE_TOKENS=1 npx jest semantic
 // (only after the tests above them are green). Nothing here may change tokens.json, themes.css or tests/fixtures.
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +17,6 @@ const DIR = path.join(__dirname, '..', '..', '..', 'docs', 'design');
 const read = (f: string) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '');
 const cssFile = path.join(DIR, 'semantic.css');
 const jsonFile = path.join(DIR, 'semantic-tokens.json');
-const figmaFile = path.join(DIR, 'figma-variables.json');
 const asJson = (o: unknown) => JSON.stringify(o, null, 2) + '\n';
 
 describe('SEM-0 the new public names exist', () => {
@@ -123,12 +122,6 @@ describe('SEM-10 committed goldens equal their generators', () => {
     const want = asJson(semanticTokens());
     if (process.env.UPDATE_TOKENS) { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(jsonFile, want); }
     expect(read(jsonFile)).toBe(want);
-  });
-
-  it('SEM-10 docs/design/figma-variables.json equals figmaVariables()', () => {
-    const want = asJson(figmaVariables());
-    if (process.env.UPDATE_TOKENS) { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(figmaFile, want); }
-    expect(read(figmaFile)).toBe(want);
   });
 
   it('SEM-10 each generator is deterministic, so a second UPDATE_TOKENS run writes 0 changed bytes', () => {
