@@ -26,8 +26,22 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
 // 132 md logs were in docs/runs at 7563347 (the spec says 136; that figure does not match the tree, see QA-R1).
 const MD_LOGS_AT_START = 132;
 
-test("CL-1 no file is left under docs/cycles or docs/reviews", () => {
-  const left = [...walk(path.join(ROOT, "docs", "cycles")), ...walk(path.join(ROOT, "docs", "reviews"))].map(rel);
+// docs/reviews keeps receiving new ux-reviewer files, so only the files archived at 7563347 must be gone.
+const ARCHIVED_REVIEWS = [
+  "docs/reviews/2026-12-01-select-menu-ux.md",
+  "docs/reviews/2026-12-01-ux-reviewer-p11.md",
+  "docs/reviews/2026-12-01-ux-reviewer-p2.md",
+  "docs/reviews/2026-12-01-ux-reviewer-p6.md",
+  "docs/reviews/2026-12-01-ux-reviewer-p7.md",
+  "docs/reviews/2026-12-01-ux-reviewer-p9.md",
+  "docs/reviews/2026-12-04-privacy-security-copy-in-cli.md",
+  "docs/reviews/2026-12-04-ux-reviewer-copy-in-cli.md"
+];
+
+test("CL-1 nothing is left under docs/cycles, and the archived files are gone from docs/reviews", () => {
+  const cycles = walk(path.join(ROOT, "docs", "cycles")).map(rel);
+  const reviews = ARCHIVED_REVIEWS.filter((f) => fs.existsSync(path.join(ROOT, f)));
+  const left = [...cycles, ...reviews];
   assert.equal(left.length, 0, `${left.length} files still there, e.g. ${left.slice(0, 3).join(", ")}`);
 });
 

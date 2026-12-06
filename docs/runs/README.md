@@ -4,7 +4,7 @@ Run logs written by staff-pm, qa-tdd, ux-reviewer and the other agents. This fol
 
 ## Archive
 
-On 2026-12-06 the whole of `docs/cycles` and `docs/reviews` left the tree (the screenshots in this folder stay) (item 6 of the lean-core assessment, SPEC-LEAN-CORE-WAVE1). Git history is the archive. Every removed file is still reachable at this commit:
+On 2026-12-06 all of `docs/cycles` and the existing files in `docs/reviews` left the tree (agents keep writing new reviews to `docs/reviews`, and those stay) (the screenshots in this folder stay) (item 6 of the lean-core assessment, SPEC-LEAN-CORE-WAVE1). Git history is the archive. Every removed file is still reachable at this commit:
 
     7563347ed6f2e778ddea3975406ea859efe15ad5
 
