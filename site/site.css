@@ -30,8 +30,8 @@ code { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .main { margin-left: 255px; padding-top: 48px; }
 .col { width: 796px; margin-left: max(32px, calc((100vw - 255px - 796px) / 2 - 140px)); padding: 48px 0 160px; }
-.head { display: flex; align-items: flex-start; gap: 16px; }
-h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 36px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 36px; }
 .arrows { margin-left: auto; display: flex; gap: 8px; }
 .arrows a, .arrows .off { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; background: var(--box); }
 .arrows .off { color: var(--line); }
@@ -49,16 +49,19 @@ h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 56px 0 
 .preview { min-height: 450px; border: 1px solid var(--line); border-radius: 8px; background: var(--box); display: flex; align-items: center; justify-content: center; padding: 32px; }
 .stage { width: fit-content; min-width: 0; max-width: min(100%, 512px); }
 /* A fullscreen story (UXR-R1, UXR-R2) fills the box, border included, so an absolute layer in it spans the preview. */
+.preview.tall { min-height: 620px; } /* UXR-R2: room for the popup above or below the trigger */
 .preview.fill { position: relative; height: 450px; padding: 0; }
 .preview.fill .stage { position: absolute; inset: -1px; width: auto; max-width: none; display: flex; flex-direction: column; }
 .code-tab { min-height: 450px; }
+.menu-btn { display: none; }
 pre { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--box); padding: 16px; overflow-x: auto; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 th { font-weight: 500; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
-td:first-child { max-width: 220px; white-space: normal; overflow-wrap: anywhere; }
+td:first-child { white-space: nowrap; }
+td:first-child code { white-space: nowrap; }
 td code, .lead code { background: var(--soft); border-radius: 4px; padding: 1px 4px; font-size: 12px; }
 .list { padding-left: 20px; }
 .list a { text-decoration: underline; text-underline-offset: 3px; }
@@ -74,10 +77,34 @@ td code, .lead code { background: var(--soft); border-radius: 4px; padding: 1px 
 @media (max-width: 1100px) { .col { width: auto; margin: 0 32px; } }
 @media (max-width: 900px) {
   .side { display: none; }
-  .top { left: 0; padding: 0 16px; }
-  .top-brand { display: inline-flex; align-items: center; height: 44px; }
-  .search { display: none; } /* it filters the left menu, which is hidden here */
-  .portfolio { display: inline-flex; align-items: center; height: 44px; margin-right: 8px; }
+  .top { left: 0; padding: 0 8px; }
+  .search { display: none; } /* it filters the left menu: shown only in the open Menu sheet */
+  .portfolio { display: inline-flex; align-items: center; height: 44px; margin-left: 0; margin-right: 4px; font-size: 12px; }
+  .portfolio-in { display: none; }
+  .menu-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 6px; gap: 4px; margin-right: 4px; border: 0; background: transparent; color: var(--ink); font: 500 14px system-ui, sans-serif; cursor: pointer; border-radius: 8px; }
+  .menu-btn span { white-space: nowrap; }
+  .menu-btn { flex-shrink: 0; }
+  .menu-btn svg { flex-shrink: 0; width: 20px; height: 20px; }
+  .menu-open .top { z-index: 5; } /* SITE-53: the bar and its search sit above the sheet (.side z 4), so the field is on top of the list */
+  .top-brand { display: inline-flex; align-items: center; height: 44px; font-size: 14px; margin-right: 8px; }
+  .mode { margin-left: auto; flex: none; }
+  .menu-open .side { display: block; top: 48px; width: 100%; border-right: 0; padding: 64px 16px 48px; z-index: 4; }
+  .menu-open .search { display: flex; position: fixed; top: 56px; left: 16px; right: 16px; width: auto; height: 44px; z-index: 5; border-color: var(--muted); gap: 10px; padding: 0 12px; }
+  .menu-open .search input { height: 42px; font-size: 16px; }
+  .table { overflow-x: auto; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table td:first-child { white-space: normal; } /* the cell wraps at spaces and commas; each <code> name stays whole */
+  .table td { border-bottom: 0; padding: 8px 14px 0; }
+  .table td:last-child { padding-top: 2px; padding-bottom: 10px; overflow-wrap: break-word; }
+  .table tr { border-bottom: 1px solid var(--line); }
+  .table tr:last-child { border-bottom: 0; }
+  .menu-open { overflow: hidden; }
+  .item { height: 44px; }
+  .arrows a, .arrows .off { width: 44px; height: 44px; }
+  .chip { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .chips { gap: 8px; }
+  .tabs button { min-height: 44px; padding: 0 16px; }
   .mode { padding: 0; gap: 0; }
   .mode button { width: 44px; height: 44px; } /* UXR-R6: 44 x 44 tap area, icon stays 16 */
   .main { margin-left: 0; }

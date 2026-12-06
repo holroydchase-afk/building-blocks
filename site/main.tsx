@@ -18,6 +18,8 @@ const PORTFOLIO = 'https://chaseholroyd.com/';
 const INTRO_LEAD = 'Accessible React Native components and screen blocks, with a Storybook catalog. Built by Chase Holroyd.';
 const FRAME = { x: 0, y: 0, width: 390, height: 844 };
 const NO_INSETS = { top: 0, left: 0, right: 0, bottom: 0 };
+/** Previews whose popup is a window-anchored layer that opens above or below its trigger: the box is tall enough for either. */
+const ANCHORED = new Set(['menu', 'select', 'combobox', 'popover']);
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 type Mode = 'light' | 'dark';
@@ -58,14 +60,14 @@ const OUT = 'M7 17 17 7M8 7h9v9';
 const SEARCH = 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5';
 const LINES = 'M4 6h16M4 12h10M4 18h13';
 
-function Side({ page, query }: { page: SitePage | null; query: string }) {
+function Side({ page, query, onNavigate }: { page: SitePage | null; query: string; onNavigate: () => void }) {
   const q = query.trim().toLowerCase();
   const show = (name: string) => !q || name.toLowerCase().includes(q);
   const link = (name: string, href: string, current = false) => show(name) && (
     <a key={name} className="item" href={href} aria-current={current ? 'page' : undefined}>{name}</a>
   );
   return (
-    <nav className="side" aria-label="Site">
+    <nav className="side" id="site-nav" aria-label="Site" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) onNavigate(); }}>
       <a className="brand" href={BASE}>Building Blocks</a>
       <div className="group">Getting started</div>
       {link('Introduction', BASE, page === null)}
@@ -74,17 +76,21 @@ function Side({ page, query }: { page: SitePage | null; query: string }) {
       {site.blocks.map((b) => link(b.name, `${STORYBOOK}?path=/docs/${b.storybookId}`))}
       <div className="group">Components</div>
       {site.pages.map((p) => link(p.name, `${BASE}components/${p.slug}/`, p.slug === page?.slug))}
+      <a className="item portfolio-in" href={PORTFOLIO}>chaseholroyd.com</a>
     </nav>
   );
 }
 
-function Top({ mode, setMode, query, setQuery }: { mode: Mode; setMode: (m: Mode) => void; query: string; setQuery: (q: string) => void }) {
+function Top({ mode, setMode, query, setQuery, menuOpen, setMenuOpen }: { mode: Mode; setMode: (m: Mode) => void; query: string; setQuery: (q: string) => void; menuOpen: boolean; setMenuOpen: (o: boolean) => void }) {
   return (
     <header className="top">
+      <button type="button" className="menu-btn" aria-expanded={menuOpen} aria-controls="site-nav" aria-label={menuOpen ? 'Close menu' : undefined} onClick={() => setMenuOpen(!menuOpen)}>
+        <Icon d={LINES} size={20} /><span>{menuOpen ? 'Close' : 'Menu'}</span>
+      </button>
       <a className="top-brand" href={BASE}>Building Blocks</a>
       <label className="search">
         <Icon d={SEARCH} size={15} />
-        <input type="search" placeholder="Search" aria-label="Search the menu" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" placeholder="Search components" aria-label="Search the menu" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
       <a className="portfolio" href={PORTFOLIO}>chaseholroyd.com</a>
       <div className="mode" role="group" aria-label="Light or dark">
@@ -130,7 +136,7 @@ function Preview({ page, mode }: { page: SitePage; mode: Mode }) {
   // Storybook's `layout: 'fullscreen'`: the story fills the whole preview box (a toast needs the box's width, UXR-R1).
   const fill = story?.parameters?.layout === 'fullscreen';
   return (
-    <div className={fill ? 'preview fill' : 'preview'} data-preview={page.slug}>
+    <div className={fill ? 'preview fill' : ANCHORED.has(page.slug) ? 'preview tall' : 'preview'} data-preview={page.slug}>
       <div className="stage">
         <ThemeProvider palette={MONO_PALETTE} dark={mode === 'dark'} os="web">
           {render ? render() : null}
@@ -159,7 +165,7 @@ function ComponentPage({ page, mode }: { page: SitePage; mode: Mode }) {
         <h1>{page.name}</h1>
         <Arrows page={page} />
       </div>
-      <p className="lead">{page.lead}</p>
+      <p className="lead"><Inline text={page.lead} /></p>
       <div className="chips">
         <a className="chip" href={`${STORYBOOK}?path=/docs/${page.storybookId}`}>Docs <Icon d={OUT} size={12} /></a>
         {hasApi && <a className="chip" href="#api-reference">API Reference <Icon d={OUT} size={12} /></a>}
@@ -215,17 +221,36 @@ function Introduction() {
 function App() {
   const [mode, setModeState] = useState<Mode>(initialMode);
   const [query, setQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
   const page = currentPage();
   const setMode = (m: Mode) => { setModeState(m); saveMode(m); };
   useEffect(() => { document.documentElement.classList.toggle('dark', mode === 'dark'); }, [mode]);
+  useEffect(() => { document.documentElement.classList.toggle('menu-open', menuOpen); }, [menuOpen]);
+  // UXR-R6: the active sidebar link is scrolled into view in the nav box on load, page change and Menu open.
+  const slug = page?.slug;
+  useEffect(() => {
+    // Phone sheet (SITE-53): the list starts below the search field, so it is not scrolled under it.
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    document.querySelector<HTMLElement>('#site-nav [aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  }, [slug, menuOpen]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      document.querySelector<HTMLElement>('.menu-btn')?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   let body: ReactNode = <Introduction />;
   if (page) body = <ComponentPage page={page} mode={mode} />;
   return (
     // Fixed metrics, not SafeAreaProvider: on the web it measures its own box, and a page taller than the window reads as
     // a bottom inset of that overflow (QA-R7: the toast layer got ~1105 px of padding and drew above the window).
     <SafeAreaFrameContext.Provider value={FRAME}><SafeAreaInsetsContext.Provider value={NO_INSETS}>
-      <Side page={page} query={query} />
-      <Top mode={mode} setMode={setMode} query={query} setQuery={setQuery} />
+      <Side page={page} query={query} onNavigate={() => setMenuOpen(false)} />
+      <Top mode={mode} setMode={setMode} query={query} setQuery={setQuery} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <main className="main">
         <article className="col">{body}</article>
       </main>
