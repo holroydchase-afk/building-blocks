@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Building Blocks</title>
 <!-- SPDX-License-Identifier: MIT. Copyright (C) 2026 Chase Holroyd. Front door: self-contained, no network. three.js (MIT) is vendored beside it. -->
@@ -30,15 +31,15 @@ header.top .sp{flex:1}
 .dock{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #tray{display:none;gap:8px;flex-wrap:wrap;align-items:center}
 #tray.on{display:flex}
-.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#0e120f;font-size:13px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.chip{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#0e120f;font-size:13px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 .chip.part{border-color:var(--em);color:var(--emt);font-family:var(--mono);font-size:12.5px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
 #log{font-size:14px;line-height:1.45;max-height:84px;overflow:auto}
 #log .u{color:var(--muted)}#log .a{color:var(--ink)}
-form.ask{display:flex;gap:8px}
-form.ask input{flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#0b0e0c;padding:0 16px;font-size:16px}
+form.ask{display:flex;flex-wrap:wrap;gap:8px}.foot{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.dock:has(#reset:not([hidden])) #chips{display:none}.cap{font-size:12.5px;color:var(--muted)}a.btn{color:var(--ink)}
+form.ask input{flex:1 1 140px;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#0b0e0c;padding:0 16px;font-size:16px}
 form.ask input:focus{border-color:var(--emt);outline:none}
-details.note{font-size:12.5px;color:var(--muted)}details.note summary{cursor:pointer;min-height:24px}
+details.note{font-size:12.5px;color:var(--muted)}details.note summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 details.note p{margin:6px 0 0;line-height:1.5}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:480px){header.top .sub{display:none}}
@@ -49,14 +50,14 @@ header.top{margin:8px 10px 0;border-radius:22px}
 .dock{margin:0 10px calc(8px + env(safe-area-inset-bottom));border-radius:26px;padding-bottom:12px}
 #stage{background:transparent!important}
 .btn,.chip,form.ask input,.lcard{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.btn.pri{background:rgba(11,122,75,.72);border-color:rgba(120,255,200,.45)}
+.btn.pri{border-color:rgba(120,255,200,.45)}
 .chip.part{background:rgba(11,122,75,.22);border-color:rgba(120,255,200,.4)}
 form.ask input:focus{border-color:var(--emt)}
 #back{background:rgba(255,255,255,.07)!important}
 
 header.top,.dock{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(120,255,200,.08));-webkit-backdrop-filter:blur(28px) saturate(1.8) brightness(1.1);backdrop-filter:blur(28px) saturate(1.8) brightness(1.1);border-color:rgba(255,255,255,.28);box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(150,255,210,.25),0 12px 40px rgba(0,0,0,.4)}
 .btn,.chip,form.ask input{border-color:rgba(255,255,255,.28);box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(150,255,210,.2),0 4px 14px rgba(0,0,0,.25)}
-.btn.pri{background:linear-gradient(135deg,rgba(60,207,142,.75),rgba(11,122,75,.8))}
+.btn.pri{background:#0B7A4B;border-color:rgba(120,255,200,.45)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 80%,rgba(60,207,142,.22),transparent 40%),radial-gradient(circle at 85% 20%,rgba(90,170,255,.16),transparent 40%),radial-gradient(circle at 70% 85%,rgba(255,150,200,.10),transparent 35%)}
 
 .top b{white-space:nowrap}#focusbar{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 16px}
@@ -64,18 +65,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 #back{position:absolute;left:12px;top:10px;z-index:3;background:rgba(10,12,11,.8)}
 #use{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2}
 #hero{position:absolute;left:16px;top:12px;pointer-events:none;transition:opacity .8s;max-width:70%;z-index:2}#hero.off{opacity:0}
-#hero h1{margin:0;font-size:clamp(26px,5vw,44px);line-height:1.05;letter-spacing:-.5px}#hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
+#hero .h{font-weight:700;margin:0;font-size:clamp(26px,5vw,44px);line-height:1.05;letter-spacing:-.5px}#hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
 #stage{background:radial-gradient(ellipse at 50% 45%,#0f2318 0,#0a0c0b 72%)}.top span{white-space:nowrap}#log{max-height:64px}.dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 </style></head><body>
-<header class="top"><b>Building Blocks</b><span class="sub"></span><span class="sp"></span><a class="btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Docs</a><button class="btn" id="lv" aria-pressed="false">List view</button></header>
-<div id="stage"><canvas id="gl" aria-label="Sixteen Building Blocks components floating in four clusters. Drag to turn, tap a card to pick it. A list view is available."></canvas>
-<div id="hero"><h1>What are you<br>building?</h1><p>Sixteen real parts. Ask, tap a card to open it, or drag to look around.</p></div><button class="btn" id="back" hidden>‹ All parts</button><div id="focusbar"><div id="fname"></div><div id="fdesc"></div></div><button class="btn pri" id="use" hidden>Use it</button><div id="listview"></div></div>
+<h1 class="sr">Building Blocks front door</h1>
+<header class="top"><b>Building Blocks</b><span class="sub">Accessible React Native parts</span><span class="sp"></span><a class="btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Docs</a><button class="btn" id="lv" aria-pressed="false">List view</button></header>
+<div id="stage"><canvas id="gl" role="img" aria-label="Sixteen Building Blocks components floating in a swarm. Drag to turn, tap a card to open it. For keyboard and screen reader use, press List view in the header."></canvas>
+<div id="hero"><div class="h">What are you<br>building?</div><p>Sixteen accessible React Native parts. Ask for a screen, tap a card to open it, or drag to look around.</p></div><button class="btn" id="back" hidden>‹ All parts</button><div id="focusbar"><div id="fname"></div><div id="fdesc"></div></div><button class="btn pri" id="use" hidden>Use it</button><div id="listview"></div></div>
 <div class="dock">
 <div id="tray" aria-live="polite"></div>
 <div id="log" aria-live="polite"></div>
 <div id="chips"></div>
 <form class="ask" id="f"><input id="q" type="text" placeholder="What are you building?" aria-label="What are you building?" autocomplete="off"><button class="btn pri" type="submit">Ask</button><button class="btn" type="button" id="reset" hidden>Back to swarm</button></form>
-<details class="note"><summary>About this page</summary><p>Replies are keyword matches, not a model. These are 16 of the library's parts, drawn as flat previews. For every component with live examples, open the <a href="../" style="color:var(--emt)">docs</a>.</p></details>
+<div class="foot"><div class="cap">Sample assistant: keyword matches, not AI.</div><details class="note"><summary>About this page</summary><p>Replies are keyword matches, not a model. These are 16 of the library's parts, drawn as flat previews. Live examples of every component are under Docs in the header.</p></details></div>
 </div>
 <script src="./three.min.js"></script>
 <script>
@@ -156,7 +158,7 @@ function chat(ui,onAsk){ // ui: {form,input,log,chips,tray}
   say('a','For '+i.t+': '+i.say);onAsk(i)};
  ui.form.onsubmit=e=>{e.preventDefault();ask(ui.input.value);ui.input.value=''};
  ['I need a sign-in form','A settings screen','Confirm before delete','Show a saved message','An FAQ'].forEach(s=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=s;b.onclick=()=>ask(s);ui.chips.appendChild(b)});
- say('a','What are you building? Ask for a screen and I will pick the parts.');
+ say('a','Try one of the asks below, or type your own.');
  return{ask,say}}
 function showTray(el,names){el.classList.add('on');el.innerHTML='';const imp=[...new Set(names)];const l=document.createElement('span');l.style.cssText='font-size:12px;color:var(--muted)';l.textContent='Served:';el.appendChild(l);imp.forEach(n=>{const k=names.filter(x=>x===n).length;const s=document.createElement('span');s.className='chip part';s.textContent=n+(k>1?' ×'+k:'');el.appendChild(s)});
  const b=document.createElement('button');b.className='chip';b.textContent='Copy import';b.onclick=async()=>{const t="import { "+imp.join(', ')+" } from '@holroyd/building-blocks/native';";try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t}};el.appendChild(b)}

@@ -89,7 +89,7 @@ describe('FD-7 basics: viewport, labelled buttons, Escape', () => {
   });
   it('FD-7 every <button> has text or an aria-label (and there is at least one)', () => {
     const buttons = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)];
-    const unlabelled = buttons.filter((m) => !/\baria-label\s*=\s*["'][^"']+["']/i.test(m[1] ?? '') && (m[2] ?? '').replace(/<[^>]*>/g, '').trim() === '');
+    const unlabelled = buttons.filter((m) => !/\baria-label\s*=\s*["'][^"']+["']/i.test(m[1] ?? '') && !/(?:^|>)\s*[^<>\s]/.test(m[2] ?? ''));
     expect({ some: buttons.length > 0, unlabelled: unlabelled.length }).toEqual({ some: true, unlabelled: 0 });
   });
   it('FD-7 has a keyboard Escape handler', () => {
@@ -107,5 +107,46 @@ describe('FD-8 vendored three.min.js (r128, MIT)', () => {
   it('FD-8 is under 700KB', () => {
     expect(existsSync(THREE)).toBe(true);
     expect(statSync(THREE).size).toBeLessThan(700 * 1024);
+  });
+});
+
+describe('FD-9 the browser enforces "no network" (PS-FD-R2) and NOTICE credits three.js (PS-FD-R1)', () => {
+  it('FD-9 has a Content-Security-Policy meta with connect-src none', () => {
+    expect(html).toMatch(/http-equiv\s*=\s*["']Content-Security-Policy["'][^>]*connect-src 'none'/i);
+  });
+  it('FD-9 NOTICE names three.js and its MIT licence', () => {
+    const notice = read(join(ROOT, 'NOTICE'));
+    expect(notice).toMatch(/three\.js/i);
+    expect(notice).toMatch(/Three\.js Authors/);
+  });
+});
+
+describe('FD-10 ux-reviewer fixes (UXFD-R1, R2, R3, R6, R7, R9, R10)', () => {
+  it('UXFD-R1 the page says what it is: React Native in the hero and header', () => {
+    expect(html).toMatch(/<span class="sub">[^<]*React Native/);
+    expect(html).toMatch(/id="hero"[\s\S]*?React Native/);
+  });
+  it('UXFD-R2 chips and the notes summary are at least 44 px tall', () => {
+    expect(html).toMatch(/\.chip\{min-height:44px/);
+    expect(html).toMatch(/details\.note summary\{[^}]*min-height:44px/);
+  });
+  it('UXFD-R3 the primary button is the solid brand green, no gradient, for 4.5:1 text', () => {
+    const rules = [...html.matchAll(/\.btn\.pri\{([^}]*)\}/g)].map((m) => m[1] ?? '').join(';');
+    expect(rules).not.toMatch(/gradient|rgba\(11,122,75/);
+    expect(rules).toMatch(/#0B7A4B/i);
+  });
+  it('UXFD-R6 the page always has an h1 (visually hidden, so list view and reduced motion keep it)', () => {
+    expect(html).toMatch(/<h1 class="sr">/);
+    expect((html.match(/<h1\b/g) ?? []).length).toBe(1);
+  });
+  it('UXFD-R7 a visible caption says the assistant is keyword matching, not AI', () => {
+    expect(html).toMatch(/class="cap"[^>]*>[^<]*not AI/i);
+  });
+  it('UXFD-R9 the Docs link text uses the ink colour', () => {
+    expect(html).toMatch(/<a class="btn"[^>]*color:var\(--ink\)[^>]*>Docs/);
+    expect(html).toMatch(/a\.btn\{[^}]*color:var\(--ink\)/);
+  });
+  it('UXFD-R10 the canvas has role img and points keyboard users to List view', () => {
+    expect(html).toMatch(/<canvas id="gl" role="img" aria-label="[^"]*keyboard[^"]*List view/i);
   });
 });
