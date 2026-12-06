@@ -46,7 +46,8 @@ type Page = { name: string; slug: string; firstStory: string; storyFile: string 
 /** The four pages and their first story, read by scripts/site-pages.mjs the same way the site build reads them. */
 const PAGES: Page[] = (() => {
   const code = `import { siteData } from ${JSON.stringify(join(ROOT, 'scripts', 'site-pages.mjs'))};
-    process.stdout.write(JSON.stringify(siteData().pages.map(({ name, slug, firstStory, storyFile }) => ({ name, slug, firstStory, storyFile }))));`;
+    import { SITE_PAGES } from ${JSON.stringify(join(ROOT, 'scripts', 'site-code-check.mjs'))};
+    process.stdout.write(JSON.stringify(siteData(${JSON.stringify(ROOT)}, SITE_PAGES).pages.map(({ name, slug, firstStory, storyFile }) => ({ name, slug, firstStory, storyFile }))));`;
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`site-pages.mjs failed: ${r.stderr}`);
   return JSON.parse(r.stdout) as Page[];

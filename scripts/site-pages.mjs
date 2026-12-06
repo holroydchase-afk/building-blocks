@@ -7,7 +7,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE_PAGES } from "./site-code-check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_ENTRY = "@holroyd/building-blocks/native";
@@ -180,9 +179,15 @@ export function pageData(name, root = ROOT) {
 }
 
 /** The site's data: the component pages (in menu order) and the left menu. */
-export function siteData(root = ROOT, names = SITE_PAGES) {
+export function siteData(root = ROOT, names = pageNames(root)) {
   const pages = [...names].sort((a, b) => a.localeCompare(b)).map((n) => pageData(n, root));
   const blocks = allStories(root).filter((s) => /^Blocks\//.test(s.title)).map((s) => s.title)
     .sort().map((t) => ({ name: words(t.split("/").pop()), storybookId: `${storyId(t)}--docs` }));
   return { pages, blocks, install: installLine(root) };
+}
+
+/** Every component that has exactly one stories file and a docs/components page (the rollout set). */
+export function pageNames(root = ROOT) {
+  const all = [...new Set(allStories(root).map((s) => s.title.split("/").pop().trim()))].sort();
+  return all.filter((n) => { try { pageData(n, root); return true; } catch { return false; } });
 }
