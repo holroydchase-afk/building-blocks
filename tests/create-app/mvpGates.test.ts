@@ -16,10 +16,10 @@ const sh = (cmd: string, args: string[], cwd: string, env: Record<string, string
 
 describe('MV-1 npx entry', () => {
   jest.setTimeout(150000);
-  it('MV-1 root package.json has a create-app bin pointing at the generator script', () => {
-    const bin = typeof rootPkg.bin === 'string' ? { 'create-app': rootPkg.bin } : (rootPkg.bin ?? {});
-    expect(bin['create-app']).toBeDefined();
-    expect(path.resolve(ROOT, bin['create-app'] ?? '')).toBe(BIN);
+  it('MV-1 root package.json has the one building-blocks bin pointing at the CLI (CL-10)', () => {
+    const bin = typeof rootPkg.bin === 'string' ? { 'building-blocks': rootPkg.bin } : (rootPkg.bin ?? {});
+    expect(Object.keys(bin)).toEqual(['building-blocks']);
+    expect(path.resolve(ROOT, bin['building-blocks'] ?? '')).toBe(BIN);
   });
   it('MV-1 the packed tarball ships the bin, its source and the template, and the bin runs from node_modules in an empty dir', () => {
     const packDir = tmp('mv1-pack-');
@@ -31,8 +31,8 @@ describe('MV-1 npx entry', () => {
     fs.mkdirSync(pkgDir, { recursive: true });
     expect(sh('tar', ['-xzf', tgz, '-C', pkgDir, '--strip-components=1'], proj).status).toBe(0);
     const shipped = (rel: string) => fs.existsSync(path.join(pkgDir, rel));
-    expect({ bin: shipped('create-app/bin/create-app.mjs'), tpl: shipped('create-app/template/package.json'), script: shipped('create-app/template/scripts/check-expo-go.sh') }).toEqual({ bin: true, tpl: true, script: true });
-    const rel = typeof rootPkg.bin === 'string' ? rootPkg.bin : (rootPkg.bin?.['create-app'] ?? 'create-app/bin/create-app.mjs');
+    expect({ bin: shipped('cli/bin.mjs'), generator: shipped('src/create-app/createApp.ts'), tpl: shipped('create-app/template/package.json'), script: shipped('create-app/template/scripts/check-expo-go.sh') }).toEqual({ bin: true, generator: true, tpl: true, script: true });
+    const rel = typeof rootPkg.bin === 'string' ? rootPkg.bin : (rootPkg.bin?.['building-blocks'] ?? 'cli/bin.mjs');
     const out = path.join(proj, 'my-app');
     // npx runs the bin from inside node_modules, where Node refuses to strip types: the bin must not depend on that.
     const r = sh(process.execPath, [path.join(pkgDir, rel), 'Sample App', FLAG_OUT, out, '--no-lockfile'], proj);

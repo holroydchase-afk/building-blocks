@@ -6,8 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "building-blocks": "cli/bin.mjs",
-    "create-app": "create-app/bin/create-app.mjs"
+    "building-blocks": "cli/bin.mjs"
   },
   "files": [
     "src",
@@ -233,6 +232,12 @@
       "optional": true
     },
     "@react-native-community/datetimepicker": {
+      "optional": true
+    },
+    "@react-native-async-storage/async-storage": {
+      "optional": true
+    },
+    "expo-secure-store": {
       "optional": true
     }
   }

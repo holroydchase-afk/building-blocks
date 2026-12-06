@@ -18,6 +18,18 @@ Needs Node 22.18 or newer, Expo SDK 58, React Native 0.88, React 19.3. The packa
 
 **Peers.** Each layer needs only the Expo modules it touches, and they are declared as peer dependencies: `@react-native-async-storage/async-storage`, `expo-secure-store`, `expo-haptics`, `expo-file-system`, `expo-crypto` (platform and crypto), `expo-constants` and `expo-notifications` (push), `expo-image-manipulator`, `expo-image-picker`, `expo-media-library`, `expo-video` (`/media/expo`). Install the ones your layers use, at the SDK 58 versions in `package.json`.
 
+`@react-native-async-storage/async-storage` and `expo-secure-store` are optional peers, so an app that imports only `/native`, `/blocks`, `/chat` or `/easy-view` installs without them (and without `--legacy-peer-deps`). `expo-crypto`, `expo-file-system` and `expo-haptics` stay required, because `/platform` imports them at load time. Install both packages if you call `asyncStorageKV`, `secureSessionStorage` or `secureStoreKeys` on a phone (`secureSessionStorage` needs both). They load on the first call, not on import: without them `/platform` still imports, and the first call throws "Install <package> to use <API>". Metro caveat: Metro resolves `require` strings at bundle time, so the kit keeps them inside try/catch, which Metro treats as an optional dependency; a bundler that rejects an unresolvable `require` even there needs the packages installed to bundle at all (not checked on a device build yet). Which subpath needs which packages is in `docs/design/PEER-MAP.json` (generated from the source; `node scripts/gen-peer-map.mjs --check` fails when it is stale):
+
+| Subpath | Packages it imports at load time |
+|---|---|
+| `/native`, `/blocks`, `/chat` | `react`, `react-native`, `react-native-safe-area-context`, `expo-symbols` |
+| `/easy-view`, `/visibility`, `/media/testing` | none |
+| `/platform`, `/crypto`, `/media-cache`, `/upload` | `react`, `react-native`, `expo-crypto`, `expo-file-system`, `expo-haptics`, `@noble/ciphers` |
+| `/app-kit` | the `/platform` set plus `react-native-safe-area-context`, `expo-symbols` |
+| `/messenger` | the `/app-kit` set plus `ts-mls`, `@noble/curves`, `@noble/hashes` |
+| `/media` | `jpeg-js` |
+| `/media/expo` | `react-native`, `expo-image-manipulator`, `expo-image-picker`, `expo-media-library`, `expo-video` |
+
 Always import from a layer entry (`@holroyd/building-blocks/native`), never from `src/...`.
 
 ## 2. Pick your blocks
@@ -55,7 +67,7 @@ Fonts: the default is the system font. Bundle your own and pass `fonts={{ regula
 
 Browse every component in the hosted Storybook, or run `npm run storybook` (web) or `npm run storybook:device` (Expo Go; see `docs/ON-DEVICE-STORYBOOK.md`).
 
-## 3. Start a new app with create-app
+## 3. Start a new app
 
 With Node 22.18 or newer, run it straight from GitHub (no clone, no npm publish; pin a tag):
 
@@ -63,11 +75,11 @@ With Node 22.18 or newer, run it straight from GitHub (no clone, no npm publish;
 npx github:holroydchase-afk/building-blocks#v0.2.0 "My App" --out-dir my-app
 ```
 
-The `create-app` bin ships in the package, so `npx` finds it. (On v0.2.0 npm refuses the peer ranges, so prefix the command with `npm_config_legacy_peer_deps=true`; from the next tag on, the plain command works.) Or from a clone of this repo:
+The package has one bin, `building-blocks`, and a bare name means `create`, so `npx` finds it (`building-blocks create "My App"` is the same thing; an app named init, add or list needs the word `create`). (On v0.2.0 npm refuses the peer ranges, so prefix the command with `npm_config_legacy_peer_deps=true`; from the next tag on, the plain command works.) Or from a clone of this repo:
 
 ```
 git clone https://github.com/holroydchase-afk/building-blocks.git
-node building-blocks/create-app/bin/create-app.mjs "My App" --out-dir ../my-app
+node building-blocks/cli/bin.mjs create "My App" --out-dir ../my-app
 # pin the library, or use your local clone while developing:
 #   --lib-dependency github:holroydchase-afk/building-blocks#v0.2.0
 #   --lib-dependency file:../building-blocks
@@ -125,7 +137,7 @@ The pattern to copy: product words (names, storage-key prefixes, database names,
 
 ## 6. Publishing and local development
 
-**The package is source-only.** `exports` point at `src` (TypeScript and SQL), and there is no `dist` build. Every consumer is an Expo or Metro app that compiles the source itself, and `create-app` strips types on its own, so a build step would only add a second code path to keep in step. The `files` allowlist in `package.json` keeps tests, stories, fixtures, `.storybook`, `.rnstorybook`, scripts, CI files and the on-device catalog entry (`index.js`) out of the tarball. There is no root `main`; use the subpath imports.
+**The package is source-only.** `exports` point at `src` (TypeScript and SQL), and there is no `dist` build. Every consumer is an Expo or Metro app that compiles the source itself, and `building-blocks create` strips types on its own, so a build step would only add a second code path to keep in step. The `files` allowlist in `package.json` keeps tests, stories, fixtures, `.storybook`, `.rnstorybook`, scripts, CI files and the on-device catalog entry (`index.js`) out of the tarball. There is no root `main`; use the subpath imports.
 
 **Using a sibling folder instead of a tag.** If you check this repo out next to your app and install it with a `file:` link, Metro needs two settings in your app's `metro.config.js`, or it will not see files outside your app folder or will load a second copy of React:
 

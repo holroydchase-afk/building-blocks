@@ -11,7 +11,8 @@ chrome="${CHROME:-$(command -v google-chrome || command -v chromium || echo /opt
 app="$work/smoke-app"
 rm -rf "$app"
 
-node "$repo/create-app/bin/create-app.mjs" "Smoke App" --out-dir "$app" --lib-dependency "file:$repo"
+# building-blocks create, run from this clone (the one bin)
+node "$repo/cli/bin.mjs" create "Smoke App" --out-dir "$app" --lib-dependency "file:$repo"
 cd "$app"
 npm install --install-links --no-audit --no-fund
 npm run typecheck

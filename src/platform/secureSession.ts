@@ -99,14 +99,26 @@ export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefi
 }
 
 type AsyncStore = Pick<typeof import('@react-native-async-storage/async-storage').default, 'getItem' | 'setItem' | 'removeItem'>;
-// The native modules are loaded on first use, so importing the factory (or this file in a test) needs no native module.
+// The native modules are loaded on first use, so importing the factory (or this file in a test) needs no native module. Each require sits
+// inside try/catch (as in native/datepickerNative.tsx) so Metro still bundles an app without the optional peer, and a missing package
+// fails at first use with a clear message.
 const asyncStorage = () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const m = require('@react-native-async-storage/async-storage') as { default?: AsyncStore } & AsyncStore;
-  return m.default ?? m;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const m = require('@react-native-async-storage/async-storage') as { default?: AsyncStore } & AsyncStore;
+    return m.default ?? m;
+  } catch {
+    throw new Error('Install @react-native-async-storage/async-storage to use secureSessionStorage.');
+  }
 };
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const secureStore = () => require('expo-secure-store') as typeof import('expo-secure-store');
+const secureStore = () => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-secure-store') as typeof import('expo-secure-store');
+  } catch {
+    throw new Error('Install expo-secure-store to use secureSessionStorage or secureStoreKeys.');
+  }
+};
 
 /**
  * The phone's key store over expo-secure-store. `keychainAccessible` is passed to every call (for example

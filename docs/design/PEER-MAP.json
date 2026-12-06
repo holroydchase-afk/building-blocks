@@ -1,0 +1,103 @@
+{
+  "subpaths": {
+    "./native": [
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context"
+    ],
+    "./blocks": [
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context"
+    ],
+    "./easy-view": [],
+    "./datepicker-native": [
+      "react"
+    ],
+    "./platform": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "react",
+      "react-native"
+    ],
+    "./platform/secure-session.web": [],
+    "./platform/upload-store.web": [],
+    "./app-kit": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context"
+    ],
+    "./crypto": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "react",
+      "react-native"
+    ],
+    "./media-cache": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "react",
+      "react-native"
+    ],
+    "./messenger": [
+      "@noble/ciphers",
+      "@noble/curves",
+      "@noble/hashes",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context",
+      "ts-mls"
+    ],
+    "./chat": [
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context"
+    ],
+    "./media": [
+      "jpeg-js"
+    ],
+    "./media/expo": [
+      "expo-image-manipulator",
+      "expo-image-picker",
+      "expo-media-library",
+      "expo-video",
+      "react-native"
+    ],
+    "./media/testing": [],
+    "./upload": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "react",
+      "react-native"
+    ],
+    "./upload/testing": [
+      "@noble/ciphers",
+      "expo-crypto",
+      "expo-file-system",
+      "expo-haptics",
+      "react",
+      "react-native"
+    ],
+    "./visibility": []
+  }
+}

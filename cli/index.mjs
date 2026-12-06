@@ -23,8 +23,8 @@ Commands:
   init                  copy the theme foundation into your Expo app and write building-blocks.json
   add <component...>    copy components (and what they need) into your app
   list                  list the components you can add
-  create <name> [--out-dir <folder>]
-                        make a new app; run create-app --help for the other options
+  create <name> [--out-dir <folder>] [--slug <slug>] [--lib-dependency <spec>] [--no-lockfile]
+                        make a new app (a bare name works too: building-blocks "My App")
 
 Options:
   --dir <folder>        where the source goes (default: src/building-blocks when src/ exists, else building-blocks)
@@ -349,7 +349,7 @@ export async function main(args) {
         const flag = a.split('=')[0];
         if (a.startsWith('-') && !CREATE_FLAGS.includes(flag) && a !== '--help' && a !== '-h') fail(`Unknown option ${a}. Try: building-blocks --help`);
       }
-      return runCreate(forCreate);
+      return await runCreate(forCreate);
     }
     const { opts, rest } = parse(args.slice(1));
     if (opts.help) { out(USAGE); return 0; }

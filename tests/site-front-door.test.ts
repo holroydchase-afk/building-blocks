@@ -150,3 +150,42 @@ describe('FD-10 ux-reviewer fixes (UXFD-R1, R2, R3, R6, R7, R9, R10)', () => {
     expect(html).toMatch(/<canvas id="gl" role="img" aria-label="[^"]*keyboard[^"]*List view/i);
   });
 });
+
+describe('FD-11 UX polish (UXFD-R4, R5, R8)', () => {
+  const trayBody = (): string => {
+    const start = html.indexOf('function showTray(');
+    if (start < 0) return '';
+    const next = html.indexOf('\nfunction ', start + 1);
+    return html.slice(start, next < 0 ? undefined : next);
+  };
+  it('UXFD-R4 the card title drawn by txt(x,c.n,34,500,<size>) is at least 60 px', () => {
+    const m = html.match(/txt\(x,\s*c\.n,\s*34,\s*500,\s*(\d+)\s*,/);
+    expect(m).not.toBeNull();
+    expect(Number(m?.[1] ?? 0)).toBeGreaterThanOrEqual(60);
+  });
+  it('UXFD-R4 the card description font (x.font=\'500 <n>px) is at least 26 px', () => {
+    const sizes = [...html.matchAll(/x\.font\s*=\s*'500 (\d+)px/g)].map((m) => Number(m[1]));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(26);
+  });
+  it('UXFD-R5 SWARM_DY is defined as a negative number and applied to the swarm homes', () => {
+    expect(html).toMatch(/const SWARM_DY\s*=\s*-\d/);
+    expect((html.match(/SWARM_DY/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+  it('UXFD-R5 the #hero rule has a soft dark backing (a gradient background)', () => {
+    expect(html).toMatch(/#hero\{[^}]*background:[^;}]*gradient/);
+  });
+  it('UXFD-R8 form.ask has no #reset button (Clear moves into the tray)', () => {
+    const form = html.match(/<form class="ask"[\s\S]*?<\/form>/)?.[0] ?? '';
+    expect({ formRead: form.length > 0, hasReset: form.includes('id="reset"') }).toEqual({ formRead: true, hasReset: false });
+  });
+  it("UXFD-R8 showTray creates a button labelled 'Clear'", () => {
+    const body = trayBody();
+    expect({ read: body.length > 0, clear: /Clear/.test(body) }).toEqual({ read: true, clear: true });
+  });
+  it('UXFD-R8 every #log max-height is at most 48px', () => {
+    const vals = [...html.matchAll(/#log\{[^}]*?max-height:\s*(\d+)px/g)].map((m) => Number(m[1]));
+    expect(vals.length).toBeGreaterThan(0);
+    expect(Math.max(...vals)).toBeLessThanOrEqual(48);
+  });
+});
