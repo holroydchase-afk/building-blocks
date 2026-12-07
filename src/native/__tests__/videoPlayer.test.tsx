@@ -19,7 +19,10 @@ import { ThemeProvider, VideoPlayer, VideoPoster, type VideoSurfaceProps } from 
 import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 
 const seen: { last: VideoSurfaceProps | null } = { last: null };
-const Surface = (p: VideoSurfaceProps) => { seen.last = p; return <Text>surface:{p.uri}:{p.playing ? 'playing' : 'paused'}:{p.muted ? 'muted' : 'sound'}</Text>; };
+const Surface = (p: VideoSurfaceProps) => {
+  React.useEffect(() => { seen.last = p; });
+  return <Text>surface:{p.uri}:{p.playing ? 'playing' : 'paused'}:{p.muted ? 'muted' : 'sound'}</Text>;
+};
 const wrap = (props: Record<string, unknown> = {}) => {
   const p = { uri: 'file://v.mp4', onRetry: jest.fn(), onClose: jest.fn(), surface: Surface, ...props };
   render(<ThemeProvider><VideoPlayer {...(p as unknown as React.ComponentProps<typeof VideoPlayer>)} /></ThemeProvider>);
