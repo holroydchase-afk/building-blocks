@@ -65,4 +65,5 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   PullToRefresh: base({ pressed: 'n/a: pulled by a drag, and its refresh Button carries the press', busy: 'CS2-16', focus: 'n/a: not itself focusable (its refresh Button is)' }),
   Stepper: base({ pressed: 'n/a: draws no pressed look today (no test, a gap)', disabled: NO_PROP('Stepper'), focus: 'n/a: draws no web focus ring today (no test, a gap)' }),
   StickySectionList: base({ pressed: 'n/a: not itself pressable (its rows are)', focus: 'n/a: not itself focusable (its rows are)' }),
+  PinPad: base({ pressed: PRESS, disabled: 'CS-4', focus: RING, error: 'CS-15' }),
 };

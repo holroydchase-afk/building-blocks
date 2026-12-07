@@ -45,6 +45,7 @@ export { Menu, type MenuItem, type MenuProps } from './components/Menu';
 export { Modal, type ModalProps } from './components/Modal';
 export { OtpInput, type OtpInputProps } from './components/OtpInput';
 export { PasswordField, type PasswordFieldProps } from './components/PasswordField';
+export { PinPad, type PinPadProps } from './components/PinPad';
 export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { PullToRefresh, type PullToRefreshProps } from './components/PullToRefresh';

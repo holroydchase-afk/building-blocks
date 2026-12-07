@@ -72,6 +72,7 @@
 - [Notice](docs/components/Notice.md): A short message in the flow of the screen, with an optional visible OK button to hide it.
 - [OtpInput](docs/components/OtpInput.md): Entering a one-time code (a text message or email sign-in code).
 - [PasswordField](docs/components/PasswordField.md): A `Field` for a password: the text is hidden, and a Show or Hide button with its word sits at the end of the box.
+- [PinPad](docs/components/PinPad.md): An on-screen keypad for a short secret (a PIN) on a shared or low-end phone.
 - [Popover](docs/components/Popover.md): A small panel of anything (a sentence of help, a short form, a picture) that opens from one trigger and closes with it.
 - [Progress](docs/components/Progress.md): A bar showing how far along something is, or a moving bar when the amount is not known.
 - [PullToRefresh](docs/components/PullToRefresh.md): Wraps one scroll (ScrollView, FlatList, SectionList) so pulling down refreshes it, and adds a visible Refresh button for people who cannot pull (web, switch access, screen readers).
