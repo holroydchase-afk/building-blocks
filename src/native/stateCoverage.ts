@@ -53,6 +53,7 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Avatar: base({ pressed: 'CS2-12', disabled: NO_PROP('Avatar'), focus: 'CS2-13' }),
   AvatarTile: base({ pressed: 'CS2-12', focus: 'CS2-13' }),
   Banner: base({ pressed: 'n/a: not itself pressable (its close and action are)', focus: 'n/a: not itself focusable (its close and action are)' }),
+  FeedCard: base({ pressed: PRESS, focus: RING }),
   BatchReview: base({ disabled: 'n/a: Send is disabled through its Button', busy: 'n/a: Send is busy through its Button', pressed: PRESS, focus: RING }),
   UploadStatus: base({ pressed: PRESS, focus: RING }),
   DemoBar: base({ pressed: PRESS, focus: RING }),

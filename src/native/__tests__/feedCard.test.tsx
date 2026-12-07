@@ -21,7 +21,7 @@ describe('FC-1 the head', () => {
   it('shows the author, initials in a round face hidden from screen readers, and the media', () => {
     wrap();
     expect(screen.getByText('Ana Lopez')).toBeTruthy();
-    const face = screen.getByText('AL');
+    const face = screen.getByText('AL', { includeHiddenElements: true });
     let n = face as unknown as { parent: { props: Record<string, unknown>; parent: unknown } | null }; let hidden = false;
     while (n.parent && !hidden) { hidden = n.parent.props.accessibilityElementsHidden === true || n.parent.props.importantForAccessibility === 'no-hide-descendants'; n = n.parent as typeof n; }
     expect(hidden).toBe(true);
@@ -29,11 +29,11 @@ describe('FC-1 the head', () => {
   });
   it('faceText overrides the initials', () => {
     wrap({ faceText: 'ZZ' });
-    expect(screen.getByText('ZZ')).toBeTruthy();
+    expect(screen.getByText('ZZ', { includeHiddenElements: true })).toBeTruthy();
   });
   it('a one-word name gives one letter', () => {
     wrap({ author: 'Mom' });
-    expect(screen.getByText('M')).toBeTruthy();
+    expect(screen.getByText('M', { includeHiddenElements: true })).toBeTruthy();
   });
   it('FC-2 More shows only with onMore, is named by moreLabel, and presses', () => {
     const onMore = jest.fn();
