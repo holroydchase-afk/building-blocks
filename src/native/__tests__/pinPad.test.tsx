@@ -232,8 +232,16 @@ describe('PP-1.6 dots: filled vs hollow by shape, secrets never drawn when secur
     render(pad({ value: '7381', length: 6 }));
     const row = screen.getByTestId('pin-dots');
     expect(within(row).queryByText(/\d/, H)).toBeNull();
-    const props = JSON.stringify([row.props, ...row.findAll(() => true).map((n) => n.props)], (_k, v) => (typeof v === 'function' ? undefined : v));
+    // React elements in children carry an enumerable _owner fiber that is circular, so skip React internals and any repeat object.
+    const seen = new WeakSet<object>();
+    const safe = (_k: string, v: unknown) => {
+      if (typeof v === 'function' || _k === '_owner' || _k === '_store') return undefined;
+      if (v && typeof v === 'object') { if (seen.has(v)) return undefined; seen.add(v); }
+      return v;
+    };
+    const props = JSON.stringify([row.props, ...row.findAll(() => true).map((n) => n.props)], safe);
     expect(props).not.toContain('7381');
+    for (const d of ['7', '3', '8', '1']) expect(props).not.toMatch(new RegExp(`"(?:children|accessibilityLabel|accessibilityValue|text)":"[^"]*${d}`));
   });
   it('PP-1.6 secure true says nothing of the digits anywhere outside the keys', () => {
     const { toJSON } = render(pad({ value: '7381', length: 6 }));
