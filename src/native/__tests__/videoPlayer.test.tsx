@@ -18,20 +18,20 @@ import { Text } from 'react-native';
 import { ThemeProvider, VideoPlayer, VideoPoster, type VideoSurfaceProps } from '..';
 import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 
-let last: VideoSurfaceProps | null = null;
-const Surface = (p: VideoSurfaceProps) => { last = p; return <Text>surface:{p.uri}:{p.playing ? 'playing' : 'paused'}:{p.muted ? 'muted' : 'sound'}</Text>; };
+const seen: { last: VideoSurfaceProps | null } = { last: null };
+const Surface = (p: VideoSurfaceProps) => { seen.last = p; return <Text>surface:{p.uri}:{p.playing ? 'playing' : 'paused'}:{p.muted ? 'muted' : 'sound'}</Text>; };
 const wrap = (props: Record<string, unknown> = {}) => {
   const p = { uri: 'file://v.mp4', onRetry: jest.fn(), onClose: jest.fn(), surface: Surface, ...props };
   render(<ThemeProvider><VideoPlayer {...(p as unknown as React.ComponentProps<typeof VideoPlayer>)} /></ThemeProvider>);
   return p;
 };
-beforeEach(() => { last = null; });
+beforeEach(() => { seen.last = null; });
 
 describe('VP-1 loading, playing, failing', () => {
   it('with no uri yet it says it is getting the video ready and mounts no surface', () => {
     wrap({ uri: null, loadingWords: 'Getting the video ready…' });
     expect(screen.getByText('Getting the video ready…')).toBeTruthy();
-    expect(last).toBeNull();
+    expect(seen.last).toBeNull();
   });
   it('with a uri it mounts the surface, playing with sound, and offers Pause and Sound off', () => {
     wrap();
@@ -42,7 +42,7 @@ describe('VP-1 loading, playing, failing', () => {
   it('failed shows the error line as an alert with Try again, no surface', () => {
     const p = wrap({ failed: true, errorLine: 'This video will not play. Call Mom.' });
     expect(screen.getByText('This video will not play. Call Mom.')).toBeTruthy();
-    expect(last).toBeNull();
+    expect(seen.last).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(p.onRetry).toHaveBeenCalledTimes(1);
   });
@@ -62,7 +62,7 @@ describe('VP-2 controls', () => {
   });
   it('the surface reporting it stopped flips the button to Play', () => {
     wrap();
-    act(() => last!.onPlayingChange(false));
+    act(() => seen.last!.onPlayingChange(false));
     expect(screen.getByRole('button', { name: 'Play the video' })).toBeTruthy();
   });
   it('sound off mutes and the button becomes Turn sound on', () => {
@@ -85,7 +85,7 @@ describe('VP-2 controls', () => {
 describe('VP-3 a surface error', () => {
   it('shows the error line and Try again; Try again calls onRetry and brings the surface back', () => {
     const p = wrap();
-    act(() => last!.onError());
+    act(() => seen.last!.onError());
     expect(screen.queryByText(/^surface:/)).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(p.onRetry).toHaveBeenCalledTimes(1);
@@ -160,7 +160,7 @@ describe('QA-R1 a new video after a surface error', () => {
   it('shows the new video, not the old error', () => {
     const p = { onRetry: jest.fn(), onClose: jest.fn(), surface: Surface };
     const r = render(<ThemeProvider><VideoPlayer uri="file://a.mp4" {...p} /></ThemeProvider>);
-    act(() => last!.onError());
+    act(() => seen.last!.onError());
     expect(screen.queryByText(/^surface:/)).toBeNull();
     r.rerender(<ThemeProvider><VideoPlayer uri="file://b.mp4" {...p} /></ThemeProvider>);
     expect(screen.getByText('surface:file://b.mp4:playing:sound')).toBeTruthy();

@@ -46,8 +46,9 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const { os, theme, highContrast } = useTheme();
   const p = paletteFor(os, true, theme, highContrast);
-  const [broken, setBroken] = useState(false);
-  const bad = !!failed || broken;
+  // The error belongs to the file it happened on: a different file starts clean.
+  const [brokenUri, setBrokenUri] = useState<string | null>(null);
+  const bad = !!failed || (uri !== null && brokenUri === uri);
   return (
     <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.screen, { backgroundColor: p.bg }]} testID={testID}>
@@ -57,11 +58,11 @@ export function VideoPlayer({
         {bad ? (
           <View style={styles.center}>
             <Txt style={styles.centerText} role="alert">{errorLine}</Txt>
-            <Button variant="secondary" label={retryLabel} onPress={() => { setBroken(false); onRetry(); }} />
+            <Button variant="secondary" label={retryLabel} onPress={() => { setBrokenUri(null); onRetry(); }} />
           </View>
         ) : uri ? (
           // Keyed by the file: a new video starts playing again with sound, whatever the last one was set to.
-          <Playing key={uri} uri={uri} surface={Surface} onError={() => setBroken(true)}
+          <Playing key={uri} uri={uri} surface={Surface} onError={() => setBrokenUri(uri)}
             labels={{ playLabel, pauseLabel, soundOnLabel, soundOffLabel }} />
         ) : (
           <View style={styles.center}><Txt>{loadingWords}</Txt></View>
