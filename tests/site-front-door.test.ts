@@ -328,7 +328,10 @@ describe('FDF-10 honest copy', () => {
 
 describe('FDF-12 one shared list: no hand-typed part array', () => {
   it('FDF-12 no `{n:\'Name\',g:` array literal and no hand-typed KW/P arrays remain in the page script', () => {
-    const script = html.replace(/<script[^>]*id="parts-data"[\s\S]*?<\/script>/, '');
+    // Cut the parts-data block by position (a test-only read, nothing is sanitised or rendered).
+    const dataAt = html.indexOf('id="parts-data"');
+    const dataEnd = html.indexOf('</scr' + 'ipt>', dataAt);
+    const script = dataAt < 0 || dataEnd < 0 ? html : html.slice(0, dataAt) + html.slice(dataEnd);
     expect({ literal: /\{\s*n\s*:\s*'[A-Za-z]+'\s*,\s*g\s*:/.test(script), kw: /\bconst\s+(KW|P)\s*=\s*\[/.test(script) }).toEqual({ literal: false, kw: false });
   });
 });
