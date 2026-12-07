@@ -31,6 +31,7 @@ export { Accordion, type AccordionItem, type AccordionProps } from './components
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';
 export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar';
 export { Banner, type BannerProps, type BannerTone } from './components/Banner';
+export { BatchReview, type BatchAsideItem, type BatchAsideLine, type BatchDestination, type BatchReviewProps } from './components/BatchReview';
 export { ButtonGroup, type ButtonGroupItem, type ButtonGroupProps } from './components/ButtonGroup';
 export { Carousel, type CarouselProps } from './components/Carousel';
 export { Combobox, COMBOBOX_MAX_ROWS, type ComboboxOption, type ComboboxProps } from './components/Combobox';
@@ -65,3 +66,4 @@ export { Switch, type SwitchProps } from './components/Switch';
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
+export { UploadStatus, type UploadStatusJob, type UploadStatusProps, type UploadStatusQueue, type UploadStatusWords } from './components/UploadStatus';

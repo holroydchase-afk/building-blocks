@@ -17,7 +17,7 @@ import { eachTheme, expectLabelled, expectScalable, expectTargets } from './mode
 
 const dests = [{ id: 'g1', name: 'Everyone', detail: '5 people: A, B' }, { id: 'g2', name: 'Cousins', detail: '2 people: C, D' }];
 const base = () => ({ summary: '48 items from 3 days', destinations: dests, chosen: ['g1'], onToggle: jest.fn(), onSend: jest.fn(), onCancel: jest.fn(), busy: false, sendLabel: 'Send 48 items' });
-const wrap = (props: Record<string, unknown> = {}) => { const p = { ...base(), ...props }; render(<ThemeProvider><BatchReview {...(p as never)} /></ThemeProvider>); return p; };
+const wrap = (props: Record<string, unknown> = {}) => { const p = { ...base(), ...props }; render(<ThemeProvider><BatchReview {...(p as unknown as React.ComponentProps<typeof BatchReview>)} /></ThemeProvider>); return p; };
 
 describe('BR-1 the summary and the destination', () => {
   it('shows the summary as a header and who it goes to, in words', () => {
@@ -44,7 +44,7 @@ describe('BR-2 changing the destination', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Change who these go to' }));
     fireEvent.press(screen.getByText('Cousins'));
     expect(p.onToggle).toHaveBeenCalledWith('g2');
-    fireEvent.press(screen.getByRole('button', { name: 'Change who these go to' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Done choosing' }));
     expect(screen.queryByText('Cousins')).toBeNull();
   });
   it('shows Loading while the destinations are not loaded and Send stays off', () => {
@@ -75,7 +75,11 @@ describe('BR-3 Send and cancel', () => {
     expect(screen.getByRole('button', { name: 'Send 48 items' }).props.accessibilityState?.busy).toBe(true);
   });
   it('cancel words are options', () => {
+    // The kit's label-in-name rule: a visible word the label does not contain becomes the name.
     wrap({ cancelLabel: 'Do not send these photos', cancelText: 'Cancel' });
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    screen.unmount();
+    wrap({ cancelLabel: 'Do not send these photos', cancelText: 'Do not send' });
     expect(screen.getByRole('button', { name: 'Do not send these photos' })).toBeTruthy();
   });
 });
@@ -109,7 +113,10 @@ describe('BR-5 notes, title and status', () => {
   });
   it('status is a polite live region', () => {
     wrap({ status: 'Getting 12 of 48 ready…' });
-    expect(screen.getByText('Getting 12 of 48 ready…').parent?.props.accessibilityLiveRegion ?? screen.getByText('Getting 12 of 48 ready…').parent?.parent?.props.accessibilityLiveRegion).toBe('polite');
+    let n = screen.getByText('Getting 12 of 48 ready…') as { parent: { props: Record<string, unknown>; parent: unknown } | null };
+    let found: unknown;
+    while (n.parent && !found) { found = n.parent.props.accessibilityLiveRegion; n = n.parent as typeof n; }
+    expect(found).toBe('polite');
   });
 });
 
@@ -144,6 +151,6 @@ describe('BR-6 what was set aside', () => {
 });
 
 eachTheme('BR-9 BatchReview in every theme: labelled, scalable, targets',
-  () => <BatchReview {...(base() as never)} chosen={[]} onTitle={() => {}} titleLabel="Title" notes={['A note.']} status="Working…"
+  () => <BatchReview {...(base() as unknown as React.ComponentProps<typeof BatchReview>)} chosen={[]} onTitle={() => {}} titleLabel="Title" notes={['A note.']} status="Working…"
     aside={{ lines: [{ text: 'Left out.', action: { label: 'Send too', onPress: () => {} } }], items: [{ id: 'p', uri: 'file://p', putBackLabel: 'Put back', onPutBack: () => {} }], showLabel: 'Show', hideLabel: 'Hide' }} />,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });

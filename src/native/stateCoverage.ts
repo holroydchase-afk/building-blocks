@@ -53,6 +53,8 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Avatar: base({ pressed: 'CS2-12', disabled: NO_PROP('Avatar'), focus: 'CS2-13' }),
   AvatarTile: base({ pressed: 'CS2-12', focus: 'CS2-13' }),
   Banner: base({ pressed: 'n/a: not itself pressable (its close and action are)', focus: 'n/a: not itself focusable (its close and action are)' }),
+  BatchReview: base({ disabled: 'n/a: Send is disabled through its Button', busy: 'n/a: Send is busy through its Button', pressed: PRESS, focus: RING }),
+  UploadStatus: base({ pressed: PRESS, focus: RING }),
   BottomSheet: base({ pressed: 'n/a: not itself pressable (its close is)', focus: 'n/a: not itself focusable (its close is)' }),
   ButtonGroup: base({ pressed: 'CS2-12', disabled: 'n/a: only its items take disabled, the group has no disabled prop', focus: 'CS2-13' }),
   Carousel: base({ pressed: 'n/a: swiped, and its Next and Previous draw no pressed look today (a gap)', disabled: NO_PROP('Carousel'), focus: 'CS2-13' }),

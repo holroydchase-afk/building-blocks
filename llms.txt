@@ -40,6 +40,7 @@
 - [BackButton](docs/components/BackButton.md): A way back, top left above a screen's title: a chevron and the previous place's word ("< Settings") as a plain text button.
 - [Badge](docs/components/Badge.md): A small pill that says something is new: a count ("2", "99+" over 99) or, with no count, its label as a visible word.
 - [Banner](docs/components/Banner.md): A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close.
+- [BatchReview](docs/components/BatchReview.md): The one review screen before a bulk pick sends: a summary, who it goes to (picked once for the whole batch, in words), an optional title, anything that was set aside with a button to bring it back, then Send and a way out.
 - [BottomSheet](docs/components/BottomSheet.md): A sheet from the bottom of the screen for a short list of options or a small task.
 - [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt.
 - [ButtonGroup](docs/components/ButtonGroup.md): Buttons that share one outer edge, with square inner corners and thin dividers.
@@ -99,6 +100,7 @@
 - [ThemeProvider](docs/components/ThemeProvider.md): Sets the theme for everything inside it, and follows the phone's accessibility settings so an app that forgets to pass them still respects them.
 - [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 - [Txt](docs/components/Txt.md): Every piece of text.
+- [UploadStatus](docs/components/UploadStatus.md): The list of sends that have not finished, drawn over the `/upload` queue.
 
 ## Blocks
 - [SettingsList](docs/blocks/SettingsList.md): Titled groups of settings rows (a link, a toggle or a read-only value) with an optional footer action such as "Sign out" or "Delete account"; it keeps no settings, every row calls back.
