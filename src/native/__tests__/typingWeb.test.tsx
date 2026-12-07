@@ -8,7 +8,7 @@ import { SHOW_AGAIN_MS, useTyping, useTypingField } from '../typing';
 
 type L = () => void;
 const setOS = (os: string) => { Object.defineProperty(Platform, 'OS', { configurable: true, get: () => os }); };
-const realOS = Platform.OS;
+const osDescriptor = Object.getOwnPropertyDescriptor(Platform, 'OS');
 const g = globalThis as unknown as { window?: unknown; document?: unknown };
 const saved = { window: g.window, document: g.document };
 
@@ -28,7 +28,7 @@ const fire = (t: { ls: Set<L> }) => t.ls.forEach((f) => f());
 const blurNow = (r: { current: { onBlur: () => void } }) => { act(() => r.current.onBlur()); act(() => { jest.advanceTimersByTime(SHOW_AGAIN_MS); }); };
 
 beforeEach(() => { jest.useFakeTimers(); });
-afterEach(() => { jest.useRealTimers(); setOS(realOS); g.window = saved.window; g.document = saved.document; });
+afterEach(() => { jest.useRealTimers(); if (osDescriptor) Object.defineProperty(Platform, 'OS', osDescriptor); g.window = saved.window; g.document = saved.document; });
 
 describe('typing on the web', () => {
   it('TW-1 focus adds one resize listener on visualViewport (and window); resize scrolls the active element into view', () => {
@@ -100,6 +100,22 @@ describe('typing on the web', () => {
     f.unmount();
     expect(typing.result.current).toBe(false);
     expect(vv.ls.size).toBe(0);
+  });
+});
+
+describe('typing cleanup', () => {
+  it('TW-8 unmounting during the blur delay cancels the pending release timer', () => {
+    setOS('ios');
+    const typing = renderHook(() => useTyping());
+    const f = renderHook(() => useTypingField());
+    act(() => f.result.current.onFocus());
+    act(() => f.result.current.onBlur());
+    const spy = jest.spyOn(globalThis, 'clearTimeout');
+    f.unmount();
+    expect(spy).toHaveBeenCalled();
+    expect(typing.result.current).toBe(false);
+    expect(jest.getTimerCount()).toBe(0);
+    spy.mockRestore();
   });
 });
 

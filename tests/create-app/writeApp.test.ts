@@ -21,7 +21,7 @@ describe('writeApp', () => {
   it('WA-3 shell scripts keep their executable bit; other files do not get it', () => {
     const out = tmp();
     writeApp({ files: { 'run.sh': '#!/bin/sh\n', 'a.txt': 'A' } }, out);
-    expect(fs.statSync(path.join(out, 'run.sh')).mode & 0o111).not.toBe(0);
+    expect(fs.statSync(path.join(out, 'run.sh')).mode & 0o777).toBe(0o755);
     expect(fs.statSync(path.join(out, 'a.txt')).mode & 0o111).toBe(0);
   });
   it('WA-4 refuses a folder that already holds anything and leaves it untouched', () => {
