@@ -47,6 +47,8 @@ const STEPS = [
   { key: 'c', label: 'High', description: 'Clear effect' },
   { key: 'd', label: 'Severe' },
 ];
+/** The Pressable itself: the host View only gets the resolved style, so the style function is read from the element that owns it. */
+const pressable = (k: string) => screen.UNSAFE_getAllByProps({ testID: `s-row-${k}` }).find((x) => typeof x.props.style === 'function')!;
 const row = (k: string) => screen.getByTestId(`s-row-${k}`, H);
 const scale = (props: Record<string, unknown> = {}) => <P><StepScale label="Impact" steps={STEPS} value="b" onChange={noop} testID="s" {...props} /></P>;
 
@@ -222,9 +224,12 @@ describe('PP-3.6 disabled', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
   it('PP-3.6 pressed look uses pressedStyle on an enabled row and none when disabled', () => {
-    render(scale());
-    expect(asStyle(row('c').props.style, true).opacity).toBe(STATE.pressedOpacity);
-    expect(asStyle(row('c').props.style, false).opacity).toBe(1);
+    const a = render(scale());
+    expect(asStyle(pressable('c').props.style, true).opacity).toBe(STATE.pressedOpacity);
+    expect(asStyle(pressable('c').props.style, false).opacity).toBe(1);
+    a.unmount();
+    render(scale({ disabled: true }));
+    expect(asStyle(pressable('c').props.style, true).opacity ?? 1).toBe(1);
   });
 });
 
