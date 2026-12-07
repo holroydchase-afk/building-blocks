@@ -103,6 +103,8 @@
 - [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 - [Txt](docs/components/Txt.md): Every piece of text.
 - [UploadStatus](docs/components/UploadStatus.md): The list of sends that have not finished, drawn over the `/upload` queue.
+- [VideoPlayer](docs/components/VideoPlayer.md): A video, full screen, opened in place over the screen the person was on.
+- [VideoPoster](docs/components/VideoPoster.md): A video shown as its still picture with a visible Play word.
 
 ## Blocks
 - [SettingsList](docs/blocks/SettingsList.md): Titled groups of settings rows (a link, a toggle or a read-only value) with an optional footer action such as "Sign out" or "Delete account"; it keeps no settings, every row calls back.
