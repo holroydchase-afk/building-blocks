@@ -35,6 +35,7 @@ export { ButtonGroup, type ButtonGroupItem, type ButtonGroupProps } from './comp
 export { Carousel, type CarouselProps } from './components/Carousel';
 export { Combobox, COMBOBOX_MAX_ROWS, type ComboboxOption, type ComboboxProps } from './components/Combobox';
 export { DatePicker, type DatePickerProps, type NativePickerComponent, type NativePickerProps } from './components/DatePicker';
+export { DemoBar, type DemoBarProps } from './components/DemoBar';
 export { Divider, type DividerProps } from './components/Divider';
 export { FAB, type FABProps } from './components/FAB';
 export { FactorMeter, type FactorMeterFactor, type FactorMeterProps } from './components/FactorMeter';

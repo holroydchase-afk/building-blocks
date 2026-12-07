@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// DB-1..DB-7 DemoBar: a slim "this is a demo" bar with a Details drawer, a preset of Banner's family. Written first (red).
+// DB-1..DB-7 DemoBar: a slim "this is a demo" bar with a Details drawer. Written first (red).
 // Carried from the seed app's demoBar tests, with product words turned into options.
 //
 // ===== CONTRACT =====
