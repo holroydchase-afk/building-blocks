@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Card, StatusAction } from '..';
+import { StyleSheet, View } from 'react-native';
+import { Card, StatusAction, Txt } from '..';
 import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/StatusAction', component: StatusAction };
 
-const styles = StyleSheet.create({ glyph: { fontSize: 28 }, stack: { alignItems: 'center', gap: 16 } });
+const styles = StyleSheet.create({ stack: { alignItems: 'center', gap: 16 } });
 const noop = () => {};
-const play = <Text style={styles.glyph}>{'▶'}</Text>;
-const stop = <Text style={styles.glyph}>{'■'}</Text>;
+const play = <Txt variant="title1">{'▶'}</Txt>;
+const stop = <Txt variant="title1">{'■'}</Txt>;
 
 const render = () => (
   <Card>
