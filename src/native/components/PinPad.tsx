@@ -12,6 +12,7 @@ import { appendDigit, deleteLast, PIN_GRID, pinKeyAction, pinMoveFocus, pinStatu
 /** Sizes a preset might raise, in one place. A key draws this big; its hit area is never under theme.minTarget. */
 const KEY = 56;
 const DOT = 24;
+const CLEAR = 'transparent';
 const EDGE = 1;
 const EDGE_ERROR = 2;
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
@@ -69,7 +70,7 @@ function PadKey({ name, word, disabled, onPress, onKey, setRef, testID }: KeyPro
 }
 
 export function PinPad({ label, length = 4, value, onChange, onComplete, error, disabled = false, secure = true, deleteLabel = 'Delete', testID }: PinPadProps) {
-  const { c, extras } = useTheme();
+  const { c } = useTheme();
   const link = useErrorLink(error);
   const count = Number.isFinite(length) && length >= 1 ? Math.floor(length) : 4;
   const digits = sanitizePin(value, count);
@@ -112,7 +113,7 @@ export function PinPad({ label, length = 4, value, onChange, onComplete, error, 
         {Array.from({ length: count }, (_, i) => {
           const filled = i < digits.length;
           return (
-            <View key={i} testID={sub(`dot-${i}`)} {...hidden} style={[styles.dot, { backgroundColor: filled ? c.ink : 'transparent' }, edge]}>
+            <View key={i} testID={sub(`dot-${i}`)} {...hidden} style={[styles.dot, { backgroundColor: filled ? c.ink : CLEAR }, edge]}>
               {filled && !secure ? <Txt variant="footnote" style={{ color: c.bg }}>{digits[i]}</Txt> : null}
             </View>
           );

@@ -12,6 +12,7 @@ import { selectedIndex, stepName, stepNavTarget, tabStop } from './_internal/ste
 /** Sizes a preset might raise, in one place. */
 const BADGE = 32;
 const EDGE = 1;
+const CLEAR = 'transparent';
 const EDGE_ON = 2;
 const CHECK = '✓';
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
@@ -35,7 +36,7 @@ export interface StepScaleProps {
 
 interface KeyEvent { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }
 interface RowProps {
-  step: StepScaleStep; n: number; selected: boolean; mode: 'live' | 'readOnly' | 'disabled'; tab: number | undefined;
+  step: StepScaleStep; n: number; selected: boolean; mode: 'live' | 'readOnly' | 'disabled'; tab: 0 | -1;
   pick: () => void; onKey?: (e: KeyEvent) => void; setRef: (node: unknown) => void; testID?: string; sub: (s: string) => string | undefined;
 }
 
@@ -50,11 +51,11 @@ function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProp
     minHeight: minTarget,
     borderColor: selected ? c.accent : c.tabLine,
     borderWidth: selected ? EDGE_ON : EDGE,
-    backgroundColor: off ? extras.disabledFill : selected ? c.accentSoft : 'transparent',
+    backgroundColor: off ? extras.disabledFill : selected ? c.accentSoft : CLEAR,
   };
   const body = (
     <>
-      <View testID={sub(`badge-${step.key}`)} {...hidden} style={[styles.badge, { backgroundColor: selected ? c.accent : 'transparent', borderColor: selected ? c.accent : c.tabLine }]}>
+      <View testID={sub(`badge-${step.key}`)} {...hidden} style={[styles.badge, { backgroundColor: selected ? c.accent : CLEAR, borderColor: selected ? c.accent : c.tabLine }]}>
         <Txt variant="subheadline" emphasized style={{ color: off ? extras.disabledInk : selected ? c.accentInk : c.ink }}>{String(n)}</Txt>
       </View>
       <View style={styles.words}>

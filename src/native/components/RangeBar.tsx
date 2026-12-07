@@ -58,8 +58,8 @@ export function RangeBar({ label, low, high, value, lowLabel, highLabel, valueTe
       {estimate !== undefined ? <Txt testID={sub('estimate')} variant="headline" style={styles.center}>{estimate}</Txt> : null}
       <View {...hidden} style={styles.rail}>
         <View testID={sub('track')} style={[styles.track, { backgroundColor: c.tabLine }]} />
-        {ends ? <View testID={sub('tick-low')} style={[styles.tick, { left: 0, backgroundColor: c.ink }]} /> : null}
-        {ends ? <View testID={sub('tick-high')} style={[styles.tick, { right: 0, backgroundColor: c.ink }]} /> : null}
+        {ends ? <View testID={sub('tick-low')} style={[styles.tick, styles.tickLow, { backgroundColor: c.ink }]} /> : null}
+        {ends ? <View testID={sub('tick-high')} style={[styles.tick, styles.tickHigh, { backgroundColor: c.ink }]} /> : null}
         {ends && pct !== null ? <View testID={sub('dot')} style={[styles.dot, { left: `${pct}%`, backgroundColor: c.bg, borderColor: c.ink }]} /> : null}
       </View>
       {ends ? (
@@ -79,6 +79,8 @@ const styles = StyleSheet.create({
   rail: { minHeight: DOT, marginHorizontal: DOT / 2, justifyContent: 'center' },
   track: { height: TRACK, borderRadius: RADIUS.pill },
   tick: { position: 'absolute', top: (DOT - TICK_H) / 2, width: TICK_W, height: TICK_H },
+  tickLow: { left: 0 },
+  tickHigh: { right: 0 },
   dot: { position: 'absolute', top: 0, width: DOT, height: DOT, marginLeft: -DOT / 2, borderRadius: RADIUS.pill, borderWidth: DOT_EDGE },
   labels: { flexDirection: 'row', justifyContent: 'space-between', gap: SPACE.md },
   end: { flexShrink: 1 },
