@@ -14,7 +14,7 @@ import { PinPad } from '@holroyd/building-blocks/native';
 - `onComplete`: called once, on the press that fills the pad. It never fires on render, so a parent that re-renders with a full value does not submit twice.
 - `error`: words drawn under the dots and announced. The dots take a thick danger edge. The keys stay pressable.
 - `disabled`: every key takes the disabled look and presses do nothing.
-- `secure`: dots stay blank (default). Pass `false` to draw each typed digit inside its dot.
+- `secure`: dots stay blank (default). Pass `false` to draw each typed digit inside its dot, only for codes that are not secret.
 - `deleteLabel`: the word and spoken name of the Delete key. Default "Delete".
 - `testID`.
 
@@ -26,6 +26,7 @@ import { PinPad } from '@holroyd/building-blocks/native';
 **Don't**
 - Don't use it for long codes or anything that needs paste; use `OtpInput`.
 - Don't log or store the value outside the secure storage you already use.
+- Throttle or lock after repeated wrong tries in your own code; the pad does not count attempts.
 
 ## Accessibility
 The dots row is one element named "`label`, n of N digits typed" in a polite live region, so each press is announced. With `secure` on, no digit appears in any spoken string or in the drawn dots. Filled and empty dots differ by shape, not only colour. Each key is a button named by its digit; Delete is named by `deleteLabel`, which is also drawn. Keys draw 56 pt, never under the theme's minimum target, and fit three across in 320 pt. Text scales with the phone's text size. On the web, 0 to 9 type a digit, Backspace deletes and the arrow keys move between keys. Pressed, disabled and focus looks follow the shared state rules.
