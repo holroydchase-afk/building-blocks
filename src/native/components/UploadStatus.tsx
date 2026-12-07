@@ -100,7 +100,8 @@ export function UploadStatus({
         const p = queue.batchProgress(b);
         const mine = jobs.filter((j) => j.batchId === b);
         const waiting = mine.some((j) => j.state === 'failed-retryable');
-        const many = words?.noun?.many ?? 'items';
+        const noun = merge(words).noun;
+        const many = p.total === 1 ? noun.one : noun.many;
         const line = !waiting ? batchLabel(p, words)
           : p.done > 0 ? `${words?.sent ?? 'Sent'} ${p.done} of ${p.total} ${many}. Waiting to send the rest.`
           : `${p.total} ${many} ${(words?.waiting ?? 'Waiting to send').toLowerCase()}`;

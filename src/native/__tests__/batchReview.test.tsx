@@ -154,3 +154,32 @@ eachTheme('BR-9 BatchReview in every theme: labelled, scalable, targets',
   () => <BatchReview {...(base() as unknown as React.ComponentProps<typeof BatchReview>)} chosen={[]} onTitle={() => {}} titleLabel="Title" notes={['A note.']} status="Working…"
     aside={{ lines: [{ text: 'Left out.', action: { label: 'Send too', onPress: () => {} } }], items: [{ id: 'p', uri: 'file://p', putBackLabel: 'Put back', onPutBack: () => {} }], showLabel: 'Show', hideLabel: 'Hide' }} />,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });
+
+describe('QA-R4/R6 duplicates and edges', () => {
+  it('duplicate notes and duplicate aside lines render without losing a row', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    wrap({ notes: ['Same.', 'Same.'], aside: { lines: [{ text: 'Dup' }, { text: 'Dup' }], items: [], showLabel: 'S', hideLabel: 'H' } });
+    expect(screen.getAllByText('Same.')).toHaveLength(2);
+    expect(screen.getAllByText('Dup')).toHaveLength(2);
+    expect(spy.mock.calls.filter((c) => /same key|unique "key"/i.test(String(c[0])))).toEqual([]);
+    spy.mockRestore();
+  });
+  it('the title field is capped at 80 characters', () => {
+    wrap({ onTitle: () => {}, title: '', titleLabel: 'Title (optional)' });
+    expect(screen.getByLabelText('Title (optional)').props.maxLength).toBe(80);
+  });
+  it('no destinations and nothing chosen: says nobody, Send stays off', () => {
+    const p = wrap({ destinations: [], chosen: [] });
+    fireEvent.press(screen.getByRole('button', { name: 'Send 48 items' }));
+    expect(p.onSend).not.toHaveBeenCalled();
+  });
+  it('a busy Send ignores a second press', () => {
+    const p = wrap({ busy: true });
+    fireEvent.press(screen.getByRole('button', { name: 'Send 48 items' }));
+    expect(p.onSend).not.toHaveBeenCalled();
+  });
+  it('empty with onTitle shows no title field', () => {
+    wrap({ empty: true, onTitle: () => {}, titleLabel: 'Title (optional)' });
+    expect(screen.queryByLabelText('Title (optional)')).toBeNull();
+  });
+});

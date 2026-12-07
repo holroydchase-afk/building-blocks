@@ -58,7 +58,7 @@ export function BatchReview({
   return (
     <Screen>
       <Txt variant="title1" role="header">{summary}</Txt>
-      {notes?.map((n) => <Txt key={n}>{n}</Txt>)}
+      {notes?.map((n, i) => <Txt key={`${i}:${n}`}>{n}</Txt>)}
       {empty ? null : (
         <Card>
           <Txt variant="headline">{names.length ? `${sendToLabel}: ${names.join(' and ')}` : nobodyLine}</Txt>
@@ -75,8 +75,8 @@ export function BatchReview({
       )}
       {aside?.lines.length ? (
         <Card>
-          {aside.lines.map((l) => (
-            <View key={l.text} style={{ gap: SPACE.sm }}>
+          {aside.lines.map((l, i) => (
+            <View key={`${i}:${l.text}`} style={{ gap: SPACE.sm }}>
               <Txt>{l.text}</Txt>
               {l.action ? <Button label={l.action.label} variant="secondary" onPress={l.action.onPress} /> : null}
             </View>

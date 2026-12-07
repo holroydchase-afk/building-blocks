@@ -120,3 +120,22 @@ describe('US-7 the notice', () => {
 eachTheme('US-8 UploadStatus in every theme: labelled, scalable, targets',
   () => <UploadStatus jobs={[job({ id: 'a', state: 'failed' }), job({ id: 'b', batchId: 'x' }), job({ id: 'c', state: 'failed', itemGone: true })]} queue={queue()} notice="Keep open." />,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });
+
+describe('QA-R3 boundaries', () => {
+  it('a batch of one reads with the singular noun when sent, and the wait line may be null', () => {
+    const q = queue(); q.batchProgress.mockReturnValue({ done: 1, total: 1 });
+    wrap(<UploadStatus jobs={[job({ id: 'a', batchId: 'b1', state: 'failed-retryable' })]} queue={q} waitLine={() => null} />);
+    expect(screen.getByText('Sent 1 of 1 item. Waiting to send the rest.')).toBeTruthy();
+  });
+  it('job labels: draft, finalizing and "n of m" while uploading', () => {
+    wrap(<UploadStatus jobs={[job({ id: 'a', state: 'draft' }), job({ id: 'b', state: 'finalizing' }), job({ id: 'c', progress: { done: 1, total: 3 } })]} queue={queue()} />);
+    expect(screen.getByText('1 item: Getting ready…')).toBeTruthy();
+    expect(screen.getByText('1 item: Almost done…')).toBeTruthy();
+    expect(screen.getByText('1 item: Sending 2 of 3…')).toBeTruthy();
+  });
+  it('a finished batch never reads "Sent 0 items" past the total', () => {
+    const q = queue(); q.batchProgress.mockReturnValue({ done: 5, total: 3 });
+    wrap(<UploadStatus jobs={[job({ id: 'a', batchId: 'b1' })]} queue={q} />);
+    expect(screen.getByText('Sent 3 items')).toBeTruthy();
+  });
+});

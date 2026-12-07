@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 storybook-static/
 site-dist/
 coverage/
