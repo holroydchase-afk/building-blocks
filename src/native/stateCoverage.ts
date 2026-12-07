@@ -70,4 +70,5 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   RangeBar: base({ pressed: NA_RO, disabled: NA_RO, busy: NA_RO, focus: NA_RO }),
   StepScale: base({ pressed: PRESS, disabled: 'CS-4', focus: RING }),
   FactorMeter: base({ pressed: NA_RO, disabled: NA_RO, busy: NA_RO, focus: NA_RO }),
+  StatusAction: base({ pressed: PRESS, disabled: 'CS-4', busy: 'CS-9', focus: 'CS-12 (own ring, not rendered)' }),
 };
