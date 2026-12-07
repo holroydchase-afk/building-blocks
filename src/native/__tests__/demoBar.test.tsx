@@ -107,3 +107,66 @@ describe('DB-6 the note shrinks with the bar width', () => {
 eachTheme('DB-7 DemoBar in every theme: labelled, scalable, targets at theme.minTarget, drawer open',
   () => <DemoBar backLabel="Portfolio" onBack={() => {}} note="Sample data" defaultExpanded restoredMessage="Restored."><></></DemoBar>,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });
+
+// QA-R1..R4 (qa-tdd, Dec 7): behaviour the first tests did not pin.
+describe('QA-R1 Escape closes the drawer on the web', () => {
+  const { Platform } = require('react-native');
+  const was = Platform.OS;
+  afterEach(() => { Platform.OS = was; });
+  it('Escape closes it and calls onExpandedChange(false); other keys do not', () => {
+    Platform.OS = 'web';
+    const handlers: Array<(e: { key: string }) => void> = [];
+    const g = globalThis as unknown as { document?: unknown };
+    g.document = { addEventListener: (_t: string, h: (e: { key: string }) => void) => handlers.push(h), removeEventListener: (_t: string, h: (e: { key: string }) => void) => { handlers.splice(handlers.indexOf(h), 1); } };
+    try {
+      const onExpandedChange = jest.fn();
+      render(<ThemeProvider><DemoBar defaultExpanded onExpandedChange={onExpandedChange}><></></DemoBar></ThemeProvider>);
+      expect(handlers).toHaveLength(1);
+      const { act } = require('@testing-library/react-native');
+      act(() => handlers[0]!({ key: 'Enter' }));
+      expect(onExpandedChange).not.toHaveBeenCalled();
+      act(() => handlers[0]!({ key: 'Escape' }));
+      expect(onExpandedChange).toHaveBeenCalledWith(false);
+      expect(screen.queryByTestId('demo-bar-drawer')).toBeNull();
+    } finally { delete g.document; }
+  });
+});
+
+describe('QA-R2 controlled mode', () => {
+  it('expanded true shows the drawer; a press asks to close and the drawer stays until the app says so', () => {
+    const onExpandedChange = jest.fn();
+    render(<ThemeProvider><DemoBar expanded onExpandedChange={onExpandedChange}><></></DemoBar></ThemeProvider>);
+    expect(screen.getByTestId('demo-bar-drawer')).toBeTruthy();
+    fireEvent.press(toggle(true));
+    expect(onExpandedChange).toHaveBeenCalledWith(false);
+    expect(screen.getByTestId('demo-bar-drawer')).toBeTruthy();
+  });
+});
+
+describe('QA-R3 breakpoints', () => {
+  const at = (width: number) => fireEvent(screen.getByTestId('demo-bar'), 'layout', { nativeEvent: { layout: { width, height: 48 } } });
+  it('600 and 430 are the first widths that show the full and the short note', () => {
+    render(<ThemeProvider><DemoBar note="Full note" shortNote="Short"><></></DemoBar></ThemeProvider>);
+    at(600); expect(screen.getByText('Full note')).toBeTruthy();
+    at(599); expect(screen.getByText('Short')).toBeTruthy();
+    at(430); expect(screen.getByText('Short')).toBeTruthy();
+    at(429); expect(screen.queryByText('Short')).toBeNull();
+  });
+  it('with only a short note, a wide bar shows it; with only a note, a mid bar shows nothing', () => {
+    const a = render(<ThemeProvider><DemoBar shortNote="Short"><></></DemoBar></ThemeProvider>);
+    at(700); expect(screen.getByText('Short')).toBeTruthy();
+    a.unmount();
+    render(<ThemeProvider><DemoBar note="Full only"><></></DemoBar></ThemeProvider>);
+    at(500); expect(screen.queryByText('Full only')).toBeNull();
+  });
+});
+
+describe('QA-R4 the drawer id', () => {
+  it('is unique per bar and has no colons', () => {
+    render(<ThemeProvider><DemoBar testID="a" defaultExpanded><></></DemoBar><DemoBar testID="b" defaultExpanded><></></DemoBar></ThemeProvider>);
+    const ia = String(screen.getByTestId('a-drawer').props.nativeID);
+    const ib = String(screen.getByTestId('b-drawer').props.nativeID);
+    expect(ia).not.toBe(ib);
+    expect(ia).not.toMatch(/:/);
+  });
+});
