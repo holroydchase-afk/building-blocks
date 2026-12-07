@@ -34,6 +34,8 @@ const asStyle = (s: unknown, pressed: boolean) => (StyleSheet.flatten((typeof s 
 const flat = (s: unknown) => asStyle(s, false);
 const H = { includeHiddenElements: true };
 const noop = () => {};
+/** The Pressable itself: the host View only gets the resolved style, so the style function is read from the element that owns it. */
+const pressable = () => screen.UNSAFE_getAllByProps({ testID: 'sa' }).find((x) => typeof x.props.style === 'function')!;
 const btn = () => screen.getByTestId('sa', H);
 const sa = (props: Record<string, unknown> = {}) => <P><StatusAction label="Clock in" tone="start" onPress={noop} testID="sa" {...props} /></P>;
 const theme = () => require('../theme').buildTheme() as { c: Record<string, string>; extras: Record<string, string>; minTarget: number };
@@ -212,20 +214,20 @@ describe('PP-5.6 icon slot', () => {
 describe('PP-5.7 pressed look, no scale animation', () => {
   it('PP-5.7 pressed is opacity 0.7 through pressedStyle; at rest 1', () => {
     render(sa());
-    expect(asStyle(btn().props.style, true).opacity).toBe(STATE.pressedOpacity);
-    expect(asStyle(btn().props.style, false).opacity).toBe(1);
+    expect(asStyle(pressable().props.style, true).opacity).toBe(STATE.pressedOpacity);
+    expect(asStyle(pressable().props.style, false).opacity).toBe(1);
   });
   it('PP-5.7 no pressed look while busy or disabled', () => {
-    const a = render(sa({ busy: true })); expect(asStyle(btn().props.style, true).opacity).toBe(1); a.unmount();
+    const a = render(sa({ busy: true })); expect(asStyle(pressable().props.style, true).opacity).toBe(1); a.unmount();
     render(sa({ disabled: true }));
-    expect(asStyle(btn().props.style, true).opacity).toBe(1);
+    expect(asStyle(pressable().props.style, true).opacity).toBe(1);
   });
   it('PP-5.7 pressing starts no animation and sets no transform', () => {
     const spring = jest.spyOn(Animated, 'spring'); const timing = jest.spyOn(Animated, 'timing');
     render(sa());
     fireEvent(btn(), 'pressIn');
     expect(spring).not.toHaveBeenCalled(); expect(timing).not.toHaveBeenCalled();
-    expect(asStyle(btn().props.style, true).transform).toBeUndefined();
+    expect(asStyle(pressable().props.style, true).transform).toBeUndefined();
   });
 });
 
