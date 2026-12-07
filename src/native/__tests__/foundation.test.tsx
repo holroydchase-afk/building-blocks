@@ -144,7 +144,7 @@ describe('CG-0.4 components folder convention', () => {
     const lines = block.split('\n').filter((l) => /from '\.\/components\//.test(l));
     expect(lines.length).toBe(files.length);
     const names = lines.map((l) => /\.\/components\/(\w+)'/.exec(l)?.[1] ?? '');
-    expect(names).toEqual([...names].sort());
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     expect(new Set(names)).toEqual(new Set(files));
   });
   it('CG-0.4 the marker comes after the existing exports and the folder holds no placeholder file', () => {

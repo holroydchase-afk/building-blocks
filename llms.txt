@@ -54,6 +54,7 @@
 - [EmptyState](docs/components/EmptyState.md): A list with nothing in it says what to do next, with at most one verb button.
 - [ErrorState](docs/components/ErrorState.md): Says a list or screen could not load, in plain words, with one "Try again" button.
 - [FAB](docs/components/FAB.md): The one main action of a screen, floating at the bottom edge ("Add item").
+- [FactorMeter](docs/components/FactorMeter.md): A labelled list of scored bars on one shared scale: each row has a label, a bar, its number and an optional note.
 - [Field](docs/components/Field.md): A text field with its label above it.
 - [GroupedSection](docs/components/GroupedSection.md): The Settings-style grouped section: a surface-colored block with rounded corners (an outlined card on Android), for lists of settings and rows.
 - [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.
@@ -72,9 +73,11 @@
 - [Notice](docs/components/Notice.md): A short message in the flow of the screen, with an optional visible OK button to hide it.
 - [OtpInput](docs/components/OtpInput.md): Entering a one-time code (a text message or email sign-in code).
 - [PasswordField](docs/components/PasswordField.md): A `Field` for a password: the text is hidden, and a Show or Hide button with its word sits at the end of the box.
+- [PinPad](docs/components/PinPad.md): An on-screen keypad for a short secret (a PIN) on a shared or low-end phone.
 - [Popover](docs/components/Popover.md): A small panel of anything (a sentence of help, a short form, a picture) that opens from one trigger and closes with it.
 - [Progress](docs/components/Progress.md): A bar showing how far along something is, or a moving bar when the amount is not known.
 - [PullToRefresh](docs/components/PullToRefresh.md): Wraps one scroll (ScrollView, FlatList, SectionList) so pulling down refreshes it, and adds a visible Refresh button for people who cannot pull (web, switch access, screen readers).
+- [RangeBar](docs/components/RangeBar.md): A read-only picture of an estimate inside a low to high span: a track with a tick at each end, a dot at the best estimate and words for all three.
 - [Rating](docs/components/Rating.md): A row of marks showing a value out of a few ("4 of 5"), either read-only (a review score) or tappable (asking for one).
 - [Row](docs/components/Row.md): A layout view that lays children out in a row with a gap from the spacing tokens.
 - [Screen](docs/components/Screen.md): A whole screen on the theme's page color, inside the safe area, scrolling by default, with an optional footer fixed under the words.
@@ -85,6 +88,8 @@
 - [Slider](docs/components/Slider.md): Pick a number in a range by dragging, tapping the track, swiping up or down with a screen reader, or the keyboard.
 - [Spinner](docs/components/Spinner.md): The bare busy indicator.
 - [Stack](docs/components/Stack.md): A layout view that stacks children in a column with a gap from the spacing tokens.
+- [StatusAction](docs/components/StatusAction.md): The one big round primary action of a screen whose label and tone say the current state: "Start the day" in a good colour, "Stop the day" in a calm dark one.
+- [StepScale](docs/components/StepScale.md): An ordered ladder of numbered, described levels where one is picked: impact from low to severe, effort from 1 to 5.
 - [Stepper](docs/components/Stepper.md): Shows where a person is in a short sequence: a marker per step with its name under it.
 - [StickySectionList](docs/components/StickySectionList.md): A list in titled sections whose headers stay at the top while their section scrolls.
 - [SwipeableRow](docs/components/SwipeableRow.md): A list row that reveals actions (Archive, Delete) when swiped.

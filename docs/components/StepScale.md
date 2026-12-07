@@ -1,0 +1,31 @@
+# StepScale
+
+## What it is for
+An ordered ladder of numbered, described levels where one is picked: impact from low to severe, effort from 1 to 5. Each row has its number, a label and a short description. It can also show a level without letting it change. For a flow's progress use `Stepper`; for one option in a form use `Choice`; for stars use `Rating`.
+
+```tsx
+import { StepScale } from '@holroyd/building-blocks/native';
+```
+
+## Props
+- `label` (required): names the group and is drawn above the rows.
+- `steps` (required): `{ key, label, description? }[]` in order. The number is the position, 1-based. An empty list draws the label only.
+- `value`: the key of the selected step. A missing or unknown key selects nothing.
+- `onChange`: called with the key of a pressed step. Pressing the selected step calls nothing.
+- `readOnly`: shows the scale at normal contrast with nothing pressable; the selected row is still announced as selected.
+- `disabled`: dimmed and not pressable. If both are set, `disabled` wins.
+- `testID`.
+
+## Do and don't
+**Do**
+- Keep each description to a line or two; it wraps and is never cut off.
+- Use `readOnly` to show a saved answer, and `disabled` only when the answer cannot be changed for now.
+
+**Don't**
+- Don't use it for more than about seven levels.
+- Don't count on the colour: the selected row also has a check, a filled number, a thicker edge and bold words.
+
+## Accessibility
+A radio group named by `label`; each row is a radio named "n, label, description" with its checked state. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap.
+
+Stories: `src/native/stories/StepScale.stories.tsx` (Light, Dark).
