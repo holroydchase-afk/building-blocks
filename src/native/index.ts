@@ -56,8 +56,8 @@ export { Select, type SelectOption, type SelectProps } from './components/Select
 export { Skeleton, type SkeletonProps } from './components/Skeleton';
 export { Slider, type SliderProps } from './components/Slider';
 export { Spinner, type SpinnerProps } from './components/Spinner';
-export { Stepper, type StepperProps } from './components/Stepper';
 export { StatusAction, type StatusActionProps, type StatusActionTone } from './components/StatusAction';
+export { Stepper, type StepperProps } from './components/Stepper';
 export { StepScale, type StepScaleProps, type StepScaleStep } from './components/StepScale';
 export { StickySectionList, type StickySection, type StickySectionListProps } from './components/StickySectionList';
 export { SwipeableRow, type SwipeableRowProps, type SwipeAction } from './components/SwipeableRow';
