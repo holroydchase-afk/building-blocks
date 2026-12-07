@@ -69,7 +69,7 @@ test("SITE-26 SITE_PAGES stays exactly the four pinned live-example pages", () =
   assert.deepEqual([...SITE_PAGES].sort(), ["Accordion", "Button", "Checkbox", "Toast"]);
 });
 
-test("SITE-26 real repo: siteData() with no env switch -> 70 pages, equal to stories-file + docs-page components", () => {
+test("SITE-26 real repo: siteData() with no env switch -> every page, equal to stories-file + docs-page components", () => {
   // Independent count, not using the module under test: stories files per last title segment, one file, docs page present.
   const files = [];
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.stories\.tsx?$/.test(e.name)) files.push(p); } };
@@ -89,9 +89,9 @@ test("SITE-26 real repo: siteData() with no env switch -> 70 pages, equal to sto
   // A docs page counts under the page name OR the stories file's `component:` name (Checkbox and Tiles use the latter).
   const hasDocs = (n) => [n, components.get(n)].filter(Boolean).some((d) => fs.existsSync(path.join(ROOT, "docs", "components", `${d}.md`)));
   const want = [...counts].filter(([n, c]) => c === 1 && hasDocs(n)).map(([n]) => n).sort((a, b) => a.localeCompare(b));
-  assert.equal(want.length, 70, "the spec's count of the real repo");
+  assert.ok(want.length >= 70, "at least the 70 pages the spec counted; new components add pages, so the count is derived, not pinned");
   const got = mod.siteData().pages.map((p) => p.name);
-  assert.equal(got.length, 70);
+  assert.equal(got.length, want.length);
   assert.deepEqual(got, want);
-  assert.equal(new Set(got.map((n) => n.toLowerCase())).size, 70, "no slug twice");
+  assert.equal(new Set(got.map((n) => n.toLowerCase())).size, want.length, "no slug twice");
 });

@@ -51,6 +51,7 @@
 - [Combobox](docs/components/Combobox.md): A field you type into to narrow a list of options, then pick one.
 - [DatePicker](docs/components/DatePicker.md): Choosing a day, a time, or both, from a field-looking button.
 - [DateStamp](docs/components/DateStamp.md): A small decorative stamp for a card's top-right corner, marked with the month, then the day (today by default).
+- [DemoBar](docs/components/DemoBar.md): A slim bar at the top of a public demo that says "this is a demo".
 - [Divider](docs/components/Divider.md): A 1 pt separator line, optionally with a word centered in it ("or").
 - [EmptyState](docs/components/EmptyState.md): A list with nothing in it says what to do next, with at most one verb button.
 - [ErrorState](docs/components/ErrorState.md): Says a list or screen could not load, in plain words, with one "Try again" button.
