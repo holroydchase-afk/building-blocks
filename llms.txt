@@ -54,6 +54,7 @@
 - [EmptyState](docs/components/EmptyState.md): A list with nothing in it says what to do next, with at most one verb button.
 - [ErrorState](docs/components/ErrorState.md): Says a list or screen could not load, in plain words, with one "Try again" button.
 - [FAB](docs/components/FAB.md): The one main action of a screen, floating at the bottom edge ("Add item").
+- [FactorMeter](docs/components/FactorMeter.md): A labelled list of scored bars on one shared scale: each row has a label, a bar, its number and an optional note.
 - [Field](docs/components/Field.md): A text field with its label above it.
 - [GroupedSection](docs/components/GroupedSection.md): The Settings-style grouped section: a surface-colored block with rounded corners (an outlined card on Android), for lists of settings and rows.
 - [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.

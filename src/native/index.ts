@@ -37,6 +37,7 @@ export { Combobox, COMBOBOX_MAX_ROWS, type ComboboxOption, type ComboboxProps } 
 export { DatePicker, type DatePickerProps, type NativePickerComponent, type NativePickerProps } from './components/DatePicker';
 export { Divider, type DividerProps } from './components/Divider';
 export { FAB, type FABProps } from './components/FAB';
+export { FactorMeter, type FactorMeterFactor, type FactorMeterProps } from './components/FactorMeter';
 export { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './components/ImageViewer';
 export { InputGroup, type InputGroupAddon, type InputGroupProps } from './components/InputGroup';
 export { KeyboardAvoidingForm, type KeyboardAvoidingFormProps } from './components/KeyboardAvoidingForm';
