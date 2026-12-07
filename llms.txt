@@ -76,6 +76,7 @@
 - [Popover](docs/components/Popover.md): A small panel of anything (a sentence of help, a short form, a picture) that opens from one trigger and closes with it.
 - [Progress](docs/components/Progress.md): A bar showing how far along something is, or a moving bar when the amount is not known.
 - [PullToRefresh](docs/components/PullToRefresh.md): Wraps one scroll (ScrollView, FlatList, SectionList) so pulling down refreshes it, and adds a visible Refresh button for people who cannot pull (web, switch access, screen readers).
+- [RangeBar](docs/components/RangeBar.md): A read-only picture of an estimate inside a low to high span: a track with a tick at each end, a dot at the best estimate and words for all three.
 - [Rating](docs/components/Rating.md): A row of marks showing a value out of a few ("4 of 5"), either read-only (a review score) or tappable (asking for one).
 - [Row](docs/components/Row.md): A layout view that lays children out in a row with a gap from the spacing tokens.
 - [Screen](docs/components/Screen.md): A whole screen on the theme's page color, inside the safe area, scrolling by default, with an optional footer fixed under the words.

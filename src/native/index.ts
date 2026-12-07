@@ -49,6 +49,7 @@ export { PinPad, type PinPadProps } from './components/PinPad';
 export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { PullToRefresh, type PullToRefreshProps } from './components/PullToRefresh';
+export { RangeBar, type RangeBarProps } from './components/RangeBar';
 export { Rating, type RatingProps } from './components/Rating';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
 export { Skeleton, type SkeletonProps } from './components/Skeleton';

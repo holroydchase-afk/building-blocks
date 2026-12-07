@@ -11,6 +11,7 @@ type Entry = { pressed: string; disabled: string; busy: string; focus: string; e
 const NA_ERR = 'n/a: no error state';
 const NA_BUSY = 'n/a: never busy';
 const NA_OFF = 'n/a: cannot be disabled';
+const NA_RO = 'n/a: read-only, never pressed';
 const NA_TEXT = 'n/a: a text input, not a pressed control';
 const NO_PROP = (who: string) => `n/a: ${who} has no disabled prop`;
 const PRESS = 'CS-1 via pressedStyle';
@@ -66,4 +67,5 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Stepper: base({ pressed: 'n/a: draws no pressed look today (no test, a gap)', disabled: NO_PROP('Stepper'), focus: 'n/a: draws no web focus ring today (no test, a gap)' }),
   StickySectionList: base({ pressed: 'n/a: not itself pressable (its rows are)', focus: 'n/a: not itself focusable (its rows are)' }),
   PinPad: base({ pressed: PRESS, disabled: 'CS-4', focus: RING, error: 'CS-15' }),
+  RangeBar: base({ pressed: NA_RO, disabled: NA_RO, busy: NA_RO, focus: NA_RO }),
 };
