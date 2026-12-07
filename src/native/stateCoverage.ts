@@ -53,6 +53,8 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Avatar: base({ pressed: 'CS2-12', disabled: NO_PROP('Avatar'), focus: 'CS2-13' }),
   AvatarTile: base({ pressed: 'CS2-12', focus: 'CS2-13' }),
   Banner: base({ pressed: 'n/a: not itself pressable (its close and action are)', focus: 'n/a: not itself focusable (its close and action are)' }),
+  VideoPlayer: base({ pressed: PRESS, focus: RING }),
+  VideoPoster: base({ pressed: PRESS, focus: RING }),
   DemoBar: base({ pressed: PRESS, focus: RING }),
   BottomSheet: base({ pressed: 'n/a: not itself pressable (its close is)', focus: 'n/a: not itself focusable (its close is)' }),
   ButtonGroup: base({ pressed: 'CS2-12', disabled: 'n/a: only its items take disabled, the group has no disabled prop', focus: 'CS2-13' }),

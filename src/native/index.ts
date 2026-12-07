@@ -66,3 +66,5 @@ export { Switch, type SwitchProps } from './components/Switch';
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
+export { VideoPlayer, type VideoPlayerProps, type VideoSurfaceProps } from './components/VideoPlayer';
+export { VideoPoster, type VideoPosterProps } from './components/VideoPoster';

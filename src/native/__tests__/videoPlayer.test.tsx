@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// VP-1..VP-9 VideoPlayer and VideoPoster. Written first (red). Carried from the seed app's video tests, with the decrypting and the
+// VP-1..VP-7 VideoPlayer and VideoPoster. Written first (red). Carried from the seed app's video tests, with the decrypting and the
 // video engine left to the app: the app hands in a `uri` and a `surface` component, so this layer adds no dependency.
 //
 // ===== CONTRACT =====
@@ -108,9 +108,10 @@ describe('VP-4 it is a full-screen modal on the dark palette', () => {
     expect(modal[0]!.props.visible).toBe(true);
   });
   it('button words are options', () => {
-    wrap({ pauseLabel: 'Stop for now', soundOffLabel: 'Mute' });
-    expect(screen.getByRole('button', { name: 'Stop for now' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Mute' })).toBeTruthy();
+    // The kit's label-in-name rule: a label that holds the visible word is kept as the name.
+    wrap({ pauseLabel: 'Pause this clip for now', soundOffLabel: 'Turn the sound off for this clip' });
+    expect(screen.getByRole('button', { name: 'Pause this clip for now' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn the sound off for this clip' })).toBeTruthy();
   });
 });
 
