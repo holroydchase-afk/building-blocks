@@ -33,7 +33,7 @@ export interface FeedCardProps {
   testID?: string;
 }
 
-const letters = (name: string): string => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+const letters = (name: string): string => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w)[0]!.toUpperCase()).join('');
 
 export function FeedCard({
   author, when, faceText, onMore, moreLabel = 'Post options', media, reactions, title, caption, extra, latest, commentCount = 0,
