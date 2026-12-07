@@ -155,3 +155,14 @@ describe('VP-6 VideoPoster as one button', () => {
 eachTheme('VP-7 VideoPoster in every theme: labelled, scalable, targets (both shapes)',
   () => <><VideoPoster image={<Text>a</Text>} onPlay={() => {}} /><VideoPoster image={<Text>b</Text>} onPlay={() => {}} onOpen={() => {}} openLabel="Open" /></>,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });
+
+describe('QA-R1 a new video after a surface error', () => {
+  it('shows the new video, not the old error', () => {
+    const p = { onRetry: jest.fn(), onClose: jest.fn(), surface: Surface };
+    const r = render(<ThemeProvider><VideoPlayer uri="file://a.mp4" {...p} /></ThemeProvider>);
+    act(() => last!.onError());
+    expect(screen.queryByText(/^surface:/)).toBeNull();
+    r.rerender(<ThemeProvider><VideoPlayer uri="file://b.mp4" {...p} /></ThemeProvider>);
+    expect(screen.getByText('surface:file://b.mp4:playing:sound')).toBeTruthy();
+  });
+});
