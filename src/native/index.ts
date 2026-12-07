@@ -68,3 +68,5 @@ export { Tabs, type TabItem, type TabsProps } from './components/Tabs';
 export { Textarea, type TextareaProps } from './components/Textarea';
 export { ToastProvider, useToast, type ToastApi, type ToastOptions, type ToastTone } from './components/Toast';
 export { UploadStatus, type UploadStatusJob, type UploadStatusProps, type UploadStatusQueue, type UploadStatusWords } from './components/UploadStatus';
+export { VideoPlayer, type VideoPlayerProps, type VideoSurfaceProps } from './components/VideoPlayer';
+export { VideoPoster, type VideoPosterProps } from './components/VideoPoster';
