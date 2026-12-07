@@ -116,6 +116,7 @@
     "lint": "eslint .",
     "test": "jest --ci && npm run test:scripts",
     "build:figma": "node scripts/build-figma.mjs",
+    "front-door:parts": "node scripts/front-door-parts.mjs",
     "test:scripts": "node --test scripts/tests/*.test.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

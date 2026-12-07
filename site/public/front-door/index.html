@@ -3,106 +3,176 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Building Blocks</title>
+<link rel="icon" href="data:,">
 <!-- SPDX-License-Identifier: MIT. Copyright (C) 2026 Chase Holroyd. Front door: self-contained, no network. three.js (MIT) is vendored beside it. -->
+<!-- The parts list, the part count and MACHINE_READY are generated: run `node scripts/front-door-parts.mjs` (CI runs it with --check). -->
 
-<style>:root{--bg:#0a0c0b;--panel:#121613;--line:#242b26;--ink:#eef2ef;--muted:#9aa49d;--em:#0B7A4B;--emt:#3ccf8e;--font:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,monospace}
+<style>:root{--bg:#0a0c0b;--panel:#141815;--line:#2f3a33;--ink:#eef2ef;--muted:#a9b3ac;--desc:#DDE8E1;--em:#0B7A4B;--emt:#3ccf8e;--font:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,monospace}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);color-scheme:dark;overscroll-behavior:none}
-body{display:flex;flex-direction:column;overflow:hidden}
+body{display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#12301f 0,#0a0c0b 70%)}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--emt);outline-offset:2px}
-header.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
-header.top b{font-size:15px;letter-spacing:.2px}header.top span{color:var(--muted);font-size:13px}
+header.top,.dock{background:rgba(22,29,25,.8);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 36px rgba(0,0,0,.35)}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;margin:8px 10px 0;border-radius:22px;flex:none}
+header.top b{font-size:15px;letter-spacing:.2px;white-space:nowrap}header.top span{color:var(--muted);font-size:13px;white-space:nowrap}
 header.top .sp{flex:1}
-.btn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;width:100%}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.seg[hidden]{display:none}
+.why{font-size:12.5px;color:var(--muted);white-space:normal}
+.btn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #3d4a42;background:#1a201c;cursor:pointer;font-size:14px}
 .btn:hover{border-color:var(--emt)}
-.btn.pri{background:var(--em);border-color:var(--em);color:#fff}
-#stage{position:relative;flex:1;min-height:0}
+.btn:disabled{color:var(--muted);cursor:default;border-style:dashed}.btn:disabled:hover{border-color:#3d4a42}
+.btn[aria-pressed="true"]{background:#12382a;border-color:var(--emt)}
+.btn.pri{background:#0B7A4B;border-color:#3ccf8e;color:#fff}
+a.btn{color:var(--ink)}
+#stage{position:relative;flex:1;min-height:0;background:transparent}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
-#hint{position:absolute;left:16px;top:12px;font-size:12.5px;color:var(--muted);pointer-events:none;max-width:60%}
-#label{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,11,.8)}
-#listview{position:absolute;inset:0;overflow:auto;padding:16px;display:none;background:var(--bg)}
+#listview{position:absolute;inset:0;overflow:auto;padding:56px 16px 16px;display:none;background:var(--bg);z-index:4}
 #listview.on{display:block}
 #listview h3{margin:18px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.lcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:left;cursor:pointer;min-height:44px}
+#listview h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.lcard{display:flex;flex-direction:column;gap:6px;background:#141815;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;cursor:pointer;min-height:44px;color:var(--ink)}
+.lcard b{font-size:16px}.lcard span{font-size:14px;line-height:1.4;color:var(--desc)}
 .lcard img{width:100%;display:block;border-radius:8px}
 .lcard.sel{border-color:var(--emt)}
-.dock{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-#tray{display:none;gap:8px;flex-wrap:wrap;align-items:center}
+.dock{flex:none;margin:0 10px calc(8px + env(safe-area-inset-bottom));padding:8px 14px;border-radius:26px;display:flex;flex-direction:column;gap:6px}
+#tray{display:none;gap:8px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none}#tray::-webkit-scrollbar{display:none}
 #tray.on{display:flex}
-.chip{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#0e120f;font-size:13px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
-.chip.part{border-color:var(--em);color:var(--emt);font-family:var(--mono);font-size:12.5px}
-#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
-#log{font-size:14px;line-height:1.45;max-height:44px;overflow:auto}
+.chip{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #3d4a42;background:#1a201c;font-size:13px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap;flex:none}
+.chip.part{border-color:var(--em);color:var(--emt);background:#0f2a1d;font-family:var(--mono);font-size:12.5px}
+#chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+.dock:has(#tray.on) #chips{display:none}
+#log{position:relative;overflow-wrap:anywhere;font-size:14px;line-height:1.45;max-height:84px;overflow:auto;color:var(--desc)}
 #log .u{color:var(--muted)}#log .a{color:var(--ink)}
-form.ask{display:flex;flex-wrap:wrap;gap:8px}.foot{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}.dock:has(#tray.on) #chips{display:none}.cap{font-size:12.5px;color:var(--muted)}a.btn{color:var(--ink)}
-form.ask input{flex:1 1 140px;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--line);background:#0b0e0c;padding:0 16px;font-size:16px}
+form.ask{display:flex;flex-wrap:wrap;gap:8px}
+form.ask input{flex:1 1 140px;min-width:0;min-height:48px;border-radius:999px;border:1px solid #3d4a42;background:#0e120f;padding:0 16px;font-size:16px}
 form.ask input:focus{border-color:var(--emt);outline:none}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:nowrap}.cap{font-size:12.5px;color:var(--muted);flex:1;min-width:0}details.note{flex:none}
 details.note{font-size:12.5px;color:var(--muted)}details.note summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 details.note p{margin:6px 0 0;line-height:1.5}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:480px){header.top .sub{display:none}}
-
-body{background:radial-gradient(ellipse at 50% 38%,#12301f 0,#0a0c0b 70%)}
-header.top,.dock{background:rgba(255,255,255,.045);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 40px rgba(0,0,0,.35)}
-header.top{margin:8px 10px 0;border-radius:22px}
-.dock{margin:0 10px calc(8px + env(safe-area-inset-bottom));border-radius:26px;padding-bottom:12px}
-#stage{background:transparent!important}
-.btn,.chip,form.ask input,.lcard{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-.btn.pri{border-color:rgba(120,255,200,.45)}
-.chip.part{background:rgba(11,122,75,.22);border-color:rgba(120,255,200,.4)}
-form.ask input:focus{border-color:var(--emt)}
-#back{background:rgba(255,255,255,.07)!important}
-
-header.top,.dock{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(120,255,200,.08));-webkit-backdrop-filter:blur(28px) saturate(1.8) brightness(1.1);backdrop-filter:blur(28px) saturate(1.8) brightness(1.1);border-color:rgba(255,255,255,.28);box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(150,255,210,.25),0 12px 40px rgba(0,0,0,.4)}
-.btn,.chip,form.ask input{border-color:rgba(255,255,255,.28);box-shadow:inset 1px 1px 0 rgba(255,255,255,.5),inset -1px -1px 0 rgba(150,255,210,.2),0 4px 14px rgba(0,0,0,.25)}
-.btn.pri{background:#0B7A4B;border-color:rgba(120,255,200,.45)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 80%,rgba(60,207,142,.22),transparent 40%),radial-gradient(circle at 85% 20%,rgba(90,170,255,.16),transparent 40%),radial-gradient(circle at 70% 85%,rgba(255,150,200,.10),transparent 35%)}
-
-.top b{white-space:nowrap}#focusbar{position:absolute;left:0;right:0;top:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 16px}
-#focusbar.on{opacity:1}#fname{font-size:clamp(22px,4vw,34px);font-weight:700;letter-spacing:-.3px}#fdesc{color:var(--muted);font-size:14px;margin-top:4px}
-#back{position:absolute;left:12px;top:10px;z-index:3;background:rgba(10,12,11,.8)}
-#use{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2}
-#hero{position:absolute;left:0;top:0;padding:12px 56px 18px 16px;background:radial-gradient(ellipse at 25% 40%,rgba(10,12,11,.8) 35%,rgba(10,12,11,0) 72%);pointer-events:none;transition:opacity .8s;max-width:70%;z-index:2}#hero.off{opacity:0}
-#hero .h{font-weight:700;margin:0;font-size:clamp(26px,5vw,44px);line-height:1.05;letter-spacing:-.5px}#hero p{margin:8px 0 0;color:var(--muted);font-size:14px}
-#stage{background:radial-gradient(ellipse at 50% 45%,#0f2318 0,#0a0c0b 72%)}.top span{white-space:nowrap}#log{max-height:44px}.dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#focusbar{position:absolute;left:0;right:0;top:64px;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 16px;z-index:2}
+#focusbar.on{opacity:1}#fname{font-size:clamp(22px,4vw,34px);font-weight:700;letter-spacing:-.3px}#fdesc{color:var(--desc);font-size:14px;margin-top:4px}
+#back{position:absolute;left:12px;top:10px;z-index:3;background:#161b17}
+#use{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2}
+#hero{position:absolute;left:0;top:0;padding:12px 56px 18px 16px;background:radial-gradient(ellipse at 25% 40%,rgba(10,12,11,.85) 35%,rgba(10,12,11,0) 72%);pointer-events:none;transition:opacity .8s;max-width:100%;z-index:2}#hero.off{opacity:0}
+#hero .h{font-weight:700;margin:0;font-size:clamp(22px,4.6vw,44px);line-height:1.1;letter-spacing:-.5px;max-width:20ch}#hero p{margin:8px 0 0;color:var(--desc);font-size:14px;max-width:44ch}
+body.lvon #back,body.lvon #use,body.lvon #focusbar,body.lvon #hero{display:none}
+#drawer{position:fixed;inset:0;z-index:20;background:#0e1210;display:flex;flex-direction:column;gap:8px;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+#drawer[hidden],#drawer-list button[hidden],#drawer-none[hidden]{display:none}
+#drawer .dhead{display:flex;align-items:center;justify-content:space-between;gap:12px}#drawer h2{margin:0;font-size:20px}
+#drawer label{font-size:14px;color:var(--desc)}
+#drawer-q{min-height:48px;border-radius:12px;border:1px solid #3d4a42;background:#0b0e0c;padding:0 14px;font-size:16px;width:100%}
+#drawer-q:focus{border-color:var(--emt);outline:none}
+#drawer-list{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
+#drawer-list button{min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;background:#141815;border:1px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer}
+#drawer-list button:hover{border-color:var(--emt)}#drawer-list small{font-size:12.5px;color:var(--muted)}
+#drawer-none{color:var(--desc);margin:8px 0}
+@media(min-width:760px){.tools{width:auto}header.top .sp{flex:1}}
+@media(max-width:480px){header.top .sub{display:none}header.top{padding:6px 10px}.btn{padding:0 12px}}
 </style></head><body>
 <h1 class="sr">Building Blocks front door</h1>
-<header class="top"><b>Building Blocks</b><span class="sub">Accessible React Native parts</span><span class="sp"></span><a class="btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Docs</a><button class="btn" id="lv" aria-pressed="false">List view</button></header>
-<div id="stage"><canvas id="gl" role="img" aria-label="Sixteen Building Blocks components floating in a swarm. Drag to turn, tap a card to open it. For keyboard and screen reader use, press List view in the header."></canvas>
-<div id="hero"><div class="h">What are you<br>building?</div><p>Sixteen accessible React Native parts. Ask for a screen, tap a card to open it, or drag to look around.</p></div><button class="btn" id="back" hidden>‹ All parts</button><div id="focusbar"><div id="fname"></div><div id="fdesc"></div></div><button class="btn pri" id="use" hidden>Use it</button><div id="listview"></div></div>
+<header class="top"><b>Building Blocks</b><span class="sub">Accessible React Native parts</span><span class="sp"></span><a class="btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Docs</a>
+<div class="tools" role="group" aria-label="Front door and view">
+<div class="seg" id="chooser" hidden><button class="btn" id="door-swarm" type="button" aria-pressed="false">3D swarm</button><button class="btn" id="door-machine" type="button" aria-pressed="false" >Vending machine</button><span class="why" id="sw-why" hidden>Needs WebGL</span></div>
+<button class="btn" id="lv" type="button" aria-pressed="false">List view</button><button class="btn" id="showall" type="button">Show all</button></div></header>
+<div id="stage"><canvas id="gl" role="img" aria-label="64 Building Blocks parts floating in a swarm; previews are drawn for some and the rest are name-only. Drag to turn, tap a card to open it. For keyboard and screen reader use, press List view in the header."></canvas>
+<div id="hero"><div class="h">Accessible React Native parts. Ask for one.</div><p>Tap a card to open it, drag to look around, or press Show all for all <!--n-->64<!--/n--> parts.</p></div><button class="btn" id="back" type="button" hidden>‹ All parts</button><div id="focusbar"><div id="fname"></div><div id="fdesc"></div></div><button class="btn pri" id="use" type="button" hidden>Use it</button><div id="listview"></div></div>
 <div class="dock">
 <div id="tray" aria-live="polite"></div>
 <div id="log" aria-live="polite"></div>
 <div id="chips"></div>
 <form class="ask" id="f"><input id="q" type="text" placeholder="What are you building?" aria-label="What are you building?" autocomplete="off"><button class="btn pri" type="submit">Ask</button></form>
-<div class="foot"><div class="cap">Sample assistant: keyword matches, not AI.</div><details class="note"><summary>About this page</summary><p>Replies are keyword matches, not a model. These are 16 of the library's parts, drawn as flat previews. Live examples of every component are under Docs in the header.</p></details></div>
+<div class="foot"><div class="cap">Sample assistant: keyword matches, not AI.</div><details class="note"><summary>About this page</summary><p>Replies are keyword matches, not a model. This page lists <!--n-->64<!--/n--> parts, read from the library's public exports. Flat previews are drawn by hand for 16 parts; every other part is a name-only card. Live examples of every component are under Docs in the header.</p></details></div>
 </div>
+<div id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-h" hidden>
+<div class="dhead"><h2 id="drawer-h">All parts</h2><button class="btn" id="drawer-x" type="button">Close</button></div>
+<label for="drawer-q">Search parts</label><input id="drawer-q" type="text" autocomplete="off" spellcheck="false">
+<div id="drawer-list"></div><p id="drawer-none" hidden>No parts match.</p></div>
+<script type="application/json" id="parts-data">[
+{"n":"AddCard","d":"An empty card that is one big button for adding the first item.","g":"Actions","i":"import { AddCard } from '@holroyd/building-blocks/native';","p":false},
+{"n":"AddTile","d":"An outlined add tile that sits beside small items.","g":"Actions","i":"import { AddTile } from '@holroyd/building-blocks/native';","p":false},
+{"n":"AlertDialog","d":"Ask before something that cannot be undone.","g":"Feedback","i":"import { AlertDialog } from '@holroyd/building-blocks/native';","p":true},
+{"n":"AvatarTile","d":"A tile for a group of people: avatars and the whole name.","g":"Display","i":"import { AvatarTile } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Badge","d":"A small count pill, or a word that says something is new.","g":"Display","i":"import { Badge } from '@holroyd/building-blocks/native';","p":false},
+{"n":"BackButton","d":"A chevron and the previous place’s name, as a plain button.","g":"Navigation","i":"import { BackButton } from '@holroyd/building-blocks/native';","p":false},
+{"n":"BottomSheet","d":"A panel that slides up from the bottom.","g":"Layout","i":"import { BottomSheet } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Button","d":"Primary, secondary and quiet actions, 48 pt target.","g":"Actions","i":"import { Button } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Card","d":"A raised container for one item.","g":"Layout","i":"import { Card } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Chip","d":"A small pill to pick or toggle.","g":"Inputs","i":"import { Chip } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Choice","d":"Pick one from a short list.","g":"Inputs","i":"import { Choice } from '@holroyd/building-blocks/native';","p":true},
+{"n":"DateStamp","d":"A small month and day stamp for a card’s corner.","g":"Display","i":"import { DateStamp } from '@holroyd/building-blocks/native';","p":false},
+{"n":"EmptyState","d":"A friendly message and one action for a screen with nothing in it.","g":"Feedback","i":"import { EmptyState } from '@holroyd/building-blocks/native';","p":false},
+{"n":"ErrorState","d":"A message with a retry action for a screen that failed to load.","g":"Feedback","i":"import { ErrorState } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Field","d":"Labelled text input with helper and error text.","g":"Inputs","i":"import { Field } from '@holroyd/building-blocks/native';","p":true},
+{"n":"GroupedSection","d":"A titled group of rows.","g":"Layout","i":"import { GroupedSection } from '@holroyd/building-blocks/native';","p":true},
+{"n":"IconButton","d":"A round icon action with a visible word beneath.","g":"Actions","i":"import { IconButton } from '@holroyd/building-blocks/native';","p":true},
+{"n":"ImageTile","d":"A rounded picture tile with an optional caption.","g":"Display","i":"import { ImageTile } from '@holroyd/building-blocks/native';","p":false},
+{"n":"ListRow","d":"A list row: icon, title, subtitle, value, badge and chevron.","g":"Layout","i":"import { ListRow } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Loading","d":"A spinner with a spoken status.","g":"Feedback","i":"import { Loading } from '@holroyd/building-blocks/native';","p":true},
+{"n":"MenuLine","d":"The thin line between two menu rows.","g":"Layout","i":"import { MenuLine } from '@holroyd/building-blocks/native';","p":false},
+{"n":"MenuRow","d":"A tappable settings row with label and chevron.","g":"Actions","i":"import { MenuRow } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Mosaic","d":"A tidy grid that lays out a few pictures at once.","g":"Display","i":"import { Mosaic } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Notice","d":"An inline message: info, success or problem.","g":"Feedback","i":"import { Notice } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Row","d":"Children side by side with a spacing gap.","g":"Layout","i":"import { Row } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Screen","d":"Page frame with safe areas and scrolling.","g":"Layout","i":"import { Screen } from '@holroyd/building-blocks/native';","p":true},
+{"n":"ScreenHeader","d":"A screen title with an optional subtitle that folds on scroll.","g":"Navigation","i":"import { ScreenHeader } from '@holroyd/building-blocks/native';","p":false},
+{"n":"SearchField","d":"A text box for typing a query, with a clear button.","g":"Inputs","i":"import { SearchField } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Stack","d":"Children one under the other with a spacing gap.","g":"Layout","i":"import { Stack } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Txt","d":"Text with named styles that scale.","g":"Layout","i":"import { Txt } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Accordion","d":"Sections that open and close.","g":"Layout","i":"import { Accordion } from '@holroyd/building-blocks/native';","p":true},
+{"n":"AppTabBar","d":"The floating bottom bar: an icon and a word per section.","g":"Navigation","i":"import { AppTabBar } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Avatar","d":"A person’s picture, or their letters on a soft disc.","g":"Display","i":"import { Avatar } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Banner","d":"A full-width message that stays until the app removes it.","g":"Feedback","i":"import { Banner } from '@holroyd/building-blocks/native';","p":false},
+{"n":"ButtonGroup","d":"Joined buttons: attached actions or a segmented toggle.","g":"Inputs","i":"import { ButtonGroup } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Carousel","d":"Slides that page sideways, with Previous and Next buttons.","g":"Layout","i":"import { Carousel } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Combobox","d":"A text field that narrows a list of options as you type.","g":"Inputs","i":"import { Combobox } from '@holroyd/building-blocks/native';","p":false},
+{"n":"DatePicker","d":"A field that opens a date and time picker.","g":"Inputs","i":"import { DatePicker } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Divider","d":"A one point hairline, optionally with a word in the middle.","g":"Layout","i":"import { Divider } from '@holroyd/building-blocks/native';","p":false},
+{"n":"FAB","d":"One floating main action above the tab bar.","g":"Actions","i":"import { FAB } from '@holroyd/building-blocks/native';","p":false},
+{"n":"ImageViewer","d":"A full-screen look at one picture of several, with zoom and Close.","g":"Display","i":"import { ImageViewer } from '@holroyd/building-blocks/native';","p":false},
+{"n":"InputGroup","d":"A text field joined to a prefix or suffix such as a unit.","g":"Inputs","i":"import { InputGroup } from '@holroyd/building-blocks/native';","p":false},
+{"n":"KeyboardAvoidingForm","d":"A form that moves out of the on-screen keyboard’s way.","g":"Layout","i":"import { KeyboardAvoidingForm } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Link","d":"Underlined text that opens a page or runs an action.","g":"Actions","i":"import { Link } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Menu","d":"A list of actions that opens from a button.","g":"Actions","i":"import { Menu } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Modal","d":"A dialog over the screen with a visible Close.","g":"Layout","i":"import { Modal } from '@holroyd/building-blocks/native';","p":false},
+{"n":"OtpInput","d":"One-time code entry drawn as one box per digit.","g":"Inputs","i":"import { OtpInput } from '@holroyd/building-blocks/native';","p":false},
+{"n":"PasswordField","d":"A password field with a Show or Hide word.","g":"Inputs","i":"import { PasswordField } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Popover","d":"A small panel opened from a button, with a visible Close.","g":"Layout","i":"import { Popover } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Progress","d":"A bar for how far along something is.","g":"Feedback","i":"import { Progress } from '@holroyd/building-blocks/native';","p":false},
+{"n":"PullToRefresh","d":"Pull a list down to refresh, with a visible Refresh button too.","g":"Actions","i":"import { PullToRefresh } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Rating","d":"A row of marks showing a value, read-only or tappable.","g":"Inputs","i":"import { Rating } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Select","d":"A field that shows the current choice and opens a list.","g":"Inputs","i":"import { Select } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Skeleton","d":"A quiet placeholder shape shown while content loads.","g":"Feedback","i":"import { Skeleton } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Slider","d":"Pick a number in a range by drag, tap or arrow keys.","g":"Inputs","i":"import { Slider } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Spinner","d":"The bare busy indicator, without words.","g":"Feedback","i":"import { Spinner } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Stepper","d":"Where you are in a few steps, with the step names beneath.","g":"Navigation","i":"import { Stepper } from '@holroyd/building-blocks/native';","p":false},
+{"n":"StickySectionList","d":"A sectioned list whose headers stay at the top.","g":"Layout","i":"import { StickySectionList } from '@holroyd/building-blocks/native';","p":false},
+{"n":"SwipeableRow","d":"A row that reveals actions on swipe, with a More button as well.","g":"Actions","i":"import { SwipeableRow } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Switch","d":"A standalone on and off control with a visible word.","g":"Inputs","i":"import { Switch } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Tabs","d":"A row of tabs that switch the content below.","g":"Navigation","i":"import { Tabs } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Textarea","d":"A several-line field that grows to a limit.","g":"Inputs","i":"import { Textarea } from '@holroyd/building-blocks/native';","p":false},
+{"n":"Toast","d":"A short message that clears itself.","g":"Feedback","i":"import { Toast } from '@holroyd/building-blocks/native';","p":true},
+{"n":"Checkbox","d":"A labelled on/off box that scales with text size.","g":"Inputs","i":"import { Choice } from '@holroyd/building-blocks/native';","p":true}
+]</script>
 <script src="./three.min.js"></script>
 <script>
-let SURF='#1d241f',SURF2='#1b211d',SURF3='#0d110e',SURFW='#2a1612';
-const EM='#0B7A4B',EMT='#3ccf8e',INK='#eef2ef',MUT='#9aa49d',CARD='#141815',LN='#2a332d';
-const COMPONENTS=[
-{n:'Button',g:'Actions',d:'Primary, secondary and quiet actions, 48 pt target.'},
-{n:'IconButton',g:'Actions',d:'A round icon action with a visible word beneath.'},
-{n:'MenuRow',g:'Actions',d:'A tappable settings row with label and chevron.'},
-{n:'Field',g:'Inputs',d:'Labelled text input with helper and error text.'},
-{n:'Choice',g:'Inputs',d:'Pick one from a short list.'},
-{n:'Checkbox',g:'Inputs',d:'A labelled on/off box that scales with text size.'},
-{n:'Notice',g:'Feedback',d:'An inline message: info, success or problem.'},
-{n:'Toast',g:'Feedback',d:'A short message that clears itself.'},
-{n:'Loading',g:'Feedback',d:'A spinner with a spoken status.'},
-{n:'AlertDialog',g:'Feedback',d:'Ask before something that cannot be undone.'},
-{n:'Card',g:'Layout',d:'A raised container for one item.'},
-{n:'GroupedSection',g:'Layout',d:'A titled group of rows.'},
-{n:'Screen',g:'Layout',d:'Page frame with safe areas and scrolling.'},
-{n:'BottomSheet',g:'Layout',d:'A panel that slides up from the bottom.'},
-{n:'Accordion',g:'Layout',d:'Sections that open and close.'},
-{n:'Txt',g:'Layout',d:'Text with named styles that scale.'}];
-const GROUPS=['Actions','Inputs','Feedback','Layout'];
-COMPONENTS.forEach((c,i)=>{const gi=GROUPS.indexOf(c.g);c.code='ABCD'[gi]+(COMPONENTS.filter((x,j)=>j<i&&x.g===c.g).length+1)});
-const byName=n=>COMPONENTS.find(c=>c.n===n);
+const MACHINE_READY=false;
+const KEY='front-door-choice';
+const EM='#0B7A4B';
+const EMT='#3ccf8e';
+const INK='#eef2ef';
+const MUT='#a9b3ac';
+const CARD_FILL='#141815';
+const DESC_COL='#DDE8E1';
+const STROKE_COL='#8d9a92';
+const SURF='#1d241f',SURF2='#1b211d',SURF3='#0d110e',SURFW='#2a1612';
+const COMPONENTS=JSON.parse(document.getElementById('parts-data').textContent);
+const GROUPS=[...new Set(COMPONENTS.map(c=>c.g))];
+const BYNAME=new Map(COMPONENTS.map(c=>[c.n,c]));
+const byName=n=>BYNAME.get(n);
 const INTENTS=[
 {re:/sign.?in|log.?in|login|password/,t:'a sign-in form',p:['Field','Field','Checkbox','Button','Notice'],say:'Email and password Fields, a remember-me Checkbox, a Button, and a Notice for a wrong password.'},
 {re:/setting|preferences|profile|account/,t:'a settings screen',p:['Screen','GroupedSection','MenuRow','Choice','Txt'],say:'A Screen holding a GroupedSection of MenuRows, with a Choice for theme.'},
@@ -112,13 +182,14 @@ const INTENTS=[
 {re:/menu|list|nav/,t:'a menu list',p:['GroupedSection','MenuRow','IconButton'],say:'A GroupedSection of MenuRows with an IconButton for add.'},
 {re:/sheet|picker|filter|modal|drawer/,t:'a filter sheet',p:['BottomSheet','Choice','Button'],say:'A BottomSheet with a Choice and an apply Button.'},
 {re:/card|tile|product|item/,t:'an item card',p:['Card','Txt','Button','IconButton'],say:'A Card with Txt, a Button and an IconButton.'}];
-function intent(q){q=q.toLowerCase();for(const i of INTENTS)if(i.re.test(q))return i;
- const hit=COMPONENTS.filter(c=>q.includes(c.n.toLowerCase()));
+function intent(q){q=q.toLowerCase();
+ for(const i of INTENTS){if(i.re.test(q)){const p=i.p.filter(n=>BYNAME.has(n));if(p.length)return{t:i.t,p,say:i.say}}}
+ const hit=COMPONENTS.filter(c=>new RegExp('\\b'+c.n+'\\b','i').test(q));
  if(hit.length)return{t:hit.map(h=>h.n).join(' and '),p:hit.map(h=>h.n),say:hit.map(h=>h.n+': '+h.d).join(' ')};
  return null}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function txt(x,s,a,b,sz,col,w,al,mw){x.font=(w||500)+' '+sz+'px Inter,system-ui,sans-serif';x.fillStyle=col;x.textAlign=al||'left';x.textBaseline='middle';if(mw)x.fillText(s,a,b,mw);else x.fillText(s,a,b)}
-function phone(x,top){const a=96,b=top,w=320,h=250;x.strokeStyle=MUT;x.lineWidth=3;rr(x,a,b,w,h,26);x.stroke();return[a,b,w,h]}
+function phone(x,top){const a=96,b=top,w=320,h=250;x.strokeStyle=STROKE_COL;x.lineWidth=3;rr(x,a,b,w,h,26);x.stroke();return[a,b,w,h]}
 const PREV={
 Button(x){rr(x,86,215,340,64,32);x.fillStyle=EM;x.fill();txt(x,'Save changes',256,247,24,'#fff',600,'center');rr(x,86,300,340,64,32);x.strokeStyle=EMT;x.lineWidth=3;x.stroke();txt(x,'Cancel',256,332,24,EMT,600,'center')},
 IconButton(x){x.beginPath();x.arc(256,265,48,0,7);x.fillStyle=EM;x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(256,243);x.lineTo(256,287);x.moveTo(234,265);x.lineTo(278,265);x.stroke();txt(x,'Add',256,340,24,INK,600,'center')},
@@ -128,78 +199,122 @@ Choice(x){['Light','Dark','Match phone'].forEach((s,i)=>{const y=225+i*60;x.begi
 Checkbox(x){rr(x,70,240,50,50,10);x.fillStyle=EM;x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(81,266);x.lineTo(92,277);x.lineTo(110,252);x.stroke();txt(x,'Remember me',140,265,28,INK);rr(x,70,320,50,50,10);x.strokeStyle=MUT;x.lineWidth=3;x.stroke();txt(x,'Email me tips',140,345,28,MUT)},
 Notice(x){rr(x,56,235,400,110,16);x.fillStyle=SURFW;x.fill();x.fillStyle='#f08a6b';x.fillRect(56,245,8,90);txt(x,"Couldn't save.",84,268,26,INK,700);txt(x,'Check signal and try again.',84,310,21,MUT)},
 Toast(x){rr(x,76,300,360,64,32);x.fillStyle='#eef2ef';x.fill();x.fillStyle=EM;x.beginPath();x.arc(112,332,14,0,7);x.fill();txt(x,'Saved',146,332,26,'#0a0c0b',600)},
-Loading(x){x.strokeStyle=LN;x.lineWidth=10;x.beginPath();x.arc(256,265,46,0,7);x.stroke();x.strokeStyle=EMT;x.lineCap='round';x.beginPath();x.arc(256,265,46,-1.2,1.3);x.stroke();txt(x,'Saving…',256,345,24,MUT,500,'center')},
-AlertDialog(x){rr(x,60,200,392,200,22);x.fillStyle=SURF;x.fill();txt(x,'Delete this?',84,238,28,INK,700);txt(x,'This cannot be undone.',84,278,21,MUT);rr(x,84,324,160,50,25);x.strokeStyle=MUT;x.lineWidth=2;x.stroke();txt(x,'Keep',164,349,22,INK,600,'center');rr(x,262,324,170,50,25);x.fillStyle='#b4432b';x.fill();txt(x,'Delete',347,349,22,'#fff',600,'center')},
+Loading(x){x.strokeStyle=STROKE_COL;x.lineWidth=10;x.beginPath();x.arc(256,265,46,0,7);x.stroke();x.strokeStyle=EMT;x.lineCap='round';x.beginPath();x.arc(256,265,46,-1.2,1.3);x.stroke();txt(x,'Saving…',256,345,24,MUT,500,'center')},
+AlertDialog(x){rr(x,60,200,392,200,22);x.fillStyle=SURF;x.fill();txt(x,'Delete this?',84,238,28,INK,700);txt(x,'This cannot be undone.',84,278,21,MUT);rr(x,84,324,160,50,25);x.strokeStyle=STROKE_COL;x.lineWidth=2;x.stroke();txt(x,'Keep',164,349,22,INK,600,'center');rr(x,262,324,170,50,25);x.fillStyle='#b4432b';x.fill();txt(x,'Delete',347,349,22,'#fff',600,'center')},
 Card(x){rr(x,70,200,372,190,18);x.fillStyle=SURF;x.fill();rr(x,86,214,340,84,10);x.fillStyle=EM;x.fill();txt(x,'Weekly plan',92,326,26,INK,700);txt(x,'Updated today',92,362,20,MUT)},
-GroupedSection(x){txt(x,'ACCOUNT',72,212,18,MUT,600);rr(x,60,230,392,150,16);x.fillStyle=SURF;x.fill();['Name','Email','Password'].forEach((s,i)=>{txt(x,s,84,255+i*48,24,INK);if(i<2){x.fillStyle=LN;x.fillRect(84,278+i*48,350,2)}})},
+GroupedSection(x){txt(x,'ACCOUNT',72,212,18,MUT,600);rr(x,60,230,392,150,16);x.fillStyle=SURF;x.fill();['Name','Email','Password'].forEach((s,i)=>{txt(x,s,84,255+i*48,24,INK);if(i<2){x.fillStyle=STROKE_COL;x.fillRect(84,278+i*48,350,2)}})},
 Screen(x){const[a,b,w]=phone(x,190);rr(x,a,b,w,56,26);x.fillStyle=SURF;x.fill();txt(x,'Settings',a+w/2,b+30,22,INK,700,'center');[0,1,2].forEach(i=>{rr(x,a+20,b+76+i*52,w-40,38,10);x.fillStyle=SURF2;x.fill()})},
 BottomSheet(x){const[a,b,w,h]=phone(x,190);x.save();rr(x,a,b,w,h,26);x.clip();rr(x,a,b+110,w,h,26);x.fillStyle=SURF;x.fill();x.restore();rr(x,a+w/2-30,b+122,60,7,4);x.fillStyle=MUT;x.fill();txt(x,'Filter',a+30,b+160,22,INK,700);rr(x,a+30,b+186,w-60,40,20);x.fillStyle=EM;x.fill()},
 Accordion(x){['What is it?','How do I start?','Is it free?'].forEach((s,i)=>{const y=210+i*(i==1?112:62);rr(x,60,y,392,i==1?100:54,12);x.fillStyle=SURF;x.fill();txt(x,s,80,y+27,22,INK,600);x.strokeStyle=EMT;x.lineWidth=4;x.beginPath();if(i==1){x.moveTo(398,y+32);x.lineTo(412,y+20);x.lineTo(426,y+32)}else{x.moveTo(398,y+20);x.lineTo(412,y+32);x.lineTo(426,y+20)}x.stroke();if(i==1)txt(x,'Pick a block, run it.',80,y+72,19,MUT)})},
 Txt(x){txt(x,'Aa',70,250,96,INK,700);txt(x,'Title',70,330,34,INK,700);txt(x,'Body text at 17 or more',70,372,22,MUT);txt(x,'Caption',70,402,17,MUT)}};
-function drawCard(c,sel,glass){const R_=glass?58:34;SURF=glass?'rgba(255,255,255,.10)':'#1d241f';SURF2=glass?'rgba(255,255,255,.07)':'#1b211d';SURF3=glass?'rgba(255,255,255,.05)':'#0d110e';SURFW=glass?'rgba(240,138,107,.2)':'#2a1612';const cv=document.createElement('canvas');cv.width=512;cv.height=640;const x=cv.getContext('2d');
- rr(x,4,4,504,632,R_);x.fillStyle=glass?'rgba(200,255,235,.09)':CARD;x.fill();
- if(glass){let g=x.createLinearGradient(0,0,512,640);g.addColorStop(0,'rgba(120,255,200,.20)');g.addColorStop(.45,'rgba(60,207,142,.03)');g.addColorStop(1,'rgba(60,207,142,.12)');rr(x,4,4,504,632,R_);x.fillStyle=g;x.fill();
-  x.save();rr(x,4,4,504,632,R_);x.clip();let s=x.createLinearGradient(0,0,512,300);s.addColorStop(0,'rgba(255,255,255,.16)');s.addColorStop(1,'rgba(255,255,255,0)');x.beginPath();x.moveTo(0,0);x.lineTo(512,0);x.lineTo(512,120);x.lineTo(0,300);x.closePath();x.fillStyle=s;x.fill();x.restore();
-  let e=x.createLinearGradient(0,0,512,640);e.addColorStop(0,'rgba(255,255,255,.95)');e.addColorStop(.25,'rgba(150,230,255,.45)');e.addColorStop(.55,'rgba(255,255,255,.10)');e.addColorStop(.85,'rgba(255,190,220,.35)');e.addColorStop(1,'rgba(150,255,210,.7)');rr(x,4,4,504,632,R_);x.strokeStyle=sel?EMT:e;x.lineWidth=sel?6:4;x.stroke();x.save();rr(x,4,4,504,632,R_);x.clip();x.shadowColor='rgba(255,255,255,.55)';x.shadowBlur=26;x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=6;rr(x,4,4,504,632,R_);x.stroke();x.restore()}
- else{rr(x,4,4,504,632,R_);x.strokeStyle=sel?EMT:LN;x.lineWidth=sel?5:3;x.stroke()}
- txt(x,c.code,34,48,22,EMT,600);txt(x,c.g.toUpperCase(),478,48,17,MUT,600,'right');
- x.save();x.beginPath();x.rect(20,80,472,360);x.clip();PREV[c.n](x);x.restore();
- txt(x,c.n,34,500,60,INK,700,'left',444);
- x.font='500 26px Inter,system-ui,sans-serif';x.fillStyle=MUT;x.textAlign='left';x.textBaseline='middle';
- const words=c.d.split(' ');let line='',y=560;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>440){x.fillText(line,34,y);y+=32;line=w}else line=t}x.fillText(line,34,y);
+const TINT_LIST=['#163626','#173a3a','#243a1c','#2e3a1a','#1a3a30','#123347','#2f3a2a','#1c2f3a'];
+const TINTS={};GROUPS.forEach((g,i)=>{TINTS[g]=TINT_LIST[i%TINT_LIST.length]});
+// a name-only card: a generated plate on its group's tint with the name in large type (not a fake preview). bare: no text (rear cards)
+function plate(x,c,bare){rr(x,44,120,424,300,22);x.fillStyle=TINTS[c.g]||SURF;x.fill();x.strokeStyle=STROKE_COL;x.lineWidth=2;x.stroke();if(bare)return;
+ const w=c.n.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+/g)||[c.n];let L=[c.n];
+ if(w.length>1&&c.n.length>9){let bi=1,bd=1e9;for(let k=1;k<w.length;k++){const d=Math.abs(w.slice(0,k).join('').length-w.slice(k).join('').length);if(d<bd){bd=d;bi=k}}L=[w.slice(0,bi).join(''),w.slice(bi).join('')]}
+ x.font='700 64px Inter,system-ui,sans-serif';const mw=Math.max(...L.map(t=>x.measureText(t).width));const f=Math.floor(64*Math.min(1,380/mw));
+ L.forEach((t,i)=>txt(x,t,256,(L.length>1?240+(i-.5)*f*1.15:250),f,INK,700,'center'));
+ txt(x,c.g,256,380,28,DESC_COL,500,'center')}
+// bare: the small, text-free variant a rear or covered swarm card shows, so no name is ever cut or covered
+function drawCard(c,sel,bare){const k=bare?.5:1;const cv=document.createElement('canvas');cv.width=512*k;cv.height=640*k;const x=cv.getContext('2d');x.scale(k,k);
+ rr(x,4,4,504,632,34);x.fillStyle=CARD_FILL;x.fill();x.strokeStyle=sel?EMT:STROKE_COL;x.lineWidth=sel?5:3;x.stroke();
+ x.save();x.beginPath();x.rect(20,80,472,360);x.clip();if(c.p&&PREV[c.n])PREV[c.n](x);else plate(x,c,bare);x.restore();
+ if(bare)return cv;
+ let fs=60;x.font='700 60px Inter,system-ui,sans-serif';const tw=x.measureText(c.n).width;if(tw>444)fs=Math.floor(60*444/tw);
+ if(fs===60)txt(x,c.n,34,500,60,INK,700,'left');else txt(x,c.n,34,500,fs,INK,700,'left');cv.tbox={l:34,r:34+Math.min(tw,444),t:500-fs*.6,b:500+fs*.6};
+ x.font='500 30px Inter,system-ui,sans-serif';x.fillStyle=DESC_COL;x.textAlign='left';x.textBaseline='middle';
+ const L=[];let line='';for(const w of c.d.split(' ')){const t=line?line+' '+w:w;if(x.measureText(t).width>444&&line){L.push(line);line=w}else line=t}L.push(line);
+ if(L.length>3){L.length=3;let s=L[2];while(s.length>1&&x.measureText(s+'…').width>444)s=s.slice(0,-1);L[2]=s+'…'}
+ L.forEach((s,i)=>x.fillText(s,34,556+i*30,444));
  return cv}
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function hasGL(){try{const c=document.createElement('canvas');return!!(c.getContext('webgl')||c.getContext('experimental-webgl'))&&typeof THREE!=='undefined'}catch(e){return false}}
-function buildList(el,onPick){el.innerHTML='';GROUPS.forEach(g=>{const h=document.createElement('h3');h.textContent=g;el.appendChild(h);const gr=document.createElement('div');gr.className='grid';COMPONENTS.filter(c=>c.g===g).forEach(c=>{const b=document.createElement('button');b.className='lcard';b.dataset.n=c.n;b.setAttribute('aria-label',c.n+': '+c.d);const im=new Image();im.alt='';im.src=drawCard(c).toDataURL();b.appendChild(im);b.onclick=()=>onPick(c.n);gr.appendChild(b)});el.appendChild(gr)})}
+function buildList(el,onPick){el.innerHTML='';GROUPS.forEach(g=>{const h=document.createElement('h3');h.textContent=g;el.appendChild(h);const gr=document.createElement('div');gr.className='grid';COMPONENTS.filter(c=>c.g===g).forEach(c=>{const b=document.createElement('button');b.type='button';b.className='lcard';b.dataset.n=c.n;
+ if(c.p&&PREV[c.n]){const im=new Image();im.alt='';im.src=drawCard(c).toDataURL();b.appendChild(im)}
+ b.setAttribute('aria-label',c.n+': '+c.d);
+ if(!(c.p&&PREV[c.n])){const t=document.createElement('b');t.textContent=c.n;const d=document.createElement('span');d.textContent=c.d;b.append(t,d)}
+ b.onclick=()=>onPick(c.n);gr.appendChild(b)});el.appendChild(gr)})}
 function chat(ui,onAsk){ // ui: {form,input,log,chips,tray}
- const say=(cls,t)=>{const p=document.createElement('div');p.className=cls;p.textContent=(cls==='u'?'You: ':'')+t;ui.log.appendChild(p);ui.log.scrollTop=1e5};
- const ask=q=>{q=q.trim();if(!q)return;say('u',q);const i=intent(q);
-  if(!i){say('a',"I don't know that one yet. This mock only knows a few asks. Try a sign-in form, settings screen or confirm delete.");return}
+ let start=null;
+ const say=(cls,t)=>{const p=document.createElement('div');p.className=cls;p.textContent=(cls==='u'?'You: ':'')+t;ui.log.appendChild(p);if(cls==='u'||!start)start=p;ui.log.scrollTop=start.offsetTop};
+ const ask=q=>{q=q.trim();if(!q)return;const h=ui.log.querySelector('.hint');if(h)h.remove();say('u',q);const i=intent(q);
+  if(!i){say('a',"I don't know that one yet. This sample only knows a few asks. Try a sign-in form, a settings screen or confirm delete, or name a part like Switch.");return}
   say('a','For '+i.t+': '+i.say);onAsk(i)};
  ui.form.onsubmit=e=>{e.preventDefault();ask(ui.input.value);ui.input.value=''};
  ['I need a sign-in form','A settings screen','Confirm before delete','Show a saved message','An FAQ'].forEach(s=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=s;b.onclick=()=>ask(s);ui.chips.appendChild(b)});
- say('a','Try one of the asks below, or type your own.');
+ say('a','Try one of the asks below, or type your own.');ui.log.lastChild.className='a hint';
  return{ask,say}}
-function showTray(el,names,onClear){el.classList.add('on');el.innerHTML='';const imp=[...new Set(names)];const l=document.createElement('span');l.style.cssText='font-size:12px;color:var(--muted)';l.textContent='Served:';el.appendChild(l);imp.forEach(n=>{const k=names.filter(x=>x===n).length;const s=document.createElement('span');s.className='chip part';s.textContent=n+(k>1?' ×'+k:'');el.appendChild(s)});
- const b=document.createElement('button');b.className='chip';b.textContent='Copy import';b.onclick=async()=>{const t="import { "+imp.join(', ')+" } from '@holroyd/building-blocks/native';";try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t}};el.appendChild(b);if(onClear){const c=document.createElement('button');c.className='chip';c.textContent='Clear';c.setAttribute('aria-label','Clear served parts and return to the swarm');c.onclick=onClear;el.appendChild(c)}}
+function showTray(el,names,onClear){el.classList.add('on');el.innerHTML='';const imp=[...new Set(names)];const l=document.createElement('span');l.style.cssText='font-size:13px;color:var(--muted);flex:none';l.textContent='Picked:';el.appendChild(l);imp.forEach(n=>{const k=names.filter(x=>x===n).length;const s=document.createElement('span');s.className='chip part';s.textContent=n+(k>1?' ×'+k:'');el.appendChild(s)});
+ const b=document.createElement('button');b.className='chip';b.type='button';b.textContent='Copy import';b.onclick=async()=>{const ids=[...new Set(imp.map(n=>{const p=byName(n);const m=p&&p.i.match(/\{ ([^}]+) \}/);return m?m[1]:n}))];const t="import { "+ids.join(', ')+" } from '@holroyd/building-blocks/native';";try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent=t}};el.appendChild(b);if(onClear){const c=document.createElement('button');c.className='chip';c.type='button';c.textContent='Clear';c.setAttribute('aria-label','Clear picked parts and return to the swarm');c.onclick=onClear;el.appendChild(c)}}
 
 (()=>{
 const $=id=>document.getElementById(id);
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
+const glOK=hasGL();
+const saved=store.get();
+let door;
+if(!glOK)door=MACHINE_READY?'machine':'list';
+else if(saved==='machine'&&MACHINE_READY)door='machine';
+else if(saved==='swarm')door='swarm';
+else if(!REDUCED)door='swarm';
+else door=MACHINE_READY?'machine':'swarm';
+if(door==='machine'){location.replace('machine.html');return}
+document.body.dataset.door='swarm';
 const ui={form:$('f'),input:$('q'),log:$('log'),chips:$('chips'),tray:$('tray')};
 const lv=$('listview'),listBtn=$('lv'),use=$('use'),back=$('back'),stage=$('stage');
-let picked=[],mode='swarm',list=[],fpos=0,ftarget=0,served=[];
-const glOK=hasGL();
-function setList(on){lv.classList.toggle('on',on);listBtn.setAttribute('aria-pressed',on);listBtn.textContent=on?'3D view':'List view';$('hero').classList.toggle('off',on||mode!=='swarm')}
+const dS=$('door-swarm'),dM=$('door-machine'),dr=$('drawer'),dq=$('drawer-q'),dl=$('drawer-list'),dn=$('drawer-none'),showAll=$('showall');
+let picked=[],mode='swarm',list=[],fpos=0,ftarget=0,served=[],listBuilt=false;
+let enterFocus=()=>{},enterServed=()=>{},toSwarm=()=>{};
+// the chooser (FDF-13): the machine page is another file; the whole chooser stays hidden until it exists (one option is not a choice)
+dS.setAttribute('aria-pressed',glOK?'true':'false');dS.disabled=!glOK;$('sw-why').hidden=glOK;
+$('chooser').hidden=!MACHINE_READY;
+dS.onclick=()=>{store.set('swarm');setList(false)};
+dM.onclick=()=>{store.set('machine');location.assign('machine.html')};
+function setList(on){if(on&&!listBuilt){buildList(lv,n=>pick(n));listBuilt=true;lv.querySelectorAll('.lcard').forEach(b=>b.classList.toggle('sel',picked.includes(b.dataset.n)))}
+ lv.classList.toggle('on',on);document.body.classList.toggle('lvon',on);listBtn.setAttribute('aria-pressed',on?'true':'false');$('hero').classList.toggle('off',on||mode!=='swarm')}
 listBtn.onclick=()=>setList(!lv.classList.contains('on'));
 function pick(n){picked.push(n);showTray(ui.tray,picked,()=>doReset());lv.querySelectorAll('.lcard').forEach(b=>b.classList.toggle('sel',picked.includes(b.dataset.n)))}
-buildList(lv,n=>pick(n));
-let enterFocus=()=>{},enterServed=()=>{},toSwarm=()=>{};
 const reset={hidden:true,click(){doReset()}};
-const api=chat(ui,i=>{served=i.p;enterServed(i.p);reset.hidden=false});
+chat(ui,i=>{served=i.p;enterServed(i.p);reset.hidden=false});
 function doReset(){picked=[];served=[];ui.tray.classList.remove('on');reset.hidden=true;lv.querySelectorAll('.lcard').forEach(b=>b.classList.remove('sel'));toSwarm()}
 back.onclick=()=>{served=[];toSwarm()};
-use.onclick=()=>{const c=list[Math.round(ftarget)];if(c)pick(c)};
-if(!glOK||REDUCED){setList(true);if(!glOK){listBtn.hidden=true;return}}
+use.onclick=()=>{const c=list[Math.round(ftarget)];if(c)pick(c.n)};
+// Show all: one searchable drawer for every part
+BYNAME.forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.n=c.n;const s=document.createElement('span');s.textContent=c.n;const g=document.createElement('small');g.textContent=c.g;b.append(s,g);b.onclick=()=>choose(c.n);dl.appendChild(b)});
+[...dl.children].sort((a,b)=>a.dataset.n.toLowerCase().localeCompare(b.dataset.n.toLowerCase())).forEach(b=>dl.appendChild(b));
+function filterDrawer(){const q=dq.value.trim().toLowerCase();let k=0;dl.querySelectorAll('button').forEach(b=>{const m=!q||b.dataset.n.toLowerCase().includes(q);b.hidden=!m;if(m)k++});dn.hidden=k>0}
+dq.oninput=filterDrawer;
+function openDrawer(){dr.hidden=false;dq.value='';filterDrawer();dq.focus()}
+function closeDrawer(toBtn){dr.hidden=true;if(toBtn)showAll.focus()}
+showAll.onclick=openDrawer;$('drawer-x').onclick=()=>closeDrawer(true);
+function choose(n){closeDrawer(false);
+ if(lv.classList.contains('on')){const el=lv.querySelector('.lcard[data-n="'+n+'"]');if(el){el.scrollIntoView({block:'center'});el.focus()}}
+ else{enterFocus(n);reset.hidden=false;use.focus()}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!dr.hidden){e.preventDefault();e.stopImmediatePropagation();closeDrawer(true)}},true);
+if(!glOK){setList(true);return}
 const cv=$('gl');const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x0a0c0b,0);
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,1,.1,100);
 const sp=[];for(let i=0;i<500;i++){const r=16+Math.random()*16,a=Math.random()*6.28,b=Math.acos(2*Math.random()-1);sp.push(r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b))}
 const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0x3ccf8e,size:.06,transparent:true,opacity:.5})));
-const gl=document.createElement('canvas');gl.width=gl.height=128;{const x=gl.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(60,207,142,.4)');g.addColorStop(1,'rgba(60,207,142,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
-const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gl),transparent:true,opacity:.5,depthWrite:false}));glow.scale.set(16,16,1);glow.position.z=-3;S.add(glow);
-const SWARM_DY=-1.2;const geo=new THREE.PlaneGeometry(1.6,2);
-// one organic swarm: Fibonacci shell, mixed so categories are not grouped
-const order=[...COMPONENTS.keys()].sort((a,b)=>((a*7)%16)-((b*7)%16));
-const meshes=[];order.forEach((ci,k)=>{const c=COMPONENTS[ci];const t=new THREE.CanvasTexture(drawCard(c,false,true));t.anisotropy=4;const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));
- const y=1-(k+.5)/16*2,rr_=Math.sqrt(1-y*y),a=k*2.39996,R0=4.6*(.85+((k*37)%10)/33);
- m.userData={c,i:ci,ph:k*1.7,home:new THREE.Vector3(Math.cos(a)*rr_*R0*1.15,y*R0*.8+SWARM_DY,Math.sin(a)*rr_*R0*.9)};
- if(!REDUCED){m.position.set(0,0,0);m.scale.setScalar(.05)}else{m.position.copy(m.userData.home)}S.add(m);meshes[ci]=m});
+const SWARM_DY=-1;const geo=new THREE.PlaneGeometry(1.6,2);
+const N=COMPONENTS.length;
+// one organic swarm: Fibonacci shell, mixed so groups are not bunched together
+const order=[...COMPONENTS.keys()].sort((a,b)=>((a*.618034)%1)-((b*.618034)%1));
+const meshes=[];order.forEach((ci,k)=>{const c=COMPONENTS[ci];const fc=drawCard(c,false);const t=new THREE.CanvasTexture(fc);t.anisotropy=4;const tb=new THREE.CanvasTexture(drawCard(c,false,true));const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));
+ m.userData={c,i:ci,k,ph:k*1.7,home:new THREE.Vector3(),tex:t,texBare:tb,tbox:fc.tbox,titled:true};
+ if(!REDUCED){m.position.set(0,0,0);m.scale.setScalar(.05)}
+ S.add(m);meshes[ci]=m});
+let spreadX=1,radius=1,cardSc=.7;
+function homes(){meshes.forEach(m=>{const k=m.userData.k,y=1-(k+.5)/N*2,rr_=Math.sqrt(1-y*y),a=k*2.39996,R0=6.2*radius;
+ m.userData.home.set(Math.cos(a)*rr_*R0*spreadX,y*R0*(asp<.8?1.3:.8)+SWARM_DY,Math.sin(a)*rr_*R0*.9);if(REDUCED)m.position.copy(m.userData.home)})}
 const lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*2*16),3));const line=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({color:0x7dffc9,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));line.frustumCulled=false;S.add(line);
-let yaw=0,pitch=0,tyaw=0,tpitch=0,dist=12,drag=null,moved=0,vx=0,asp=1;
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=asp=w/h;cam.updateProjectionMatrix();dist=asp<.8?15:asp<1.3?13:11.5}
+let vo=0,aw=0,yaw=0,pitch=0,tyaw=0,tpitch=0,dist=12,drag=null,moved=0,vx=0,asp=1;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=asp=w/h;cam.view=null;vo=0;cam.updateProjectionMatrix();dist=asp<.8?15:asp<1.3?15:16;spreadX=asp>1.2?Math.min(asp*1.3,2.6):1;radius=asp<.8?.55:asp<1.3?.7:.82;cardSc=asp<.8?.6:.62;homes()}
 addEventListener('resize',size);size();
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
 function setMode(m){mode=m;reset.hidden=m==='swarm'&&!served.length&&!picked.length;$('hero').classList.toggle('off',m!=='swarm'||lv.classList.contains('on'));$('focusbar').classList.toggle('on',m==='focus');use.hidden=m!=='focus';back.hidden=m==='swarm'}
-function fillBar(){const c=list[Math.round(ftarget)];if(c){$('fname').textContent=c.n;$('fdesc').textContent=c.d+'  ·  '+(Math.round(ftarget)+1)+' of '+list.length;use.textContent='Use '+c.n}}
+function fillBar(){const c=list[Math.round(ftarget)];if(c){$('fname').textContent=c.n;$('fdesc').textContent=c.d;use.textContent='Use '+c.n}}
 enterFocus=(name,from)=>{list=from&&from.length>1?from.map(byName):COMPONENTS;fpos=ftarget=list.findIndex(c=>c.n===name);if(fpos<0)fpos=ftarget=0;setMode('focus');fillBar()};
 enterServed=names=>{served=names;list=[...new Set(names)].map(byName);setMode('served');reset.hidden=false;showTray(ui.tray,names,()=>doReset());picked=names.slice()};
 toSwarm=()=>{setMode('swarm');list=[]};
@@ -214,35 +329,56 @@ cv.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was)return;
  if(mode==='focus'){const i=list.findIndex(x=>x.n===c.n);if(i>=0){ftarget=i;fillBar()}}
  else{enterFocus(c.n,mode==='served'?[...new Set(served)]:null);reset.hidden=false}});
 const step=d=>{if(mode!=='focus')return;ftarget=Math.max(0,Math.min(list.length-1,Math.round(ftarget)+d));fillBar()};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape'&&mode!=='swarm'){if(served.length&&mode==='focus')enterServed(served);else reset.click()}});
-const fwd=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),tp=new THREE.Vector3();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!dr.hidden)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape'&&mode!=='swarm'){if(served.length&&mode==='focus')enterServed(served);else reset.click()}});
+// projection helper: every shown card's quad and (when drawn) title rect in stage CSS px, and its camera-space depth
+const PV=new THREE.Vector3(),PW=new THREE.Vector3();
+function projInfo(){cam.updateMatrixWorld();const w=stage.clientWidth,h=stage.clientHeight,cards=[];
+ const sc=(m,lx,ly)=>{PV.set(lx,ly,0).multiplyScalar(m.scale.x).applyQuaternion(m.quaternion).add(m.position).project(cam);return[(PV.x+1)/2*w,(1-PV.y)/2*h]};
+ meshes.forEach(m=>{if(!m.visible)return;const q=[[-.8,1],[.8,-1]].map(([a,b])=>sc(m,a,b));const tb=m.userData.tbox;let title=null;
+  if(tb){const a=sc(m,(tb.l/512-.5)*1.6,(.5-tb.t/640)*2),b=sc(m,(tb.r/512-.5)*1.6,(.5-tb.b/640)*2);title={l:a[0],t:a[1],r:b[0],b:b[1]}}
+  PW.copy(m.position).applyMatrix4(cam.matrixWorldInverse);
+  cards.push({n:m.userData.c.n,z:-PW.z,l:q[0][0],t:q[0][1],r:q[1][0],b:q[1][1],title,m})});
+ return{w,h,cards}}
+const hit=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+// swarm titles: only the nearer half of the swarm draws one, and only where it is inside the stage and no nearer card covers it
+function setTitles(on,dt){const info=on?projInfo():null;
+ // keep the shell centred in the stage: nudge the view window by how far its extent sits off centre (perspective pulls it to one side)
+ const e=info&&info.cards.length?(Math.min(...info.cards.map(c=>c.l))+Math.max(...info.cards.map(c=>c.r)))/2-info.w/2:-vo;
+ if(Math.abs(e)>.5){vo+=e*(1-Math.pow(.02,dt));cam.setViewOffset(stage.clientWidth,stage.clientHeight,vo,0,stage.clientWidth,stage.clientHeight)}
+const zs=info?info.cards.map(c=>c.z).sort((a,b)=>a-b):[];const mid=zs[Math.floor(zs.length/2)];
+ meshes.forEach(m=>{let t=true;if(on){const c=info.cards.find(x=>x.m===m);t=!!c&&c.z<=mid&&!!c.title&&c.title.l>=2&&c.title.r<=info.w-2&&!info.cards.some(o=>o!==c&&o.z<c.z&&hit(o,c.title))}
+  const d=m.userData;if(d.titled!==t||!m.material.map){d.titled=t;m.material.map=t?d.tex:d.texBare}})}
+window.__m={get mode(){return mode},get f(){return ftarget},get cards(){return meshes.map(m=>m.userData.c.n)},tints:TINTS,
+ proj(){const i=projInfo();return{w:i.w,h:i.h,cards:i.cards.map(c=>({n:c.n,z:c.z,l:c.l,t:c.t,r:c.r,b:c.b,title:c.m.userData.titled&&mode==='swarm'?c.title:null}))}}};
+const fwd=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3();
 let last=performance.now(),t0=last;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=(now-t0)/1000;
  const k=REDUCED?1:1-Math.pow(.004,dt);
- if(mode==='swarm'&&!drag&&!REDUCED)tyaw+=dt*.07;
+ if(mode==='swarm'&&!drag&&!REDUCED&&asp<=1.2)tyaw+=dt*.07;
+ aw+=(((mode==='swarm'&&!REDUCED&&asp>1.2)?.3*Math.sin(t*.12):0)-aw)*Math.min(1,k);
  yaw+=(tyaw-yaw)*k;pitch+=(tpitch-pitch)*k;
  if(drag==null&&mode==='focus')fpos+=(ftarget-fpos)*k;
- cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,0,0);
+ const yw=yaw+aw;cam.position.set(Math.sin(yw)*Math.cos(pitch)*dist,Math.sin(pitch)*dist,Math.cos(yw)*Math.cos(pitch)*dist);cam.lookAt(0,0,0);
  cam.getWorldDirection(fwd);right.crossVectors(fwd,cam.up).normalize();up.crossVectors(right,fwd).normalize();
  const D=dist*.55,vh=2*D*Math.tan(23*Math.PI/180),vw=vh*asp;
  // served grid
  const sn=list.length,cols=(sn<=3||asp>1.2)?Math.max(sn,1):3,rows=Math.ceil(sn/cols),cs=Math.min(vw*.92/cols/1.95,vh*.8/rows/2.35,1.4);
- // carousel metrics
- const fs=Math.min(vh*.62/2,vw*.62/1.6,1.5),gap=asp<.8?1.25:1.7;
+ // carousel metrics: the cards sit low so the name and description above them stay clear
+ const fs=Math.min(vh*.46/2,vw*.62/1.6,1.5),gap=asp<.8?1.25:1.7;
  meshes.forEach(m=>{const d=m.userData;let pos,sc,op,q=cam.quaternion;
   const li=list.findIndex(c=>c.n===d.c.n);
   if(mode==='focus'&&li>=0){const o=li-fpos,ao=Math.abs(o);
    const sx=Math.sign(o)*Math.min(ao,1.0)*fs*gap*1.15+Math.sign(o)*Math.max(0,ao-1)*fs*gap*.45;
-   pos=cam.position.clone().addScaledVector(fwd,D+ao*ao*.5).addScaledVector(right,sx).addScaledVector(up,vh*.02);
-   sc=fs*(ao<.5?1-ao*.3:.7*Math.pow(.88,Math.min(ao,4)-.5));op=Math.max(0,1-Math.max(0,ao-.2)*.32);if(ao>4.5)op=0}
+   pos=cam.position.clone().addScaledVector(fwd,D+ao*ao*.5).addScaledVector(right,sx).addScaledVector(up,-vh*.14);
+   // far cards shrink; their text is never faded
+   sc=fs*(ao<.5?1-ao*.3:.7*Math.pow(.88,Math.min(ao,4)-.5));op=ao>4.5?0:1}
   else if(mode==='served'&&li>=0){const col=li%cols,row=Math.floor(li/cols),inRow=row===rows-1?sn-row*cols:cols;pos=cam.position.clone().addScaledVector(fwd,D).addScaledVector(right,(col-(inRow-1)/2)*cs*1.95).addScaledVector(up,((rows-1)/2-row)*cs*2.35+vh*.03);sc=cs;op=1}
-  else{pos=d.home.clone();if(!REDUCED)pos.y+=Math.sin(t*.8+d.ph)*.15;sc=.8;op=mode==='swarm'?1:.03;
-   if(mode==='swarm'){const dz=Math.max(0,Math.min(.55,(pos.distanceTo(cam.position)-dist)/9));op*=1-dz}}
+  else{pos=d.home.clone();if(!REDUCED)pos.y+=Math.sin(t*.8+d.ph)*.15;sc=cardSc;op=mode==='swarm'?1:.03;
+   if(mode==='swarm'){const dz=Math.max(0,Math.min(.55,(pos.distanceTo(cam.position)-dist)/9));sc*=1-dz*.8}}
   m.position.lerp(pos,k*.6);m.scale.setScalar(m.scale.x+(sc-m.scale.x)*k*.6);m.material.opacity+=(op-m.material.opacity)*k*.6;m.quaternion.copy(cam.quaternion);m.visible=m.material.opacity>.01});
- const lp=line.geometry.attributes.position;let ns=0;if(mode==='served'){for(let j=0;j<list.length-1&&ns<16;j++){const A=meshes[COMPONENTS.indexOf(list[j])],B=meshes[COMPONENTS.indexOf(list[j+1])];const d=B.position.clone().sub(A.position);const dx=Math.abs(d.dot(right)),dy=Math.abs(d.dot(up)),L=d.length();if(L<.01)continue;d.divideScalar(L);const ddx=Math.abs(d.dot(right))+1e-4,ddy=Math.abs(d.dot(up))+1e-4;const tA=Math.min(.8*A.scale.x/ddx,1*A.scale.x/ddy)+.08*A.scale.x,tB=Math.min(.8*B.scale.x/ddx,1*B.scale.x/ddy)+.08*B.scale.x;if(tA+tB>=L)continue;const p1=A.position.clone().addScaledVector(d,tA),p2=B.position.clone().addScaledVector(d,-tB);lp.setXYZ(ns*2,p1.x,p1.y,p1.z);lp.setXYZ(ns*2+1,p2.x,p2.y,p2.z);ns++}for(let j=ns*2;j<32;j++)lp.setXYZ(j,0,0,0);line.geometry.setDrawRange(0,ns*2);lp.needsUpdate=true}
+ const lp=line.geometry.attributes.position;let ns=0;if(mode==='served'){for(let j=0;j<list.length-1&&ns<16;j++){const A=meshes[COMPONENTS.indexOf(list[j])],B=meshes[COMPONENTS.indexOf(list[j+1])];const d=B.position.clone().sub(A.position);const L=d.length();if(L<.01)continue;d.divideScalar(L);const ddx=Math.abs(d.dot(right))+1e-4,ddy=Math.abs(d.dot(up))+1e-4;const tA=Math.min(.8*A.scale.x/ddx,1*A.scale.x/ddy)+.08*A.scale.x,tB=Math.min(.8*B.scale.x/ddx,1*B.scale.x/ddy)+.08*B.scale.x;if(tA+tB>=L)continue;const p1=A.position.clone().addScaledVector(d,tA),p2=B.position.clone().addScaledVector(d,-tB);lp.setXYZ(ns*2,p1.x,p1.y,p1.z);lp.setXYZ(ns*2+1,p2.x,p2.y,p2.z);ns++}for(let j=ns*2;j<32;j++)lp.setXYZ(j,0,0,0);line.geometry.setDrawRange(0,ns*2);lp.needsUpdate=true}
  line.material.opacity+=((mode==='served'&&sn>1?.9:0)-line.material.opacity)*Math.min(1,k);
- R.render(S,cam);requestAnimationFrame(frame)}
+ setTitles(mode==='swarm',dt);R.render(S,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__m={get mode(){return mode},get f(){return ftarget}};
 })();
 </script></body></html>
