@@ -10,7 +10,7 @@
 // reaction row, words (title, caption, when, extra), comment area (latest, See all when commentCount > 1 and onSeeAll, reply). Everything optional is absent when not given.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 import { FeedCard, ThemeProvider } from '..';
 import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 
@@ -122,10 +122,29 @@ describe('FC-7 the card', () => {
     wrap();
     const card = screen.getByTestId('feed-card');
     expect(card.props.accessibilityRole).not.toBe('button');
-    expect(StyleSheet.flatten(card.props.style)).toBeTruthy();
+    expect(card.props.accessible).not.toBe(true);
   });
 });
 
 eachTheme('FC-10 FeedCard in every theme: labelled, scalable, targets',
   () => <FeedCard author="Ana Lopez" when="Just now" media={<Text>m</Text>} onMore={() => {}} reactions={{ ...REACTIONS, mine: 'love' }} title="T" caption="C" latest={<Text>x</Text>} commentCount={3} onSeeAll={() => {}} reply={<Text>r</Text>} />,
   (tree) => { expectLabelled(tree); expectScalable(tree); expectTargets(tree, 44); });
+
+describe('QA-R1/R3 initials and order', () => {
+  it('an emoji first character stays whole in the face, and an empty author does not crash', () => {
+    wrap({ author: '🌊 Surf Club' });
+    expect(screen.getByText('🌊S', { includeHiddenElements: true })).toBeTruthy();
+    screen.unmount();
+    wrap({ author: '   ' });
+    expect(screen.getByTestId('feed-card-head')).toBeTruthy();
+  });
+  it('draws head, media, reactions, words, then comments, in that order', () => {
+    wrap({ onMore: () => {}, reactions: REACTIONS, caption: 'CAPTION', latest: <Text>LATEST</Text> });
+    const texts = screen.UNSAFE_root.findAll((n: { type: unknown }) => n.type === 'Text').map((t: { children: unknown[] }) => (t.children as unknown[]).join(''));
+    const at = (w: string) => texts.findIndex((t: string) => t.includes(w));
+    expect(at('Ana Lopez')).toBeLessThan(at('the media'));
+    expect(at('the media')).toBeLessThan(at('Love it') === -1 ? at('❤️') : at('Love it'));
+    expect(at('❤️')).toBeLessThan(at('CAPTION'));
+    expect(at('CAPTION')).toBeLessThan(at('LATEST'));
+  });
+});
