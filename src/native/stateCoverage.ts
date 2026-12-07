@@ -68,4 +68,5 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   StickySectionList: base({ pressed: 'n/a: not itself pressable (its rows are)', focus: 'n/a: not itself focusable (its rows are)' }),
   PinPad: base({ pressed: PRESS, disabled: 'CS-4', focus: RING, error: 'CS-15' }),
   RangeBar: base({ pressed: NA_RO, disabled: NA_RO, busy: NA_RO, focus: NA_RO }),
+  StepScale: base({ pressed: PRESS, disabled: 'CS-4', focus: RING }),
 };

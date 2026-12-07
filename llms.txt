@@ -87,6 +87,7 @@
 - [Slider](docs/components/Slider.md): Pick a number in a range by dragging, tapping the track, swiping up or down with a screen reader, or the keyboard.
 - [Spinner](docs/components/Spinner.md): The bare busy indicator.
 - [Stack](docs/components/Stack.md): A layout view that stacks children in a column with a gap from the spacing tokens.
+- [StepScale](docs/components/StepScale.md): An ordered ladder of numbered, described levels where one is picked: impact from low to severe, effort from 1 to 5.
 - [Stepper](docs/components/Stepper.md): Shows where a person is in a short sequence: a marker per step with its name under it.
 - [StickySectionList](docs/components/StickySectionList.md): A list in titled sections whose headers stay at the top while their section scrolls.
 - [SwipeableRow](docs/components/SwipeableRow.md): A list row that reveals actions (Archive, Delete) when swiped.
