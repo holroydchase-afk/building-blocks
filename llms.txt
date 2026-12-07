@@ -57,6 +57,7 @@
 - [ErrorState](docs/components/ErrorState.md): Says a list or screen could not load, in plain words, with one "Try again" button.
 - [FAB](docs/components/FAB.md): The one main action of a screen, floating at the bottom edge ("Add item").
 - [FactorMeter](docs/components/FactorMeter.md): A labelled list of scored bars on one shared scale: each row has a label, a bar, its number and an optional note.
+- [FeedCard](docs/components/FeedCard.md): One post as a compact card, like a standard photo feed: a round face with initials and the author, an optional More button, the media, one row of reactions, the words (title, caption, when), and a comment area (the newest comment, See all, a reply box).
 - [Field](docs/components/Field.md): A text field with its label above it.
 - [GroupedSection](docs/components/GroupedSection.md): The Settings-style grouped section: a surface-colored block with rounded corners (an outlined card on Android), for lists of settings and rows.
 - [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.
