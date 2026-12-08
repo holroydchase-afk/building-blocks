@@ -56,6 +56,10 @@ describe('UX-R3 list separates components from hooks, tokens and constants', () 
     return { has: at >= 0, comps: at >= 0 ? lines.slice(0, at) : lines, rest: at >= 0 ? lines.slice(at) : [] };
   };
   const names = (lines: string[]) => lines.map((l) => l.trim().split(/\s+/)[0] ?? '').filter((w) => /^[A-Za-z_$][\w$]*$/.test(w) && !/^(Components|Hooks)$/i.test(w));
+  // A component is a capitalized name. ALL-CAPS is allowed only when its source is a .tsx component file (FAB), so constants like BASE_TARGET stay out.
+  const isComponent = (w: string) =>
+    /^[A-Z][A-Za-z0-9]*$/.test(w) &&
+    (!/^[A-Z0-9_]+$/.test(w) || fs.existsSync(path.join(__dirname, '..', '..', 'src', 'native', 'components', `${w}.tsx`)));
   it('UX-R3 list has a "Hooks and tokens" group; the component group holds only capitalized component names', () => {
     const r = run(['list'], tmp('cli-list-'));
     expect(r.status).toBe(0);
@@ -63,7 +67,7 @@ describe('UX-R3 list separates components from hooks, tokens and constants', () 
     expect(has).toBe(true);
     const n = names(comps).filter((w) => !/^\d+$/.test(w));
     expect(n).toEqual(expect.arrayContaining(['Button', 'Badge', 'Field']));
-    expect(n.filter((w) => !/^[A-Z][A-Za-z0-9]*$/.test(w) || /^[A-Z0-9_]+$/.test(w))).toEqual([]);
+    expect(n.filter((w) => !isComponent(w))).toEqual([]);
     for (const w of ['BASE_TARGET', 'useWebFocusRing', 'MIN_TARGET']) expect(n).not.toContain(w);
   });
   it('UX-R3 the footer count equals the number of component lines shown', () => {
@@ -71,7 +75,7 @@ describe('UX-R3 list separates components from hooks, tokens and constants', () 
     const { comps } = split(r.out);
     const count = /(\d+) components/.exec(comps.join('\n'));
     expect(count).not.toBeNull();
-    const shown = names(comps).filter((w) => /^[A-Z][A-Za-z0-9]*$/.test(w) && !/^[A-Z0-9_]+$/.test(w));
+    const shown = names(comps).filter(isComponent);
     expect(Number(count![1])).toBe(shown.length);
   });
   it.each(['BASE_TARGET', 'useWebFocusRing'])('UX-R3 add %s is refused, or clearly labelled as not a component', (name) => {

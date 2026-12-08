@@ -51,3 +51,34 @@ artifact: tests/cli/mcp-tools.test.ts
 escalated: yes
 escalation_reason: harness showed no token or cost count
 ```
+
+## Post-build green run (engineer commit 9495760)
+
+TEST CHANGE FOR REVIEW (ENG-R1): tests/cli/review-fixes.test.ts, UX-R3. The two tests rejected every ALL-CAPS name from the component group, but the real component FAB (src/native/components/FAB.tsx) is ALL-CAPS and AN-1/AN-21 need it listed. UX-R3 now allows an ALL-CAPS name only when `src/native/components/<Name>.tsx` exists, so BASE_TARGET, MIN_TARGET and useWebFocusRing stay out of the component group (the separation intent is kept; the explicit exclusion and `add` refusal tests are unchanged). No src or cli code changed. AN-22: none (name-free, not cheap).
+
+```qa
+verdict: green
+suite: jest | npx jest --ci | 12175/0 12175/0 12175/0
+suite: scripts | npm run test:scripts | 289/0 289/0 289/0
+suite: typecheck | npm run typecheck | 1/0 1/0 1/0
+suite: lint | npm run lint | 1/0 1/0 1/0
+```
+
+```agentrun
+date: 2026-12-08
+agent: qa-tdd
+product: Building Blocks
+tier: supervised
+model: claude-sonnet-5-5
+tokens: 0
+cost_usd: 0
+input: post-build green 3x for agent-native CLI, resolve ENG-R1 (UX-R3 vs FAB)
+tool: agent-guard | ok | kill qa-tdd
+tool: Bash | ok | qa-run3 on jest, test:scripts, typecheck, lint, all green 3x
+verdict: green
+findings: 0
+p0: 0
+artifact: tests/cli/review-fixes.test.ts
+escalated: yes
+escalation_reason: harness showed no token or cost count
+```
