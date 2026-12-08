@@ -2,6 +2,9 @@
 
 Status: PLAN, not approved. Nothing is built until Chase approves (Dec 8).
 
+## Position (Dec 8, after comparing peers)
+Peers (shadcn, Reusables, Tamagui, gluestack) ship no privacy layer, so this is a differentiator, not the headline: adoption comes from the one-command install and the agent front door (showcase plan). Privacy is agent-native from day one: each component's privacy label lives in the same manifest that feeds llms.txt, the MCP server and the docs site, so an agent can ask "which components touch camera or location?" and get a true answer. Scheduled after week one, except the label-in-manifest piece, which rides on showcase step 3 (PRV-6 plus a drift test). Screen and capture protection wraps existing libraries (expo-screen-capture), it does not outbuild them. Phase 3 stays experimental: it can hurt screen-reader users; our labels, roles and 48 pt targets are the safer agent-friendly story.
+
 ## Goal
 A product built from Building Blocks leaks less by default than one built by hand: sensitive text never lands in logs, autofill or screenshots; photos leave the phone without their location; and every component says what data it touches. Fits the North Star (impressive to staff PMs and engineers) and Hearth's "nothing leaves without consent" story. Library only: no network, no telemetry (existing hard rule).
 
@@ -27,7 +30,7 @@ The studio security kit already exists (studio-agents `scripts/install-security.
 1. `SensitiveField`: password, code, ID or health style input. Sets secure entry where relevant, turns off autocorrect, spellcheck and predictive text, and keeps its value out of logs. Password-manager autofill stays ON for passwords and codes (turning it off pushes people to weaker passwords; OWASP advises against it); autofill is off only for fields that are not credentials. (PLATFORM, PRIVACY-1)
 2. `scrubForLog(value)` and a `createReporter` guard: strips values flagged sensitive, emails, tokens and long numbers before anything is logged or sent to an injected error reporter. (STORAGE)
 3. `PrivacyShield` / `useScreenPrivacy`: blanks the app-switcher snapshot and blocks screenshots or recording on screens marked sensitive, using the Expo screen-capture API where it exists; web falls back to blurring on tab hide. States plainly what it cannot stop (a second camera). (PLATFORM)
-4. Per-component privacy label: each component ships a small `privacy` block (touches location? camera? stores? sends?) in its doc, checked by a test so a new component cannot merge without one. Like an app-store nutrition label. (PRIVACY-3)
+4. Per-component privacy label: each component's manifest entry carries a `privacy` block (touches location? camera? stores? sends?), rendered in its doc and served through llms.txt and the MCP server from the same manifest, with a drift test and a test that a component without one cannot merge. Like an app-store nutrition label. Moves up into showcase step 3. (PRIVACY-3)
 
 **Spike before Phase 2 (one small PR, real phone).** Prove on a real device or real file: screen-capture block, backup exclusion, EXIF strip. Name each native dependency and its owner. Jest mocks only prove wiring, so no doc claims protection until the spike result is recorded.
 
