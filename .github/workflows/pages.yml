@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      # llms.txt is published at the site root (SITE-AGENT): regenerate it so it matches the components.
+      - run: node scripts/gen-llms.mjs
       # The docs site (ADR-001) at /building-blocks/, SITE-8 base check before upload.
       - run: npm run build-site
       - run: npm run check-site-base

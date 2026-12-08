@@ -8,7 +8,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { storybookReactNativeWeb } from '@storybook/react-native-web-vite/vite-plugin';
-import { siteData } from '../scripts/site-pages.mjs';
+import { siteData, agentFiles } from '../scripts/site-pages.mjs';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const VIRTUAL = 'virtual:site-pages';
@@ -27,6 +27,7 @@ function sitePages(): Plugin {
       return `${imports}\nexport const site = ${JSON.stringify({ ...data, pages })};\nexport const stories = { ${stories} };\n`;
     },
     generateBundle(_opts, bundle) {
+      for (const [fileName, source] of Object.entries(agentFiles())) this.emitFile({ type: 'asset', fileName, source });
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') return;
       // Component pages get the same shell minus the root-only ARC-R5 redirect.
