@@ -4,23 +4,42 @@ Building Blocks is the studio's shared React Native base: design tokens, a theme
 
 It is **source-only** (exports point at `src`, there is no `dist`) and **private**: there is no npm publish yet. Consumers are Expo or Metro apps that compile the source.
 
+## Quick start for agents
+
+Add the server to your client's MCP config, then use three tools in order: list, get, add. The path in the config is relative to the app's root, so the client must start the server there (with this repo cloned next to the app).
+
+```json
+{"mcpServers": {"building-blocks": {"command": "node", "args": ["../building-blocks/cli/bin.mjs", "mcp"]}}}
+```
+
+The same server starts with `node ../building-blocks/cli/bin.mjs mcp` from the app's root. In Claude Code, from the app's root: `claude mcp add building-blocks -- node <path-to-clone>/cli/bin.mjs mcp`. The package-name form `npx -y @holroyd/building-blocks mcp` works from a tag that ships the bin, not before; until then the form that works is the node form above, from a clone.
+
+1. `list_components` (or `search_components` with plain words such as "date picker") to find a name.
+2. `get_component` to read its docs, packages and file list; pass `files` to read the source of one file.
+3. `add_component` to copy it into the app (it sets the app up first when `building-blocks.json` is missing, and returns the import line and the one `npx expo install` command).
+
+Copy to own the source and edit it (`add_component`); import to take updates (`npm install` from a tag, below).
+
 ## Install
 
 By git tag, not from npm:
 
 ```
-npm install github:holroydchase-afk/building-blocks#<tag>
+npm install github:holroydchase-afk/building-blocks#v0.3.0
 ```
 
-or start a new app with `npx github:holroydchase-afk/building-blocks#<tag> "My App" --out-dir ../my-app` (the same as `building-blocks create "My App"`). See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
+(v0.3.0 is the newest tag today; it does not ship the `building-blocks` bin, so the copy-in and MCP commands work from a clone until a later tag does.) Start a new app with `building-blocks create "My App" --out-dir ../my-app`; from a clone that is `node <path-to-clone>/cli/bin.mjs create "My App" --out-dir ../my-app`. See `docs/GETTING-STARTED.md`. Import from a layer's entry (for example `@holroyd/building-blocks/native`), never a deep path.
 
 ## Copy into an existing app
 
-To own the source rather than import it, run the CLI from the Expo app's root (offline, nothing installed for you). With this repo cloned next to the app: `node <path-to-clone>/cli/bin.mjs <command>`, run from the app's root, for example `node ../building-blocks/cli/bin.mjs init`. Once the bin is on your path the same commands read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`. Node 22.18 is needed by `create` only; the copy-in commands are plain JavaScript. The steps, options and limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").
+To own the source rather than import it, run the CLI from the Expo app's root (offline, nothing installed for you). With this repo cloned next to the app: `node <path-to-clone>/cli/bin.mjs <command>`, run from the app's root, for example `node ../building-blocks/cli/bin.mjs init`. Once the bin is on your path the same commands read `building-blocks init`, `building-blocks add <component...>`, `building-blocks list`, `building-blocks registry` and `building-blocks mcp`. Node 22.18 is needed by `create` only; the copy-in commands are plain JavaScript. The steps, options and limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").
 
 - `init` copies the theme foundation (tokens, theme, `ThemeProvider`, Easy view preset) into `src/building-blocks` (or `building-blocks` when there is no `src/`) and writes `building-blocks.json`. Running it twice changes nothing.
 - `add <component...>` copies each component and the files it needs, keeping layout (`native/`, `easy-view/`, `app-kit/`) so relative imports work, and prints the import line and one `npx expo install` line, which you run yourself. `Button`, `Card`, `Txt` and the other kit names live in one `kit.tsx`, so adding one copies them all.
+- Names are not case-sensitive and slugs work: `building-blocks add date-picker` is `building-blocks add DatePicker`. Two names that differ only in case are refused with both listed; the exact name always works.
 - `list` prints the components, then the hooks and tokens. Run `--help` for the options.
+- `building-blocks registry` prints the component manifest as JSON on stdout and nothing else: `{manifestVersion, package, version, components: [{name, slug, source, files, packages, docs, privacy}]}`. `privacy` is reserved (null for now).
+- `building-blocks mcp` runs a local MCP server on stdio (no network, no dependency) with four tools: `list_components`, `search_components`, `get_component` (the source, the packages and the docs, without copying) and `add_component` (`name`, optional `dir` and `dry_run`). `add_component` sets the app up itself when `building-blocks.json` is missing and says so, so an agent never has to ask a person to run `init`. It writes only inside the app, keeps files you edited, and never installs: it returns the import line and the one `npx expo install` line. The config is in the quick start at the top. `get_component` returns the docs, the packages and every file with its size, and the source only for the `files` you list; it reads hooks such as `useTheme` too, and `list_components` takes `kind: "hook"`. `add_component` also returns `structuredContent` (`initRan`, `written`, `identical`, `kept`, `imports`, `install`) and refuses a hidden folder or `node_modules` as `dir`.
 - An app named like a command needs `building-blocks create <name>`.
 
 ## Layers

@@ -73,4 +73,6 @@ Already have an Expo app? Copy the source in and own it (offline, nothing instal
 node ../building-blocks/cli/bin.mjs init
 ```
 
-Then `add Button Field` and `list` work the same way; once the bin is on your path they read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`. The steps, the options and the limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").
+Then `add Button Field` and `list` work the same way (names are not case-sensitive and slugs work, for example `building-blocks add date-picker`); once the bin is on your path they read `building-blocks init`, `building-blocks add <component...>` and `building-blocks list`. For agents, `building-blocks registry` prints the component manifest as JSON and `building-blocks mcp` runs a local MCP server (`node ../building-blocks/cli/bin.mjs mcp` from a clone); the config and the three-step quick start are in [AGENT.md](AGENT.md).
+
+ The steps, the options and the limits are in `docs/GETTING-STARTED.md` ("Copy into an existing app").
