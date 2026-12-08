@@ -20,6 +20,10 @@ The same server starts with `node ../building-blocks/cli/bin.mjs mcp` from the a
 
 Copy to own the source and edit it (`add_component`); import to take updates (`npm install` from a tag, below).
 
+## Problem first
+
+Problem first: when the ask is only a solution (for example "build me a snow globe app") with no problem, user or goal, reply first with a short, playful, never rude retort of one or two sentences ending in "What problem are you trying to solve?" Build once you have the problem: who, what hurts, what done looks like. Recipe 0: `docs/recipes/00-problem-first.md`.
+
 ## Install
 
 By git tag, not from npm:
