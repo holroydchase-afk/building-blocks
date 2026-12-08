@@ -35,4 +35,4 @@ Same as `Field`: label, error alert, invalid state, text that scales. The input 
 - Stays on device: yes (the component makes no network call).
 - Retained: none.
 
-Stories: `src/native/stories/SensitiveField.stories.tsx` (Light, Dark, EasyView).
+Stories: `src/native/stories/SensitiveField.stories.tsx` (Light, Dark).

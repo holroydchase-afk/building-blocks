@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 import React, { useState } from 'react';
-import { Card, SensitiveField, ThemeProvider } from '..';
+import { Card, SensitiveField } from '..';
 import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/SensitiveField', component: SensitiveField };
@@ -20,8 +20,6 @@ function Demo() {
 }
 
 const render = () => <Demo />;
-const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render: () => <P easyView><Demo /></P>, globals: LIGHT };
