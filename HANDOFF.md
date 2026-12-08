@@ -22,6 +22,7 @@ blockers: []
 Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (registry plus fake transport), `create-app`, Hearth hand-over intake.
 
 ## Decisions to review
+- Privacy plan v2 (Dec 8): contract + ledger + gate + agent protocol; independent review Fix first, fixes taken; awaiting Chase's approval of Phase A.
 - Privacy plan updated Dec 8 (Chase: yes): privacy label lives in the component manifest (agent-native), rides on showcase step 3; rest after week one.
 - Privacy plan (PRV, docs/product/SPEC-PRIVACY-LAYER.md, Dec 8): plan only, awaiting Chase's approval; independent review Fix first, fixes taken. Next step on approval: Phase 0 plus SensitiveField, failing tests first.
 - Name and scope (Chase, Nov 26; issue 4): Building Blocks everywhere, never "component library"; Hearth is the source of truth; nothing generic stays in Hearth. Atlas-side updates (architect rule carve-out in studio-agents, migration plan rename, STUDIO-STATUS row) are done in their own PRs and files.
