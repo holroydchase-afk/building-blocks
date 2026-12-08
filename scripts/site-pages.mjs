@@ -191,3 +191,17 @@ export function pageNames(root = ROOT) {
   const all = [...new Set(allStories(root).map((s) => s.title.split("/").pop().trim()))].sort();
   return all.filter((n) => { try { pageData(n, root); return true; } catch { return false; } });
 }
+
+const REPO_BLOB = "https://github.com/holroydchase-afk/building-blocks/blob/main/";
+
+/**
+ * The agent files published at the site root: llms.txt (links made to resolve there: AGENT.md becomes AGENTS.md,
+ * other repo paths become absolute GitHub URLs) and AGENTS.md (a copy of AGENT.md).
+ */
+export function agentFiles(root = ROOT) {
+  const llms = fs.readFileSync(path.join(root, "llms.txt"), "utf8").replace(/\]\(([^)\s]+)\)/g, (m, l) => {
+    if (/^[a-z]+:\/\//.test(l)) return m;
+    return l === "AGENT.md" ? "](AGENTS.md)" : `](${REPO_BLOB}${l})`;
+  });
+  return { "llms.txt": llms, "AGENTS.md": fs.readFileSync(path.join(root, "AGENT.md"), "utf8") };
+}
