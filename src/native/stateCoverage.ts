@@ -40,6 +40,7 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Menu: base({ pressed: PRESS, disabled: 'CS-4', focus: RING }),
   OtpInput: base({ pressed: NA_TEXT, disabled: 'CS-20', focus: 'CS-12 (own box edge, not rendered)', error: 'CS-15' }),
   PasswordField: base({ pressed: NA_TEXT, disabled: 'CS-20', focus: 'CS2-14', error: 'CS-15' }),
+  SensitiveField: base({ pressed: NA_TEXT, disabled: 'CS-20', focus: 'CS2-14', error: 'CS-15' }),
   Popover: base({ pressed: PRESS, disabled: 'CS-4', focus: RING }),
   Rating: base({ pressed: 'n/a: draws no pressed look today (no test, a gap)', disabled: NO_PROP('Rating'), focus: 'CS2-13' }),
   Select: base({ pressed: PRESS, disabled: 'CS-4', focus: RING, error: 'CS-15' }),

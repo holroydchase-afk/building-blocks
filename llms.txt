@@ -87,6 +87,7 @@
 - [ScreenHeader](docs/components/ScreenHeader.md): The large title at the top of a screen that folds into a compact bar when the screen scrolls.
 - [SearchField](docs/components/SearchField.md): Drawn as a field, but it is one button (44 pt, 48 pt in Easy view): a tap opens search on another screen, where the typing happens.
 - [Select](docs/components/Select.md): Choosing one thing from a short list (a sort order, a country, a size).
+- [SensitiveField](docs/components/SensitiveField.md): A `Field` for text the keyboard must not learn: autocorrect, spellcheck and logging are off.
 - [Skeleton](docs/components/Skeleton.md): A quiet placeholder shape shown where content will appear, so a screen does not jump when it loads.
 - [Slider](docs/components/Slider.md): Pick a number in a range by dragging, tapping the track, swiping up or down with a screen reader, or the keyboard.
 - [Spinner](docs/components/Spinner.md): The bare busy indicator.
