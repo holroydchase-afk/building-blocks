@@ -64,7 +64,7 @@ const readDocs = (docs) => {
 };
 const summaryOf = (c) => (c.docs ? docSummary(readDocs(c.docs) ?? '') : '');
 const countLine = (n) => `${n} components`;
-const row = (c) => `- ${c.name} (${c.slug})${c.docs ? '' : ' [no docs page]'}${summaryOf(c) ? `: ${summaryOf(c)}` : ''}`;
+const row = (c) => `- ${c.name} (${c.slug})${c.docs ? '' : ' [no docs page]'}${summaryOf(c) ? `: ${summaryOf(c)}` : ''}${c.privacy ? ` (privacy: ${c.privacy.dataTypes.join(', ')})` : ''}`;
 
 /** Resolves a name or slug to an exported name (components, hooks, tokens); returns { entry } or { error }. */
 function find(given) {
@@ -132,6 +132,7 @@ function handlers(ctx) {
         files: c.files.map((f) => ({ path: f, size: fs.statSync(path.join(SRC, f)).size, ...(wanted.includes(f) ? { text: fs.readFileSync(path.join(SRC, f), 'utf8') } : {}) })),
         packages: c.packages,
         docs: readDocs(c.docs),
+        privacy: c.privacy ?? null,
         note: wanted.length ? undefined : 'Source text is not included; pass files: [one or more paths from this list] to read them.',
       };
       return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };

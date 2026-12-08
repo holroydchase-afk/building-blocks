@@ -74,7 +74,7 @@ const section = (title, dir, rel) => {
 lines.push('', '## Components');
 for (const c of buildManifest().components.filter((x) => x.docs !== null).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
   const f = path.join(docsDir, `${c.name}.md`);
-  lines.push(`- [${c.name}](${c.docs}): ${fs.existsSync(f) ? docSummary(fs.readFileSync(f, 'utf8')) : ''}`);
+  lines.push(`- [${c.name}](${c.docs}): ${fs.existsSync(f) ? docSummary(fs.readFileSync(f, 'utf8')) : ''}${c.privacy ? ` (privacy: ${c.privacy.dataTypes.join(', ')})` : ''}`);
 }
 // Docs pages for names the manifest does not list as components (for example FAB, an ALL-CAPS export, and Toast, whose page covers ToastProvider and useToast).
 const listed = new Set(buildManifest().components.map((c) => c.name));

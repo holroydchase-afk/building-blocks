@@ -47,7 +47,7 @@
 - [BackButton](docs/components/BackButton.md): A way back, top left above a screen's title: a chevron and the previous place's word ("< Settings") as a plain text button.
 - [Badge](docs/components/Badge.md): A small pill that says something is new: a count ("2", "99+" over 99) or, with no count, its label as a visible word.
 - [Banner](docs/components/Banner.md): A full-width message that stays until the person closes it or the app removes it: a title, a sentence, four tones, one action and an optional Close.
-- [BatchReview](docs/components/BatchReview.md): The one review screen before a bulk pick sends: a summary, who it goes to (picked once for the whole batch, in words), an optional title, anything that was set aside with a button to bring it back, then Send and a way out.
+- [BatchReview](docs/components/BatchReview.md): The one review screen before a bulk pick sends: a summary, who it goes to (picked once for the whole batch, in words), an optional title, anything that was set aside with a button to bring it back, then Send and a way out. (privacy: text_input, photos_videos)
 - [BottomSheet](docs/components/BottomSheet.md): A sheet from the bottom of the screen for a short list of options or a small task.
 - [Button](docs/components/Button.md): A labelled button for a deliberate action: the words are always visible, the accessible name is always set, and the target is at least 44 pt.
 - [ButtonGroup](docs/components/ButtonGroup.md): Buttons that share one outer edge, with square inner corners and thin dividers.
@@ -55,7 +55,7 @@
 - [Carousel](docs/components/Carousel.md): A row of slides that you page through sideways: a few tips, a short tour, a handful of pictures.
 - [Chip](docs/components/Chip.md): A quiet pill with an icon and words that asks for one small choice ("Pick a day").
 - [Choice](docs/components/Choice.md): A whole-row checkbox, radio or switch: the full row is the target, in the plain grouped style of the phone's own settings.
-- [Combobox](docs/components/Combobox.md): A field you type into to narrow a list of options, then pick one.
+- [Combobox](docs/components/Combobox.md): A field you type into to narrow a list of options, then pick one. (privacy: text_input)
 - [DatePicker](docs/components/DatePicker.md): Choosing a day, a time, or both, from a field-looking button.
 - [DateStamp](docs/components/DateStamp.md): A small decorative stamp for a card's top-right corner, marked with the month, then the day (today by default).
 - [DemoBar](docs/components/DemoBar.md): A slim bar at the top of a public demo that says "this is a demo".
@@ -65,12 +65,12 @@
 - [FAB](docs/components/FAB.md): The one main action of a screen, floating at the bottom edge ("Add item").
 - [FactorMeter](docs/components/FactorMeter.md): A labelled list of scored bars on one shared scale: each row has a label, a bar, its number and an optional note.
 - [FeedCard](docs/components/FeedCard.md): One post as a compact card, like a standard photo feed: a round face with initials and the author, an optional More button, the media, one row of reactions, the words (title, caption, when), and a comment area (the newest comment, See all, a reply box).
-- [Field](docs/components/Field.md): A text field with its label above it.
+- [Field](docs/components/Field.md): A text field with its label above it. (privacy: text_input)
 - [GroupedSection](docs/components/GroupedSection.md): The Settings-style grouped section: a surface-colored block with rounded corners (an outlined card on Android), for lists of settings and rows.
 - [IconButton](docs/components/IconButton.md): A compact toolbar action: the icon over a short word, like a tab.
 - [ImageTile](docs/components/ImageTile.md): One rounded tile that holds an image the app draws: 16 pt corners, a soft shadow in light mode, clipped content and an optional solid dark "+N" chip.
 - [ImageViewer](docs/components/ImageViewer.md): A full-screen look at one picture of several, with Previous and Next, zoom and Close.
-- [InputGroup](docs/components/InputGroup.md): One text input with something attached at its start, its end or both: a "https://" prefix, a "USD" suffix, a search symbol, a "Paste" button.
+- [InputGroup](docs/components/InputGroup.md): One text input with something attached at its start, its end or both: a "https://" prefix, a "USD" suffix, a search symbol, a "Paste" button. (privacy: text_input)
 - [KeyboardAvoidingForm](docs/components/KeyboardAvoidingForm.md): A form container that stays out of the keyboard's way: the fields scroll, the focused field is brought into view, and a footer (the submit button) stays above the keyboard.
 - [Link](docs/components/Link.md): Underlined accent text that opens a web address or runs a handler.
 - [ListRow](docs/components/ListRow.md): A row for a list: a title, an optional subtitle, leading icon, value, badge and chevron.
@@ -81,8 +81,8 @@
 - [Modal](docs/components/Modal.md): The general container for a focused task: a titled card centred over a dimmed screen, or the whole screen (`size="full"`), with a scrolling body and optional footer actions.
 - [Mosaic](docs/components/Mosaic.md): A list of images as at most 4 rounded tiles: 1 alone in its own shape (4:5 to 3:2), 2 side by side, 3 = one wide and two squares, 4 or more = one wide and three squares, the last with a "+N" chip.
 - [Notice](docs/components/Notice.md): A short message in the flow of the screen, with an optional visible OK button to hide it.
-- [OtpInput](docs/components/OtpInput.md): Entering a one-time code (a text message or email sign-in code).
-- [PasswordField](docs/components/PasswordField.md): A `Field` for a password: the text is hidden, and a Show or Hide button with its word sits at the end of the box.
+- [OtpInput](docs/components/OtpInput.md): Entering a one-time code (a text message or email sign-in code). (privacy: text_input, credentials)
+- [PasswordField](docs/components/PasswordField.md): A `Field` for a password: the text is hidden, and a Show or Hide button with its word sits at the end of the box. (privacy: text_input, credentials)
 - [PinPad](docs/components/PinPad.md): An on-screen keypad for a short secret (a PIN) on a shared or low-end phone.
 - [Popover](docs/components/Popover.md): A small panel of anything (a sentence of help, a short form, a picture) that opens from one trigger and closes with it.
 - [Progress](docs/components/Progress.md): A bar showing how far along something is, or a moving bar when the amount is not known.
@@ -93,8 +93,8 @@
 - [Screen](docs/components/Screen.md): A whole screen on the theme's page color, inside the safe area, scrolling by default, with an optional footer fixed under the words.
 - [ScreenHeader](docs/components/ScreenHeader.md): The large title at the top of a screen that folds into a compact bar when the screen scrolls.
 - [SearchField](docs/components/SearchField.md): Drawn as a field, but it is one button (44 pt, 48 pt in Easy view): a tap opens search on another screen, where the typing happens.
-- [Select](docs/components/Select.md): Choosing one thing from a short list (a sort order, a country, a size).
-- [SensitiveField](docs/components/SensitiveField.md): A `Field` that turns off autocorrect and spellcheck and draws a visible edge.
+- [Select](docs/components/Select.md): Choosing one thing from a short list (a sort order, a country, a size). (privacy: text_input)
+- [SensitiveField](docs/components/SensitiveField.md): A `Field` that turns off autocorrect and spellcheck and draws a visible edge. (privacy: text_input)
 - [Skeleton](docs/components/Skeleton.md): A quiet placeholder shape shown where content will appear, so a screen does not jump when it loads.
 - [Slider](docs/components/Slider.md): Pick a number in a range by dragging, tapping the track, swiping up or down with a screen reader, or the keyboard.
 - [Spinner](docs/components/Spinner.md): The bare busy indicator.
@@ -106,7 +106,7 @@
 - [SwipeableRow](docs/components/SwipeableRow.md): A list row that reveals actions (Archive, Delete) when swiped.
 - [Switch](docs/components/Switch.md): A standalone on/off control for toolbars, cards and custom rows.
 - [Tabs](docs/components/Tabs.md): In-screen tabs: a strip of tabs that switches between a few views of one screen ("Inbox", "Sent", "Drafts"), with an optional panel under it.
-- [Textarea](docs/components/Textarea.md): A multi-line text box: a `Field` with a few lines showing, a box that grows with what is typed up to a limit, and an optional "n of max" counter.
+- [Textarea](docs/components/Textarea.md): A multi-line text box: a `Field` with a few lines showing, a box that grows with what is typed up to a limit, and an optional "n of max" counter. (privacy: text_input)
 - [ThemeProvider](docs/components/ThemeProvider.md): Sets the theme for everything inside it, and follows the phone's accessibility settings so an app that forgets to pass them still respects them.
 - [Txt](docs/components/Txt.md): Every piece of text.
 - [UploadStatus](docs/components/UploadStatus.md): The list of sends that have not finished, drawn over the `/upload` queue.

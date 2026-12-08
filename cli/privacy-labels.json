@@ -1,0 +1,89 @@
+{
+  "_about": "Privacy labels by component name (docs/product/PRIVACY-LABELS.md). Declarations of what the component's code does, not compliance claims. Only data-touching components appear; absent means none.",
+  "labels": {
+    "BatchReview": {
+      "dataTypes": [
+        "text_input",
+        "photos_videos"
+      ],
+      "purpose": "Shows the items and pictures the app passes in and collects a title; where they go depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Combobox": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type to filter a list of options; where the typed text goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Field": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type a value; where it goes depends on the app, the component itself keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "InputGroup": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type a value; where it goes depends on the app, the component itself keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "OtpInput": {
+      "dataTypes": [
+        "text_input",
+        "credentials"
+      ],
+      "purpose": "Type a one-time code; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "PasswordField": {
+      "dataTypes": [
+        "text_input",
+        "credentials"
+      ],
+      "purpose": "Type a password with a show/hide control; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Select": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Pick one option, with a search box on long lists; where the choice and search text go depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "SensitiveField": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type a sensitive value with the right keyboard and autofill settings; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Textarea": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type longer text; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    }
+  }
+}

@@ -1,4 +1,10 @@
 {
   "_about": "PRV-1/PRV-6 known false positives of the data-touching scan (tests/cli/privacy.test.ts). Each entry names a component and the import or API the scan flagged, with a reason it does not collect data. A stale entry (the scan no longer flags it) fails the test. Absent label means none: only add an entry when the component really touches no data.",
-  "allow": []
+  "allow": [
+    {
+      "component": "KeyboardAvoidingForm",
+      "import": "TextInput",
+      "reason": "Reads only TextInput.State.currentlyFocusedInput() to scroll the focused field into view; it never reads, stores or sends what was typed."
+    }
+  ]
 }
