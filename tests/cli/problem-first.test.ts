@@ -137,7 +137,33 @@ describe('PF-6 the rule stays name-free (public repo)', () => {
     const files = ['cli/problem-first.mjs', 'docs/recipes/00-problem-first.md', 'docs/recipes/README.md'];
     for (const f of files) {
       expect({ f, exists: fs.existsSync(path.join(ROOT, f)) }).toEqual({ f, exists: true });
-      expect(read(f)).not.toMatch(/\b(Chase|Hearth|Holroyd)\b/);
+      // The standard SPDX/Copyright header lines are allowed to carry the author's name.
+      const body = read(f).split('\n').filter((l) => !/^\s*(\/\/|#|<!--|\*)?\s*(SPDX-License-Identifier|Copyright)\b/i.test(l)).join('\n');
+      expect(body).not.toMatch(/\b(Chase|Hearth|Holroyd)\b/);
+    }
+  });
+});
+
+describe('PF-7 the copy keeps the playful voice, the escape hatch and the examples (POS-R1..R3)', () => {
+  it('PF-7 RULE_TEXT stays under 400 characters yet says sassy, never rude, do not refuse or lecture, and the explore escape', () => {
+    const { RULE_TEXT } = source();
+    expect(RULE_TEXT.length).toBeLessThan(400);
+    expect(RULE_TEXT).toMatch(/sassy/i);
+    expect(RULE_TEXT).toMatch(/never rude/i);
+    expect(RULE_TEXT).toMatch(/do not refuse or lecture/i);
+    expect(RULE_TEXT).toMatch(/refuse/i);
+    expect(RULE_TEXT).toMatch(/just want to explore/i);
+  });
+  it('PF-7 the first retort names the polar bear and says "I\'m in"', () => {
+    const { RETORT_EXAMPLES } = source();
+    expect(RETORT_EXAMPLES[0]).toMatch(/polar bear/i);
+    expect(RETORT_EXAMPLES[0]).toContain("I'm in");
+  });
+  it('PF-7 no retort uses "before the horse", and each still ends in the exact question', () => {
+    const { RETORT_EXAMPLES } = source();
+    for (const r of RETORT_EXAMPLES) {
+      expect(r).not.toMatch(/before the horse/i);
+      expect(r.endsWith(QUESTION)).toBe(true);
     }
   });
 });

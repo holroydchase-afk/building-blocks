@@ -2,6 +2,11 @@
 
 QA-R1 | P2 | cli/problem-first.mjs needsProblem | heuristic only; no real-model eval transcript, long and non-English asks untested | tests/cli/problem-first.test.ts
 
+## Update, positioning review (POS-R1..R3, P1), [qa:red PF-7]
+
+Test change for review: PF-6 now skips SPDX-License-Identifier and Copyright header lines (the standard header names the author). Added PF-7, red for the right reason (copy not yet changed): RULE_TEXT lacks sassy, never rude, do not refuse or lecture and the "just want to explore" escape while staying under 400 chars; RETORT_EXAMPLES[0] lacks the polar bear and "I'm in"; retort 3 still says "before the horse". Each retort must still end in the exact question. PF-3 bounds unchanged. Result: 3 failed (PF-7), 20 passed. No product code changed.
+
+
 ```agentrun
 date: 2026-12-08
 agent: qa-tdd
