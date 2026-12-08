@@ -209,3 +209,69 @@ describe('PRV-8 docs, story and layer rules', () => {
     expect(src).not.toMatch(/allowFontScaling=\{false\}/);
   });
 });
+
+// ===== Review round 2 (privacy-security PS-R3, PS-R4; qa QA-R4, QA-R5), written red first by qa-tdd, 2026-12-08 =====
+// Fixtures are assembled at run time so no key-, card- or phone-shaped literal sits in the repo.
+const VAL = ['s3cr', 'etval', 'zq'].join('');
+describe('PS-R3 more sensitive key names are redacted, case-insensitively', () => {
+  const KEYS = ['apiKey', 'api_key', 'x-api-key', 'passwd', 'pwd', 'pin', 'otp', 'code', 'credential', 'session', 'sessionId', 'jwt', 'private_key', 'refresh', 'refreshToken', 'ssn', 'lat', 'lng', 'gps'];
+  it.each(KEYS.flatMap((k) => [k, k.toUpperCase(), k.toLowerCase()]).filter((k, i, a) => a.indexOf(k) === i))('replaces the value of key %s', (key) => {
+    const out = scrub({ [key]: VAL, keep: 'visible' });
+    expect(out).not.toContain(VAL);
+    expect(out).toContain('visible');
+  });
+  it('also under a Map and nested in arrays', () => {
+    expect(scrub(new Map([['apiKey', VAL]]))).not.toContain(VAL);
+    expect(scrub([{ a: { OTP: VAL } }])).not.toContain(VAL);
+  });
+});
+
+describe('PS-R4 secret shapes in free text', () => {
+  const sep = (a: string, b: string, v: string) => [a, b].join('') + v;
+  it('removes the value of password=... and secret: ... in a message', () => {
+    expect(scrub(`login failed ${sep('pass', 'word=', VAL)} retry`)).not.toContain(VAL);
+    expect(scrub(`bad ${sep('sec', 'ret: ', VAL)} retry`)).not.toContain(VAL);
+    expect(scrub(`bad ${sep('PASS', 'WORD = ', VAL)}`)).not.toContain(VAL);
+  });
+  it('removes access_token and code values in a URL query and keeps the host', () => {
+    const out = scrub(`GET https://api.example.org/cb?${sep('access', '_token=', VAL)}&${sep('co', 'de=', VAL + '2')}&state=ok`);
+    expect(out).not.toContain(VAL);
+    expect(out).toContain('api.example.org');
+  });
+  it('removes an Authorization: Basic value', () => {
+    const basic = Buffer.from(['us', 'er:', 'pass', 'w0rd'].join('')).toString('base64');
+    expect(scrub(`Authorization: ${['Ba', 'sic '].join('')}${basic}`)).not.toContain(basic);
+  });
+  it('removes provider-style keys (sk-ant- and ghp_)', () => {
+    const ant = ['sk', 'ant', 'api03', 'AbCdEf123ghIJKlmn456'].join('-');
+    const gh = ['ghp', '_AbCdEfGh1234xyzABCDEFGH'].join('');
+    const out = scrub(`keys ${ant} and ${gh}`);
+    expect(out).not.toContain('AbCdEf123ghIJKlmn456');
+    expect(out).not.toContain('AbCdEfGh');
+    expect(out).not.toContain('xyzABCDEFGH');
+  });
+  it('removes a JWT with only two segments', () => {
+    const two = [b64('{"alg":"HS256"}'), b64('{"sub":"user-1","n":1}')].join('.');
+    const out = scrub(`t ${two} end`);
+    expect(out).not.toContain(two.split('.')[1]!);
+  });
+  it('removes an email written with %40 or a fullwidth at sign', () => {
+    expect(scrub(`to ${['pat', 'example.org'].join('%40')} ok`)).not.toContain('example.org');
+    expect(scrub(`to ${['pat', 'example.org'].join('\uFF20')} ok`)).not.toContain('example.org');
+  });
+  it('removes digit runs split by spaces or dashes when they total 9 or more', () => {
+    const card = ['4111', '1111', '1111', '1111'];
+    expect(scrub(`c ${card.join('-')} d`)).not.toContain('1111-1111');
+    expect(scrub(`c ${card.join(' ')} d`)).not.toContain('1111 1111');
+    expect(scrub(`s ${['123', '45', '6789'].join('-')} d`)).not.toContain('45-6789');
+    expect(scrub(`p ${['+1 (304) 555', '0123'].join('-')} d`)).not.toContain('555-0123');
+  });
+  it('removes fullwidth digit runs of 9 or more', () => {
+    const wide = '1234567890'.replace(/\d/g, (d) => String.fromCharCode(0xff10 + Number(d)));
+    expect(scrub(`n ${wide} d`)).not.toContain(wide);
+  });
+  it('still keeps ordinary text, an 8-digit date and short counts', () => {
+    expect(scrub('Saved 3 items in 120 ms')).toBe('Saved 3 items in 120 ms');
+    expect(scrub('on 2026-12-08 ok')).toBe('on 2026-12-08 ok');
+  });
+});
