@@ -108,6 +108,14 @@ Already have an Expo app and want to own the source? Three steps, all run from y
 
 3. Wrap your root file in the `ThemeProvider` that `init` prints, and run the one `npx expo install` line it prints (the CLI never runs it).
 
+Names are not case-sensitive and slugs work, so `building-blocks add date-picker` is `building-blocks add DatePicker`.
+
+For an agent, there is nothing to type. `building-blocks registry` prints the component manifest as JSON, and `building-blocks mcp` is a local MCP server with the tools `list_components`, `search_components`, `get_component` and `add_component`. `add_component` runs `init` itself when `building-blocks.json` is missing, says so, and then adds the component (inside the app only, never over a file you edited, never installing). Put this in your agent's MCP config, in the app's root (the same server starts with `node ../building-blocks/cli/bin.mjs mcp`; once the bin is on your path, use `building-blocks mcp`):
+
+```json
+{"mcpServers": {"building-blocks": {"command": "node", "args": ["../building-blocks/cli/bin.mjs", "mcp"]}}}
+```
+
 Files go in `src/building-blocks` (or `building-blocks` with no `src/`; `--dir` changes it) and keep their SPDX headers.
 
 Limits:
@@ -116,7 +124,7 @@ Limits:
 - There is no `update`: re-add with `--overwrite` (an edited copy is otherwise kept).
 - The copy-in commands are plain JavaScript; the Node 22.18 need above is for `create`, and they have only been run on Node 22.
 
-To start a new app instead, use `building-blocks create <name>`; an app named `init`, `add`, `list` or `create` needs that form.
+To start a new app instead, use `building-blocks create <name>`; an app named `init`, `add`, `list`, `registry`, `mcp` or `create` needs that form.
 
 ## 4. Worked example: how Hearth uses it
 

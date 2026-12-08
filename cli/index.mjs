@@ -1,20 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The copy-in commands (docs/product/SPEC-COPY-IN-CLI.md): init, add, list. The registry is derived from src/native/index.ts, so it
-// cannot drift. Node only, offline, no prompts, nothing installed; writes only inside the app's chosen folder.
+// The copy-in commands (docs/product/SPEC-COPY-IN-CLI.md, SPEC-AGENT-NATIVE-CLI.md): init, add, list, registry, mcp. The registry itself
+// lives in registry.mjs, so it cannot drift. Node only, offline, no prompts, nothing installed; writes only inside the app's chosen folder.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { runCreate } from './create.mjs';
+import { runMcp } from './mcp.mjs';
+import { buildManifest, classify, closureOrFail, describeMiss, editDistance, Fail, fail, isFile, posix, readRegistry, resolveFile, resolveName, SRC, PKG_ROOT } from './registry.mjs';
 
-const PKG_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = path.join(PKG_ROOT, 'src');
 const CONFIG = 'building-blocks.json';
-const SKIP = /(__tests__|\.stories\.|\.test\.|\.spec\.|fixtures|__mocks__)/;
-const TWINS = ['web', 'native', 'ios', 'android'];
-const EXTS = ['.ts', '.tsx'];
 const FOUNDATION = ['native/tokens', 'native/tokensExtra', 'native/theme', 'native/preset', 'native/semantic', 'native/systemAccessibility', 'native/ThemeProvider', 'native/IconProvider', 'easy-view/index'];
-const PROVIDED = new Set(['react', 'react-native', 'react/jsx-runtime']);
 const CREATE_FLAGS = ['--out-dir', '--slug', '--lib-dependency', '--no-lockfile'];
 
 const USAGE = `Usage: building-blocks <command> [options]
@@ -23,6 +18,9 @@ Commands:
   init                  copy the theme foundation into your Expo app and write building-blocks.json
   add <component...>    copy components (and what they need) into your app
   list                  list the components you can add
+  registry              print the component manifest as JSON (names, slugs, files, packages, docs)
+  mcp                   run the MCP server on stdio, so an agent can find and add components (tools: list_components,
+                        search_components, get_component, add_component)
   create <name> [--out-dir <folder>] [--slug <slug>] [--lib-dependency <spec>] [--no-lockfile]
                         make a new app (a bare name works too: building-blocks "My App")
 
@@ -35,98 +33,17 @@ Options:
 Examples:
   building-blocks init
   building-blocks add Button Field
+  building-blocks add date-picker      (names are not case-sensitive; slugs work too)
   building-blocks add Select --dry-run
+  building-blocks registry
+  building-blocks mcp
 
-An app named init, add, list or create needs: building-blocks create <name>.`;
+An app named init, add, list, registry, mcp or create needs: building-blocks create <name>.`;
 
-class Fail extends Error {}
-const fail = (msg) => { throw new Fail(msg); };
-const out = (s = '') => process.stdout.write(`${s}\n`);
-const COMMANDS = ['init', 'add', 'list', 'create'];
-const editDistance = (a, b) => {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-};
+const print = (s = '') => process.stdout.write(`${s}\n`);
+const COMMANDS = ['init', 'add', 'list', 'registry', 'mcp', 'create'];
 /** The command a bare first argument was probably meant to be (1 edit, or 2 for names of 4+ letters). */
 const mistypedCommand = (name) => COMMANDS.find((c) => { const d = editDistance(name.toLowerCase(), c); return d <= 1 || (d <= 2 && name.length >= 4); });
-const classify = (name) => (/^use[A-Z]/.test(name) ? 'hook' : /^[A-Z][A-Za-z0-9]*$/.test(name) && !/^[A-Z0-9_]+$/.test(name) ? 'component' : /^[A-Z0-9_]+$/.test(name) ? 'constant' : 'token');
-const posix = (p) => p.split(path.sep).join('/');
-
-// ---- source tree --------------------------------------------------------------------------------------------------------------
-
-const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
-
-/** Resolves a path or specifier base to a source file: exact, .ts, .tsx, /index.ts, /index.tsx. */
-function resolveFile(base) {
-  for (const c of [base, ...EXTS.map((e) => base + e), ...EXTS.map((e) => path.join(base, `index${e}`))]) if (isFile(c)) return c;
-  return undefined;
-}
-
-/** Import and export-from specifiers of a source text. */
-function specifiers(text) {
-  const re = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|require\(\s*['"]([^'"]+)['"]\s*\)/g;
-  const found = [];
-  let m;
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  while ((m = re.exec(code))) found.push(m[1] ?? m[2] ?? m[3] ?? m[4]);
-  return found;
-}
-
-const pkgOf = (spec) => (spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]);
-
-/** name -> source file (relative to src), read from the export lines of src/native/index.ts. Types are not components. */
-function readRegistry() {
-  const index = path.join(SRC, 'native', 'index.ts');
-  const text = isFile(index) ? fs.readFileSync(index, 'utf8') : '';
-  const names = new Map();
-  for (const m of text.matchAll(/export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
-    const file = resolveFile(path.resolve(path.dirname(index), m[2]));
-    if (!file) continue;
-    const rel = posix(path.relative(SRC, file));
-    for (const part of m[1].replace(/\/\/[^\n]*/g, '').split(',')) {
-      const item = part.trim();
-      if (!item || /^type\s/.test(item)) continue;
-      names.set(item.split(/\s+as\s+/).pop().trim(), rel);
-    }
-  }
-  return names;
-}
-
-/** Everything the entry files need: relative imports followed transitively, platform twins, never tests/stories/fixtures/mocks. */
-function closure(entries) {
-  const files = new Set();
-  const packages = new Set();
-  const selfImports = [];
-  const queue = [...entries];
-  const add = (rel) => { if (!SKIP.test(rel) && !files.has(rel)) { files.add(rel); queue.push(rel); } };
-  while (queue.length) {
-    const rel = queue.shift();
-    const abs = path.join(SRC, rel);
-    const ext = path.extname(rel);
-    const stem = rel.slice(0, -ext.length);
-    for (const t of TWINS) for (const e of EXTS) if (isFile(path.join(SRC, `${stem}.${t}${e}`))) add(`${stem}.${t}${e}`);
-    if (!files.has(rel)) files.add(rel);
-    for (const spec of specifiers(fs.readFileSync(abs, 'utf8'))) {
-      if (spec.startsWith('.')) {
-        const target = resolveFile(path.resolve(path.dirname(abs), spec));
-        if (target) {
-          const rel2 = posix(path.relative(SRC, target));
-          if (rel2 === '..' || rel2.startsWith('../') || path.isAbsolute(rel2)) fail(`${rel} imports ${spec}, which is outside the source folder; refusing to copy it. Nothing was written.`);
-          add(rel2);
-        }
-        else if (!SKIP.test(spec)) fail(`${rel} imports ${spec}, which is not in the source; cannot copy a broken file.`);
-      } else if (spec.startsWith('@holroyd/building-blocks')) {
-        selfImports.push(rel);
-      } else if (!spec.startsWith('node:') && !PROVIDED.has(spec)) {
-        packages.add(pkgOf(spec));
-      }
-    }
-  }
-  if (selfImports.length) fail(`${[...new Set(selfImports)].join(', ')} imports @holroyd/building-blocks itself, so it cannot be copied on its own. Nothing was written.`);
-  return { files: [...files].sort(), packages: [...packages].sort() };
-}
 
 // ---- the app --------------------------------------------------------------------------------------------------------------------
 
@@ -179,7 +96,7 @@ function assertInside(cwd, dest) {
 }
 
 /** Plans, then (unless dryRun) writes the closure under target. Returns the counts. */
-function copyFiles(cwd, target, files, { dryRun, overwrite }, notes = new Map()) {
+function copyFiles(cwd, target, files, { dryRun, overwrite }, notes, out) {
   const plan = files.map((rel) => {
     const dest = path.join(target, ...rel.split('/'));
     assertInside(cwd, dest);
@@ -219,12 +136,12 @@ const installLine = (packages) => (packages.length ? `Install what the copied fi
 
 // ---- commands -------------------------------------------------------------------------------------------------------------------
 
-function cmdList() {
+function cmdList(out = print) {
   const names = readRegistry();
   const docs = path.join(PKG_ROOT, 'docs', 'components');
   const all = [...names.keys()].sort((a, b) => a.localeCompare(b));
-  const comps = all.filter((n) => classify(n) === 'component');
-  const rest = all.filter((n) => classify(n) !== 'component');
+  const comps = all.filter((n) => classify(n, names.get(n)) === 'component');
+  const rest = all.filter((n) => classify(n, names.get(n)) !== 'component');
   const line = (name) => `  ${isFile(path.join(docs, `${name}.md`)) ? name : `${name}  (no docs page)`}`;
   out('Components');
   for (const n of comps) out(line(n));
@@ -240,17 +157,17 @@ const hasApp = (cwd) => fs.existsSync(path.join(cwd, 'app'));
 const importLine = (name, spec) => `  import { ${name} } from ${`'${spec}'`};`;
 const importBase = (cwd) => (fs.existsSync(path.join(cwd, 'app')) ? '../' : './');
 
-function cmdInit(cwd, opts) {
+function cmdInit(cwd, opts, out = print) {
   readApp(cwd);
   const existing = readConfig(cwd);
   const dir = opts.dir ?? existing?.dir ?? (fs.existsSync(path.join(cwd, 'src')) ? 'src/building-blocks' : 'building-blocks');
   const { rel, abs } = resolveDir(cwd, dir);
   const entries = FOUNDATION.map((f) => resolveFile(path.join(SRC, f))).filter(Boolean).map((f) => posix(path.relative(SRC, f)));
-  const { files, packages } = closure(entries);
+  const { files, packages } = closureOrFail(entries);
   const version = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
   assertInside(cwd, path.join(cwd, CONFIG));
   out(`${opts.dryRun ? 'Would copy' : 'Copying'} the theme foundation into ${rel}/`);
-  const counts = copyFiles(cwd, abs, files, opts);
+  const counts = copyFiles(cwd, abs, files, opts, new Map(), out);
   if (!opts.dryRun) fs.writeFileSync(path.join(cwd, CONFIG), `${JSON.stringify({ dir: rel, version }, null, 2)}\n`);
   out(summary(counts, opts.dryRun));
   out('');
@@ -264,52 +181,68 @@ function cmdInit(cwd, opts) {
   out('Next: building-blocks add <component>');
 }
 
-function suggest(name, known) {
-  const n = name.toLowerCase();
-  return known
-    .map((k) => ({ k, d: editDistance(n, k.toLowerCase()) - (k.toLowerCase().includes(n) || n.includes(k.toLowerCase()) ? 1 : 0) }))
-    .filter((x) => x.d <= Math.max(2, Math.floor(n.length / 3)))
-    .sort((x, y) => x.d - y.d || x.k.localeCompare(y.k))
-    .slice(0, 3)
-    .map((x) => x.k);
+/** Resolves each given name (exact, case-insensitive, slug) to an exported name, or refuses with every miss listed. */
+function resolveNames(registry, names) {
+  const known = [...registry.keys()];
+  const results = names.map((n) => resolveName(n, known));
+  const misses = results.filter((r) => !r.name);
+  if (misses.length) fail(`${misses.map(describeMiss).join('\n')}\nSee the components with: building-blocks list`);
+  return [...new Set(results.map((r) => r.name))];
 }
 
-function cmdAdd(cwd, opts, names) {
+/** `config` replaces the one read from building-blocks.json (used when init has just run, or would have, in a dry run). */
+function cmdAdd(cwd, opts, names, out = print, config = readConfig(cwd)) {
   if (!names.length) fail(`Usage: building-blocks add <component...> [--dir <folder>] [--dry-run] [--overwrite]\nSee the components with: building-blocks list`);
-  const config = readConfig(cwd);
   if (!config) fail(`No ${CONFIG} here: run init first (building-blocks init).`);
   const { rel, abs } = resolveDir(cwd, opts.dir ?? config.dir);
   const registry = readRegistry();
-  const unknown = names.filter((n) => !registry.has(n));
-  if (unknown.length) {
-    const lines = unknown.map((n) => {
-      const s = suggest(n, [...registry.keys()]);
-      return `Unknown component "${n}".${s.length ? ` Did you mean: ${s.join(', ')}?` : ''}`;
-    });
-    fail(`${lines.join('\n')}\nSee the components with: building-blocks list`);
-  }
-  const entries = [...new Set(names.map((n) => registry.get(n)))];
-  const { files, packages } = closure(entries);
-  for (const n of names) {
-    const kind = classify(n);
+  const exported = resolveNames(registry, names);
+  const entries = [...new Set(exported.map((n) => registry.get(n)))];
+  const { files, packages } = closureOrFail(entries);
+  for (const n of exported) {
+    const kind = classify(n, registry.get(n));
     if (kind !== 'component') out(`${n} is a ${kind}, not a component; copying the file that holds it.`);
   }
   const notes = new Map();
-  for (const file of new Set(names.map((n) => registry.get(n)))) {
+  for (const file of entries) {
     const held = [...registry.values()].filter((f) => f === file).length;
     if (held > 1) {
-      const mine = names.filter((n) => registry.get(n) === file);
+      const mine = exported.filter((n) => registry.get(n) === file);
       notes.set(file, `(${path.basename(file)} holds ${held} components, copying all; you asked for ${mine.join(' and ')})`);
     }
   }
   out(`${opts.dryRun ? 'Would copy' : 'Copying'} into ${rel}/`);
-  const counts = copyFiles(cwd, abs, files, opts, notes);
+  const counts = copyFiles(cwd, abs, files, opts, notes, out);
   out(summary(counts, opts.dryRun));
   out('');
   out(hasApp(cwd) ? 'Import, written for app/_layout.tsx:' : 'Import, written for your root file (App.tsx):');
-  for (const n of names) out(importLine(n, `${importBase(cwd)}${rel}/${registry.get(n).replace(/\.tsx?$/, '')}`));
+  for (const n of exported) out(importLine(n, `${importBase(cwd)}${rel}/${registry.get(n).replace(/\.tsx?$/, '')}`));
   out('');
   out(installLine(packages));
+}
+
+/**
+ * The agent's add: like add, but when the app has no building-blocks.json it runs init first (same code, same safety: inside the
+ * app only, never overwrites an edited file, never installs) and says so, so nobody has to run a second command.
+ * Every check that can refuse runs before init writes anything.
+ */
+function addForAgent(cwd, { name, dir, dryRun = false }, out) {
+  const opts = { dryRun, overwrite: false, dir };
+  if (readConfig(cwd)) { cmdAdd(cwd, opts, [name], out); return { initRan: false }; }
+  readApp(cwd);
+  const registry = readRegistry();
+  const exported = resolveNames(registry, [name]);
+  closureOrFail([...new Set(exported.map((n) => registry.get(n)))]);
+  const target = resolveDir(cwd, dir ?? (fs.existsSync(path.join(cwd, 'src')) ? 'src/building-blocks' : 'building-blocks')).rel;
+  out(`${CONFIG} was missing, so init ran first (${dryRun ? 'dry run, ' : ''}it copies the theme foundation into ${target}/ and installs nothing).`);
+  cmdInit(cwd, opts, out);
+  out('');
+  cmdAdd(cwd, opts, [name], out, { dir: target });
+  return { initRan: true };
+}
+
+function cmdRegistry() {
+  process.stdout.write(`${JSON.stringify(buildManifest(), null, 2)}\n`);
 }
 
 // ---- entry ----------------------------------------------------------------------------------------------------------------------
@@ -338,8 +271,8 @@ export async function main(args) {
   try {
     const [first] = args;
     if (first === undefined) { process.stderr.write(`${USAGE}\n`); return 1; }
-    if (first === '--help' || first === '-h' || first === 'help') { out(USAGE); return 0; }
-    if (first === 'create' || !['init', 'add', 'list'].includes(first)) {
+    if (first === '--help' || first === '-h' || first === 'help') { print(USAGE); return 0; }
+    if (first === 'create' || !['init', 'add', 'list', 'registry', 'mcp'].includes(first)) {
       const forCreate = first === 'create' ? args.slice(1) : args;
       if (first !== 'create' && !first.startsWith('-')) {
         const near = mistypedCommand(first);
@@ -352,10 +285,16 @@ export async function main(args) {
       return await runCreate(forCreate);
     }
     const { opts, rest } = parse(args.slice(1));
-    if (opts.help) { out(USAGE); return 0; }
+    if (opts.help) { print(USAGE); return 0; }
     const cwd = process.cwd();
     if (first === 'list') cmdList();
-    else if (first === 'init') {
+    else if (first === 'registry') {
+      if (rest.length) fail('registry takes no names. Try: building-blocks --help');
+      cmdRegistry();
+    } else if (first === 'mcp') {
+      if (rest.length) fail('mcp takes no names. Try: building-blocks --help');
+      await runMcp({ cwd, addForAgent });
+    } else if (first === 'init') {
       if (rest.length) fail('init takes no names. Try: building-blocks --help');
       cmdInit(cwd, opts);
     } else cmdAdd(cwd, opts, rest);
