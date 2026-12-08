@@ -7,6 +7,20 @@ QA-R1 | P2 | cli/problem-first.mjs needsProblem | heuristic only; no real-model 
 Test change for review: PF-6 now skips SPDX-License-Identifier and Copyright header lines (the standard header names the author). Added PF-7, red for the right reason (copy not yet changed): RULE_TEXT lacks sassy, never rude, do not refuse or lecture and the "just want to explore" escape while staying under 400 chars; RETORT_EXAMPLES[0] lacks the polar bear and "I'm in"; retort 3 still says "before the horse". Each retort must still end in the exact question. PF-3 bounds unchanged. Result: 3 failed (PF-7), 20 passed. No product code changed.
 
 
+## Green 3x on engineer commit 7215967
+
+All suites green, 3 runs each, no flakes, no new findings (QA-R1 stays open, P2).
+
+```qa
+verdict: green
+suite: jest | npx jest --ci | 12228/0 12228/0 12228/0
+suite: scripts | npm run test:scripts | 292/0 292/0 292/0
+suite: typecheck | npm run typecheck | 1/0 1/0 1/0
+suite: lint | npm run lint | 1/0 1/0 1/0
+suite: gen-llms | node scripts/gen-llms.mjs --check | 1/0 1/0 1/0
+QA-R1 | P2 | cli/problem-first.mjs needsProblem | heuristic only; no real-model eval transcript, long and non-English asks untested | tests/cli/problem-first.test.ts
+```
+
 ```agentrun
 date: 2026-12-08
 agent: qa-tdd
