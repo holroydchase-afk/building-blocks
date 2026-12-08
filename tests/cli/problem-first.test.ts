@@ -7,6 +7,7 @@
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { makeApp, ROOT } from './helpers';
 import { INIT, INITIALIZED, line, mcpRun, rpc, type Json } from './mcp-helpers';
 
@@ -18,8 +19,9 @@ function source(): { RULE_TEXT: string; RETORT_EXAMPLES: string[]; needs: Record
   const file = path.join(ROOT, 'cli', 'problem-first.mjs');
   expect({ exists: fs.existsSync(file) }).toEqual({ exists: true });
   const asks = [...SOLUTION_ONLY, ...PROBLEM_FIRST, '', '   ', 'hi'];
-  const code = `import(${JSON.stringify(file)}).then((m) => { const needs = {}; for (const a of ${JSON.stringify(asks)}) needs[a] = m.needsProblem(a); console.log(JSON.stringify({ RULE_TEXT: m.RULE_TEXT, RETORT_EXAMPLES: m.RETORT_EXAMPLES, needs, nonString: [m.needsProblem(undefined), m.needsProblem(null), m.needsProblem(42)] })); });`;
-  const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8' });
+  // Static code: the module path and the asks arrive as argv, so no data is spliced into the code string.
+  const code = 'import(process.argv[1]).then((m) => { const needs = {}; for (const a of JSON.parse(process.argv[2])) needs[a] = m.needsProblem(a); console.log(JSON.stringify({ RULE_TEXT: m.RULE_TEXT, RETORT_EXAMPLES: m.RETORT_EXAMPLES, needs, nonString: [m.needsProblem(undefined), m.needsProblem(null), m.needsProblem(42)] })); });';
+  const r = spawnSync(process.execPath, ['-e', code, pathToFileURL(file).href, JSON.stringify(asks)], { encoding: 'utf8' });
   expect({ status: r.status, stderr: r.stderr.slice(0, 300) }).toEqual({ status: 0, stderr: '' });
   return JSON.parse(r.stdout);
 }
