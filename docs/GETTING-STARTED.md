@@ -110,11 +110,7 @@ Already have an Expo app and want to own the source? Three steps, all run from y
 
 Names are not case-sensitive and slugs work, so `building-blocks add date-picker` is `building-blocks add DatePicker`.
 
-For an agent, there is nothing to type. `building-blocks registry` prints the component manifest as JSON, and `building-blocks mcp` is a local MCP server with the tools `list_components`, `search_components`, `get_component` and `add_component`. `add_component` runs `init` itself when `building-blocks.json` is missing, says so, and then adds the component (inside the app only, never over a file you edited, never installing). Put this in your agent's MCP config, in the app's root (the same server starts with `node ../building-blocks/cli/bin.mjs mcp`; once the bin is on your path, use `building-blocks mcp`):
-
-```json
-{"mcpServers": {"building-blocks": {"command": "node", "args": ["../building-blocks/cli/bin.mjs", "mcp"]}}}
-```
+For an agent, there is nothing to type: `building-blocks registry` prints the component manifest as JSON, and `building-blocks mcp` is a local MCP server whose `add_component` tool runs `init` itself when `building-blocks.json` is missing (inside the app only, never over a file you edited, never installing). From a clone it starts with `node ../building-blocks/cli/bin.mjs mcp`; the MCP config and the quick start are in [AGENT.md](../AGENT.md).
 
 Files go in `src/building-blocks` (or `building-blocks` with no `src/`; `--dir` changes it) and keep their SPDX headers.
 

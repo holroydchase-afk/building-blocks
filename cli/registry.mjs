@@ -33,7 +33,7 @@ export const classify = (name, source = '') => (/^use[A-Z]/.test(name) ? 'hook'
     : /^[A-Z][A-Z0-9]*$/.test(name) && source.endsWith('.tsx') ? 'component'
       : /^[A-Z0-9_]+$/.test(name) ? 'constant' : 'token');
 
-const docsPath = (name) => (isFile(path.join(PKG_ROOT, 'docs', 'components', `${name}.md`)) ? `docs/components/${name}.md` : null);
+export const docsPath = (name) => (isFile(path.join(PKG_ROOT, 'docs', 'components', `${name}.md`)) ? `docs/components/${name}.md` : null);
 
 /** kebab-case: DatePicker -> date-picker, a run of capitals stays one word (FAQ -> faq, FAQList -> faq-list). */
 export const slugOf = (name) => name
@@ -172,7 +172,7 @@ export function docSummary(text) {
   return para.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? para;
 }
 
-/** The manifest: {manifestVersion, package, version, components: [{name, slug, source, files, packages, docs, privacy}]}. */
+/** The manifest: {manifestVersion, package, version, components: [{name, slug, summary, source, files, packages, docs, privacy}]}. */
 export function buildManifest() {
   const version = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
   const components = [...readRegistry().entries()]
@@ -180,9 +180,22 @@ export function buildManifest() {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, source]) => {
       const c = closure([source]);
-      return { name, slug: slugOf(name), source, files: c.files, packages: c.packages, docs: docsPath(name), privacy: null };
+      const docs = docsPath(name);
+      const summary = (docs ? docSummary(fs.readFileSync(path.join(PKG_ROOT, docs), 'utf8')) : '') || `${name} (no docs summary yet).`;
+      return { name, slug: slugOf(name), summary, source, files: c.files, packages: c.packages, docs, privacy: null };
     });
   return { manifestVersion: MANIFEST_VERSION, package: PACKAGE_NAME, version, components };
+}
+
+/** Every exported name with its kind (component, hook, constant, token), cheap: no files are read beyond the entry file. */
+export function namedExports() {
+  return [...readRegistry().entries()].map(([name, source]) => ({ name, slug: slugOf(name), source, kind: classify(name, source) })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A manifest-shaped entry for any exported name (hooks and tokens included), computed on demand. */
+export function entryFor({ name, slug, source }) {
+  const c = closure([source]);
+  return { name, slug, source, files: c.files, packages: c.packages, docs: docsPath(name), privacy: null };
 }
 
 /** Problems with a manifest (empty when fine). The optional `privacy` value of an entry is passed through, never checked. */

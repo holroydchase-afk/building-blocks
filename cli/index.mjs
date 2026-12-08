@@ -18,9 +18,8 @@ Commands:
   init                  copy the theme foundation into your Expo app and write building-blocks.json
   add <component...>    copy components (and what they need) into your app
   list                  list the components you can add
-  registry              print the component manifest as JSON (names, slugs, files, packages, docs)
-  mcp                   run the MCP server on stdio, so an agent can find and add components (tools: list_components,
-                        search_components, get_component, add_component)
+  registry              print the component manifest as JSON (names, slugs, summaries, files, packages, docs)
+  mcp                   run the MCP server on stdio for an agent
   create <name> [--out-dir <folder>] [--slug <slug>] [--lib-dependency <spec>] [--no-lockfile]
                         make a new app (a bare name works too: building-blocks "My App")
 
@@ -47,9 +46,12 @@ const mistypedCommand = (name) => COMMANDS.find((c) => { const d = editDistance(
 
 // ---- the app --------------------------------------------------------------------------------------------------------------------
 
-function readApp(cwd) {
+function readApp(cwd, agent = false) {
   const file = path.join(cwd, 'package.json');
-  if (!isFile(file)) fail('This folder is not an Expo app (no package.json). Run this from the folder that holds your app\'s package.json.');
+  if (!isFile(file)) {
+    if (agent) fail(`building-blocks mcp is running in ${cwd}, which has no package.json. Start the server from the app's root (the folder that holds package.json); the server cannot change its own folder, so fix the client's MCP config.`);
+    fail('This folder is not an Expo app (no package.json). Run this from the folder that holds your app\'s package.json.');
+  }
   let pkg;
   try { pkg = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { fail('package.json is not valid JSON, so this is not an Expo app I can read.'); }
   if (!pkg || !(pkg.dependencies?.expo || pkg.devDependencies?.expo)) fail('This is not an Expo app (no "expo" in package.json dependencies).');
@@ -63,6 +65,12 @@ function resolveDir(cwd, dir) {
   const rel = path.relative(cwd, abs);
   if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) fail(`The folder "${dir}" must be a sub-folder of your app; nothing was written.`);
   return { rel: posix(rel), abs };
+}
+
+/** The agent chooses `dir`, so it may not point at folders other tools trust: hidden folders (.git, .github, .claude, .husky) and node_modules. */
+function assertAgentDir(rel) {
+  const bad = rel.split('/').find((seg) => seg.startsWith('.') || seg === 'node_modules');
+  if (bad !== undefined) fail('That folder is not allowed: choose a plain folder inside the app (for example src/building-blocks), not a hidden folder or node_modules. Nothing was written.');
 }
 
 function readConfig(cwd) {
@@ -101,19 +109,22 @@ function copyFiles(cwd, target, files, { dryRun, overwrite }, notes, out) {
     const dest = path.join(target, ...rel.split('/'));
     assertInside(cwd, dest);
     const data = fs.readFileSync(path.join(SRC, rel));
+    try { if (fs.statSync(dest).isDirectory()) fail(`${posix(path.relative(cwd, dest))} is a folder where a file should go. Nothing was written.`); } catch (e) { if (e instanceof Fail) throw e; }
     const exists = isFile(dest);
     const status = !exists ? 'new' : fs.readFileSync(dest).equals(data) ? 'identical' : overwrite ? 'replace' : 'kept';
     return { rel, dest, data, status };
   });
-  const counts = { written: 0, identical: 0, kept: 0 };
+  const counts = { written: 0, identical: 0, kept: 0, writtenFiles: [], keptFiles: [] };
   for (const p of plan) {
     if (p.status === 'identical') { counts.identical++; continue; }
     if (p.status === 'kept') {
       counts.kept++;
+      counts.keptFiles.push(p.rel);
       out(`  kept (differs from the source, use --overwrite to replace): ${p.rel}${notes.has(p.rel) ? ` ${notes.get(p.rel)}` : ''}`);
       continue;
     }
     counts.written++;
+    counts.writtenFiles.push(p.rel);
     out(`  ${dryRun ? 'would write' : 'write'} ${p.rel}${p.status === 'replace' ? ' (replacing your copy)' : ''}${notes.has(p.rel) ? ` ${notes.get(p.rel)}` : ''}`);
     if (!dryRun) {
       fs.mkdirSync(path.dirname(p.dest), { recursive: true });
@@ -171,6 +182,10 @@ function cmdInit(cwd, opts, out = print) {
   if (!opts.dryRun) fs.writeFileSync(path.join(cwd, CONFIG), `${JSON.stringify({ dir: rel, version }, null, 2)}\n`);
   out(summary(counts, opts.dryRun));
   out('');
+  if (opts.agent) {
+    out(`Wrap your app once in ThemeProvider (import it from ${importBase(cwd)}${rel}/native/ThemeProvider): <ThemeProvider>{/* your screens */}</ThemeProvider>`);
+    return { packages, counts };
+  }
   out(hasApp(cwd) ? 'Wrap your app once, in app/_layout.tsx (Expo Router; in App.tsx start the path with ./ instead):' : 'Wrap your app once, in your root file (App.tsx, or app/_layout.tsx with Expo Router, where the path starts with ../ instead):');
   out(importLine('ThemeProvider', `${importBase(cwd)}${rel}/native/ThemeProvider`));
   out('  <ThemeProvider>{/* your screens */}</ThemeProvider>');
@@ -179,6 +194,7 @@ function cmdInit(cwd, opts, out = print) {
   out('');
   out('Source is MIT, copyright Chase Holroyd; each file keeps its SPDX header.');
   out('Next: building-blocks add <component>');
+  return { packages, counts };
 }
 
 /** Resolves each given name (exact, case-insensitive, slug) to an exported name, or refuses with every miss listed. */
@@ -215,10 +231,13 @@ function cmdAdd(cwd, opts, names, out = print, config = readConfig(cwd)) {
   const counts = copyFiles(cwd, abs, files, opts, notes, out);
   out(summary(counts, opts.dryRun));
   out('');
+  const imports = exported.map((n) => importLine(n, `${importBase(cwd)}${rel}/${registry.get(n).replace(/\.tsx?$/, '')}`));
+  if (opts.agent) return { packages, counts, imports: imports.map((l) => l.trim()) };
   out(hasApp(cwd) ? 'Import, written for app/_layout.tsx:' : 'Import, written for your root file (App.tsx):');
-  for (const n of exported) out(importLine(n, `${importBase(cwd)}${rel}/${registry.get(n).replace(/\.tsx?$/, '')}`));
+  for (const l of imports) out(l);
   out('');
   out(installLine(packages));
+  return { packages, counts, imports: imports.map((l) => l.trim()) };
 }
 
 /**
@@ -227,18 +246,43 @@ function cmdAdd(cwd, opts, names, out = print, config = readConfig(cwd)) {
  * Every check that can refuse runs before init writes anything.
  */
 function addForAgent(cwd, { name, dir, dryRun = false }, out) {
-  const opts = { dryRun, overwrite: false, dir };
-  if (readConfig(cwd)) { cmdAdd(cwd, opts, [name], out); return { initRan: false }; }
-  readApp(cwd);
+  const opts = { dryRun, overwrite: false, dir, agent: true };
+  const config = readConfig(cwd);
+  if (!config) readApp(cwd, true);
   const registry = readRegistry();
   const exported = resolveNames(registry, [name]);
-  closureOrFail([...new Set(exported.map((n) => registry.get(n)))]);
-  const target = resolveDir(cwd, dir ?? (fs.existsSync(path.join(cwd, 'src')) ? 'src/building-blocks' : 'building-blocks')).rel;
-  out(`${CONFIG} was missing, so init ran first (${dryRun ? 'dry run, ' : ''}it copies the theme foundation into ${target}/ and installs nothing).`);
-  cmdInit(cwd, opts, out);
+  const entries = [...new Set(exported.map((n) => registry.get(n)))];
+  const { files, packages: need } = closureOrFail(entries);
+  const target = resolveDir(cwd, dir ?? config?.dir ?? (fs.existsSync(path.join(cwd, 'src')) ? 'src/building-blocks' : 'building-blocks')).rel;
+  assertAgentDir(target);
+  // Every refusal runs before anything is written: a folder where a file should go stops the whole call.
+  const foundation = config ? [] : closureOrFail(FOUNDATION.map((f) => resolveFile(path.join(SRC, f))).filter(Boolean).map((f) => posix(path.relative(SRC, f)))).files;
+  for (const rel of new Set([...foundation, ...files])) {
+    const dest = path.join(cwd, ...target.split('/'), ...rel.split('/'));
+    assertInside(cwd, dest);
+    try { if (fs.statSync(dest).isDirectory()) fail(`${posix(path.relative(cwd, dest))} is a folder where a file should go. Nothing was written.`); } catch (e) { if (e instanceof Fail) throw e; }
+  }
+  const packages = new Set(need);
+  const written = [];
+  const kept = [];
+  let identical = 0;
+  const tally = (c) => { written.push(...c.writtenFiles); kept.push(...c.keptFiles); identical += c.identical; };
+  if (!config) {
+    out(`${CONFIG} was missing, so init ran first (${dryRun ? 'dry run, ' : ''}it copies the theme foundation into ${target}/ and installs nothing).`);
+    const init = cmdInit(cwd, { ...opts, dir: target }, out);
+    init.packages.forEach((p) => packages.add(p));
+    tally(init.counts);
+    out('');
+  }
+  const add = cmdAdd(cwd, { ...opts, dir: target }, [name], out, { dir: target });
+  tally(add.counts);
+  const install = packages.size ? `npx expo install ${[...packages].sort().join(' ')}` : null;
   out('');
-  cmdAdd(cwd, opts, [name], out, { dir: target });
-  return { initRan: true };
+  out('Import where you use it:');
+  for (const l of add.imports) out(`  ${l}`);
+  out('');
+  out(install ? `Install what the copied files import (one command, run it yourself):\n  ${install}` : 'The copied files need no extra packages.');
+  return { initRan: !config, written, identical, kept, imports: add.imports, install };
 }
 
 function cmdRegistry() {
@@ -255,6 +299,7 @@ function parse(args) {
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--dry-run') opts.dryRun = true;
     else if (a === '--overwrite') opts.overwrite = true;
+    else if (a === '--json') opts.json = true;
     else if (a === '--dir' || a.startsWith('--dir=')) {
       const v = a === '--dir' ? args[++i] : a.slice(6);
       if (v === undefined || v.startsWith('--')) fail('--dir needs a folder.');
@@ -293,7 +338,7 @@ export async function main(args) {
       cmdRegistry();
     } else if (first === 'mcp') {
       if (rest.length) fail('mcp takes no names. Try: building-blocks --help');
-      await runMcp({ cwd, addForAgent });
+      await runMcp({ cwd, addForAgent, interactive: process.stdin.isTTY === true });
     } else if (first === 'init') {
       if (rest.length) fail('init takes no names. Try: building-blocks --help');
       cmdInit(cwd, opts);

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACKAGE_NAME } from '../cli/brand.mjs';
 import { buildManifest, docSummary } from '../cli/registry.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,11 +49,13 @@ const lines = [
   '',
   '## Copy into an existing app',
   '- Own the source instead of importing it: in an Expo app run `building-blocks init` (theme foundation, writes building-blocks.json), `building-blocks add <component>` (the component and what it needs; names are not case-sensitive and slugs work, for example `building-blocks add date-picker`; `--dry-run`, `--overwrite`, `--dir`) and `building-blocks list` (names). From a clone: `node cli/bin.mjs init`. Offline; prints one `npx expo install` line and never runs it. See AGENT.md.',
-  '- Machine-readable: `building-blocks registry` prints the component manifest as JSON (name, slug, files, packages, docs). `building-blocks mcp` runs a local MCP server on stdio with the tools list_components, search_components, get_component and add_component (add_component sets the app up itself). From a clone, in the app\'s root: `node ../building-blocks/cli/bin.mjs mcp`. MCP client config:',
+  '- Machine-readable: `building-blocks registry` prints the component manifest as JSON (name, slug, summary, files, packages, docs). `building-blocks mcp` runs a local MCP server on stdio with the tools list_components, search_components, get_component and add_component (add_component sets the app up itself). The path in the config is relative to the app\'s root, where the server must start (the same server starts with `node ../building-blocks/cli/bin.mjs mcp`). From a clone: `claude mcp add building-blocks -- node <path-to-clone>/cli/bin.mjs mcp`, or this client config:',
   '',
   '```json',
   '{"mcpServers": {"building-blocks": {"command": "node", "args": ["../building-blocks/cli/bin.mjs", "mcp"]}}}',
   '```',
+  '',
+  `- The package-name form \`npx -y ${PACKAGE_NAME} mcp\` works from a tag that ships the bin, not before; until then the form that works is the node form above, from a clone.`,
   '',
   '## Layers',
 ];
