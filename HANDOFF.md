@@ -22,6 +22,7 @@ blockers: []
 Seed `main`, open the first PR, merge on green. Then: `/app-kit`, `/chat` (registry plus fake transport), `create-app`, Hearth hand-over intake.
 
 ## Decisions to review
+- Privacy plan (PRV, docs/product/SPEC-PRIVACY-LAYER.md, Dec 8): plan only, awaiting Chase's approval; independent review Fix first, fixes taken. Next step on approval: Phase 0 plus SensitiveField, failing tests first.
 - Name and scope (Chase, Nov 26; issue 4): Building Blocks everywhere, never "component library"; Hearth is the source of truth; nothing generic stays in Hearth. Atlas-side updates (architect rule carve-out in studio-agents, migration plan rename, STUDIO-STATUS row) are done in their own PRs and files.
 - Hand-over queue and gap list from the Hearth assessment: kit gaps PhotoTile, Chip, ListRow, SearchField, EmptyState, ErrorState, ScreenHeader, Badge, Row/Stack; add parseStored(schema), withTimeout; move FakeBackend out of src.
 - One repo (`building-blocks`) with subpath layers, not several; messenger and visibility stay separate packages.
