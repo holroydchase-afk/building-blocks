@@ -6,3 +6,5 @@ jest.mock('expo-crypto', () => ({
   getRandomValues: (a) => { require('crypto').randomFillSync(a); return a; },
   randomUUID: () => require('crypto').randomUUID(),
 }));
+// The RN jest preset reports a font scale of 2; a real phone at default size reports 1 (the theme reads it).
+require('react-native').PixelRatio.getFontScale = () => 1;

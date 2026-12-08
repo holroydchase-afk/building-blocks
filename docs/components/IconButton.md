@@ -12,6 +12,8 @@ import { IconButton } from '@holroyd/building-blocks/native';
 - `text` (required): the visible caption under the icon.
 - `icon` (required): `{ sf, md }` symbol names.
 - `onPress` (required), `testID`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded).
+- `busy`: presses are ignored, a spinner replaces the icon, label and size stay; reported to screen readers as busy.
 
 ## Do and don't
 **Do**

@@ -22,6 +22,6 @@ import { Notice } from '@holroyd/building-blocks/native';
 - Don't rely on the tone's color to carry the meaning; write it in the words.
 
 ## Accessibility
-The message has role `alert` inside a polite live region, so it is announced when it appears. The OK button is a full `Button`: labelled, visible and 48 pt.
+The message has role `alert` inside a polite live region, so it is announced when it appears. The OK button is a full `Button`: labelled, visible and 44 pt (48 pt with Easy view on).
 
 Stories: `src/native/stories/Notice.stories.tsx` (Light, Dark, EasyView).

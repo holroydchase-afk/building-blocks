@@ -6,7 +6,7 @@
 //     (values are base64 strings of the 32-byte AES-256 key)
 //   export function createSecureSessionStorage(opts: { kv: KV; keys: KeyStore; prefix?: string }): KV
 //     prefix defaults to 'bb_'. The blob lives in kv under `${prefix}s_${key}` as base64(nonce(12) | ciphertext | tag(16)), AES-256-GCM.
-//     The key lives in keys under `${prefix}k_${safe(key)}` where safe replaces anything outside [A-Za-z0-9._-] with '_'.
+//     The key lives in keys under `${prefix}k_${safe(key)}` where safe turns `_` into `__` and any other char outside [A-Za-z0-9.-] into `_x<hex>_`.
 //     getItem returns null for a missing blob, a missing key or a tampered blob (never throws). setItem creates the key
 //     on first use and re-uses it, with a fresh 12-byte nonce each time. removeItem deletes both blob and key.
 //   export const secureSessionStorage: KV   (default: AsyncStorage for the blob, expo-secure-store for the key, prefix 'bb_')

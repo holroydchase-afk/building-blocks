@@ -12,6 +12,8 @@ import { MenuRow } from '@holroyd/building-blocks/native';
 - `icon` (required): `{ sf, md }` symbol names.
 - `count`: an accent count such as "2 new". `value`: a setting's state in words, such as "English".
 - `onPress` (required), `testID`.
+- `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded).
+- `busy`: presses are ignored, a spinner replaces the icon, label and size stay; reported to screen readers as busy.
 
 ## Do and don't
 **Do**

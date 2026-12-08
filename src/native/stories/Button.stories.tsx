@@ -2,22 +2,29 @@
 // Copyright (C) 2026 Chase Holroyd
 import React from 'react';
 import { Card, Button } from '..';
-import { DARK, EASY, LIGHT, noop } from './helpers';
+import { DARK, LIGHT } from './helpers';
 
 export default { title: 'Native/Button', component: Button };
 
+// The docs site shows the first story as its live example: one button (SITE-19). The full set follows in Light and Dark.
+export const Default = {
+  render: () => (
+    <Button label="Save changes" text="Save" onPress={() => {}} />
+  ),
+  globals: LIGHT,
+};
+
 const render = () => (
   <Card>
-    <Button label="Save changes" text="Save" onPress={noop} />
-    <Button label="Edit details" text="Edit" variant="tinted" icon={{ sf: 'plus', md: 'add' }} onPress={noop} />
-    <Button label="Cancel" variant="secondary" onPress={noop} />
-    <Button label="Delete item" text="Delete" variant="danger" onPress={noop} />
-    <Button label="Learn more" variant="quiet" role="link" onPress={noop} />
-    <Button label="Not ready yet" disabled onPress={noop} />
-    <Button label="Saving" busy onPress={noop} />
+    <Button label="Save changes" text="Save" onPress={() => {}} />
+    <Button label="Edit details" text="Edit" variant="tinted" icon={{ sf: 'plus', md: 'add' }} onPress={() => {}} />
+    <Button label="Cancel" variant="secondary" onPress={() => {}} />
+    <Button label="Delete item" text="Delete" variant="danger" onPress={() => {}} />
+    <Button label="Learn more" variant="quiet" role="link" onPress={() => {}} />
+    <Button label="Not ready yet" disabled onPress={() => {}} />
+    <Button label="Saving" busy onPress={() => {}} />
   </Card>
 );
 
 export const Light = { render, globals: LIGHT };
 export const Dark = { render, globals: DARK };
-export const EasyView = { render, globals: EASY };

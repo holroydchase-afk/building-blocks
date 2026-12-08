@@ -214,6 +214,8 @@ export function createSecureSessionStorage(
       if (s) for (const k of lsKeys(s)) if (k.startsWith(PREFIX) || legacyKeys.test(k)) s.removeItem(k);
     } catch { /* blocked */ }
     key = null;
+    memory = false; // a new visit starts sealed; a failure sends it to memory again
+    migrated = false; // old plain names written after sign-out are sealed too
     try { await keys.delete(); } catch { /* IndexedDB blocked: nothing was kept there */ }
   });
 

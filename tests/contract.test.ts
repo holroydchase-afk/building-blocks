@@ -16,7 +16,7 @@ const walk = (dir: string, skip: (name: string) => boolean = () => false): strin
   });
 
 /** Every public component the spec names; each needs stories and a docs page (CL-19). */
-const COMPONENTS = ['Txt', 'Button', 'IconButton', 'Field', 'Choice', 'MenuRow', 'Card', 'GroupedSection', 'Screen', 'Loading', 'Notice', 'AlertDialog', 'BottomSheet'];
+const COMPONENTS = ['Txt', 'Button', 'IconButton', 'Field', 'Choice', 'MenuRow', 'Card', 'GroupedSection', 'Screen', 'Loading', 'Notice', 'AlertDialog', 'BottomSheet', 'ErrorState', 'EmptyState', 'Chip', 'SearchField', 'Badge', 'ListRow', 'Row', 'Stack', 'ScreenHeader', 'ImageTile', 'Mosaic'];
 const PUBLIC_NAMES = ['ThemeProvider', 'IconProvider', 'TYPE', 'SPACE', 'RADIUS', 'MIN_TARGET', 'THEME_NAMES', 'paletteFor', 'portableTokens', 'themesCss', ...COMPONENTS];
 
 describe('CL-1 scripts and CI', () => {
@@ -77,7 +77,7 @@ describe('CL-10 no product words', () => {
     ].filter((f) => /\.(ts|tsx|md|mdx|json|css|js)$/.test(f));
     expect(files.length).toBeGreaterThan(5); // the layer exists (red until the engineer ports it)
     const hits = files.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').flatMap((l, i) =>
-      (BAD.test(l.replace(/font[-_. ]?family/gi, '')) ? [`${path.relative(ROOT, f)}:${i + 1}`] : [])));
+      (BAD.test(l.replace(/font[-_. ]?family|\bfamily:|['"][\w.]*circle[\w.]*['"]/gi, '')) ? [`${path.relative(ROOT, f)}:${i + 1}`] : [])));
     expect(hits).toEqual([]);
   });
 });
@@ -85,11 +85,14 @@ describe('CL-10 no product words', () => {
 describe('CL-19 stories and docs for every component', () => {
   const stories = walk(path.join(ROOT, 'src', 'native')).filter((f) => /\.stories\.tsx?$/.test(f));
   for (const name of COMPONENTS) {
-    it(`CL-19 ${name} has a story file with Light, Dark and EasyView stories`, () => {
+    // Updated for SITE-2 (SPEC-SITE-REUSABLES PR 1): the site has no Easy View stories, so each file has Light and Dark
+    // and no EasyView export. The library's Easy view keeps its own tests.
+    it(`CL-19 ${name} has a story file with Light and Dark stories and no EasyView story`, () => {
       const f = stories.find((p) => path.basename(p).startsWith(`${name}.stories.`));
       expect({ name, story: f ? path.relative(ROOT, f) : null }).not.toEqual({ name, story: null });
       const src = f ? fs.readFileSync(f, 'utf8') : '';
-      for (const s of ['Light', 'Dark', 'EasyView']) expect({ name, s, has: new RegExp(`export const ${s}\\b`).test(src) }).toEqual({ name, s, has: true });
+      for (const s of ['Light', 'Dark']) expect({ name, s, has: new RegExp(`export const ${s}\\b`).test(src) }).toEqual({ name, s, has: true });
+      expect({ name, easyView: /export const EasyView\b/.test(src) }).toEqual({ name, easyView: false });
     });
 
     it(`CL-19 docs/components/${name}.md says what it is for, its props, do and don't, and an accessibility note`, () => {

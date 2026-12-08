@@ -1,0 +1,30 @@
+# Spinner
+
+## What it is for
+The bare busy indicator. `Loading` (a spinner with words) stays; use Spinner inside a button, a row or a card where the words are already on screen.
+
+```tsx
+import { Spinner } from '@holroyd/building-blocks/native';
+<Spinner label="Loading messages" showLabel />
+```
+
+## Props
+- `label` (required): what is busy. The accessible name; drawn only with `showLabel` or when Reduce Motion is on.
+- `size` (default `'md'`): `'sm'`, `'md'` or `'lg'`.
+- `inline`: sits in a line beside words instead of centered.
+- `showLabel`, `testID`.
+
+## Do and don't
+**Do**
+- Follow it with a result or an error.
+
+**Don't**
+- Don't make it the only loading signal for something long; add words.
+- Don't make it pressable.
+
+## Accessibility
+Role `progressbar`, name = label, busy state, polite live region. The label is announced once when it appears (explicitly on iPhone and the web; Android reads the live region itself). With Reduce Motion the label is drawn as text, so the ring is never the only signal. Accent ring is 3:1 on the page. It has no hit area and is not focusable.
+
+What gluestack calls it: Spinner.
+
+Stories: `src/native/stories/Spinner.stories.tsx` (Light, Dark).

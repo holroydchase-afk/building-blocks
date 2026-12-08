@@ -22,15 +22,22 @@ export interface Colors {
 // 4.5:1 on the page and fill; the accent 4.5:1 on the page, fills and its own soft tint, light and dark. Status
 // colors are shared by every theme, except dark dangerText (#FF6961 on every fruit, Paper keeps #FF453A).
 export type ThemeName = 'paper' | 'avocado' | 'pomegranate' | 'blood-orange' | 'kiwi' | 'fig' | 'dragon-fruit' | 'watermelon' | 'beet' | 'red-cabbage';
+// Moving out (docs/eng/THEMES-EXIT.md): the nine fruit themes go to holroydchase-afk/fruit-palettes; Paper stays. Still here until the apps that use it have switched.
 export const THEME_NAMES: readonly ThemeName[] = ['paper', 'avocado', 'pomegranate', 'blood-orange', 'kiwi', 'fig', 'dragon-fruit', 'watermelon', 'beet', 'red-cabbage'];
 
 /** How far a soft tint (accentSoft, safeSoft) mixes its color into the page. */
 export const SOFT = { light: 0.93, dark: 0.82 } as const;
 
 const SAFE = { light: '#1C6E31', dark: '#7DD394' } as const;
+/** Dark danger fill: a solid red, never lighter than the accent, with black words on it (UX-R14). `build` lightens it per theme
+ *  until it is 4.5:1 on the page, surface and fill. */
+const DANGER_DARK = '#E8605A';
+
+/** One dimmer behind every dialog, light and dark (UX-R11). */
+const SCRIM = 'rgba(0,0,0,0.45)';
 const STATUS = {
-  light: { safe: SAFE.light, danger: '#B3261E', dangerText: '#B3261E', onDanger: '#FFFFFF', scrim: 'rgba(0,0,0,0.4)' },
-  dark: { safe: SAFE.dark, danger: '#F2B8B5', dangerText: '#FF453A', onDanger: '#601410', scrim: 'rgba(0,0,0,0.6)' },
+  light: { safe: SAFE.light, danger: '#B3261E', dangerText: '#B3261E', onDanger: '#FFFFFF', scrim: SCRIM },
+  dark: { safe: SAFE.dark, danger: DANGER_DARK, dangerText: '#FF453A', onDanger: '#000000', scrim: SCRIM },
 };
 
 /** Mix two #RRGGBB colors: t = 0 is a, 1 is b. */
@@ -121,6 +128,7 @@ function build(b: Base, dark: boolean, name: ThemeName): Colors {
   return {
     ...STATUS[mode],
     ...(dark && name !== 'paper' ? { dangerText: DANGER_TEXT_DARK_FRUIT } : {}),
+    ...(dark ? { danger: nudge(DANGER_DARK, '#FFFFFF', b.fill, 4.5) } : {}),
     ...b,
     photo: b.fill,
     safeSoft: mix(SAFE[mode], b.bg, SOFT[mode]),
@@ -175,14 +183,79 @@ export function paletteFor(_os: OS, dark: boolean, theme: ThemeName = 'paper', h
   return high ? highContrastOf(base) : base;
 }
 
+/** A whole look for `ThemeProvider`'s `palette` prop: two complete Colors records, one per mode. */
+export interface ColorPalette { light: Colors; dark: Colors }
+
+/** The Colors role names, in order. */
+export const COLOR_ROLES: readonly (keyof Colors)[] = [
+  'bg', 'surface', 'ink', 'muted', 'line', 'accent', 'accentInk', 'accentSoft', 'fill',
+  'safe', 'safeSoft', 'danger', 'onDanger', 'dangerText', 'scrim', 'photo', 'tabLine',
+];
+
+function colorsOf(v: unknown): Colors | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const rec = v as Record<string, unknown>;
+  const out: Partial<Record<keyof Colors, string>> = {};
+  for (const k of COLOR_ROLES) {
+    const x = rec[k];
+    if (typeof x !== 'string' || x === '') return null;
+    out[k] = x;
+  }
+  return out as Colors;
+}
+
+/** A clean copy of a palette when it has both modes and every role as a string; otherwise null (the caller falls back). */
+export function resolvePalette(v: unknown): ColorPalette | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const rec = v as Record<string, unknown>;
+  const light = colorsOf(rec.light);
+  const dark = colorsOf(rec.dark);
+  return light && dark ? { light, dark } : null;
+}
+
+/** The colors a custom palette gives for one mode and contrast set; the high-contrast set is derived the same way as a
+ *  built-in theme's. Pass a palette from `resolvePalette`. */
+export function paletteFromCustom(p: ColorPalette, dark: boolean, high = false): Colors {
+  const base = dark ? p.dark : p.light;
+  return high ? highContrastOf(base) : base;
+}
+
+/** A ready black and white look: greys only, the shared status colours kept. Ink, muted and accent reach 4.5:1 on the page
+ *  in light, dark, normal and high contrast. Use it with `<ThemeProvider palette={MONO_PALETTE}>`. */
+export const MONO_PALETTE: ColorPalette = {
+  light: {
+    bg: '#FFFFFF', surface: '#FFFFFF', ink: '#0A0A0A', muted: '#525252', line: '#E5E5E5',
+    accent: '#0A0A0A', accentInk: '#FFFFFF', accentSoft: '#F2F2F2', fill: '#F5F5F5',
+    safe: SAFE.light, safeSoft: '#E8F1EA', danger: '#B3261E', onDanger: '#FFFFFF',
+    dangerText: '#B3261E', scrim: SCRIM, photo: '#F5F5F5', tabLine: '#A3A3A3',
+  },
+  dark: {
+    bg: '#000000', surface: '#0A0A0A', ink: '#FAFAFA', muted: '#A3A3A3', line: '#262626',
+    accent: '#FAFAFA', accentInk: '#000000', accentSoft: '#262626', fill: '#171717',
+    safe: SAFE.dark, safeSoft: '#16261B', danger: '#FF453A', onDanger: '#000000',
+    dangerText: '#FF453A', scrim: SCRIM, photo: '#171717', tabLine: '#525252',
+  },
+};
+
 export const MIN_TARGET = 48;
 
-/** Tab and toolbar words grow with the phone's text size up to 1.5x, then stop. Body text has no cap. */
-export const LABEL_SCALE_CAP = 1.5;
+/** The base size of a tap target for new components (44). `MIN_TARGET` stays the 48 floor the existing kit uses; Easy view is a separate, later step. */
+export const BASE_TARGET = 44;
+
+/** Tab and toolbar words grow with the phone's text size up to 2x (200 percent), then stop. Body text has no cap. */
+export const LABEL_SCALE_CAP = 2;
 
 /** An icon grows with the phone's text size (never shrinks), up to the same cap as its word. */
 export function iconSize(base: number, fontScale: number): number {
   return Math.round(base * Math.min(Math.max(fontScale, 1), LABEL_SCALE_CAP));
+}
+
+/** After a two-finger pinch, spread 25% or more to zoom in, squeeze 20% or more to zoom out; anything smaller (or not a
+ *  number) keeps the zoom as it was. `ratio` is the finger distance at the end over the distance at the start. */
+export function pinchZoom(ratio: number, zoomed: boolean): boolean {
+  if (ratio >= 1.25) return true;
+  if (ratio <= 0.8) return false;
+  return zoomed;
 }
 
 /** A bottom sheet closes on a drag down of 80 pt or a quick flick down. */
@@ -195,6 +268,16 @@ export const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 /** Corners: small (checkbox, quiet field), medium (rows, cards, choices, notices, fields), photo (large media tiles),
  *  pill (capsules, chips, avatars). */
 export const RADIUS = { small: 4, medium: 12, photo: 16, pill: 999 } as const;
+/** One soft warm shadow under a picture tile, light mode only (none in dark). Put it on a wrapper around the tile, so the
+ *  tile's own corners clip the picture and the shadow is not clipped with it. The colour is `ink` (#RRGGBB, default a
+ *  warm near-black) at 10%, 2 pt down, 12 pt blur. `boxShadow` works on iPhone, Android and the web. */
+export function photoShadow(dark: boolean, ink = '#1E1B17'): { boxShadow: string } | null {
+  if (dark) return null;
+  const m = /^#([0-9a-f]{6})$/i.exec(ink) ?? /^#([0-9a-f]{6})$/i.exec('#1E1B17');
+  const n = parseInt(m![1]!, 16);
+  return { boxShadow: `0px 2px 12px rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, 0.1)` };
+}
+
 /** The one exception: dialogs keep each phone's own corner (iOS alert 14 pt, Material 3 dialog 28 dp). */
 export function dialogRadius(os: OS): number {
   return os === 'android' ? 28 : 14;
@@ -234,6 +317,37 @@ export const TYPE: { standard: Record<TextStyleName, TextStyleSpec>; easy: Recor
   easy: typeSet(true),
 };
 
+/** One named style for Easy view on or off, as a fresh copy (a caller may edit it). `emphasized` swaps only the weight to
+ *  semibold. It names no font: the theme's `text` adds the product's font. */
+export function textStyle(name: TextStyleName, easyView: boolean, emphasized = false): TextStyleSpec {
+  const s = TYPE[easyView ? 'easy' : 'standard'][name];
+  return { ...s, ...(emphasized ? { weight: 'semibold' as const } : {}) };
+}
+
+/** A small fixed mark (a date stamp's month and day): decorative, hidden from screen readers, so it does not scale. */
+export const STAMP_MARK = { fontSize: 17, lineHeight: 18 } as const;
+/** A single emoji glyph: title2's size and leading in the standard set. */
+export const EMOJI_GLYPH = { fontSize: TYPE_TABLE.title2[0], lineHeight: TYPE_TABLE.title2[1] } as const;
+
+/** The screen's look: 'system' follows the phone (the default); light and dark ignore it. */
+export type ScreenLook = 'system' | 'light' | 'dark';
+export const SCREEN_LOOKS: readonly ScreenLook[] = ['system', 'light', 'dark'];
+
+/** Whether the screen is dark: 'system' is dark only when the phone says so. */
+export function isDark(look: ScreenLook, phone: string | null | undefined): boolean {
+  return look === 'system' ? phone === 'dark' : look === 'dark';
+}
+
+/** Status bar icons (clock, battery) that read on the screen behind them. */
+export function statusBarStyle(dark: boolean): 'light' | 'dark' {
+  return dark ? 'light' : 'dark';
+}
+
+/** What the phone's own parts (tab bar, keyboard, alerts) are told, so they match the screen. */
+export function nativeScheme(look: ScreenLook): 'light' | 'dark' | 'unspecified' {
+  return look === 'system' ? 'unspecified' : look;
+}
+
 /** Each studio color token's Material 3 role, so other products can map it straight in. */
 export const MATERIAL_ROLES: Record<keyof Colors, string> = {
   bg: 'background', surface: 'surface-container-low', ink: 'on-surface', muted: 'on-surface-variant',
@@ -246,19 +360,44 @@ export const MATERIAL_ROLES: Record<keyof Colors, string> = {
 /** The system font stack: the library never bundles or fetches a font. A product passes its own through ThemeProvider. */
 export const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-/** The tokens as plain data, for docs/design/tokens.json. */
-export function portableTokens() {
+/** Words a product may swap in the generated files; the numbers and colours never change. */
+export interface TokenFont {
+  /** The font in words (for example its name and where it is bundled). Replaces the default system stack line. */
+  description: string;
+  /** The weight and style rules in words. */
+  rules: string;
+}
+export interface PortableTokensOptions {
+  /** The product's name, at the start of the description (default "Studio"). */
+  name?: string;
+  /** The whole description line, when the name alone is not enough. */
+  description?: string;
+  font?: TokenFont;
+  /** The font family names the product bundles. When given, each text style in the `type` table carries `fontFamily`
+   *  (semibold styles the semibold name, the rest the regular one) instead of `weight`. */
+  fonts?: { regular: string; semibold: string };
+}
+
+/** The tokens as plain data, for docs/design/tokens.json. With no options the output is the studio default. */
+export function portableTokens(o: PortableTokensOptions = {}) {
+  const { name = 'Studio', description, font, fonts } = o;
+  const styles = (set: typeof TYPE.standard) =>
+    fonts
+      ? Object.fromEntries(Object.entries(set).map(([n, { weight, fontSize, lineHeight }]) => [n, { fontFamily: weight === 'semibold' ? fonts.semibold : fonts.regular, fontSize, lineHeight }]))
+      : { ...set };
   return {
-    $description: 'Studio design tokens, generated from src/native/tokens.ts. Do not edit by hand (UPDATE_TOKENS=1 npx jest tokens).',
-    font: {
-      stack: FONT_STACK,
-      weight: { regular: 400, medium: 500, semibold: 600 },
-      rules: 'Regular for reading; semibold for titles, buttons and the picked tab. No bold, light, italics or all caps. A product may pass its own font through ThemeProvider.',
-    },
-    type: { standard: { ...TYPE.standard }, easy: { ...TYPE.easy } },
+    $description: description ?? `${name} design tokens, generated from src/native/tokens.ts. Do not edit by hand (UPDATE_TOKENS=1 npx jest tokens).`,
+    font: font
+      ? { family: font.description, weight: { regular: 400, medium: 500, semibold: 600 }, rules: font.rules }
+      : {
+        stack: FONT_STACK,
+        weight: { regular: 400, medium: 500, semibold: 600 },
+        rules: 'Regular for reading; semibold for titles, buttons and the picked tab. No bold, light, italics or all caps. A product may pass its own font through ThemeProvider.',
+      },
+    type: { standard: styles(TYPE.standard), easy: styles(TYPE.easy) },
     space: { ...SPACE },
     radius: { ...RADIUS, dialogIos: 14, dialogAndroid: 28 },
-    target: { min: MIN_TARGET },
+    target: { min: MIN_TARGET, base: BASE_TARGET },
     color: { light: { ...paletteFor('web', false) }, dark: { ...paletteFor('web', true) } },
     roles: { ...MATERIAL_ROLES },
     themes: Object.fromEntries(THEME_NAMES.map((n) => [n, { light: { ...paletteFor('web', false, n) }, dark: { ...paletteFor('web', true, n) } }])),
@@ -272,23 +411,37 @@ function vars(c: Colors, indent: string): string {
     .join('\n');
 }
 
-/** Paper and the nine fruit themes as CSS variables for any studio web product, written to docs/design/themes.css.
- *  Set data-theme on <html>; data-mode="dark"|"light" forces a mode, otherwise the device decides;
- *  data-contrast="more" gives the high-contrast set. */
-export function themesCss(): string {
+export interface ThemesCssOptions {
+  /** The attribute that picks a theme on <html> (default "data-theme"). */
+  attribute?: string;
+  /** The opening comment block, as text (default: the studio's own). */
+  header?: string;
+  /** The `--font-body` value (default the system font stack). */
+  fontFamily?: string;
+}
+
+const DEFAULT_CSS_HEADER = [
+  '/* Studio themes: Paper (default) and nine fruits. Generated from src/native/tokens.ts in',
+  '   holroydchase-afk/building-blocks (UPDATE_TOKENS=1 npx jest tokens). Do not edit by hand.',
+  '   Use: <html data-theme="avocado">; add data-mode="dark" or "light" to force a mode (otherwise the',
+  '   device decides) and data-contrast="more" for the high-contrast set. Each color is given twice: the studio',
+  '   name (--accent) and its Material 3 role (--md-sys-color-primary). */',
+].join('\n');
+
+/** Paper and the nine fruit themes as CSS variables for any web product, written to docs/design/themes.css.
+ *  Set the attribute (default data-theme) on <html>; data-mode="dark"|"light" forces a mode, otherwise the device
+ *  decides; data-contrast="more" gives the high-contrast set. */
+export function themesCss(o: ThemesCssOptions = {}): string {
+  const { attribute = 'data-theme', header = DEFAULT_CSS_HEADER, fontFamily = FONT_STACK } = o;
   const out: string[] = [
-    '/* Studio themes: Paper (default) and nine fruits. Generated from src/native/tokens.ts in',
-    '   holroydchase-afk/building-blocks (UPDATE_TOKENS=1 npx jest tokens). Do not edit by hand.',
-    '   Use: <html data-theme="avocado">; add data-mode="dark" or "light" to force a mode (otherwise the',
-    '   device decides) and data-contrast="more" for the high-contrast set. Each color is given twice: the studio',
-    '   name (--accent) and its Material 3 role (--md-sys-color-primary). */',
+    header,
     '',
     ':root {',
-    `  --font-body: ${FONT_STACK};`,
+    `  --font-body: ${fontFamily};`,
     '}',
   ];
   THEME_NAMES.forEach((n: ThemeName) => {
-    const sel = `[data-theme="${n}"]`;
+    const sel = `[${attribute}="${n}"]`;
     const root = n === 'paper' ? `:root, ${sel}` : sel;
     out.push('', `/* ${n[0]!.toUpperCase()}${n.slice(1)} */`);
     out.push(`${root} {\n  color-scheme: light;\n${vars(paletteFor('web', false, n), '  ')}\n}`);

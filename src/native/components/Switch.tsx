@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// CG-3 Switch: a standalone on/off control (toolbars, cards, custom rows). Choice kind="switch" stays the whole-row form.
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Switch as NativeSwitch, View } from 'react-native';
+import { useTheme } from '../theme';
+import { SPACE } from '../tokens';
+import { switchColors } from '../tokensExtra';
+import { pressedStyle, Txt, useWebFocusRing } from '../kit';
+
+const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
+  grow: { flex: 1 },
+  spinBox: { alignItems: 'center', justifyContent: 'center' },
+});
+
+export interface SwitchProps {
+  /** What the switch controls. Visible, and the accessible name. */
+  label: string;
+  value: boolean;
+  onValueChange: (next: boolean) => void;
+  /** Can't be changed, but stays fully readable (never faded). */
+  disabled?: boolean;
+  /** Working on it: says busy, ignores presses, keeps its label and shows a spinner in place of the control. */
+  busy?: boolean;
+  /** Show the word On or Off beside the control. Default true. */
+  showWord?: boolean;
+  testID?: string;
+}
+
+/** A labelled switch. The whole row (label, word and control) is one tap target at least `theme.minTarget` tall. */
+export function Switch({ label, value, onValueChange, disabled, busy, showWord = true, testID }: SwitchProps) {
+  const { c, dark, os, minTarget } = useTheme();
+  const sw = switchColors(c, dark);
+  const [focused, setFocused] = useState(false);
+  const ring = useWebFocusRing(focused);
+  const tone = disabled ? 'muted' : 'ink';
+  const inert = !!(disabled || busy);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, ...(disabled ? { disabled: true } : null), ...(busy ? { busy: true } : null) }}
+      aria-checked={value}
+      disabled={disabled || undefined}
+      onPress={() => { if (!inert) onValueChange(!value); }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [styles.row, { minHeight: minTarget }, pressedStyle(os, pressed, { disabled, busy }), ring]}
+    >
+      <View style={styles.grow}><Txt tone={tone}>{label}</Txt></View>
+      {showWord ? <Txt variant="headline" tone={tone}>{value ? 'On' : 'Off'}</Txt> : null}
+      <View pointerEvents="none" {...hidden} style={busy ? [styles.spinBox, { minHeight: minTarget, minWidth: minTarget }] : undefined}>
+        {busy ? <ActivityIndicator color={c.ink} /> : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />}
+      </View>
+    </Pressable>
+  );
+}
