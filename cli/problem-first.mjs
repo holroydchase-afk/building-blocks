@@ -5,14 +5,14 @@
 export const QUESTION = 'What problem are you trying to solve?';
 
 export const RULE_TEXT =
-  'Problem first: when the ask is only a solution (for example "build me a snow globe app") with no problem, user or goal, ' +
-  `reply first with a short, playful, never rude retort of one or two sentences ending in "${QUESTION}" ` +
-  'Build once you have the problem: who, what hurts, what done looks like.';
+  'Problem first: when the ask is only a solution (e.g. "build me a snow globe app") with no problem or goal, ' +
+  `reply first with a short, playful, a little sassy but never rude retort of one or two sentences, ending in "${QUESTION}" ` +
+  'Do not refuse or lecture. Build once you have the problem (who, what hurts, what done looks like), or once the PM says they just want to explore.';
 
 export const RETORT_EXAMPLES = [
-  `A snow globe sounds charming, but I would hate to shake one that solves nothing. ${QUESTION}`,
-  `I can build that the moment I know what it is for. ${QUESTION}`,
-  `Happy to build it, though a cart before the horse rarely gets far. ${QUESTION}`,
+  `Snow globe with a white polar bear: I'm in, and I'll build it as soon as I know who is shaking it and why. ${QUESTION}`,
+  `Bold opening move, and I'll get building as soon as I know who it's for. ${QUESTION}`,
+  `Happy to build it, and I'd rather aim it than guess. ${QUESTION}`,
 ];
 
 // Markers of a stated problem, user or goal. Any one of them means the ask already carries a reason.

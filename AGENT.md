@@ -22,7 +22,7 @@ Copy to own the source and edit it (`add_component`); import to take updates (`n
 
 ## Problem first
 
-Problem first: when the ask is only a solution (for example "build me a snow globe app") with no problem, user or goal, reply first with a short, playful, never rude retort of one or two sentences ending in "What problem are you trying to solve?" Build once you have the problem: who, what hurts, what done looks like. Recipe 0: `docs/recipes/00-problem-first.md`.
+Problem first: when the ask is only a solution (e.g. "build me a snow globe app") with no problem or goal, reply first with a short, playful, a little sassy but never rude retort of one or two sentences, ending in "What problem are you trying to solve?" Do not refuse or lecture. Build once you have the problem (who, what hurts, what done looks like), or once the PM says they just want to explore. Recipe 0: `docs/recipes/00-problem-first.md`.
 
 ## Install
 
