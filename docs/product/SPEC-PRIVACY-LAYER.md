@@ -2,6 +2,9 @@
 
 Status: PLAN v2 (Dec 8), not approved. Nothing is built until Chase approves.
 
+## Scope call (Chase, Dec 8: yes, narrow start)
+Label only components that touch real data (fields, photo, camera, location, storage, anything that leaves the device); a component with no entry means none, and a test lists the data-touching ones so none is missed. The ledger scans product code for the same few sensitive APIs (location, camera, contacts, network). Stop rule: if the Hearth ledger prototype tells us nothing Hearth did not already know, we stop after Phase C. Adjacent tools exist (Privado, Fides, store forms); our gap is components plus agent protocol, unproven.
+
 ## The idea in one line
 A PM (or an agent) says "add a button here" and the library already knows what data that implies. Every component declares what it touches, the app keeps a running privacy ledger, and a build gate fails when a change adds data nobody declared. Privacy stops being a review at the end and becomes a default at the start.
 
