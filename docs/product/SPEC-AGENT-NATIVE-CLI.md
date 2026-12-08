@@ -7,7 +7,8 @@ Call: **build**, small. Reuse the existing registry reader and closure walker in
 ## Design
 
 - `cli/registry.mjs` (plain JS, imported by the CLI and the MCP server; the walker moves here, `index.mjs` keeps the commands). Per component: `{name, slug, source, files, packages, docs}`. `slug` is kebab-case (`DatePicker` -> `date-picker`; runs of capitals like `FAQ` stay one word, `faq`). `source` is the export file, `files` the closure (same walker, same exclusions), `packages` the bare imports minus `react` and `react-native`, `docs` is `docs/components/<Name>.md` or null. kit.tsx names share one `source` and say so.
-- `building-blocks registry` prints `{version, components: [...]}` as JSON on stdout and nothing else (version from package.json). Exit 0.
+- The manifest (Chase's showcase plan, step 3): `cli/registry.mjs` is THE per-component manifest and the single source. It exports `buildManifest()` -> `{manifestVersion: 1, package, version, components}` and `checkManifest(manifest)` -> a list of problems (empty when fine). `package` is `PACKAGE_NAME` from `cli/brand.mjs`, the one constant for the package name and scope: no `@holroyd` string anywhere else in `cli/` except `brand.mjs` and its test, so a rename is one edit. Each entry has `name, slug, source, files, packages, docs` and a reserved optional `privacy` key, `null` by default; another thread defines its shape, so the schema and `checkManifest` pass any value through untouched and never reject it. `registry`, the MCP tools and `scripts/gen-llms.mjs` all read `buildManifest()`; nothing else parses `src/native/index.ts`.
+- `building-blocks registry` prints the manifest `{manifestVersion, package, version, components: [...]}` as JSON on stdout and nothing else (version from package.json). Exit 0.
 - Name matching: exact, then case-insensitive, then slug (`button`, `date-picker`, `DATE-PICKER`). Two names that collide after lowering are listed and refused, never guessed. Unknown name keeps up to 3 did-you-mean suggestions. Applies to the CLI and the MCP tools.
 - `building-blocks mcp`: stdio server, newline-delimited JSON-RPC 2.0, no dependency, no network, no child process. Methods: `initialize` (echoes the client's protocolVersion when supported, else the newest it knows; capabilities `{tools: {}}`; serverInfo name and version), `notifications/initialized` (no reply), `ping`, `tools/list`, `tools/call`. Unknown method with an id -> error -32601; bad JSON -> -32700 with id null; a notification never gets a reply. stdout carries protocol only; logs go to stderr.
 - Tools (each with a JSON Schema, a description an agent can pick from, and a read-only or writes hint):
@@ -36,6 +37,10 @@ Call: **build**, small. Reuse the existing registry reader and closure walker in
 - AN-14 no network, telemetry or extra dependency: `cli/registry.mjs` and the mcp code import no `http`, `https`, `net`, `fetch` or `child_process` (CLI-16 grep extended), and package.json `dependencies` is unchanged.
 - AN-15 docs: README, AGENT.md and `gen-llms.mjs` output (llms.txt regenerated) mention `registry`, `mcp`, a lowercase example (`add date-picker`) and the config snippet; tests/agent-docs.test.ts fails if any is missing and AD-1..AD-6 plus CLI-17 stay green. Stale after this change: the CLI line in llms.txt, the AGENT.md "Copy into an existing app" section, GETTING-STARTED, HANDOFF. Claims stay "works from a clone" until a tag ships.
 - AN-17 empty registry: a temp index.ts with 0 exports makes `registry` print `components: []`, `list_components` and `search_components` return "0 components" (not an error), and `get_component` of any name isError true.
+- AN-18 manifest schema: `buildManifest()` and `registry` give `manifestVersion` 1 (a number), `package` equal to `PACKAGE_NAME`, and every entry has the six fields plus `privacy: null`; `checkManifest` returns no problems for it, for entries whose `privacy` is an object, a string, an array or a number (passed through, the manifest is not changed), and does report a problem for a missing `slug`, a duplicate slug and `manifestVersion` 2.
+- AN-19 one name constant: `cli/brand.mjs` exports `PACKAGE_NAME` (`@holroyd/building-blocks` today, equal to package.json `name`); no other file in `cli/` contains the string `@holroyd`; in a temp copy where `brand.mjs` is the only edit (`@acme/blocks`), `registry` prints `package: "@acme/blocks"` and the self-import refusal message names `@acme/blocks`.
+- AN-20 drift, one test per consumer: the component names in llms.txt (its Components section) equal the manifest entries that have docs; the `registry` command output equals `buildManifest()`; MCP `list_components` names and slugs equal the manifest. `scripts/gen-llms.mjs` reads the manifest (imports `cli/registry.mjs`) and does not parse `index.ts` itself. The drift tests ignore `privacy`.
+- AN-21 the manifest is the only source: no `cli/` file other than `registry.mjs` reads `native/index.ts` or walks the closure; the MCP code imports the manifest; in a temp copy with extra planted exports the CLI `registry` and the MCP tools agree on the same list.
 - AN-16 manual: a real MCP client (Claude Code with the snippet) lists the 4 tools, `get_component` Badge returns source, and `add_component` button adds it to a fresh create-expo-app app that then renders. Not claimed done until a person or a networked machine runs it.
 
 Done states: merged (tests green 3x) is not released and not checked in a real client; HANDOFF records each separately. Rollback: revert the PR; no data, config or published package changes.
@@ -45,8 +50,8 @@ Rounding rule: none needed, no numbers are summed or shown.
 ```spec
 verdict: ready
 bet: an agent in an existing Expo app can find and add a Building Blocks component with no human typing a command; it worked when a real MCP client adds Button to a fresh app and it renders
-step: M1.1 | failing tests AN-1..AN-15 and AN-17 on a temp Expo app with a piped MCP client | red for the right reason | 1 session
-step: M1.2 | cli/registry.mjs, registry command, case and slug matching | AN-1..AN-4 green 3x | 0.5 session
+step: M1.1 | failing tests AN-1..AN-15 and AN-17..AN-21 on a temp Expo app with a piped MCP client | red for the right reason | 1 session
+step: M1.2 | cli/registry.mjs, registry command, case and slug matching | AN-1..AN-4 and AN-18..AN-21 green 3x | 0.5 session
 step: M1.3 | mcp command with 4 tools, errors as results | AN-5..AN-14 green 3x | 1 session
 step: M1.4 | README, AGENT.md, gen-llms, config snippet, drift test, HANDOFF | AN-15 green and AN-16 run by hand | 0.5 session
 criterion: AN-1 | auto | Given the registry, then every component has slug, files and packages, and DatePicker has slug "date-picker" and 0 slug duplicates
@@ -65,6 +70,10 @@ criterion: AN-13 | auto | Given every scenario above, then 100% of stdout lines 
 criterion: AN-14 | auto | Given the cli and mcp source, then 0 network or child_process imports exist and dependencies are unchanged
 criterion: AN-15 | auto | Given README, AGENT.md and llms.txt, then registry, mcp, "add date-picker" and the config snippet appear in all 3 and AD-1..AD-6 stay green
 criterion: AN-17 | auto | Given an empty registry (none exported, 0 exports), then registry prints 0 components, list_components says "0 components" and get_component is isError true
+criterion: AN-18 | auto | Given buildManifest and registry, then manifestVersion is 1, package is PACKAGE_NAME, every entry has 6 fields and privacy null, and checkManifest passes any privacy value untouched but rejects a missing slug, a duplicate slug and manifestVersion 2
+criterion: AN-19 | auto | Given cli/, then PACKAGE_NAME is exported from brand.mjs, 0 other cli files contain "@holroyd", and changing only brand.mjs changes the registry package field and the refusal message
+criterion: AN-20 | auto | Given the manifest, then llms.txt names, the registry command and list_components each equal it (3 tests), and gen-llms reads the manifest, not index.ts
+criterion: AN-21 | auto | Given the cli source, then only registry.mjs reads native/index.ts, the mcp code imports the manifest, and CLI and MCP agree on planted exports
 criterion: AN-16 | manual | Given Claude Code with the config snippet, when it lists tools and adds button to a fresh create-expo-app app, then 4 tools show and the first screen renders with 0 red boxes
 cut: npm publish, package rename and scope | Chase's call, and nothing here depends on the npm name
 cut: official MCP SDK dependency | 5 methods do not justify a runtime dependency
