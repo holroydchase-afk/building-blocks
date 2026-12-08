@@ -73,10 +73,10 @@ describe('UXR-R4 get_component is small by default', () => {
     for (const f of files) expect({ path: f.path, size: typeof f.size }).toEqual({ path: f.path, size: 'number' });
   });
   it('UXR-R4 files:[one path] returns only that file\'s text', async () => {
-    const r = await tool(makeApp(), 'get_component', { name: 'Chip', files: ['native/components/Chip.tsx'] });
+    const r = await tool(makeApp(), 'get_component', { name: 'Chip', files: ['native/kit.tsx'] }); // test change (ENG-R4): Chip lives in native/kit.tsx
     const files = (payload(r).files as Array<{ path: string; text?: string }>).filter((f) => f.text !== undefined);
-    expect(files.map((f) => f.path)).toEqual(['native/components/Chip.tsx']);
-    expect(files[0]!.text).toBe(read('src', 'native/components/Chip.tsx'));
+    expect(files.map((f) => f.path)).toEqual(['native/kit.tsx']);
+    expect(files[0]!.text).toBe(read('src', 'native/kit.tsx'));
   });
 });
 

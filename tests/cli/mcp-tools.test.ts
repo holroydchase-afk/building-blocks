@@ -14,13 +14,13 @@ const outside = (app: string) => entries(path.resolve(app, '..', '..')).filter((
 
 describe('AN-7 get_component returns the source an agent can read', () => {
   it('AN-7 Badge: files include kit.tsx with its exact text, plus its closure, the packages list and the docs markdown', async () => {
-    const r = await tool(makeApp(), 'get_component', { name: 'Badge' });
+    const r = await tool(makeApp(), 'get_component', { name: 'Badge', files: ['native/kit.tsx'] }); // test change (ENG-R3, UXR-R4): source is opt-in
     expect(r.isError).not.toBe(true);
     const p = payload(r);
     expect(p).toMatchObject({ name: 'Badge', slug: 'badge' });
     const kit = (p.files as Array<{ path: string; text: string }>).find((f) => f.path === 'native/kit.tsx');
     expect(kit?.text).toBe(realFile('native/kit.tsx'));
-    for (const f of p.files as Array<{ path: string; text: string }>) expect({ path: f.path, same: f.text === realFile(f.path) }).toEqual({ path: f.path, same: true });
+    for (const f of (p.files as Array<{ path: string; text?: string }>).filter((x) => x.text !== undefined)) expect({ path: f.path, same: f.text === realFile(f.path) }).toEqual({ path: f.path, same: true });
     expect(p.files.length).toBeGreaterThan(1);
     expect(Array.isArray(p.packages)).toBe(true);
     expect(p.packages).not.toContain('react');

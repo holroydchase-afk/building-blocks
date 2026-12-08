@@ -33,8 +33,14 @@ describe.each(DOCS)('AN-15 %s documents registry and mcp', (name, get) => {
   it(`AN-15 ${name} has a lowercase example: building-blocks add date-picker`, () => {
     expect(get()).toMatch(/building-blocks add date-picker\b/);
   });
-  it(`AN-15 ${name} carries the MCP config snippet for an app root, exactly as the spec gives it`, () => {
-    expect(snippets(get())).toContainEqual(SNIPPET);
+  // Test change (ENG-R1, UXR-R3): README keeps one sentence and links to AGENT.md instead of repeating the config snippet.
+  it(`AN-15 ${name} ${name === 'README.md' ? 'links to AGENT.md for the MCP config (one sentence, no snippet copy)' : 'carries the MCP config snippet for an app root, exactly as the spec gives it'}`, () => {
+    if (name === 'README.md') {
+      expect(get()).toMatch(/\[AGENT\.md\]\(AGENT\.md\)/);
+      expect(snippets(get())).toEqual([]);
+    } else {
+      expect(snippets(get())).toContainEqual(SNIPPET);
+    }
   });
   it(`AN-15 ${name} also shows the clone form: node ../building-blocks/cli/bin.mjs mcp`, () => {
     expect(get()).toContain('node ../building-blocks/cli/bin.mjs mcp');

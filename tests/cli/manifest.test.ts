@@ -24,14 +24,14 @@ function evalIn(pkg: string, body: string): Json {
 }
 
 describe('AN-18 the manifest schema', () => {
-  it('AN-18 buildManifest() has manifestVersion 1, package = PACKAGE_NAME, the package version, and entries with exactly name, slug, source, files, packages, docs and privacy null', () => {
+  it('AN-18 buildManifest() has manifestVersion 1, package = PACKAGE_NAME, the package version, and entries with exactly name, slug, summary, source, files, packages, docs and privacy null', () => {
     const m = evalIn(ROOT, 'return { m: reg.buildManifest(), name: brand.PACKAGE_NAME };');
     expect(m.m.manifestVersion).toBe(1);
     expect(m.m.package).toBe(m.name);
     expect(m.m.version).toBe(pkgVersion());
     expect(m.m.components.length).toBeGreaterThan(10);
     for (const c of m.m.components as Json[]) {
-      expect({ name: c.name, keys: Object.keys(c).sort() }).toEqual({ name: c.name, keys: ['docs', 'files', 'name', 'packages', 'privacy', 'slug', 'source'] });
+      expect({ name: c.name, keys: Object.keys(c).sort() }).toEqual({ name: c.name, keys: ['docs', 'files', 'name', 'packages', 'privacy', 'slug', 'source', 'summary'] });
       expect({ name: c.name, privacy: c.privacy }).toEqual({ name: c.name, privacy: null });
     }
   });

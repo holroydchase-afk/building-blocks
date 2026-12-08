@@ -64,3 +64,21 @@ suite: scripts | npm run test:scripts | 289/0 289/0 289/0
 suite: typecheck | npm run typecheck | 1/0 1/0 1/0
 suite: lint | npm run lint | 1/0 1/0 1/0
 ```
+
+## Post-fix green run 2 (engineer commit 68bc845, test conflicts resolved)
+
+TESTS CHANGED FOR REVIEW (tests only, no src or cli code touched):
+- ENG-R1: tests/agent-native-docs.test.ts, AN-15. For README.md the "MCP config snippet" test now expects a link to AGENT.md and no copied snippet (UXR-R3: one sentence plus link). AGENT.md and llms.txt still must carry the exact snippet.
+- ENG-R2: tests/cli/manifest.test.ts, AN-18. The exact key list now includes `summary` (UXR-R7).
+- ENG-R3: tests/cli/mcp-tools.test.ts, AN-7 Badge. Calls get_component with files:['native/kit.tsx'] (UXR-R4 makes source opt-in); the text-equals-real-file loop now checks only files that carry text, and every listed file must still have a path.
+- ENG-R4: tests/cli/review-round1.test.ts, UXR-R4 files test. Uses native/kit.tsx (Chip lives there).
+Boundaries: no numeric or date inputs in this change. QA-R: none new.
+
+```qa
+verdict: green
+suite: jest | npx jest --ci | 12205/0 12205/0 12205/0
+suite: test:scripts | npm run test:scripts | 289/0 289/0 289/0
+suite: typecheck | npm run typecheck | 1/0 1/0 1/0
+suite: lint | npm run lint | 1/0 1/0 1/0
+suite: gen-llms | node scripts/gen-llms.mjs --check | 1/0 1/0 1/0
+```
