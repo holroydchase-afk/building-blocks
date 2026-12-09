@@ -46,7 +46,7 @@ Problem first: when the ask is only a solution (e.g. "build me a snow globe app"
 - [AddTile](docs/components/AddTile.md): An outlined "add" tile that sits beside small items: dashed edge, no fill, a plus and a word in the accent.
 - [AlertDialog](docs/components/AlertDialog.md): A two-choice alert over the screen: a short title, optional body, a safe choice (`keep`) and a destructive one (`destroy`).
 - [AppTabBar](docs/components/AppTabBar.md): The floating bar at the bottom of an app: one icon and one word per section, a count on a tab, and room left for the screens above it.
-- [Avatar](docs/components/Avatar.md): A person's picture, or their letters on a soft accent disc when there is no picture.
+- [Avatar](docs/components/Avatar.md): A person's picture, or their letters on a soft accent disc when there is no picture. (privacy: photos_videos)
 - [AvatarTile](docs/components/AvatarTile.md): One choosable tile for a group of people: up to three avatars (initials) in a pill, the group's whole name below, and its count in words.
 - [BackButton](docs/components/BackButton.md): A way back, top left above a screen's title: a chevron and the previous place's word ("< Settings") as a plain text button.
 - [Badge](docs/components/Badge.md): A small pill that says something is new: a count ("2", "99+" over 99) or, with no count, its label as a visible word.

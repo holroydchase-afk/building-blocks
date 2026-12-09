@@ -22,7 +22,7 @@ contact_info, health_fitness, financial_info, location, sensitive_info, contacts
 - `retention` is what the component keeps. A component that holds nothing says `none`.
 - Never write a product name or a promise ("secure", "compliant", GDPR, CCPA, HIPAA) in a label; the validator rejects them.
 - `purpose` and `retention` are at most 200 characters, one line, no control characters. No duplicate data types. If `leavesDevice` is true, state a retention other than "none" or set `consentNeeded` to true.
-- Components that show images the app passes in (ImageViewer, Mosaic, ImageTile, FeedCard, UploadStatus, BatchReview) carry `photos_videos` and say they do not fetch or store them.
+- Components that show images the app passes in (Avatar, ImageViewer, Mosaic, ImageTile, FeedCard, UploadStatus, BatchReview) carry `photos_videos` and say they do not fetch or store them.
 
 ## Adding or changing a label
 
@@ -33,7 +33,7 @@ contact_info, health_fitness, financial_info, location, sensitive_info, contacts
 ## What the gate checks (`tests/cli/privacy.test.ts`)
 
 - Every label passes `validatePrivacy`, through `checkManifest` and, before anything is rendered, `buildManifest`. A corrupt or missing labels file, or an invalid label, makes `buildManifest` throw, so `registry`, `llms.txt` generation and the MCP server fail instead of printing less. A label keyed to a name that is not a component (a misspelling, a hook) is a `checkManifest` problem, which the test run enforces.
-- A scan finds each component that, in its own source or in a component it renders, uses a sensitive import (`expo-camera`, `expo-location`, `expo-image-picker`, `expo-contacts`, `expo-media-library`, `expo-file-system`, async storage, `expo-secure-store`, `TextInput`, `Linking`, the PIN sanitiser). Each one must have a label or an entry in `tests/fixtures/privacy-allowlist.json` with a reason. A stale allow-list entry fails. A label on a component the scan does not flag fails.
+- A scan finds each component that, in its own source or in a component it renders, uses a sensitive import (`expo-camera`, `expo-location`, `expo-image-picker`, `expo-contacts`, `expo-media-library`, `expo-file-system`, async storage, `expo-secure-store`, `TextInput`, `Linking`, the PIN sanitiser, `Image`, `ImageTile`, a `media` prop, the upload job type). Each one must have a label or an entry in `tests/fixtures/privacy-allowlist.json` with a reason. A stale allow-list entry fails. A label on a component the scan does not flag fails.
 - `llms.txt` and the MCP output show the same labels as the manifest.
 
 ## Honest limits

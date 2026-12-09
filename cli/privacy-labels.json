@@ -1,6 +1,15 @@
 {
   "_about": "Privacy labels by component name (docs/product/PRIVACY-LABELS.md). Declarations of what the component's code does, not proof and not compliance claims. No label means not declared: a scan found no sensitive import in the component, which does not show it touches no data.",
   "labels": {
+    "Avatar": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows a picture the app passes in; it does not fetch or store it, and where it goes depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
     "BatchReview": {
       "dataTypes": [
         "text_input",
