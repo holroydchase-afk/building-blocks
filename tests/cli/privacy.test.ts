@@ -13,7 +13,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { makeApp, ROOT, run, tmp } from './helpers';
-import { plantPkg, textOf, tool, payload, type Json } from './mcp-helpers';
+import { plantPkg, textOf, tool, tools, payload, type Json } from './mcp-helpers';
 
 const text = (f: string) => fs.readFileSync(f, 'utf8');
 const fixture = (n: string): Json => JSON.parse(text(path.join(ROOT, 'tests', 'fixtures', n))) as Json;
@@ -250,14 +250,16 @@ describe('PRV-6 labels reach llms.txt and the MCP output (drift test)', () => {
   it('PRV-6 MCP get_component returns the label as structuredContent.privacy (equal to the manifest), and null for an unlabelled component', async () => {
     const app = makeApp();
     const m = manifest().components as Json[];
-    for (const c of labelled()) {
-      const r = await tool(app, 'get_component', { name: c.name });
+    // One server run for every call: a process per component took ~4.3 s of the 5 s default timeout and failed under load (QA-R1).
+    const plain = m.find((c) => c.name === 'Button')!;
+    const l = labelled();
+    const { results } = await tools(app, [...l, plain].map((c) => ['get_component', { name: c.name }] as [string, unknown]));
+    l.forEach((c, i) => {
+      const r = results[i]!;
       expect({ name: c.name, error: r.isError === true }).toEqual({ name: c.name, error: false });
       expect({ name: c.name, privacy: payload(r).privacy }).toEqual({ name: c.name, privacy: c.privacy });
-    }
-    const plain = m.find((c) => c.name === 'Button')!;
-    const r = await tool(app, 'get_component', { name: plain.name });
-    expect(payload(r).privacy ?? null).toBeNull();
+    });
+    expect(payload(results[l.length]!).privacy ?? null).toBeNull();
   });
   it('PRV-6 MCP list_components: a labelled component row names its data types, an unlabelled row does not mention privacy', async () => {
     const t = textOf(await tool(makeApp(), 'list_components', {}));
