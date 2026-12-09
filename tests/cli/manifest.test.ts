@@ -6,6 +6,7 @@
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { pathToFileURL } from 'url';
 import { makeApp, pkgVersion, ROOT, run, tmp } from './helpers';
 import { pkgBin, plantPkg, requireCommand, textOf, tool, type Json } from './mcp-helpers';
 
@@ -16,9 +17,10 @@ const text = (f: string) => fs.readFileSync(f, 'utf8');
 /** Runs ESM code in a child node with cwd = pkg dir; the code prints one JSON value. Fails first when cli/registry.mjs is missing. */
 function evalIn(pkg: string, body: string): Json {
   expect({ registry: fs.existsSync(path.join(pkg, 'cli', 'registry.mjs')), brand: fs.existsSync(path.join(pkg, 'cli', 'brand.mjs')) }).toEqual({ registry: true, brand: true });
-  const code = `import * as reg from ${JSON.stringify(path.join(pkg, 'cli', 'registry.mjs'))}; import * as brand from ${JSON.stringify(path.join(pkg, 'cli', 'brand.mjs'))};
+  // The registry and brand paths arrive as argv (never spliced into the code); `body` is a literal written in this file.
+  const code = `const reg = await import(process.argv[1]); const brand = await import(process.argv[2]);
     const out = await (async () => { ${body} })(); process.stdout.write(JSON.stringify(out));`;
-  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: pkg, encoding: 'utf8', timeout: 30000 });
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code, pathToFileURL(path.join(pkg, 'cli', 'registry.mjs')).href, pathToFileURL(path.join(pkg, 'cli', 'brand.mjs')).href], { cwd: pkg, encoding: 'utf8', timeout: 30000 });
   expect({ status: r.status, stderr: r.stderr }).toEqual({ status: 0, stderr: '' });
   return JSON.parse(r.stdout) as Json;
 }

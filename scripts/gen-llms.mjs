@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGE_NAME } from '../cli/brand.mjs';
+import { RULE_TEXT } from '../cli/problem-first.mjs';
 import { buildManifest, docSummary } from '../cli/registry.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +57,9 @@ const lines = [
   '```',
   '',
   `- The package-name form \`npx -y ${PACKAGE_NAME} mcp\` works from a tag that ships the bin, not before; until then the form that works is the node form above, from a clone.`,
+  '',
+  '## Problem first',
+  RULE_TEXT,
   '',
   '## Layers',
 ];
