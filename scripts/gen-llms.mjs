@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { PACKAGE_NAME } from '../cli/brand.mjs';
 import { RULE_TEXT } from '../cli/problem-first.mjs';
 import { buildManifest, docSummary } from '../cli/registry.mjs';
+import { dataTypesText } from '../cli/privacy.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -75,10 +76,10 @@ const section = (title, dir, rel) => {
   }
 };
 // Components come from the manifest (the entries that have a docs page), so this list cannot drift from `building-blocks registry`.
-lines.push('', '## Components');
+lines.push('', '## Components', '(privacy: data types the component code handles. A declaration by the authors, not proof and not a compliance claim; a component with no privacy note is not declared, and the scan found none.)');
 for (const c of buildManifest().components.filter((x) => x.docs !== null).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
   const f = path.join(docsDir, `${c.name}.md`);
-  lines.push(`- [${c.name}](${c.docs}): ${fs.existsSync(f) ? docSummary(fs.readFileSync(f, 'utf8')) : ''}${c.privacy ? ` (privacy: ${c.privacy.dataTypes.join(', ')})` : ''}`);
+  lines.push(`- [${c.name}](${c.docs}): ${fs.existsSync(f) ? docSummary(fs.readFileSync(f, 'utf8')) : ''}${c.privacy ? ` (privacy: ${dataTypesText(c.privacy)})` : ''}`);
 }
 // Docs pages for names the manifest does not list as components (for example FAB, an ALL-CAPS export, and Toast, whose page covers ToastProvider and useToast).
 const listed = new Set(buildManifest().components.map((c) => c.name));

@@ -31,7 +31,7 @@ SensitiveField itself never logs or echoes the value. Anything you pass through 
 Same as `Field`: label, error alert, invalid state, text that scales. The input is at least 56 pt tall at standard size (the 44 pt minimum target plus 12 pt of padding) and 60 pt tall in Easy view (48 pt plus 12 pt); text is 17 or more in Easy view.
 
 ## Privacy label
-- Data type: text input.
+- Data types: text input and credentials (kinds `password` and `code` take secrets).
 - Stays on device: yes (the component makes no network call).
 - Retained: none.
 

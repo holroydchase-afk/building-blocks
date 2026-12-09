@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RULE_TEXT } from './problem-first.mjs';
+import { dataTypesText } from './privacy.mjs';
 import { buildManifest, docSummary, entryFor, Fail, describeMiss, namedExports, PKG_ROOT, resolveName, suggest, SRC } from './registry.mjs';
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // newest first
@@ -65,7 +66,7 @@ const readDocs = (docs) => {
 };
 const summaryOf = (c) => (c.docs ? docSummary(readDocs(c.docs) ?? '') : '');
 const countLine = (n) => `${n} components`;
-const row = (c) => `- ${c.name} (${c.slug})${c.docs ? '' : ' [no docs page]'}${summaryOf(c) ? `: ${summaryOf(c)}` : ''}${c.privacy ? ` (privacy: ${c.privacy.dataTypes.join(', ')})` : ''}`;
+const row = (c) => `- ${c.name} (${c.slug})${c.docs ? '' : ' [no docs page]'}${summaryOf(c) ? `: ${summaryOf(c)}` : ''}${c.privacy ? ` (privacy: ${dataTypesText(c.privacy)})` : ''}`;
 
 /** Resolves a name or slug to an exported name (components, hooks, tokens); returns { entry } or { error }. */
 function find(given) {
