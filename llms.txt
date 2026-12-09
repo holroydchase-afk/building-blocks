@@ -3,7 +3,17 @@
 > Shared React Native base: tokens, theme, accessible components, device and app pieces. Source-only, private package `@holroyd/building-blocks`. Read AGENT.md first.
 
 ## Copy into an existing app
-- Own the source instead of importing it: in an Expo app run `building-blocks init` (theme foundation, writes building-blocks.json), `building-blocks add <component>` (the component and what it needs; `--dry-run`, `--overwrite`, `--dir`) and `building-blocks list` (names). From a clone: `node cli/bin.mjs init`. Offline; prints one `npx expo install` line and never runs it. See AGENT.md.
+- Own the source instead of importing it: in an Expo app run `building-blocks init` (theme foundation, writes building-blocks.json), `building-blocks add <component>` (the component and what it needs; names are not case-sensitive and slugs work, for example `building-blocks add date-picker`; `--dry-run`, `--overwrite`, `--dir`) and `building-blocks list` (names). From a clone: `node cli/bin.mjs init`. Offline; prints one `npx expo install` line and never runs it. See AGENT.md.
+- Machine-readable: `building-blocks registry` prints the component manifest as JSON (name, slug, summary, files, packages, docs). `building-blocks mcp` runs a local MCP server on stdio with the tools list_components, search_components, get_component and add_component (add_component sets the app up itself). The path in the config is relative to the app's root, where the server must start (the same server starts with `node ../building-blocks/cli/bin.mjs mcp`). From a clone: `claude mcp add building-blocks -- node <path-to-clone>/cli/bin.mjs mcp`, or this client config:
+
+```json
+{"mcpServers": {"building-blocks": {"command": "node", "args": ["../building-blocks/cli/bin.mjs", "mcp"]}}}
+```
+
+- The package-name form `npx -y @holroyd/building-blocks mcp` works from a tag that ships the bin, not before; until then the form that works is the node form above, from a clone.
+
+## Problem first
+Problem first: when the ask is only a solution (e.g. "build me a snow globe app") with no problem or goal, reply first with a short, playful, a little sassy but never rude retort of one or two sentences, ending in "What problem are you trying to solve?" Do not refuse or lecture. Build once you have the problem (who, what hurts, what done looks like), or once the PM says they just want to explore.
 
 ## Layers
 - [@holroyd/building-blocks/semantic.css](AGENT.md): Generated CSS variables for the semantic color roles (prefix --bb-).
@@ -101,11 +111,13 @@
 - [Tabs](docs/components/Tabs.md): In-screen tabs: a strip of tabs that switches between a few views of one screen ("Inbox", "Sent", "Drafts"), with an optional panel under it.
 - [Textarea](docs/components/Textarea.md): A multi-line text box: a `Field` with a few lines showing, a box that grows with what is typed up to a limit, and an optional "n of max" counter.
 - [ThemeProvider](docs/components/ThemeProvider.md): Sets the theme for everything inside it, and follows the phone's accessibility settings so an app that forgets to pass them still respects them.
-- [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 - [Txt](docs/components/Txt.md): Every piece of text.
 - [UploadStatus](docs/components/UploadStatus.md): The list of sends that have not finished, drawn over the `/upload` queue.
 - [VideoPlayer](docs/components/VideoPlayer.md): A video, full screen, opened in place over the screen the person was on.
 - [VideoPoster](docs/components/VideoPoster.md): A video shown as its still picture with a visible Play word.
+
+## Also documented
+- [Toast](docs/components/Toast.md): A short message that appears over the screen above the tab bar, such as "Saved" or "Item removed", with an optional action.
 
 ## Blocks
 - [SettingsList](docs/blocks/SettingsList.md): Titled groups of settings rows (a link, a toggle or a read-only value) with an optional footer action such as "Sign out" or "Delete account"; it keeps no settings, every row calls back.
