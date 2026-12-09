@@ -37,3 +37,30 @@ PS-R8 (P2) Surface wording. llms.txt appends `(privacy: text_input)` straight af
 
 ## Required now vs scheduled
 Required now: PS-R1, PS-R2, PS-R3 (claims must match code; fail closed). Next PR: PS-R4 to PS-R6 (validate on read, render only vocabulary). Scheduled with PRV Phase B (ledger): PS-R7 mapping table, PS-R8 wording, scan of platform modules and display of caller media; re-verify store type names before the first store submission (needs the Data safety help page). Needs Chase: none; legal review of any "compliance" wording stays post-v1.
+
+## Re-check (2026-12-09, branch privacy-labels, head 9aa134d)
+
+Read-only on code. I re-ran the attacks against cli/privacy.mjs and the registry CLI. Planted files (corrupt, missing, wrong shape, unknown key) were reverted; `git status` clean.
+
+| ID | Status | Evidence |
+|---|---|---|
+| PS-R1 fail closed | Closed for the read path, partial for the orphan key | Corrupt JSON, missing file and `"labels": []` each exit 1 with a clear message. A label keyed to a non-existent component (`Nope`) still passes `registry` and is reported only by `checkManifest` (test and CI gate), not at runtime. Acceptable if CI runs it; a runtime check in `buildManifest` would close it fully (P3). |
+| PS-R2 truthful labels | Closed | Avatar, ImageViewer, ImageTile, FeedCard, BatchReview labelled `photos_videos` with "shows what the app passes in" wording; label file `_about` no longer says absent means none. |
+| PS-R3 AGENT.md drift | Not re-verified in this pass (docs only); confirm with a grep for "reserved" before merge. |
+| PS-R4 validate on read | Closed | `readPrivacyLabels` throws on any invalid label; output uses `dataTypesText`, which keeps only vocabulary members (a value with a newline is dropped). |
+| PS-R5 free text | Mostly closed | 200 passes, 201 fails (counted in UTF-16 units: 101 emoji fail, harmless). Newline, CR, tab, U+2028/2029, U+0085 and C0/C1 controls rejected. Gap (P3): Unicode format characters pass: zero-width U+200B, bidi override U+202E, tag characters U+E0000 block (invisible instruction smuggling to agents, LLM01). Add `\p{Cf}` to `hasControl`. |
+| PS-R6 spoofing | Closed for data from JSON | `__proto__` own key rejected as unknown; getters on any key rejected; `Object.create(good)` and Proxy-free class instances rejected; duplicate types, sparse arrays, symbol keys, non-enumerable extras rejected; `leavesDevice` with retention "none" and no consent rejected. Residuals (P3, need code access, not reachable via JSON): a Proxy passes and a throwing Proxy makes `validatePrivacy` throw (its doc says never throws); an array with extra named properties or an accessor element passes. |
+| PS-R7 vocabulary mapping | Scheduled, unchanged | |
+| PS-R8 wording | Closed | gen-llms.mjs writes the declaration-not-proof line above Components. |
+
+### Compliance-word list
+Current: compliant, compliance, GDPR, CCPA, HIPAA, secure/secured/secures, securely, security. Case-insensitive, word-bounded.
+
+Too broad: yes, in one place. It rejects honest descriptions: "Hides characters as typed (secure text entry)", "secure entry for a password field", "nothing to secure", "Security of the app is up to you" all fail. `secureTextEntry` is the real React Native prop name, so PasswordField, OtpInput and PinPad authors will hit this quickly and rephrase as "hidden entry", which is fine but needs a clear error. The hyphenated forms "non-compliant" and "GDPR-friendly" also fail, which is right for the second and arguably wrong for the first.
+Recommendation: keep the ban on the assertion words (compliant, compliance, GDPR, CCPA, HIPAA, secure*, security) but add one allowed phrase: the exact token `secureTextEntry` / "secure text entry", stripped before matching, and make the error message say "describe what the code does (for example 'hides typed characters') instead". Do not weaken the rest.
+
+Too narrow: yes. These all pass and make the same kind of assurance: safe, safely, private (as an adjective), protected, protection, encrypted, encryption, certified, verified, trusted, anonymous/anonymised, tamper-proof, guaranteed, HIPAA-ready (blocked only because HIPAA matches), SOC2, PCI, COPPA, ISO 27001, CPRA (only via CCPA/ in my test), "privacy-friendly", "privacy-preserving", "insecure" (passes, harmless), "unencrypted" (passes, honest). Also lookalikes: "sеcure" with a Cyrillic letter and "c0mpliant" evade; normalise (NFKC, strip Cf, map confusables) before matching.
+Not all of these are dishonest: "does not encrypt; the app must" is a true statement, and a blanket ban would force awkward wording. Recommendation: add the assurance words as a second list (safe, safely, protected, protection, certified, verified, trusted, anonymous, tamper-proof, guaranteed, SOC2, PCI, COPPA, CPRA, ISO 27001, privacy-friendly, privacy-preserving) and, for `encrypted`/`encryption`/`private`, reject them only without a negation ("not", "no", "does not", "never", "un-"), or simply ban them and let authors say "stores the value as given". A word list will never be complete; the real backstops are the 200-character cap, the closed vocabulary for dataTypes, and the reviewer reading the diff, so do not over-invest.
+
+### Verdict
+SAFE TO MERGE. PS-R1 (read path), R2, R4, R6 (JSON data), R8 closed and tested by attack; R5 mostly closed. Before or soon after merge (all P3, none block): reject Unicode `Cf` characters and normalise before the word check; allow "secure text entry" with a better error and add the assurance-word list; move the orphan-label check into `buildManifest` (or confirm CI always runs `checkManifest`); verify PS-R3 (AGENT.md). PS-R7 stays scheduled with Phase B.
