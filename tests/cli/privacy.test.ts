@@ -117,7 +117,7 @@ describe('PRV-1 checkManifest validates a non-null privacy label', () => {
 
 // ---- the data-touching scan (PRV-1, PRV-6) ------------------------------------------------------------------------------------
 
-const SENSITIVE = /expo-camera|expo-location|expo-image-picker|expo-contacts|expo-media-library|expo-file-system|@react-native-async-storage\/async-storage|@react-native-async-storage|expo-secure-store|\bTextInput\b/;
+const SENSITIVE = /expo-camera|expo-location|expo-image-picker|expo-contacts|expo-media-library|expo-file-system|@react-native-async-storage\/async-storage|@react-native-async-storage|expo-secure-store|\bTextInput\b|\bLinking\b|\bsanitizePin\b|\bImage\b|\bImageTile\b|\bmedia\b|\bUploadStatusJob\b/;
 type Comp = { name: string; source: string; privacy: unknown };
 type Hit = { component: string; import: string; via: string };
 
