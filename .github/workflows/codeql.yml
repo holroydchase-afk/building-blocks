@@ -10,6 +10,8 @@ permissions:
   contents: read
 jobs:
   analyze:
+    # Code scanning on a private repo needs paid GitHub Advanced Security; skip until the repo is public or scanning is enabled (Chase, Dec 9).
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
