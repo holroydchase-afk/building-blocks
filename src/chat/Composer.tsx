@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { Button, RADIUS, SPACE, Txt, useTheme, useTypingField } from '../native';
 import type { ChatStatus } from './types';
 
@@ -30,6 +30,7 @@ export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder
   const typing = useTypingField();
   const [value, setValue] = useState('');
   const [focused, setFocused] = useState(false);
+  const [grown, setGrown] = useState<number | undefined>(undefined);
   const busy = status === 'sending' || status === 'streaming';
   const empty = value.trim() === '';
   const body = type('body');
@@ -49,13 +50,23 @@ export function Composer({ status, onSend, onStop, maxLength = 4000, placeholder
           onFocus={() => { typing.onFocus(); setFocused(true); }}
           onBlur={() => { typing.onBlur(); setFocused(false); }}
           multiline
+          rows={1}
+          // Native reports the content height; on the web the box does not grow by itself, so measure the text there.
+          onContentSizeChange={(e) => Platform.OS !== 'web' && setGrown(e.nativeEvent.contentSize.height + 2 * (SPACE.sm + 2))}
+          onChange={(e) => {
+            const t = (e.nativeEvent as { target?: unknown }).target as { style?: { height?: string }; scrollHeight?: number } | undefined;
+            if (t && typeof t.scrollHeight === 'number') {
+              if (t.style) t.style.height = 'auto';
+              setGrown(t.scrollHeight + 2);
+            }
+          }}
           maxLength={maxLength}
-          style={[styles.input, body, { minHeight: minTarget, color: c.ink, backgroundColor: c.fill, maxHeight: Number(body.lineHeight ?? 24) * MAX_LINES, borderWidth: edge, borderColor: focused ? c.accent : c.muted, paddingHorizontal: SPACE.md + 2 - edge, paddingVertical: SPACE.sm + 2 - edge }]}
+          style={[styles.input, body, { minHeight: minTarget, ...(grown === undefined ? null : { height: Math.max(grown, minTarget) }), color: c.ink, backgroundColor: c.fill, maxHeight: Number(body.lineHeight ?? 24) * MAX_LINES, borderWidth: edge, borderColor: focused ? c.accent : c.muted, paddingHorizontal: SPACE.md + 2 - edge, paddingVertical: SPACE.sm + 2 - edge }]}
         />
         {busy ? (
           <Button label="Stop" variant="secondary" onPress={onStop} />
         ) : (
-          <Button label="Send" disabled={empty || disabled} onPress={() => { const t = value.trim(); if (t === '' || disabled) return; setValue(''); onSend(t); }} />
+          <Button label="Send" disabled={empty || disabled} onPress={() => { const t = value.trim(); if (t === '' || disabled) return; setValue(''); setGrown(undefined); onSend(t); }} />
         )}
       </View>
     </View>
