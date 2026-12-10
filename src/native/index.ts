@@ -56,6 +56,7 @@ export { PullToRefresh, type PullToRefreshProps } from './components/PullToRefre
 export { RangeBar, type RangeBarProps } from './components/RangeBar';
 export { Rating, type RatingProps } from './components/Rating';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
+export { SensitiveField, type SensitiveFieldProps, type SensitiveKind } from './components/SensitiveField';
 export { Skeleton, type SkeletonProps } from './components/Skeleton';
 export { Slider, type SliderProps } from './components/Slider';
 export { Spinner, type SpinnerProps } from './components/Spinner';
