@@ -5,10 +5,10 @@
 //     4.5:1 on the bubble fill in light/dark x normal/high contrast, the bubble still differs from the assistant one (fill or border), the
 //     assistant bubble stays borderless and component ("wide") bubbles keep their shape.
 // K3 (recheck): the composer is multiline, minHeight = the theme's target, maxHeight = MAX_LINES (6) body lines, no fixed height.
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { contrast, ThemeProvider, useTheme } from '../../native';
+import { contrast, SPACE, ThemeProvider, useTheme } from '../../native';
 import { Composer, MessageList, type ChatMessage } from '../index';
 
 const flat = (s: unknown): Record<string, unknown> => (StyleSheet.flatten(s as never) ?? {}) as Record<string, unknown>;
@@ -81,5 +81,23 @@ describe('CS-26..CS-27 composer auto-grow contract (K3 recheck of main)', () => 
       expect(flat(input().props.style).maxHeight).toBe(Number(body.lineHeight) * 6);
       unmount();
     }
+  });
+});
+
+describe('CS-28..CS-29 composer really grows with its text (K3, real browser showed a fixed 64 px)', () => {
+  const input = () => screen.getByLabelText('Message');
+  it('CS-28 a content-size report sets the height: content + padding + edges, never below minHeight', () => {
+    themed(<Composer status="idle" onSend={() => {}} onStop={() => {}} />);
+    const pad = 2 * (SPACE.sm + 2);
+    fireEvent(input(), 'contentSizeChange', { nativeEvent: { contentSize: { width: 100, height: 96 } } });
+    expect(flat(input().props.style).height).toBe(96 + pad);
+    fireEvent(input(), 'contentSizeChange', { nativeEvent: { contentSize: { width: 100, height: 10 } } });
+    expect(flat(input().props.style).height).toBe(Math.max(10 + pad, getTheme().minTarget));
+  });
+  it('CS-29 web: a change event reporting scrollHeight sets the height (edges added)', () => {
+    themed(<Composer status="idle" onSend={() => {}} onStop={() => {}} />);
+    const target = { style: {}, scrollHeight: 120 };
+    fireEvent(input(), 'change', { target, nativeEvent: { target } });
+    expect(flat(input().props.style).height).toBe(120 + 2);
   });
 });
