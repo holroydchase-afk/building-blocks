@@ -1,0 +1,162 @@
+{
+  "_about": "Privacy labels by component name (docs/product/PRIVACY-LABELS.md). Declarations of what the component's code does, not proof and not compliance claims. No label means not declared: a scan found no sensitive import in the component, which does not show it touches no data.",
+  "labels": {
+    "Avatar": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows a picture the app passes in; it does not fetch or store it, and where it goes depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "BatchReview": {
+      "dataTypes": [
+        "text_input",
+        "photos_videos"
+      ],
+      "purpose": "Shows the items and images the app passes in and collects a title; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Combobox": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type to filter a list of options; where the typed text goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "FeedCard": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows a feed card with an image the app passes in; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Field": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type a value; where it goes depends on the app, the component itself keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "ImageTile": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows one image tile the app passes in; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "ImageViewer": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows full-screen images the app passes in; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "InputGroup": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type a value; where it goes depends on the app, the component itself keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Link": {
+      "dataTypes": [
+        "other"
+      ],
+      "purpose": "Opens the address the app passes in with the phone's own handler; that address leaves the app to the opened app or site.",
+      "leavesDevice": true,
+      "retention": "Not kept by the component; the app or site it opens decides.",
+      "consentNeeded": false
+    },
+    "Mosaic": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows a grid of images the app passes in; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "OtpInput": {
+      "dataTypes": [
+        "text_input",
+        "credentials"
+      ],
+      "purpose": "Type a one-time code; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "PasswordField": {
+      "dataTypes": [
+        "text_input",
+        "credentials"
+      ],
+      "purpose": "Type a password with a show/hide control; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "PinPad": {
+      "dataTypes": [
+        "credentials"
+      ],
+      "purpose": "Enter a PIN with on-screen keys; where the PIN goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Select": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Pick one option, with a search box on long lists; where the choice and search text go depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "SensitiveField": {
+      "dataTypes": [
+        "text_input",
+        "credentials"
+      ],
+      "purpose": "Type a sensitive value (password or code) with the right keyboard and autofill settings; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "Textarea": {
+      "dataTypes": [
+        "text_input"
+      ],
+      "purpose": "Type longer text; where it goes depends on the app, the component keeps and sends nothing.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    },
+    "UploadStatus": {
+      "dataTypes": [
+        "photos_videos"
+      ],
+      "purpose": "Shows the state of upload jobs the app passes in; it does not fetch or store them, and where they go depends on the app.",
+      "leavesDevice": false,
+      "retention": "none",
+      "consentNeeded": false
+    }
+  }
+}

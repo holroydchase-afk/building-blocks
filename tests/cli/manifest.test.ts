@@ -26,7 +26,7 @@ function evalIn(pkg: string, body: string): Json {
 }
 
 describe('AN-18 the manifest schema', () => {
-  it('AN-18 buildManifest() has manifestVersion 1, package = PACKAGE_NAME, the package version, and entries with exactly name, slug, summary, source, files, packages, docs and privacy null', () => {
+  it('AN-18 buildManifest() has manifestVersion 1, package = PACKAGE_NAME, the package version, and entries with exactly name, slug, summary, source, files, packages, docs and privacy (a label or null)', () => {
     const m = evalIn(ROOT, 'return { m: reg.buildManifest(), name: brand.PACKAGE_NAME };');
     expect(m.m.manifestVersion).toBe(1);
     expect(m.m.package).toBe(m.name);
@@ -34,25 +34,25 @@ describe('AN-18 the manifest schema', () => {
     expect(m.m.components.length).toBeGreaterThan(10);
     for (const c of m.m.components as Json[]) {
       expect({ name: c.name, keys: Object.keys(c).sort() }).toEqual({ name: c.name, keys: ['docs', 'files', 'name', 'packages', 'privacy', 'slug', 'source', 'summary'] });
-      expect({ name: c.name, privacy: c.privacy }).toEqual({ name: c.name, privacy: null });
+      expect({ name: c.name, privacy: c.privacy === null || typeof c.privacy === 'object' }).toEqual({ name: c.name, privacy: true });
     }
   });
-  it('AN-18 the `registry` command prints the same schema: manifestVersion 1 (a number), package, privacy null on every entry', () => {
+  it('AN-18 the `registry` command prints the same schema: manifestVersion 1 (a number), package, privacy (a label or null) on every entry', () => {
     requireCommand('registry');
     const r = run(['registry'], tmp('an-cwd-'));
     const j = JSON.parse(r.stdout) as Json;
     expect(j.manifestVersion).toBe(1);
     expect(typeof j.package).toBe('string');
-    expect((j.components as Json[]).every((c) => 'privacy' in c && c.privacy === null)).toBe(true);
+    expect((j.components as Json[]).every((c) => 'privacy' in c)).toBe(true);
   });
-  it('AN-18 checkManifest passes the manifest, passes any privacy value (object, string, array, number, nested) and leaves the manifest untouched', () => {
+  it('AN-18 checkManifest passes the manifest, rejects a malformed privacy value (PRV-1 validates it now) and leaves the manifest untouched', () => {
     const r = evalIn(ROOT, `
       const base = reg.buildManifest();
       const shapes = [{ audience: ['owner'], retention: { days: 30 } }, 'text', [1, 2], 5, { deep: { er: { still: true } } }];
       const results = shapes.map((p) => { const m = structuredClone(base); m.components[0].privacy = p; const before = JSON.stringify(m); const problems = reg.checkManifest(m); return { problems, untouched: JSON.stringify(m) === before }; });
       return { plain: reg.checkManifest(structuredClone(base)), results };`);
     expect(r.plain).toEqual([]);
-    expect((r.results as Json[]).map((x) => x.problems)).toEqual([[], [], [], [], []]);
+    expect((r.results as Json[]).map((x) => (x.problems as string[]).length > 0)).toEqual([true, true, true, true, true]);
     expect((r.results as Json[]).every((x) => x.untouched)).toBe(true);
   });
   it('AN-18 checkManifest reports a missing slug, a duplicate slug and manifestVersion 2, each as at least one problem', () => {
@@ -132,8 +132,8 @@ describe('AN-20 every consumer equals the manifest (one test each)', () => {
     expect(comps.filter((c) => !new RegExp(`\\b${c.name}\\b`).test(t) || !t.includes(c.slug as string)).map((c) => c.name)).toEqual([]);
     expect(t).toMatch(new RegExp(`\\b${comps.length} components\\b`));
   });
-  it('AN-20 drift tests ignore privacy: a manifest whose entries carry privacy objects still equals itself through checkManifest and the same docs-filter', () => {
-    const r = evalIn(ROOT, `const m = reg.buildManifest(); m.components.forEach((c, i) => { c.privacy = { n: i }; }); return { problems: reg.checkManifest(m), names: m.components.map((c) => c.name) };`);
+  it('AN-20 drift tests ignore privacy: a manifest whose entries carry no privacy (null) still equals itself through checkManifest and the same docs-filter', () => {
+    const r = evalIn(ROOT, `const m = reg.buildManifest(); m.components.forEach((c, i) => { c.privacy = null; }); return { problems: reg.checkManifest(m), names: m.components.map((c) => c.name) };`);
     expect(r.problems).toEqual([]);
     expect((r.names as string[]).length).toBeGreaterThan(10);
   });

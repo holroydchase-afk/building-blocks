@@ -1,0 +1,7 @@
+{
+  "_about": "PRV-1 expected labels for the first two data-touching components (Chase, Dec 8: only data-touching components carry a label). purpose is checked as a non-empty string, not compared.",
+  "labels": {
+    "Field": { "dataTypes": ["text_input"], "leavesDevice": false, "retention": "none", "consentNeeded": false },
+    "SensitiveField": { "dataTypes": ["text_input", "credentials"], "leavesDevice": false, "retention": "none", "consentNeeded": false }
+  }
+}

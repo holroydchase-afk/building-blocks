@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACKAGE_NAME } from './brand.mjs';
+import { validatePrivacy } from './privacy.mjs';
 
 export const PKG_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SRC = path.join(PKG_ROOT, 'src');
@@ -172,9 +173,24 @@ export function docSummary(text) {
   return para.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? para;
 }
 
+/** Declared privacy labels by component name, read from cli/privacy-labels.json. Fails closed: a missing or corrupt file, a non-object `labels` or an invalid label throws (a label that vanishes must never read as "touches no data"). */
+export function readPrivacyLabels() {
+  const file = path.join(PKG_ROOT, 'cli', 'privacy-labels.json');
+  let parsed;
+  try { parsed = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new Fail(`cli/privacy-labels.json is missing or not valid JSON (${e.code ?? e.name}); refusing to continue without privacy labels.`); }
+  const labels = parsed?.labels;
+  if (labels === null || typeof labels !== 'object' || Array.isArray(labels)) throw new Fail('cli/privacy-labels.json has no "labels" object.');
+  for (const [name, label] of Object.entries(labels)) {
+    const problems = validatePrivacy(label);
+    if (problems.length) throw new Fail(`Invalid privacy label for ${name}: ${problems.join('; ')}`);
+  }
+  return labels;
+}
+
 /** The manifest: {manifestVersion, package, version, components: [{name, slug, summary, source, files, packages, docs, privacy}]}. */
 export function buildManifest() {
   const version = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
+  const labels = readPrivacyLabels();
   const components = [...readRegistry().entries()]
     .filter(([name, source]) => classify(name, source) === 'component')
     .sort(([a], [b]) => a.localeCompare(b))
@@ -182,7 +198,7 @@ export function buildManifest() {
       const c = closure([source]);
       const docs = docsPath(name);
       const summary = (docs ? docSummary(fs.readFileSync(path.join(PKG_ROOT, docs), 'utf8')) : '') || `${name} (no docs summary yet).`;
-      return { name, slug: slugOf(name), summary, source, files: c.files, packages: c.packages, docs, privacy: null };
+      return { name, slug: slugOf(name), summary, source, files: c.files, packages: c.packages, docs, privacy: Object.hasOwn(labels, name) ? labels[name] : null };
     });
   return { manifestVersion: MANIFEST_VERSION, package: PACKAGE_NAME, version, components };
 }
@@ -198,7 +214,7 @@ export function entryFor({ name, slug, source }) {
   return { name, slug, source, files: c.files, packages: c.packages, docs: docsPath(name), privacy: null };
 }
 
-/** Problems with a manifest (empty when fine). The optional `privacy` value of an entry is passed through, never checked. */
+/** Problems with a manifest (empty when fine). A non-null `privacy` label is checked by validatePrivacy; null means no label. Also reports any label in cli/privacy-labels.json keyed to a name that is not a component of `m` (a misspelt or renamed component must not lose its label silently). */
 export function checkManifest(m) {
   const problems = [];
   if (!m || typeof m !== 'object') return ['manifest is not an object'];
@@ -206,6 +222,10 @@ export function checkManifest(m) {
   if (typeof m.package !== 'string' || !m.package) problems.push('package is missing');
   if (typeof m.version !== 'string' || !m.version) problems.push('version is missing');
   if (!Array.isArray(m.components)) return [...problems, 'components is not a list'];
+  try {
+    const names = new Set(m.components.map((c) => c && c.name));
+    for (const name of Object.keys(readPrivacyLabels())) if (!names.has(name)) problems.push(`cli/privacy-labels.json has a label for ${name}, which is not a component in the manifest`);
+  } catch (e) { problems.push(e.message); }
   const seen = new Map();
   m.components.forEach((c, i) => {
     const label = c && typeof c.name === 'string' ? c.name : `components[${i}]`;
@@ -218,6 +238,7 @@ export function checkManifest(m) {
     if (!Array.isArray(c.files) || c.files.length === 0) problems.push(`${label}: files is missing or empty`);
     if (!Array.isArray(c.packages)) problems.push(`${label}: packages is not a list`);
     if (c.docs !== null && typeof c.docs !== 'string') problems.push(`${label}: docs must be a path or null`);
+    if (c.privacy !== undefined && c.privacy !== null) for (const p of validatePrivacy(c.privacy)) problems.push(`${label}: ${p}`);
   });
   return problems;
 }
