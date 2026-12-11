@@ -77,3 +77,14 @@ In `src/tuning/parts2.tsx`, exported from `src/tuning/index.ts`, built on `../na
 - `PhoneFrame({ width = 390, label = 'Phone preview', children, testID })`: a non-interactive View of that width with `accessibilityLabel` `label`, role none/`summary`; children rendered inside.
 - `TuningPanel({ spec, store, swatches?, roles?, onCopy?, testID })`: one control per knob kind (option -> OptionTabs, number -> LiveSlider with the knob's min/max/step/unit/default, toggle -> EasyViewSwitch-style Switch labelled by the knob, color -> ColorField, appearance -> AppearanceSwitch, viewer -> ViewerSwitch), all bound with `useTuning`, then `ResetExport` wired to `store.reset()` and `exportValues(spec, store.get(), 'css' | 'json')`. A spec with every knob kind renders with no error and every control changes the store exactly once per action.
 Acceptance: same 40-set theme matrix, label, scalable text and target checks as PR B; ColorField invalid input never changes the store; RoleMapper flips Pass to Too faint when a colour is changed to one that fails; no network, `navigator` absent is safe.
+
+## PR D: RangeSlider (from Role Radar #13, TK-30..TK-36)
+
+`RangeSlider` in `src/native/components/RangeSlider.tsx`, exported from `/native`, the two-handle sibling of `Slider` (Role Radar's pay range). Props: `label`, `low`, `high`, `onChange(low, high)`, `min`, `max`, `step = 1`, `minGap = step`, `format?: (n) => string` (units are a parameter: `$40K`, `12 px`), `disabled`, `testID`.
+- TK-30 Renders two handles, each `accessibilityRole="adjustable"` named `<label>, lowest` and `<label>, highest`, with spoken values from `format`; visible text `"<format(low)> to <format(high)>"`.
+- TK-31 Keyboard and screen reader: arrows and increment/decrement move a handle by `step`; PageUp/PageDown by 10 steps; Home/End go to its limit; the low handle never passes `high - minGap` and the high handle never goes below `low + minGap`; values clamp to `[min, max]` and snap to the step grid from `min` (float noise removed).
+- TK-32 Drag moves the nearer handle; handles keep `minGap` apart; `onChange` fires only when a value really changes.
+- TK-33 Invalid props are safe: `low > high` is swapped, values outside range clamp, `max <= min` renders both handles disabled and never calls `onChange`.
+- TK-34 `disabled` blocks every change. 44 pt handle touch area (theme `minTarget`), label visible, text scales, 40-set theme matrix label and contrast checks.
+- TK-35 Story (Light, Dark) and `docs/components/RangeSlider.md`; llms.txt and AGENT.md regenerate clean.
+- TK-36 Exported as a tuning `number-range` knob later, not in this PR.

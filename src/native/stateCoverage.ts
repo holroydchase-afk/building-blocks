@@ -44,6 +44,7 @@ export const STATE_COVERAGE: Record<string, Entry> = {
   Popover: base({ pressed: PRESS, disabled: 'CS-4', focus: RING }),
   Rating: base({ pressed: 'n/a: draws no pressed look today (no test, a gap)', disabled: NO_PROP('Rating'), focus: 'CS2-13' }),
   Select: base({ pressed: PRESS, disabled: 'CS-4', focus: RING, error: 'CS-15' }),
+  RangeSlider: base({ pressed: 'n/a: the handles are dragged, there is no press look', disabled: 'CS2-11 (same rule as Slider; RangeSlider\'s own TK-34 tests)', focus: 'CS2-13 (same ring as Slider; RangeSlider\'s own TK-31 tests)' }),
   Slider: base({ pressed: 'n/a: the thumb is dragged, there is no press look', disabled: 'CS2-11', focus: 'CS2-13' }),
   SwipeableRow: base({ pressed: 'n/a: draws no pressed look today (no test, a gap)', disabled: NO_PROP('SwipeableRow'), focus: 'CS2-13' }),
   Switch: base({ pressed: 'CS2-11', disabled: 'CS2-11', busy: 'CS-9', focus: 'CS2-13' }),
