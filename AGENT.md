@@ -53,6 +53,7 @@ To own the source rather than import it, run the CLI from the Expo app's root (o
 | `@holroyd/building-blocks/native` | Tokens, ten themes, `ThemeProvider` and the accessible components (`Txt`, `Button`, `Field`, `Screen`, ...). Pages in `docs/components/`. |
 | `@holroyd/building-blocks/blocks` | Ready-made parts of a screen, the `./blocks` export: `SignInForm`, `VerifyCode`, `UserMenu`, `SettingsList`. Pages in `docs/blocks/`. |
 | `@holroyd/building-blocks/easy-view` | `EASY_VIEW_PRESET`, the opt-in preset with 48 pt targets and larger text. |
+| `@holroyd/building-blocks/tuning` | A live tuning kit core: knobs, chosen values, reset and export (JSON, CSS, tokens), hex and readability checks. Pure TypeScript. |
 | `@holroyd/building-blocks/semantic.css` | Generated CSS variables for the semantic color roles (`--bb-primary`, `--bb-primary-foreground`, ...). Roles and use: `docs/design/SEMANTIC-TOKENS.md`. |
 | `@holroyd/building-blocks/semantic-tokens.json` | The same roles per theme and mode, plus motion, space, radius and z, as plain data. |
 | `@holroyd/building-blocks/datepicker-native` | Optional native date and time picker; pass it to `DatePicker` as `nativePicker`. |

@@ -12,6 +12,12 @@
       "react-native",
       "react-native-safe-area-context"
     ],
+    "./tuning": [
+      "expo-symbols",
+      "react",
+      "react-native",
+      "react-native-safe-area-context"
+    ],
     "./easy-view": [],
     "./datepicker-native": [
       "react"
