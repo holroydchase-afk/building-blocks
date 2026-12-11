@@ -77,7 +77,8 @@ describe('TK-11 LiveSlider', () => {
   eachTheme('TK-11 number and unit always visible, slider spoken with unit, Reset named, labelled, scalable, 48 pt',
     () => <LiveSlider label="Weight" value={40} onChange={noop} min={0} max={100} step={10} unit="%" defaultValue={50} testID="ls" />,
     (t, theme) => {
-      expect(t.getByText('Weight: 40%')).toBeTruthy();
+      expect(t.getByText('Weight')).toBeTruthy(); // UXR-R4: the slider's own row shows label and value
+      expect(t.getByText('40%')).toBeTruthy();
       expect(t.getByTestId('ls-slider').props.accessibilityValue).toMatchObject({ min: 0, max: 100, now: 40, text: '40%' });
       expect(t.getByTestId('ls-slider').props.accessibilityLabel).toBe('Weight');
       expect(t.getByLabelText('Reset Weight')).toBeTruthy();
@@ -86,7 +87,8 @@ describe('TK-11 LiveSlider', () => {
     });
   it('TK-11 no unit: just the number', () => {
     const t = render(<ThemeProvider><LiveSlider label="Gap" value={3} onChange={noop} min={0} max={10} defaultValue={3} testID="ls" /></ThemeProvider>);
-    expect(t.getByText('Gap: 3')).toBeTruthy();
+    expect(t.getByText('Gap')).toBeTruthy();
+    expect(t.getByText('3')).toBeTruthy();
     expect(t.getByTestId('ls-slider').props.accessibilityValue.text).toBe('3');
   });
   it('TK-11 Reset is disabled at the default and does nothing', () => {
@@ -113,7 +115,7 @@ describe('TK-11 LiveSlider', () => {
   it('TK-11 at the ends: value at max still shows, increment past max reports nothing', () => {
     const fn = jest.fn();
     const t = render(<ThemeProvider><LiveSlider label="Weight" value={100} onChange={fn} min={0} max={100} step={10} unit="%" defaultValue={50} testID="ls" /></ThemeProvider>);
-    expect(t.getByText('Weight: 100%')).toBeTruthy();
+    expect(t.getByText('100%')).toBeTruthy();
     fireEvent(t.getByTestId('ls-slider'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     expect(fn).not.toHaveBeenCalled();
   });
