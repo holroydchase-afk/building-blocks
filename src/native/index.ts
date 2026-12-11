@@ -54,6 +54,7 @@ export { Popover, type PopoverProps } from './components/Popover';
 export { Progress, type ProgressProps, type ProgressTone } from './components/Progress';
 export { PullToRefresh, type PullToRefreshProps } from './components/PullToRefresh';
 export { RangeBar, type RangeBarProps } from './components/RangeBar';
+export { RangeSlider, type RangeSliderProps } from './components/RangeSlider';
 export { Rating, type RatingProps } from './components/Rating';
 export { Select, type SelectOption, type SelectProps } from './components/Select';
 export { SensitiveField, type SensitiveFieldProps, type SensitiveKind } from './components/SensitiveField';
