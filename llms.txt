@@ -20,6 +20,7 @@ Problem first: when the ask is only a solution (e.g. "build me a snow globe app"
 - [@holroyd/building-blocks/semantic-tokens.json](AGENT.md): The semantic roles per theme and mode, plus motion, space, radius and z as plain data.
 - [@holroyd/building-blocks/native](AGENT.md): Tokens, themes, ThemeProvider and the accessible components.
 - [@holroyd/building-blocks/blocks](AGENT.md): Ready-made parts of a screen built from the components: SignInForm, VerifyCode, UserMenu, SettingsList.
+- [@holroyd/building-blocks/tuning](AGENT.md): See AGENT.md.
 - [@holroyd/building-blocks/easy-view](AGENT.md): The opt-in Easy view preset (48 pt targets, larger text).
 - [@holroyd/building-blocks/datepicker-native](AGENT.md): Optional native date and time picker for DatePicker.
 - [@holroyd/building-blocks/platform](AGENT.md): Device pieces: key/value storage, secure session, haptics, bytes, base64, random.

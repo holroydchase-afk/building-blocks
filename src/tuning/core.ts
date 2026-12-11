@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // Tuning kit core (TK-1..TK-6): a spec of knobs, a store that holds the chosen values, and exports. Pure data in, data out: no React, no I/O.
-import { contrast } from '../native/tokens';
+import { contrast } from '../native';
 
 export type TuningValue = string | number | boolean;
 export interface TuningOption { key: string; label: string }

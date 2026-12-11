@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // TK-1..TK-6 tuning kit core (written first, red, by qa-tdd 2026-12-11). Contract: docs/product/SPEC-TUNING-KIT.md, src/tuning/index.ts.
-import { contrast } from '../../native/tokens';
+import { contrast } from '../../native';
 import { applyValues, checkReadability, createTuning, describeTuning, exportValues, normalizeHex, READABILITY_RULES } from '../index';
 
 const spec = {
