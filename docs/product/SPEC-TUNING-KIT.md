@@ -56,3 +56,13 @@ Subpath: `@holroyd/building-blocks/tuning` (one entry, `src/tuning/index.ts`). P
 ## Stop rule and privacy
 
 No engine, no Python, no network. Exports hold only the chosen values. The kit never reads photos, names or any app data; testers are fed made-up content by the caller. Easy view stays Hearth's opt-in. Not scoped here: the "ready-to-use engine" idea (separate package, Chase's later call).
+
+## PR B API (TK-10, TK-11, TK-12, TK-16, TK-20)
+
+All in `src/tuning/parts.tsx`, exported from `src/tuning/index.ts`, built only on the public `../native` entry. Each part is controlled (value in, change out) and has a `testID` prop.
+- `OptionTabs({ label, options: {key,label}[], value, onChange, testID })`: a `ButtonGroup` named `label`; selected key shown; empty `options` renders nothing.
+- `AppearanceSwitch({ value: 'light'|'dark'|'system', onChange, label = 'Appearance', words? })`: `ButtonGroup` with the words Light, Dark, Same as my phone (`words` overrides each); onChange gets the key.
+- `LiveSlider({ label, value, onChange, min, max, step = 1, unit = '', defaultValue, testID })`: visible text `"<label>: <value><unit>"` always shown, a `Slider` whose spoken value is `"<value><unit>"`, and a Reset button (spoken "Reset <label>") that calls `onChange(defaultValue)`, disabled when `value === defaultValue`. Button reaches `theme.minTarget`.
+- `EasyViewSwitch({ value, onValueChange, label = 'Easy view', testID })`: a `Switch`; it never turns Easy view on by itself.
+- `useTuning(store)` and `useTuningValue(store, id)`: `useSyncExternalStore` bindings; the value updates after `store.set`, a refused set causes no re-render.
+Acceptance: each part passes the repo's `eachTheme` label, scalable text and target helpers (`src/native/__tests__/modes.ts`) in light and dark; LiveSlider reset disabled at default and enabled after a change; a Light/Dark choice and an Easy view toggle report exactly one change per press.

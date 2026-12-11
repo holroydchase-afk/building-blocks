@@ -20,3 +20,19 @@ exportValues(spec, t.get(), 'css');      // ":root { --air: 0.8; --brand: #AABBC
 - `exportValues` formats: `json`, `css`, `tokens`. Only values are exported, never labels.
 - `describeTuning(spec)` gives an agent the knob list as plain JSON; `applyValues(store, json)` sets many values and returns the ids it refused.
 - `normalizeHex` and `checkReadability` (with `READABILITY_RULES`: ink 7, accent 4.5, edge 3) reuse the kit's `contrast`.
+
+## Parts (React Native, built on `/native`)
+
+Each part is controlled (value in, change out) and takes a `testID`.
+
+```tsx
+import { OptionTabs, AppearanceSwitch, LiveSlider, EasyViewSwitch, useTuningValue } from '@holroyd/building-blocks/tuning';
+
+<LiveSlider label="Air" value={air} onChange={setAir} min={0} max={100} step={10} unit="%" defaultValue={50} />
+```
+
+- `OptionTabs`: one labelled button per option, one selected; renders nothing with no options.
+- `AppearanceSwitch`: Light, Dark, Same as my phone (`words` overrides each); `onChange` gets the key.
+- `LiveSlider`: "label: value unit" always visible, a `Slider` spoken with its unit, and a Reset button (off at the default).
+- `EasyViewSwitch`: a labelled `Switch`; it only reports presses and never turns Easy view on by itself.
+- `useTuning(store)` and `useTuningValue(store, id)`: `useSyncExternalStore` bindings; refused or same-value sets cause no re-render.
