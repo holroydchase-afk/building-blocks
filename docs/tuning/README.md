@@ -36,3 +36,22 @@ import { OptionTabs, AppearanceSwitch, LiveSlider, EasyViewSwitch, useTuningValu
 - `LiveSlider`: "label: value unit" always visible, a `Slider` spoken with its unit, and a Reset button (off at the default).
 - `EasyViewSwitch`: a labelled `Switch`; it only reports presses and never turns Easy view on by itself.
 - `useTuning(store)` and `useTuningValue(store, id)`: `useSyncExternalStore` bindings; refused or same-value sets cause no re-render.
+
+## Panel parts (PR C)
+
+Also controlled, each with a `testID`; built on `/native` and the parts above. Copying takes an `onCopy(text) => boolean | Promise<boolean>`; without one it uses `navigator.clipboard.writeText` on the web and reports false elsewhere. Nothing touches the network.
+
+```tsx
+import { createTuning, TuningPanel, PhoneFrame } from '@holroyd/building-blocks/tuning';
+
+const store = createTuning(spec);
+<TuningPanel spec={spec} store={store} swatches={['#1E1B17', '#F7F7F4']} />
+<PhoneFrame><MyScreen /></PhoneFrame>
+```
+
+- `ColorField`: a hex box named by its label, quick swatches ("Use #112233") and Copy ("Copy <label>"). A valid hex is reported once, normalized to `#AABBCC`; anything else shows "Not a colour like #1A2B3C" and is never reported.
+- `RoleMapper`: a `ColorField` per role, with a word line from `checkReadability`: "Pass 7.4:1", "Too faint 3.1:1 (needs 4.5:1)" or "Pick <against> first".
+- `ViewerSwitch`: who is looking (default name "Who is looking"); `onChange(id, easyView)`, `easyView` false when absent.
+- `ResetExport`: Reset all, Copy as CSS, Copy as JSON, then "Copied" or "Couldn't copy" in words.
+- `PhoneFrame`: a non-interactive box 390 wide (or `width`), named "Phone preview" (or `label`).
+- `TuningPanel({ spec, store, swatches?, roles?, onCopy? })`: one control per knob kind (option, number, toggle, color, appearance, viewer), then `ResetExport` wired to `store.reset()` and `exportValues`. With `roles`, colour knobs named by a role show in the `RoleMapper` with their word lines instead of alone. Stories: `Tuning/Panel` (Light, Dark, and a design tester assembled only from a spec).
