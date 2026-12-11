@@ -165,8 +165,8 @@ export function RangeSlider({ label, low, high, onChange, min, max, step = 1, mi
   return (
     <View style={styles.root}>
       <View style={styles.words}>
-        <Txt variant="headline" style={styles.label}>{label}</Txt>
-        <Txt variant="body">{`${show(lo)} to ${show(hi)}`}</Txt>
+        <Txt variant="headline" style={[styles.label, off ? { color: c.muted } : null]}>{label}</Txt>
+        <Txt variant="body" style={off ? { color: c.muted } : undefined}>{`${show(lo)} to ${show(hi)}`}</Txt>
       </View>
       <View
         testID={testID}
@@ -174,7 +174,7 @@ export function RangeSlider({ label, low, high, onChange, min, max, step = 1, mi
         {...pan.panHandlers}
         style={[styles.area, { minHeight: minTarget }]}
       >
-        <View testID={sub('track')} pointerEvents="none" style={[styles.track, { backgroundColor: extras.track }]} />
+        <View testID={sub('track')} pointerEvents="none" style={[styles.track, { backgroundColor: off ? extras.disabledFill : extras.track }]} />
         <View testID={sub('fill')} pointerEvents="none" style={[styles.track, styles.fill, fillStyle, { backgroundColor: ink }]} />
         {handle('low')}
         {handle('high')}

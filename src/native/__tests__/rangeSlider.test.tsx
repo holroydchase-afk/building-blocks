@@ -12,7 +12,7 @@
 //     accessibilityActions [{name:'increment'},{name:'decrement'}] and accessibilityState { disabled }.
 //   Visible text: the label, and `${format(low)} to ${format(high)}` (format defaults to String).
 //   Parts: `${testID}-track`, `${testID}-fill` (between the handles), `${testID}-low-thumb`, `${testID}-high-thumb`.
-//     Track extras.track; fill and thumbs c.accent; disabled fill and thumbs extras.disabledInk, label text stays c.ink.
+//     Track extras.track; fill and thumbs c.accent; disabled fill and thumbs extras.disabledInk, label and value text c.muted (UXR-R2); the disabled track is extras.disabledFill (UXR-R1).
 //   Normalising: low > high are swapped; both clamp to [min, max]; no onChange on mount. max <= min: both handles disabled, no onChange ever.
 //   Moves (action, key, drag): the result snaps to the step grid from min (clean(): float noise removed), then the low handle is
 //     limited to [min, high - minGap] and the high handle to [low + minGap, max]. onChange(low, high) fires only when the
@@ -79,7 +79,7 @@ eachTheme('TK-30/34 RangeSlider: two named adjustable handles, values, 44 pt, te
   expectTargets(tree, theme.minTarget);
 });
 
-eachTheme('TK-34 disabled RangeSlider stays readable: text is ink, marks 3:1, both handles flagged disabled', () => <RangeSlider label="Pay" low={2} high={8} onChange={() => {}} min={0} max={10} disabled testID="r" />, (tree, theme) => {
+eachTheme('TK-34 disabled RangeSlider stays readable: text is muted (UXR-R2), marks 3:1, both handles flagged disabled', () => <RangeSlider label="Pay" low={2} high={8} onChange={() => {}} min={0} max={10} disabled testID="r" />, (tree, theme) => {
   expect(tree.getByTestId('r-low').props.accessibilityState).toMatchObject({ disabled: true });
   expect(tree.getByTestId('r-high').props.accessibilityState).toMatchObject({ disabled: true });
   for (const id of ['r-fill', 'r-low-thumb', 'r-high-thumb']) {
@@ -87,7 +87,7 @@ eachTheme('TK-34 disabled RangeSlider stays readable: text is ink, marks 3:1, bo
     expect(color).toBe(theme.extras.disabledInk);
     expect(contrast(color, theme.c.bg)).toBeGreaterThanOrEqual(3);
   }
-  expect(flat(tree.getByText('Pay').props.style).color).toBe(theme.c.ink);
+  expect(flat(tree.getByText('Pay').props.style).color).toBe(theme.c.muted);
 });
 
 describe('TK-30 handles, values and visible text', () => {
