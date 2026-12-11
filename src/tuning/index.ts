@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// The tuning kit entry (@holroyd/building-blocks/tuning). Pure core today; React Native parts follow in later PRs.
+// The tuning kit entry (@holroyd/building-blocks/tuning): the pure core and the React Native parts.
 export * from './core';
+export * from './parts';

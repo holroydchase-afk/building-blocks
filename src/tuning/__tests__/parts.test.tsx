@@ -14,7 +14,7 @@ import { act, fireEvent, render, renderHook } from '@testing-library/react-nativ
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { ThemeProvider } from '../../native';
-import { eachTheme, expectLabelled, expectScalable, expectTargets } from '../../native/__tests__/modes';
+import { eachTheme, expectLabelled, expectScalable, expectTargets } from './modes';
 import { AppearanceSwitch, createTuning, EasyViewSwitch, LiveSlider, OptionTabs, useTuning, useTuningValue } from '../index';
 
 const flat = (s: unknown) => (StyleSheet.flatten((typeof s === 'function' ? (s as (p: object) => unknown)({ pressed: false }) : s) as never) ?? {}) as Record<string, unknown>;
