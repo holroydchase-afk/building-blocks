@@ -35,14 +35,14 @@ describe('TK-2 ratio examples pinned for RoleMapper', () => {
 });
 
 describe('TK-13 ColorField', () => {
-  eachTheme('TK-13 named text box, swatches "Use <hex>", Copy "Copy <label>", 48 pt, scalable',
+  eachTheme('TK-13 named text box, swatches "Use <hex>", Copy "Copy hex", 48 pt, scalable',
     () => <ColorField label="Page" value="#FFFFFF" onChange={noop} swatches={['#112233', '#AABBCC']} testID="cf" />,
     (t, theme) => {
       expect(t.getByLabelText('Page')).toBeTruthy();
       expect(t.getByDisplayValue('#FFFFFF')).toBeTruthy();
       expect(t.getByLabelText('Use #112233')).toBeTruthy();
       expect(t.getByLabelText('Use #AABBCC')).toBeTruthy();
-      expect(t.getByLabelText('Copy Page')).toBeTruthy();
+      expect(t.getByLabelText('Copy hex')).toBeTruthy();
       expectLabelled(t); expectScalable(t); expectTargets(t, theme.minTarget);
     });
   it('TK-13 typing a valid hex reports the normalized value once', () => {
@@ -78,14 +78,14 @@ describe('TK-13 ColorField', () => {
     const onCopy = jest.fn().mockResolvedValue(true);
     const onCopied = jest.fn();
     const t = render(wrap(<ColorField label="Page" value="#FFFFFF" onChange={noop} onCopy={onCopy} onCopied={onCopied} testID="cf" />));
-    await act(async () => { fireEvent.press(t.getByLabelText('Copy Page')); });
+    await act(async () => { fireEvent.press(t.getByLabelText('Copy hex')); });
     expect(onCopy).toHaveBeenCalledWith('#FFFFFF');
     expect(onCopied).toHaveBeenCalledWith(true);
   });
   it('TK-13 Copy reports false when onCopy says false', async () => {
     const onCopied = jest.fn();
     const t = render(wrap(<ColorField label="Page" value="#FFFFFF" onChange={noop} onCopy={() => false} onCopied={onCopied} testID="cf" />));
-    await act(async () => { fireEvent.press(t.getByLabelText('Copy Page')); });
+    await act(async () => { fireEvent.press(t.getByLabelText('Copy hex')); });
     expect(onCopied).toHaveBeenCalledWith(false);
   });
   it('TK-13 with navigator absent and no onCopy, Copy reports false and does not throw', async () => {
@@ -94,7 +94,7 @@ describe('TK-13 ColorField', () => {
     try {
       const onCopied = jest.fn();
       const t = render(wrap(<ColorField label="Page" value="#FFFFFF" onChange={noop} onCopied={onCopied} testID="cf" />));
-      await act(async () => { fireEvent.press(t.getByLabelText('Copy Page')); });
+      await act(async () => { fireEvent.press(t.getByLabelText('Copy hex')); });
       expect(onCopied).toHaveBeenCalledWith(false);
     } finally {
       if (saved) Object.defineProperty(globalThis, 'navigator', saved); else delete (globalThis as { navigator?: unknown }).navigator;
@@ -113,13 +113,13 @@ describe('TK-14 RoleMapper', () => {
     () => <RoleMapper roles={roles} colors={colors} onChange={noop} testID="rm" />,
     (t, theme) => {
       for (const r of roles) expect(t.getByLabelText(r.label)).toBeTruthy();
-      expect(t.getAllByText('Pass 21:1').length).toBe(2);
+      expect(t.getAllByText('Words on Page: Pass 21:1 (needs 4.5:1)').length).toBe(1); // UXR-R1: one line per pair
       expectLabelled(t); expectScalable(t); expectTargets(t, theme.minTarget);
     });
   it('TK-14 a failing pair says Too faint with the ratio and what it needs', () => {
     const t = render(wrap(<RoleMapper roles={[{ id: 'words', label: 'Words', need: 4.5, against: 'page' }]} colors={{ words: '#777777', page: '#FFFFFF' }} onChange={noop} testID="rm" />));
-    expect(t.getByText('Too faint 4.48:1 (needs 4.5:1)')).toBeTruthy();
-    expect(t.queryByText(/^Pass /)).toBeNull();
+    expect(t.getByText('Words on page: Too faint 4.48:1 (needs 4.5:1)')).toBeTruthy();
+    expect(t.queryByText(/Pass /)).toBeNull();
   });
   it('TK-14 a role whose against colour is missing says Pick <against> first and shows no ratio', () => {
     const t = render(wrap(<RoleMapper roles={roles} colors={colors} onChange={noop} testID="rm" />));
@@ -140,9 +140,9 @@ describe('TK-14 RoleMapper', () => {
       return <RoleMapper roles={one} colors={c} onChange={(id, hex) => setC((p) => ({ ...p, [id]: hex }))} testID="rm" />;
     };
     const t = render(wrap(<Host />));
-    expect(t.getByTestId('rm-words-check')).toHaveTextContent('Pass 21:1');
+    expect(t.getByTestId('rm-words-check')).toHaveTextContent('Words on page: Pass 21:1 (needs 4.5:1)');
     fireEvent.changeText(t.getByLabelText('Words'), '#777777');
-    expect(t.getByTestId('rm-words-check')).toHaveTextContent('Too faint 4.48:1 (needs 4.5:1)');
+    expect(t.getByTestId('rm-words-check')).toHaveTextContent('Words on page: Too faint 4.48:1 (needs 4.5:1)');
   });
 });
 
@@ -190,7 +190,7 @@ describe('TK-17 ResetExport', () => {
     expect(t.queryByText('Copied')).toBeNull();
     await act(async () => { fireEvent.press(t.getByText('Copy as CSS')); });
     expect(onCopy).toHaveBeenLastCalledWith('CSS-TEXT');
-    expect(t.getByText('Copied')).toBeTruthy();
+    expect(t.getByText('Copied CSS')).toBeTruthy();
     await act(async () => { fireEvent.press(t.getByText('Copy as JSON')); });
     expect(onCopy).toHaveBeenLastCalledWith('JSON-TEXT');
     expect(onCopy).toHaveBeenCalledTimes(2);
@@ -254,7 +254,8 @@ describe('TK-19 TuningPanel', () => {
     () => <TuningPanel spec={spec} store={createTuning(spec)} testID="tp" />,
     (t, theme) => {
       expect(t.getByLabelText('Layout')).toBeTruthy();
-      expect(t.getByText('Gap: 50px')).toBeTruthy();
+      expect(t.getByText('Gap')).toBeTruthy();
+      expect(t.getByText('50px')).toBeTruthy();
       expect(t.getByLabelText('Bold')).toBeTruthy();
       expect(t.getByLabelText('Page colour')).toBeTruthy();
       expect(t.getByLabelText('Appearance')).toBeTruthy();
@@ -289,7 +290,7 @@ describe('TK-19 TuningPanel', () => {
   it('TK-19 the panel shows what the store holds after a change', () => {
     const { store, t } = mount();
     act(() => { store.set('gap', 20); });
-    expect(t.getByText('Gap: 20px')).toBeTruthy();
+    expect(t.getByText('20px')).toBeTruthy();
   });
   it('TK-19 Reset all returns every knob to its default', () => {
     const { store, t } = mount();
