@@ -27,22 +27,32 @@ function Demo({ roles }: { roles?: RoleSpec[] }) {
   const store = useMemo(() => createTuning(SPEC), []);
   const v = useTuning(store);
   return (
-    <View style={styles.col}>
-      <TuningPanel spec={SPEC} store={store} swatches={SWATCHES} roles={roles} />
-      <PhoneFrame>
-        <View style={[styles.screen, { padding: Number(v.air), backgroundColor: String(v.page) }]}>
-          <Txt variant="title2" emphasized={v.bold === true} style={{ color: String(v.words) }}>Sample screen</Txt>
-          <Card><Txt>Made-up text for the {String(v.who)} view, {String(v.layout)} layout.</Txt></Card>
+    <TuningPanel
+      spec={SPEC}
+      store={store}
+      swatches={SWATCHES}
+      roles={roles}
+      // The preview comes first and stays in view while a knob is dragged (UXR-R2). Its words and page follow the knobs (UXR-R3), so the
+      // readability line and what you see agree in Light and Dark.
+      preview={(
+        <View style={styles.sticky}>
+          <PhoneFrame>
+            <View style={[styles.screen, { padding: Number(v.air), backgroundColor: String(v.page) }]}>
+              <Txt variant="title2" emphasized={v.bold === true} style={{ color: String(v.words) }}>Sample screen</Txt>
+              <Card><Txt style={{ color: String(v.words) }}>Made-up text for the {String(v.who)} view, {String(v.layout)} layout.</Txt></Card>
+            </View>
+          </PhoneFrame>
         </View>
-      </PhoneFrame>
-    </View>
+      )}
+    />
   );
 }
 
 // The mode globals the Storybook toolbar reads (same values as the native stories' helpers).
 const LIGHT = { mode: 'light' } as const;
 const DARK = { mode: 'dark' } as const;
-const styles = StyleSheet.create({ col: { gap: 16 }, screen: { minHeight: 200, gap: 12 }, pad: { padding: 16 }, bar: { height: 48 } });
+// `position: 'sticky'` is web only (Storybook); native ignores it and shows the preview first, in flow.
+const styles = StyleSheet.create({ sticky: { position: 'sticky', top: 0, zIndex: 1, maxHeight: 340, overflow: 'hidden' } as never, screen: { minHeight: 200, gap: 12 }, pad: { padding: 16 }, bar: { height: 48 } });
 const render = () => <Demo roles={ROLES} />;
 
 export const Light = { render, globals: LIGHT };
@@ -58,15 +68,21 @@ function DesignTester() {
   const store = useMemo(() => createTuning(spec), [spec]);
   const v = useTuning(store);
   return (
-    <View style={styles.col}>
-      <TuningPanel spec={spec} store={store} swatches={['#AD371D', '#2255AA']} />
-      <PhoneFrame width={320} label="Card preview">
-        <View style={[styles.screen, styles.pad]}>
-          <View style={[styles.bar, { backgroundColor: String(v.brand), borderRadius: Number(v.radius) }]} />
-          <Txt>Made-up card</Txt>
+    <TuningPanel
+      spec={spec}
+      store={store}
+      swatches={['#AD371D', '#2255AA']}
+      preview={(
+        <View style={styles.sticky}>
+          <PhoneFrame width={320} label="Card preview">
+            <View style={[styles.screen, styles.pad]}>
+              <View style={[styles.bar, { backgroundColor: String(v.brand), borderRadius: Number(v.radius) }]} />
+              <Txt>Made-up card</Txt>
+            </View>
+          </PhoneFrame>
         </View>
-      </PhoneFrame>
-    </View>
+      )}
+    />
   );
 }
 export const DesignTesterFromSpec = { render: () => <DesignTester />, globals: LIGHT };

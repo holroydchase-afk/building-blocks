@@ -3,7 +3,7 @@
 // TK-13, TK-14, TK-15, TK-17, TK-18, TK-19 tuning parts (PR C): the colour field, role mapper, viewer switch, reset and export row,
 // phone frame and the panel that builds all of them from a spec. Controlled, on the public /native entry plus ./parts and ./core.
 import React, { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Button, Field, Stack, Switch, Txt, useTheme } from '../native';
 import { checkReadability, exportValues, normalizeHex, type Tuning, type TuningSpec } from './core';
 import { AppearanceSwitch, LiveSlider, OptionTabs, useTuning, type AppearanceKey } from './parts';
@@ -39,18 +39,21 @@ export interface ColorFieldProps {
 
 /** A hex colour box with quick swatches and a Copy button. Bad text is explained in words and never reported. */
 export function ColorField({ label, value, onChange, swatches = [], onCopy, onCopied, testID = 'color-field' }: ColorFieldProps) {
-  const { c } = useTheme();
+  const { c, text: type } = useTheme();
   const [text, setText] = useState(value);
   const [bad, setBad] = useState(false);
   const [seen, setSeen] = useState(value);
+  const [status, setStatus] = useState('');
   // A value from outside (a swatch, a reset) replaces the typed text; the same colour typed another way is left alone.
   if (seen !== value) {
     setSeen(value);
     setBad(false);
+    setStatus('');
     if (normalizeHex(text) === null || normalizeHex(text) !== normalizeHex(value)) setText(value);
   }
   const edit = (next: string) => {
     setText(next);
+    setStatus('');
     const hex = normalizeHex(next);
     setBad(hex === null);
     if (hex !== null) onChange(hex);
@@ -70,13 +73,19 @@ export function ColorField({ label, value, onChange, swatches = [], onCopy, onCo
           />
         ))}
         <Button
-          label={`Copy ${label}`}
-          text="Copy"
+          label="Copy hex"
           variant="secondary"
-          onPress={() => { void copyText(value, onCopy).then((ok) => onCopied?.(ok)); }}
+          onPress={() => {
+            const shown = normalizeHex(value) ?? value;
+            void copyText(value, onCopy).then((ok) => {
+              setStatus(ok ? `Copied ${shown}` : "Couldn't copy. Allow clipboard access and try again.");
+              onCopied?.(ok);
+            });
+          }}
           testID={`${testID}-copy`}
         />
       </View>
+      {status ? <Text accessibilityLiveRegion="polite" style={[type('callout'), { color: c.ink }]} testID={`${testID}-copy-status`}>{status}</Text> : null}
     </View>
   );
 }
@@ -97,26 +106,38 @@ export interface RoleMapperProps {
   testID?: string;
 }
 
-/** The word line under a role. It names the missing colour by its id, as the spec words it ("Pick <against> first"). */
-function readable(role: RoleSpec, colors: Readonly<Record<string, string>>): string {
-  const on = colors[role.against];
-  if (on === undefined || normalizeHex(on) === null) return `Pick ${role.against} first`;
-  const own = colors[role.id];
-  if (own === undefined || normalizeHex(own) === null) return `Pick ${role.label} first`;
-  const r = checkReadability(own, on, role.need);
-  return r.pass ? `Pass ${r.ratio}:1` : `Too faint ${r.ratio}:1 (needs ${r.need}:1)`;
+/** The words for a colour that is not a role (an `against` that no role names) keep its id; a role is named by its label. */
+function nameOf(roles: readonly RoleSpec[], id: string): string {
+  return roles.find((r) => r.id === id)?.label ?? id;
 }
 
-/** One colour field per role, each with a word line saying whether it is readable on the colour it sits on. */
+/** The word line for one pair: "<role> on <against>: Pass 7.4:1 (needs 7:1)", "... Too faint 3.1:1 (needs 7:1)" or "Pick <colour> first". */
+function readable(role: RoleSpec, roles: readonly RoleSpec[], colors: Readonly<Record<string, string>>, need: number): string {
+  const on = colors[role.against];
+  if (on === undefined || normalizeHex(on) === null) return `Pick ${nameOf(roles, role.against)} first`;
+  const own = colors[role.id];
+  if (own === undefined || normalizeHex(own) === null) return `Pick ${role.label} first`;
+  const r = checkReadability(own, on, need);
+  return `${role.label} on ${nameOf(roles, role.against)}: ${r.pass ? `Pass ${r.ratio}:1 (needs ${r.need}:1)` : `Too faint ${r.ratio}:1 (needs ${r.need}:1)`}`;
+}
+
+/** One colour field per role. Each distinct pair gets one word line saying whether the words are readable on the colour they sit on;
+ *  two roles that check each other share one line, under the last field of the pair. */
 export function RoleMapper({ roles, colors, onChange, onCopy, testID = 'role-mapper' }: RoleMapperProps) {
   return (
     <Stack testID={testID}>
-      {roles.map((r) => (
-        <View key={r.id} style={styles.field}>
-          <ColorField label={r.label} value={colors[r.id] ?? ''} onChange={(hex) => onChange(r.id, hex)} onCopy={onCopy} testID={`${testID}-${r.id}`} />
-          <Txt variant="callout" testID={`${testID}-${r.id}-check`}>{readable(r, colors)}</Txt>
-        </View>
-      ))}
+      {roles.map((r, i) => {
+        const partnerAt = roles.findIndex((x) => x.id === r.against && x.against === r.id);
+        const partner = partnerAt >= 0 ? roles[partnerAt] : undefined;
+        // The pair's line belongs to its later field; the earlier one shows none.
+        const line = partner === undefined ? readable(r, roles, colors, r.need) : partnerAt < i ? readable(partner, roles, colors, Math.max(r.need, partner.need)) : null;
+        return (
+          <View key={r.id} style={styles.field}>
+            <ColorField label={r.label} value={colors[r.id] ?? ''} onChange={(hex) => onChange(r.id, hex)} onCopy={onCopy} testID={`${testID}-${r.id}`} />
+            {line === null ? null : <Txt variant="callout" testID={`${testID}-${r.id}-check`}>{line}</Txt>}
+          </View>
+        );
+      })}
     </Stack>
   );
 }
@@ -158,13 +179,13 @@ export interface ResetExportProps {
 /** Reset all, Copy as CSS, Copy as JSON, and a word line saying whether the copy worked. */
 export function ResetExport({ onReset, onCopyCss, onCopyJson, onCopy, testID = 'reset-export' }: ResetExportProps) {
   const [status, setStatus] = useState('');
-  const copy = (make: () => string) => { void copyText(make(), onCopy).then((ok) => setStatus(ok ? 'Copied' : "Couldn't copy")); };
+  const copy = (make: () => string, what: string) => { void copyText(make(), onCopy).then((ok) => setStatus(ok ? `Copied ${what}` : "Couldn't copy")); };
   return (
     <View style={styles.field}>
       <View style={styles.row}>
         <Button label="Reset all" variant="secondary" onPress={() => { setStatus(''); onReset(); }} testID={`${testID}-reset`} />
-        <Button label="Copy as CSS" variant="secondary" onPress={() => copy(onCopyCss)} testID={`${testID}-css`} />
-        <Button label="Copy as JSON" variant="secondary" onPress={() => copy(onCopyJson)} testID={`${testID}-json`} />
+        <Button label="Copy as CSS" variant="secondary" onPress={() => copy(onCopyCss, 'CSS')} testID={`${testID}-css`} />
+        <Button label="Copy as JSON" variant="secondary" onPress={() => copy(onCopyJson, 'JSON')} testID={`${testID}-json`} />
       </View>
       <View accessibilityLiveRegion="polite">{status ? <Txt variant="callout" testID={`${testID}-status`}>{status}</Txt> : null}</View>
     </View>
@@ -198,16 +219,19 @@ export interface TuningPanelProps {
   /** Readability roles. Colour knobs whose id is a role id are shown by the mapper, with word lines, instead of alone. */
   roles?: readonly RoleSpec[];
   onCopy?: CopyFn;
+  /** Shown before every control (a PhoneFrame with the thing being tuned), so a change is seen where it is made. */
+  preview?: ReactNode;
   testID?: string;
 }
 
 /** Every knob of a spec as its own control, bound to the store, then Reset and export. */
-export function TuningPanel({ spec, store, swatches, roles, onCopy, testID = 'tuning-panel' }: TuningPanelProps) {
+export function TuningPanel({ spec, store, swatches, roles, onCopy, preview, testID = 'tuning-panel' }: TuningPanelProps) {
   const values = useTuning(store);
   const mapped = new Set((roles ?? []).map((r) => r.id));
   const colors = Object.fromEntries(Object.entries(values).filter((e): e is [string, string] => typeof e[1] === 'string'));
   return (
     <Stack testID={testID}>
+      {preview ?? null}
       {spec.knobs.map((k) => {
         const id = `${testID}-${k.id}`;
         const v = values[k.id];

@@ -31,9 +31,9 @@ import { OptionTabs, AppearanceSwitch, LiveSlider, EasyViewSwitch, useTuningValu
 <LiveSlider label="Air" value={air} onChange={setAir} min={0} max={100} step={10} unit="%" defaultValue={50} />
 ```
 
-- `OptionTabs`: one labelled button per option, one selected; renders nothing with no options.
+- `OptionTabs`: one labelled button per option, one selected, with the group label shown as a caption above it (still the accessible name); renders nothing, caption included, with no options.
 - `AppearanceSwitch`: Light, Dark, Same as my phone (`words` overrides each); `onChange` gets the key.
-- `LiveSlider`: "label: value unit" always visible, a `Slider` spoken with its unit, and a Reset button (off at the default).
+- `LiveSlider`: the `Slider`'s own row shows the label once with the value and unit, spoken with its unit, and a compact Reset button at the trailing edge (named "Reset <label>", off at the default).
 - `EasyViewSwitch`: a labelled `Switch`; it only reports presses and never turns Easy view on by itself.
 - `useTuning(store)` and `useTuningValue(store, id)`: `useSyncExternalStore` bindings; refused or same-value sets cause no re-render.
 
@@ -49,9 +49,9 @@ const store = createTuning(spec);
 <PhoneFrame><MyScreen /></PhoneFrame>
 ```
 
-- `ColorField`: a hex box named by its label, quick swatches ("Use #112233") and Copy ("Copy <label>"). A valid hex is reported once, normalized to `#AABBCC`; anything else shows "Not a colour like #1A2B3C" and is never reported.
-- `RoleMapper`: a `ColorField` per role, with a word line from `checkReadability`: "Pass 7.4:1", "Too faint 3.1:1 (needs 4.5:1)" or "Pick <against> first".
+- `ColorField`: a hex box named by its label, quick swatches ("Use #112233") and a "Copy hex" button. A line beside it (live region) says "Copied #AABBCC" or "Couldn't copy. Allow clipboard access and try again."; `onCopied` is still told. A valid hex is reported once, normalized to `#AABBCC`; anything else shows "Not a colour like #1A2B3C" and is never reported.
+- `RoleMapper`: a `ColorField` per role, with one word line per pair from `checkReadability`: "Words colour on Page colour: Pass 7.4:1 (needs 4.5:1)", "... Too faint 3.1:1 (needs 4.5:1)" or "Pick <colour label> first". Two roles that check each other share one line, under the last field of the pair; an `against` that is not a role keeps its id.
 - `ViewerSwitch`: who is looking (default name "Who is looking"); `onChange(id, easyView)`, `easyView` false when absent.
-- `ResetExport`: Reset all, Copy as CSS, Copy as JSON, then "Copied" or "Couldn't copy" in words.
+- `ResetExport`: Reset all, Copy as CSS, Copy as JSON, then "Copied CSS", "Copied JSON" or "Couldn't copy" in words.
 - `PhoneFrame`: a non-interactive box 390 wide (or `width`), named "Phone preview" (or `label`).
-- `TuningPanel({ spec, store, swatches?, roles?, onCopy? })`: one control per knob kind (option, number, toggle, color, appearance, viewer), then `ResetExport` wired to `store.reset()` and `exportValues`. With `roles`, colour knobs named by a role show in the `RoleMapper` with their word lines instead of alone. Stories: `Tuning/Panel` (Light, Dark, and a design tester assembled only from a spec).
+- `TuningPanel({ spec, store, swatches?, roles?, onCopy?, preview? })`: an optional `preview` first (the phone frame being tuned; the stories keep it sticky on the web so a change is seen where it is made), then one control per knob kind (option, number, toggle, color, appearance, viewer), then `ResetExport` wired to `store.reset()` and `exportValues`. With `roles`, colour knobs named by a role show in the `RoleMapper` with their word lines instead of alone. Stories: `Tuning/Panel` (Light, Dark, and a design tester assembled only from a spec).

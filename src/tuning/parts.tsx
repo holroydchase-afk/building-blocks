@@ -3,7 +3,7 @@
 // TK-10, TK-11, TK-12, TK-16, TK-20 tuning parts (PR B): thin, controlled wrappers on the public /native entry, plus the
 // store bindings. Each part takes a value in and reports a change out; none keeps its own copy of the value.
 import React, { useCallback, useRef, useSyncExternalStore } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, ButtonGroup, Slider, Switch, Txt } from '../native';
 import type { Tuning, TuningValue, TuningValues } from './core';
 
@@ -19,7 +19,12 @@ export interface OptionTabsProps {
 /** One labelled button per option, one selected. Renders nothing when there are no options. */
 export function OptionTabs({ label, options, value, onChange, testID = 'option-tabs' }: OptionTabsProps) {
   if (options.length === 0) return null;
-  return <ButtonGroup label={label} items={options} value={value} onChange={onChange} testID={testID} />;
+  return (
+    <View style={styles.group}>
+      <Txt variant="callout" tone="muted">{label}</Txt>
+      <ButtonGroup label={label} items={options} value={value} onChange={onChange} testID={testID} />
+    </View>
+  );
 }
 
 export type AppearanceKey = 'light' | 'dark' | 'system';
@@ -62,9 +67,8 @@ export function LiveSlider({ label, value, onChange, min, max, step = 1, unit = 
   const atDefault = value === defaultValue;
   return (
     <View testID={testID}>
-      <Txt variant="headline">{`${label}: ${value}${unit}`}</Txt>
       <Slider label={label} value={value} onChange={onChange} min={min} max={max} step={step} valueText={(n) => `${n}${unit}`} testID={`${testID}-slider`} />
-      <Button label={`Reset ${label}`} text="Reset" variant="secondary" disabled={atDefault} onPress={() => onChange(defaultValue)} testID={`${testID}-reset`} />
+      <Button label={`Reset ${label}`} text="Reset" variant="secondary" style={styles.reset} disabled={atDefault} onPress={() => onChange(defaultValue)} testID={`${testID}-reset`} />
     </View>
   );
 }
@@ -104,3 +108,9 @@ export function useTuningValue(store: Tuning, id: string): TuningValue | undefin
   const snap = useCallback(() => store.get()[id], [store, id]);
   return useSyncExternalStore(store.subscribe, snap, snap);
 }
+
+const styles = StyleSheet.create({
+  group: { gap: 4 },
+  // Compact: the button sits at the trailing edge instead of stretching across the column (still the theme's minimum target tall).
+  reset: { alignSelf: 'flex-end' },
+});
