@@ -51,6 +51,7 @@ tool: Bash | ok | red runs per bug, kept in the run notes above
 tool: qa-run3 | ok | jest 13883/0 x3, site-a11y-notes 125/0 x3
 tool: Bash | ok | typecheck clean, lint 0 errors; test:scripts 3 CL-5 failures from the shallow clone
 tool: qa-cycle | failed | verify --base 54ee2cf: it.each-only red commit counted as no test (QA-R3)
+tool: qa-cycle | failed | gate --base 54ee2cf: the QA-R3 verify reason and HANDOFF.md unchanged (the main session owns it)
 tool: agent-guard | ok | cost
 tool: check-agent-run | ok | this run log
 verdict: green
