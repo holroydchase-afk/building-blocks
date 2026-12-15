@@ -2,10 +2,11 @@
 // Copyright (C) 2026 Chase Holroyd
 // CG-8 Spinner: the bare busy indicator. `Loading` (words with a spinner) stays.
 import React, { useEffect } from 'react';
-import { AccessibilityInfo, ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 import { Txt } from '../kit';
+import { announce } from './_internal/announce';
 import { ArcTrack } from './_internal/ArcTrack';
 
 /** The platform's two indicator sizes; `lg` is the large one drawn bigger. */
@@ -30,8 +31,9 @@ export interface SpinnerProps {
 export function Spinner({ label, size = 'md', inline, showLabel, testID }: SpinnerProps) {
   const { c, os, reduceMotion } = useTheme();
   const s = SIZES[size];
-  // Android reads the live region itself; the other platforms need the explicit announcement.
-  useEffect(() => { if (os !== 'android') AccessibilityInfo.announceForAccessibility(label); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
+  // Android reads the live region itself. iPhone needs the explicit announcement; on the web the region below mounts already
+  // filled, so the label goes to the shared page region instead (announce).
+  useEffect(() => { if (os !== 'android') announce(label, os); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on mount
   return (
     <View
       testID={testID}

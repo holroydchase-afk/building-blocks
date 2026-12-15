@@ -31,9 +31,9 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 ## Accessibility
 - Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall.
 - It always uses the dark palette, never pure black, which glares.
-- The error line has the alert role, but it is not set up to be announced when it appears on iPhone or Android. Close stays available in every state.
+- When the player fails, the error line is announced once, and again only if its words change. On iPhone and Android that is an explicit announcement; on the web the line is written into one shared, visually hidden status region (role status, polite). The line also has the alert role and sits in its own assertive live region (read by Android), apart from Try again. Close stays available in every state.
 - On iPhone the player allows portrait and landscape, as far as the app's own orientation setting allows.
 
 Standards:
-- WCAG 2.2: 1.4.2 Audio Control; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.4.2 Audio Control; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
 - Apple HIG: Playing video

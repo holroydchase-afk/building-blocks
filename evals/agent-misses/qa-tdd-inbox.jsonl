@@ -6,3 +6,4 @@
 {"pattern":"skipped-suite-hides-red","text":"SB-11 baseline went stale in c3b874f and stayed hidden because the Storybook cases skip unless storybook-static is built; build it before calling test:scripts green"}
 {"pattern":"pending-scope-blind-spot","text":"Pre-build A11Y tests checked rendered Accessibility prose only for non-pending docs, but every page with prose renders it; DateStamp's inline Stories mention (same shape as QA-R4) reached the page"}
 {"pattern":"testid-inside-aria-hidden","text":"A red test queried a testID inside an aria-hidden decorative box without includeHiddenElements, so it could never pass; RNTL hides those by default. Query drawn-only parts with { includeHiddenElements: true }."}
+{"pattern":"tag-not-at-subject-start","text":"qa-tdd put [qa:pre] at the end of a conventional-commit subject; parseTag reads only a leading tag, so the ledger counted 0 pre-build tests and the commit as untagged (bb-announce fb6a1ef)"}

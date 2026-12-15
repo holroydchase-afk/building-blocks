@@ -30,9 +30,10 @@ import { UploadStatus } from '@holroyd/building-blocks/native';
 - Don't offer Try again when the saved copy is gone.
 
 ## Accessibility
-- The whole list is one polite live region, so on Android and the web progress is announced without stealing focus; iPhone VoiceOver does not read it out.
+- Progress is announced without moving focus. The headline line of every card (the batch line and each job line) is joined into one sentence and announced when those words change, once per change, not once per card and not when the list redraws with the same words. On iPhone that is an explicit announcement, because VoiceOver ignores live regions. On Android the whole list is a polite live region. On the web the sentence is written into one shared, visually hidden status region (role status, polite); the list itself is not a live region there, so it is read once.
+- When the last job is sent the list disappears; nothing is announced for that.
 - Try again and Remove are labelled buttons at least `theme.minTarget` tall.
 
 Standards:
-- WCAG 2.2: 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
 - Apple HIG: Feedback
