@@ -28,6 +28,8 @@ const ratio = (a: unknown, b: unknown): number => (typeof a === 'string' && type
 const web = (combo: Combo, ui: React.ReactElement) =>
   render(<P os="web" theme={combo.theme} dark={combo.dark} highContrast={combo.highContrast}>{ui}</P>);
 const themeOf = (combo: Combo, os = 'web') => buildTheme({ os: os as 'web', theme: combo.theme, dark: combo.dark, highContrast: combo.highContrast });
+/** The drawn track and thumb sit inside the switch's hidden (decorative) box, so queries must include hidden elements. */
+const HIDDEN = { includeHiddenElements: true } as const;
 const ALL = COMBOS.map((c) => [c.label, c] as const);
 type KeyArg = { key: string; nativeEvent: { key: string; repeat?: boolean }; repeat?: boolean; preventDefault: jest.Mock };
 const keyEvent = (key: string, repeat = false): KeyArg => ({ key, nativeEvent: { key, ...(repeat ? { repeat } : null) }, ...(repeat ? { repeat } : null), preventDefault: jest.fn() });
@@ -148,8 +150,8 @@ describe('A11Y-FIX-6 Switch: one Tab stop on the web', () => {
     const bad: string[] = [];
     for (const value of [true, false]) {
       const t = web(combo, <Switch label="Alerts" value={value} onValueChange={noop} testID="sw" />);
-      const track = t.queryByTestId('sw-track');
-      const thumb = t.queryByTestId('sw-thumb');
+      const track = t.queryByTestId('sw-track', HIDDEN);
+      const thumb = t.queryByTestId('sw-thumb', HIDDEN);
       if (!track || !thumb) { bad.push(`${value ? 'on' : 'off'}: no sw-track / sw-thumb drawn`); t.unmount(); continue; }
       const tr = flat(track.props.style).backgroundColor;
       const th = flat(thumb.props.style).backgroundColor;
@@ -164,7 +166,7 @@ describe('A11Y-FIX-6 Switch: one Tab stop on the web', () => {
   it('A11Y-FIX-6 on and off look different on the web: the thumb sits at opposite ends', () => {
     const at = (value: boolean) => {
       const t = render(<P os="web"><Switch label="Alerts" value={value} onValueChange={noop} testID="sw" /></P>);
-      const s = flat(t.getByTestId('sw-track').props.style);
+      const s = flat(t.getByTestId('sw-track', HIDDEN).props.style);
       t.unmount();
       return s.justifyContent ?? s.alignItems;
     };
@@ -176,7 +178,7 @@ describe('A11Y-FIX-6 Switch: one Tab stop on the web', () => {
     expect(Number(flat(t.getByTestId('sw').props.style).minHeight)).toBeGreaterThanOrEqual(minTarget);
     t.unmount();
     const b = render(<P os="web"><Switch label="Alerts" value busy onValueChange={noop} testID="sw" /></P>);
-    expect(b.queryByTestId('sw-track')).toBeNull();
+    expect(b.queryByTestId('sw-track', HIDDEN)).toBeNull();
   });
   it('A11Y-FIX-6 iPhone and Android still draw the native switch and add no key handler', () => {
     for (const os of ['ios', 'android']) {
