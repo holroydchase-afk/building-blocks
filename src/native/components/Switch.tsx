@@ -21,6 +21,8 @@ const styles = StyleSheet.create({
   spinBox: { alignItems: 'center', justifyContent: 'center' },
   track: { flexDirection: 'row', alignItems: 'center', width: TRACK_WIDTH, height: THUMB + TRACK_PAD * 2, padding: TRACK_PAD, borderRadius: (THUMB + TRACK_PAD * 2) / 2 },
   thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2 },
+  trackOn: { justifyContent: 'flex-end' },
+  trackOff: { justifyContent: 'flex-start' },
 });
 
 type KeyEvent = { key?: string; repeat?: boolean; nativeEvent?: { key?: string; repeat?: boolean }; preventDefault?: () => void };
@@ -62,7 +64,7 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
   // On the web the native Switch renders a checkbox input that stays in the tab order (a second Tab stop), so the track
   // and thumb are drawn with plain views in the same switchColors. iPhone and Android keep the native Switch.
   const control = web ? (
-    <View testID={sub('track')} style={[styles.track, { backgroundColor: value ? sw.on : sw.off, justifyContent: value ? 'flex-end' : 'flex-start' }]}>
+    <View testID={sub('track')} style={[styles.track, value ? styles.trackOn : styles.trackOff, { backgroundColor: value ? sw.on : sw.off }]}>
       <View testID={sub('thumb')} style={[styles.thumb, { backgroundColor: sw.thumb }]} />
     </View>
   ) : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />;
