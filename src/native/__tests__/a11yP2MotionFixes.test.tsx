@@ -317,7 +317,7 @@ describe('QA-R1 PasswordField: the web gets current-password; phones keep passwo
 // case (c); change the setup line, not the assertions, if (a) or (b) is chosen.
 describe('A11Y-P2-17 FAB (web): a control focused under the FAB is never fully covered (WCAG 2.4.11)', () => {
   it.skip('A11Y-P2-17 with a FAB shown, the Screen scroll area keeps the FAB\'s height clear at the bottom when it scrolls focus into view', () => {
-    render(<P os="web"><View style={{ flex: 1 }}>
+    render(<P os="web"><View style={StyleSheet.absoluteFill}>
       <Screen testID="s"><Button label="Small" onPress={noop} /></Screen>
       <FAB label="Add item" icon={{ sf: 'plus', md: 'add' }} onPress={noop} testID="f" />
     </View></P>);
