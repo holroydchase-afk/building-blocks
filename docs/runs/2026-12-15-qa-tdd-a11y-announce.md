@@ -25,6 +25,7 @@ QA-R3 | P2 | src/native/components/UploadStatus.tsx | when the last job is sent 
 QA-R4 | P2 | src/native/components/UploadStatus.tsx batchLabel | a batch of one reads "Sending 1 of 1 items" (plural), older than this branch, now also spoken | none
 QA-R5 | P2 | src/native/__tests__/a11yAnnounceWeb.test.tsx | hand-built jsdom page because the RN jest preset cannot run under jest-environment-jsdom; jsdom is only a transitive dev dependency via jest-expo | src/native/__tests__/a11yAnnounceWeb.test.tsx
 QA-R6 | P2 | commit fb6a1ef | [qa:pre] tag at the end of the subject, so the ledger reads the commit as untagged and counts 0 pre-build tests; red commits carry the ids; miss logged (tag-not-at-subject-start) | none
+QA-R7 | P2 | scripts/qa-cycle.mjs gate, commit 29e92fc | gate counts evals/agent-misses/qa-tdd-inbox.jsonl as product code, so committing the miss that "miss add" writes trips "untagged commit touches product code"; with HANDOFF.md unchanged (main session owns it) gate exits 1 on those two reasons only | none
 
 ```agentrun
 date: 2026-12-15
@@ -43,8 +44,9 @@ tool: qa-cycle | ok | verify --base 659db81 exit 0
 tool: Bash | ok | typecheck and lint clean; test:scripts 3 CL-5 failures from the shallow clone, same on base
 tool: agent-guard | ok | cost
 tool: check-agent-run | ok | this run log
+tool: qa-cycle | failed | gate --base 659db81: HANDOFF.md unchanged (main session's) and the untagged miss-inbox commit (QA-R7)
 verdict: green
-findings: 6
+findings: 7
 p0: 0
 artifact: src/native/__tests__/a11yAnnounceFixes.test.tsx
 escalated: yes
