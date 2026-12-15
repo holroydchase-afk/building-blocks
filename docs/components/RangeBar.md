@@ -27,4 +27,8 @@ import { RangeBar } from '@holroyd/building-blocks/native';
 ## Accessibility
 One element named "`label`, between low and high, best estimate n", with a read-only value (min, max, now) and no adjustable role, so a screen reader does not offer to change it. It has no pressable part and nothing moves. End words wrap at large text sizes and never overlap. The dot is a ring that is a larger shape than the ticks; the track and ticks are 3:1 on the page in every theme and mode and the words are 4.5:1.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 1.4.11 Non-text Contrast
+- Apple HIG: Accessibility
+
 Stories: `src/native/stories/RangeBar.stories.tsx` (Light, Dark).

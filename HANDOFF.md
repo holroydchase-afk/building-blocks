@@ -151,7 +151,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - Batch 6, #170 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): notes written on branch claude/site-a11y-notes-batch-6, open, waits for a Codex or Gemini review.
 
-  - Batch 7 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): not started.
+  - Batch 7, #171 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): notes written on branch claude/site-a11y-notes-batch-7, open, waits for a Codex or Gemini review.
 
   - Batch 8 (ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack): not started.
 
