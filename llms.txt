@@ -18,6 +18,7 @@ Problem first: when the ask is only a solution (e.g. "build me a snow globe app"
 ## Layers
 - [@holroyd/building-blocks/semantic.css](AGENT.md): Generated CSS variables for the semantic color roles (prefix --bb-).
 - [@holroyd/building-blocks/semantic-tokens.json](AGENT.md): The semantic roles per theme and mode, plus motion, space, radius and z as plain data.
+- [@holroyd/building-blocks/sage.css](AGENT.md): The Sage look as one web sheet: every semantic role light and dark, plus type, space, radius, target and focus variables (prefix --bb-).
 - [@holroyd/building-blocks/native](AGENT.md): Tokens, themes, ThemeProvider and the accessible components.
 - [@holroyd/building-blocks/blocks](AGENT.md): Ready-made parts of a screen built from the components: SignInForm, VerifyCode, UserMenu, SettingsList.
 - [@holroyd/building-blocks/tuning](AGENT.md): See AGENT.md.
