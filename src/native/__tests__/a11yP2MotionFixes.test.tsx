@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { ImageViewer, ThemeProvider } from '..';
+import { ImageViewer, OtpInput, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 type Style = Record<string, unknown>;
@@ -99,5 +99,24 @@ describe('A11Y-P2-13 ImageViewer: a zoomed picture moves with single presses, no
     press('Zoom in');
     for (const w of ['Links', 'Rechts', 'Hoch', 'Runter']) expect(screen.getByRole('button', { name: w })).toBeTruthy();
     for (const w of PAN) expect(screen.queryByRole('button', { name: w })).toBeNull();
+  });
+});
+
+// ---------- A11Y-P2-14 OtpInput autofill hint ----------
+describe('A11Y-P2-14 OtpInput: the web gets the one-time-code autofill token; phones keep theirs', () => {
+  const otp = (os: string, extra: Record<string, unknown> = {}) =>
+    render(<P os={os}><OtpInput label="Code" value="" onChange={noop} testID="otp" {...extra} /></P>);
+  it('A11Y-P2-14 web: default autoComplete is one-time-code (sms-otp is not an HTML token)', () => {
+    otp('web');
+    expect(screen.getByTestId('otp').props.autoComplete).toBe('one-time-code');
+  });
+  it.each(['ios', 'android'])('A11Y-P2-14 %s: default stays sms-otp with textContentType oneTimeCode', (os) => {
+    otp(os);
+    expect(screen.getByTestId('otp').props.autoComplete).toBe('sms-otp');
+    expect(screen.getByTestId('otp').props.textContentType).toBe('oneTimeCode');
+  });
+  it('A11Y-P2-14 web: a hint the caller passes is kept', () => {
+    otp('web', { autoComplete: 'off' });
+    expect(screen.getByTestId('otp').props.autoComplete).toBe('off');
   });
 });
