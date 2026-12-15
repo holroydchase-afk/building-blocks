@@ -8,6 +8,8 @@ import { Spinner } from '@holroyd/building-blocks/native';
 <Spinner label="Loading messages" showLabel />
 ```
 
+What gluestack calls it: Spinner.
+
 ## Props
 - `label` (required): what is busy. The accessible name; drawn only with `showLabel` or when Reduce Motion is on.
 - `size` (default `'md'`): `'sm'`, `'md'` or `'lg'`.
@@ -23,12 +25,10 @@ import { Spinner } from '@holroyd/building-blocks/native';
 - Don't make it pressable.
 
 ## Accessibility
-Role `progressbar`, name = label, busy state, polite live region. The label is announced once when it appears (explicitly on iPhone and the web; Android reads the live region itself). With Reduce Motion the label is drawn as text, so the ring is never the only signal. Accent ring is 3:1 on the page. It has no hit area and is not focusable.
-
-What gluestack calls it: Spinner.
+Role `progressbar`, name = label, busy state, polite live region. On iPhone the label is announced once when it appears; Android has only the polite live region; the web announces nothing. With Reduce Motion the label is drawn as text, so the ring is never the only signal. Accent ring is 3:1 on the page. It has no hit area and is not focusable.
 
 Standards:
-- WCAG 2.2: 1.1.1 Non-text Content; 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value
 - Apple HIG: Progress indicators
 - Material 3: Progress indicators
 
