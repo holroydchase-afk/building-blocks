@@ -1,7 +1,7 @@
 # ImageViewer
 
 ## What it is for
-A full-screen look at one picture of several, with Previous and Next, zoom and Close. Swipe, pinch, double tap and drag down all work, and each has a visible button beside it. gluestack has no image viewer; it is the usual "lightbox" of a gallery app.
+A full-screen look at one picture of several, with Previous and Next, zoom and Close. Swipe, pinch, double tap and drag down all work, and each has a visible button beside it. gluestack has no image viewer; it is the usual "lightbox" of a gallery app. Built on react-native's own `Modal` for now; it should move to our `Modal` after that lands.
 
 ```tsx
 import { ImageViewer } from '@holroyd/building-blocks/native';
@@ -25,8 +25,11 @@ import { ImageViewer } from '@holroyd/building-blocks/native';
 - Don't rely on the gestures: the buttons are the guaranteed way.
 
 ## Accessibility
-The viewer is a modal `dialog` (`accessibilityViewIsModal`, `aria-modal`) named by the current picture's label; Android back and Escape (web) close it. The picture is an `image` with its label. Close, Previous, Next, Zoom in and Zoom out are visible buttons of at least `theme.minTarget`; Previous and Next at the ends, and the zoom button that would change nothing, are marked disabled but stay fully readable. Controls use the dark palette of the theme on a dark backdrop (at least 4.5:1) in light and dark alike. Zoom is two steps through `pinchZoom`. On iPhone a change of picture is announced ("Green hill, 3 of 3"), because VoiceOver ignores live regions. With Reduce Motion the viewer opens without a fade.
+The viewer is a modal `dialog` (`accessibilityViewIsModal`, `aria-modal`) named by the current picture's label; Android back and Escape (web) close it. The picture is an `image` with its label. Close, Previous, Next, Zoom in and Zoom out are visible buttons of at least `theme.minTarget`; Previous and Next at the ends, and the zoom button that would change nothing, are marked disabled but stay fully readable. Controls use the dark palette of the theme on a dark backdrop (at least 4.5:1) in light and dark alike. Zoom is two steps through `pinchZoom`. On iPhone a change of picture is announced ("Green hill, 3 of 3"), because VoiceOver ignores live regions. The viewer opens and closes with a fade (opacity only), also with Reduce Motion on. Moving around a zoomed picture is by dragging only; Zoom out brings the whole picture back.
 
-Built on react-native's own `Modal` for now; it should move to our `Modal` after that lands.
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.3 Contrast (Minimum); 2.5.1 Pointer Gestures; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Image views; Modality
+- Material 3: Dialogs
 
 Stories: `src/native/stories/ImageViewer.stories.tsx` (Light, Dark).
