@@ -33,15 +33,17 @@ export interface OtpInputProps {
   disabled?: boolean;
   /** Said after the label ("Code, 6 digits"). Default `${length} digits`. */
   digitsText?: string;
-  /** The autofill hint. Default "sms-otp"; the VerifyCode block passes "one-time-code". */
+  /** The autofill hint. Default "sms-otp" on phones and "one-time-code" on the web (the HTML token); the VerifyCode block passes "one-time-code". */
   autoComplete?: TextInputProps['autoComplete'];
   testID?: string;
 }
 
 /** A one-time code. The boxes are decoration for the eye; a screen reader sees one field. */
-export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, disabled = false, autoComplete = 'sms-otp', testID }: OtpInputProps) {
+export function OtpInput({ label, length = 6, value, onChange, onComplete, error, digitsText, disabled = false, autoComplete, testID }: OtpInputProps) {
   const link = useErrorLink(error);
-  const { c, minTarget, extras } = useTheme();
+  const { c, minTarget, extras, os } = useTheme();
+  // A11Y-P2-14: sms-otp is not an HTML autocomplete token, so the web gets one-time-code unless the caller chose a hint.
+  const hint = autoComplete ?? (os === 'web' ? 'one-time-code' : 'sms-otp');
   const typing = useTypingField();
   const [focused, setFocused] = useState(false);
   const count = Math.max(1, Math.floor(length));
@@ -70,7 +72,7 @@ export function OtpInput({ label, length = 6, value, onChange, onComplete, error
           keyboardType="number-pad"
           inputMode="numeric"
           textContentType="oneTimeCode"
-          autoComplete={autoComplete}
+          autoComplete={hint}
           autoCorrect={false}
           caretHidden
           onFocus={() => { typing.onFocus(); setFocused(true); }}
