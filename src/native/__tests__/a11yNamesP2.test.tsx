@@ -151,21 +151,22 @@ describe('A11Y-P2-11 VideoPlayer: the visible control words are props, so a tran
   );
   const ES = {
     pauseLabel: 'Pausar el video', pauseText: 'Pausar', playLabel: 'Reproducir el video', playText: 'Reproducir',
-    soundOffLabel: 'Quitar el sonido', soundOffText: 'Sin sonido', soundOnLabel: 'Activar el sonido', soundOnText: 'Con sonido',
+    // Each label contains its word, as a translator following label-in-name would write it.
+    soundOffLabel: 'Silenciar el video', soundOffText: 'Silenciar', soundOnLabel: 'Activar el sonido del video', soundOnText: 'Activar el sonido',
   };
   it.each(OSES)('A11Y-P2-11 %s: translated words are drawn and are the spoken names of Pause, Play, Sound off and Sound on', (os) => {
     render(player(os, ES));
     for (const w of ['Pause', 'Play', 'Sound on', 'Sound off']) expect(screen.queryByText(w)).toBeNull();
     expect(screen.getByText('Pausar')).toBeTruthy();
-    expect(screen.getByText('Sin sonido')).toBeTruthy();
+    expect(screen.getByText('Silenciar')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Pausar el video' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Quitar el sonido' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Silenciar el video' })).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Pausar el video' }));
-    fireEvent.press(screen.getByRole('button', { name: 'Quitar el sonido' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Silenciar el video' }));
     expect(screen.getByText('Reproducir')).toBeTruthy();
-    expect(screen.getByText('Con sonido')).toBeTruthy();
+    expect(screen.getByText('Activar el sonido')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reproducir el video' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Activar el sonido' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activar el sonido del video' })).toBeTruthy();
   });
   it('A11Y-P2-11 the other direction: with no props the English words and labels are as before', () => {
     render(player('ios'));
