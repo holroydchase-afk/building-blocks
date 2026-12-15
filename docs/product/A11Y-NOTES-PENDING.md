@@ -14,7 +14,7 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 7 landed.
 
-- Batch 8: ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack
+- Batch 8 landed.
 
 - Batch 9: StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea
 

@@ -27,4 +27,9 @@ import { Slider } from '@holroyd/building-blocks/native';
 ## Accessibility
 One element with role `adjustable` (web: `slider`), name = `label`, `accessibilityValue` `{ min, max, now, text }` and `increment` / `decrement` actions (swipe up or down on VoiceOver and TalkBack) that move by `step` and clamp. The touch area is the full width and at least `theme.minTarget` tall. On the web the slider is focusable: Arrow keys move by `step` (Right and Up add; Left and Down subtract, mirrored in right-to-left), PageUp and PageDown by ten steps, Home and End to the ends. The gesture uses core `PanResponder` (no gesture-handler) and right-to-left layouts flip the direction. Track, fill and thumb are 3:1 against the page in every theme and mode.
 
+Standards:
+- WCAG 2.2: 1.4.11 Non-text Contrast; 2.1.1 Keyboard; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Sliders
+- Material 3: Sliders
+
 Stories: `src/native/stories/Slider.stories.tsx` (Light, Dark).
