@@ -40,13 +40,25 @@ export interface PaletteCssOptions {
   prefix?: string;
   /** Where the variables live: `:root` (the default), or one class, id or element name. Anything else falls back to `:root`. */
   selector?: string;
-  /** The `--<prefix>-font-body` value (default the system font stack). Letters, digits, spaces, commas, quotes and hyphens only. */
+  /** The `--<prefix>-font-body` value (default the system font stack). Letters, digits, spaces, commas, quotes and hyphens only,
+   *  not blank, every quote closed; anything else falls back to the default. */
   fontFamily?: string;
   /** A comment block put first, as text. */
   header?: string;
 }
 
 const kebab = (k: string) => k.replace(/[A-Z0-9]+/g, (m) => `-${m.toLowerCase()}`);
+
+/** A font value is safe when it has only the allowed characters, is not blank, and closes every quote it opens
+ *  (an unclosed CSS string runs to the end of the line and takes the next declaration with it). */
+function safeFont(f: unknown): f is string {
+  if (typeof f !== 'string' || !/^[A-Za-z0-9 ,"'-]+$/.test(f) || !f.trim()) return false;
+  let open: string | null = null;
+  for (const ch of f) {
+    if (open) { if (ch === open) open = null; } else if (ch === '"' || ch === "'") open = ch;
+  }
+  return open === null;
+}
 
 function rolesFor(p: ColorPalette, dark: boolean, high: boolean): Record<RoleName, string> {
   const c = paletteFromCustom(p, dark, high);
@@ -61,7 +73,7 @@ export function paletteCss(palette: ColorPalette, o: PaletteCssOptions = {}): st
   if (!p) throw new Error('paletteCss needs a palette with light and dark and every colour role');
   const prefix = typeof o.prefix === 'string' && /^[a-z0-9-]+$/.test(o.prefix) ? o.prefix : 'bb';
   const s = typeof o.selector === 'string' && /^(:root|[.#]?[A-Za-z][A-Za-z0-9_-]*)$/.test(o.selector) ? o.selector : ':root';
-  const font = typeof o.fontFamily === 'string' && /^[A-Za-z0-9 ,"'-]+$/.test(o.fontFamily) ? o.fontFamily : FONT_STACK;
+  const font = safeFont(o.fontFamily) ? o.fontFamily : FONT_STACK;
   const colours = (dark: boolean, high: boolean, indent: string) => {
     const m = rolesFor(p, dark, high);
     return ROLE_NAMES.map((r) => `${indent}--${prefix}-${r}: ${m[r]};`).join('\n');
