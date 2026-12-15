@@ -25,7 +25,7 @@ States are told apart by shape and word, not color: a finished step shows a chec
 - Don't let a person jump ahead: upcoming steps are not buttons.
 
 ## Accessibility
-The root is a list. Each step is named "Step 2 of 4, Profile, current" (or "complete" or "upcoming"), and without `onStepPress` each step is a list item. With `onStepPress`, finished steps are buttons with the same name and a hit area of at least 44 pt, placed in the list in place of list items. Marks are 3:1 against the page in every theme and mode. Names scale with the phone's text size.
+The root is a list. Each step is named "Step 2 of 4, Profile, current" (or "complete" or "upcoming"), and without `onStepPress` each step is a list item. With `onStepPress`, finished steps are buttons with the same name and a hit area of at least 44 pt. On the web each of those buttons sits inside a list item, so the list holds only list items; on iOS and Android the button takes the list item's place. Marks are 3:1 against the page in every theme and mode. Names scale with the phone's text size.
 
 Standards:
 - WCAG 2.2: 1.4.4 Resize Text; 1.4.11 Non-text Contrast; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
