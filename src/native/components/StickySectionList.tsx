@@ -25,9 +25,9 @@ export function StickySectionList<T>({ sections, renderItem, keyExtractor, stick
   const { c, os } = useTheme();
   const shown = sections.filter((s) => s.data.length > 0);
   // A11Y-P2-5: on the web a list may own only list items, so each row and each section header sits inside one. Phones keep the
-  // rows and headers as they were.
+  // rows and headers as they were. A row the app draws as nothing (null) gets no list item, so the count stays right.
   const item = (key: string | undefined, child: ReactElement | null) =>
-    os === 'web' ? <View testID={key} role="listitem">{child}</View> : child;
+    os === 'web' && child !== null ? <View testID={key} role="listitem">{child}</View> : child;
   return (
     <SectionList<T, StickySection<T>>
       testID={testID}
