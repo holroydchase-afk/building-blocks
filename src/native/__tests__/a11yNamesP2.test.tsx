@@ -334,4 +334,12 @@ describe('A11Y-P2-11 post: VideoPlayer word props', () => {
     }
     expect(bad).toEqual([]);
   });
+  it('QA-R1 post: blank playText, soundOnText and closeText (whitespace) show their labels as the words', () => {
+    render(player({ playText: ' ', soundOnText: '', closeText: '  ' }));
+    expect(screen.getByText('Close the video')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Pause the video' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Turn sound off' }));
+    expect(screen.getByText('Play the video')).toBeTruthy();
+    expect(screen.getByText('Turn sound on')).toBeTruthy();
+  });
 });
