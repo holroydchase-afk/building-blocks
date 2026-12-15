@@ -11,8 +11,8 @@
 //   under Reduce Motion (motionFor, MOTION-1, SPEC-SYSTEM-ACCESSIBILITY-2 AX-3), so no test asks for a snap.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { contrast, ImageViewer, InputGroup, OtpInput, paletteFor, PasswordField, SensitiveField, ThemeProvider } from '..';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, contrast, FAB, ImageViewer, InputGroup, OtpInput, paletteFor, PasswordField, Screen, SensitiveField, SPACE, ThemeProvider } from '..';
 import { buildTheme } from '../theme';
 import { COMBOS } from './modes';
 
@@ -303,5 +303,25 @@ describe('QA-R1 PasswordField: the web gets current-password; phones keep passwo
   it('QA-R1 web: a caller new-password is kept', () => {
     field('web', { autoComplete: 'new-password' });
     expect(input().props.autoComplete).toBe('new-password');
+  });
+});
+
+// ---------- A11Y-P2-17 FAB covering a focused control (WCAG 2.4.11), SKIPPED: needs an API decision ----------
+// Confirmed red on 2026-12-15 by running this body unskipped: Screen's web ScrollView has no scrollPaddingBottom and no
+// bottom room for a FAB, so the browser scrolls a focused control to the very bottom edge, where an end-aligned FAB can
+// cover a small control (an icon button at the row's end) completely. Bottom padding alone only helps the last rows; a
+// control in the middle of a long list needs scroll-padding-bottom on the scroll container. A fix needs Screen to know a
+// FAB is shown, and FAB and Screen are siblings with no shared provider of their own. Options for Chase (see the run log):
+// (a) a `fab` prop on Screen that renders the FAB and reserves its room; (b) a FabSpaceContext the app provides, like
+// TabBarSpaceContext; (c) ThemeProvider hosts a registry the FAB joins on mount. This body is written for the no-wiring
+// case (c); change the setup line, not the assertions, if (a) or (b) is chosen.
+describe('A11Y-P2-17 FAB (web): a control focused under the FAB is never fully covered (WCAG 2.4.11)', () => {
+  it.skip('A11Y-P2-17 with a FAB shown, the Screen scroll area keeps the FAB\'s height clear at the bottom when it scrolls focus into view', () => {
+    render(<P os="web"><View style={{ flex: 1 }}>
+      <Screen testID="s"><Button label="Small" onPress={noop} /></Screen>
+      <FAB label="Add item" icon={{ sf: 'plus', md: 'add' }} onPress={noop} testID="f" />
+    </View></P>);
+    const scroll = flat(screen.UNSAFE_getByType(ScrollView).props.style);
+    expect(Number(scroll.scrollPaddingBottom ?? 0)).toBeGreaterThanOrEqual(44 + SPACE.lg);
   });
 });
