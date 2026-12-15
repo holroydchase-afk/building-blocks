@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, StatusAction, SwipeableRow, Switch, ThemeProvider } from '..';
+import { BottomSheet, StatusAction, StepScale, SwipeableRow, Switch, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -117,6 +117,32 @@ describe('A11Y-P2-2 Switch busy: aria-busy on the web', () => {
     sw(os, true);
     expect(outer('sx')).not.toHaveProperty('aria-busy');
     expect(outer('sx').accessibilityState).toEqual({ checked: true, busy: true });
+  });
+});
+
+// ---------- A11Y-P2-3 StepScale readOnly ----------
+// OPEN, not fixed: the PP-3.5 contract in stepScale.test.tsx ("rows are not pressable, not radios or buttons", and the selected row
+// says selected) is the opposite of this ticket, so the two cannot both pass. These tests are it.failing until Chase picks one: when
+// the read-only rows become checked radios, they start passing and jest reports them, and PP-3.5 must be changed in the same PR.
+describe('A11Y-P2-3 StepScale readOnly: radio semantics with a checked state, still not a control', () => {
+  const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'Medium' }, { key: 'c', label: 'High' }];
+  const ro = (os: OS) => render(<In os={os}><StepScale label="Impact" steps={STEPS} value="b" readOnly testID="s" /></In>);
+  it.failing.each(['web', 'ios', 'android'] as const)('A11Y-P2-3 %s: every read-only row is a radio and only the selected one is checked', (os) => {
+    ro(os);
+    for (const k of ['a', 'b', 'c']) {
+      const p = screen.getByTestId(`s-row-${k}`).props as Props;
+      expect(roleOf(p)).toBe('radio');
+      expect((p.accessibilityState as Props | undefined)?.checked ?? p['aria-checked']).toBe(k === 'b');
+    }
+  });
+  it.failing('A11Y-P2-3 web: the read-only rows reach the DOM as role radio with aria-checked, and are not Tab stops', () => {
+    ro('web');
+    for (const k of ['a', 'b', 'c']) {
+      const dom = domOf(screen.getByTestId(`s-row-${k}`).props);
+      expect(dom.role).toBe('radio');
+      expect(dom['aria-checked']).toBe(k === 'b');
+      expect(String(dom.tabIndex ?? '-1')).toBe('-1');
+    }
   });
 });
 
