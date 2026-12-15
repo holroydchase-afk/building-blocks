@@ -35,4 +35,9 @@ Every `TextInput` prop, plus:
 ## Accessibility
 The input is the only element named by `label`. Text addons are added to the input's hint ("https://"), so they are read with the field. Icon addons are hidden from screen readers. A button addon is its own button with its label and a visible word. The ring is drawn once, on the box, while the input has focus on the web; a focused button addon shows its own ring instead. Layout uses only start and end sides, so it flips in right-to-left languages. The box grows with the phone's text size.
 
+Standards:
+- WCAG 2.2: 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Text fields
+- Material 3: Text fields
+
 Stories: `src/native/stories/InputGroup.stories.tsx` (Light, Dark).

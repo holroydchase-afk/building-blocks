@@ -25,6 +25,10 @@ Behavior: padding on iPhone, height on Android and the web. When the keyboard sh
 - Don't give the children a fixed height; they must grow with the phone's text size.
 
 ## Accessibility
-Adds no roles. Focus order stays the order of the children, with the footer last. At 200 percent text the contents scroll and the footer stays on screen.
+Adds no roles. Focus order stays the order of the children, with the footer last. At 200 percent text the contents scroll and the footer stays on screen. When the keyboard shows, the focused field is scrolled into view, without animation when Reduce Motion is on.
+
+Standards:
+- WCAG 2.2: 1.4.4 Resize Text; 2.3.3 Animation from Interactions; 2.4.3 Focus Order; 2.4.11 Focus Not Obscured (Minimum)
+- Apple HIG: Virtual keyboards; Entering data
 
 Stories: `src/native/stories/KeyboardAvoidingForm.stories.tsx` (Light, Dark).

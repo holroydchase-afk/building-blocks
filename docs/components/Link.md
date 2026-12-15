@@ -31,4 +31,8 @@ Role `link`, name = the words. Underlined, and accent text is 4.5:1 on the page 
 
 What gluestack calls it: Link.
 
+Standards:
+- WCAG 2.2: 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons
+
 Stories: `src/native/stories/Link.stories.tsx` (Light, Dark).

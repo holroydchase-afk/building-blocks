@@ -21,4 +21,9 @@ import { Loading } from '@holroyd/building-blocks/native';
 ## Accessibility
 The words are in a polite live region, so a screen reader announces them when the spinner appears.
 
+Standards:
+- WCAG 2.2: 4.1.3 Status Messages
+- Apple HIG: Progress indicators; Loading
+- Material 3: Progress indicators
+
 Stories: `src/native/stories/Loading.stories.tsx` (Light, Dark, EasyView).

@@ -26,4 +26,9 @@ import { ListRow } from '@holroyd/building-blocks/native';
 ## Accessibility
 With `onPress` it is a button, at least 44 pt tall (48 in Easy view), named "title, subtitle, value, badge name" in that order (the badge name is "count, label"), missing parts skipped. Only a pressable row forces that height: a static row has no minimum height. Without `onPress` there is no button role and no merged node: title, subtitle, value and badge are separate screen reader stops in that order, and `selected` is spoken on the title. The value has no physical alignment, so it flips with right-to-left. On a selected row the tint is `accentSoft`; the subtitle and value use ink instead of muted in any theme where muted on that tint falls under 4.5:1. Text scales and stays 17 or more in Easy view; the row has no fixed height.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Lists and tables
+- Material 3: Lists
+
 Stories: `src/native/stories/ListRow.stories.tsx` (Light, Dark, EasyView).

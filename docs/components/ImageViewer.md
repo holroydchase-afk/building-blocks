@@ -29,4 +29,9 @@ The viewer is a modal `dialog` (`accessibilityViewIsModal`, `aria-modal`) named 
 
 Built on react-native's own `Modal` for now; it should move to our `Modal` after that lands.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.3 Contrast (Minimum); 2.5.1 Pointer Gestures; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Image views; Modality
+- Material 3: Dialogs
+
 Stories: `src/native/stories/ImageViewer.stories.tsx` (Light, Dark).
