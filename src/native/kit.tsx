@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
+import { announce } from './components/_internal/announce';
 import { ArcTrack } from './components/_internal/ArcTrack';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
@@ -692,9 +693,12 @@ export function Screen({ children, scroll = true, testID, footer }: { children?:
 
 /** A spinner WITH words: people need to know something is happening. */
 export function Loading({ words }: { words: string }) {
-  const { c } = useTheme();
+  const { c, os } = useTheme();
+  // Android reads the live region. VoiceOver ignores live regions, and on the web this one mounts already filled, so iPhone and
+  // the web announce the words (once when shown, again when they change). The web drops the region so the words are read once.
+  useEffect(() => { if (os !== 'android') announce(words, os); }, [words, os]);
   return (
-    <View style={styles.loading} accessibilityLiveRegion="polite">
+    <View style={styles.loading} accessibilityLiveRegion={os === 'web' ? undefined : 'polite'}>
       <ArcTrack side={36} testID="loading-track">
         <ActivityIndicator size="large" color={c.muted} />
       </ArcTrack>
