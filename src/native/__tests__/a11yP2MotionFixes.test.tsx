@@ -12,7 +12,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { ImageViewer, OtpInput, SensitiveField, ThemeProvider } from '..';
+import { contrast, ImageViewer, InputGroup, OtpInput, SensitiveField, ThemeProvider } from '..';
+import { buildTheme } from '../theme';
+import { COMBOS } from './modes';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 type Style = Record<string, unknown>;
@@ -148,5 +150,33 @@ describe('A11Y-P2-15 SensitiveField: kind password gets current-password on the 
     a.unmount();
     field('web', 'private');
     expect(input().props.autoComplete).toBe('off');
+  });
+});
+
+// ---------- A11Y-P2-16 InputGroup focus with an error ----------
+const HEX = /^#[0-9a-f]{6}$/i;
+const ratio = (a: unknown, b: unknown): number => (typeof a === 'string' && typeof b === 'string' && HEX.test(a) && HEX.test(b) ? contrast(a, b) : 0);
+const ALL = COMBOS.map((c) => [c.label, c] as const);
+
+describe('A11Y-P2-16 InputGroup (web): a focused field with an error still shows a focus indicator besides the error border', () => {
+  it.each(ALL)('A11Y-P2-16 %s: focus adds an indicator 3:1 on the page, not the danger colour, and the box keeps its size', (_l, combo) => {
+    const theme = buildTheme({ os: 'web', theme: combo.theme, dark: combo.dark, highContrast: combo.highContrast });
+    const t = render(<P os="web" theme={combo.theme} dark={combo.dark} highContrast={combo.highContrast}>
+      <InputGroup label="Amount" value="" onChangeText={noop} error="Enter an amount" end={{ kind: 'text', text: 'kg' }} testID="g" />
+    </P>);
+    const rest = flat(t.getByTestId('g-box').props.style);
+    fireEvent(t.getByTestId('g'), 'focus');
+    const on = flat(t.getByTestId('g-box').props.style);
+    const bad: string[] = [];
+    if (on.borderColor !== theme.c.dangerText) bad.push(`error border lost: ${String(on.borderColor)}`);
+    const outline = Number(on.outlineWidth ?? 0) >= 2 && on.outlineStyle === 'solid' && Number(on.outlineOffset ?? 0) >= 0;
+    if (!outline) bad.push(`no outline: ${String(on.outlineStyle)} ${String(on.outlineWidth)} offset ${String(on.outlineOffset)}`);
+    if (!(ratio(on.outlineColor, theme.c.bg) >= 3)) bad.push(`outline ${String(on.outlineColor)} on page ${theme.c.bg} is ${ratio(on.outlineColor, theme.c.bg).toFixed(2)}:1`);
+    if (on.outlineColor === theme.c.dangerText) bad.push('outline is the danger colour, so it reads as the error');
+    for (const k of ['borderWidth', 'minHeight', 'padding', 'margin']) if (on[k] !== rest[k]) bad.push(`${k} changes on focus`);
+    fireEvent(t.getByTestId('g'), 'blur');
+    if (flat(t.getByTestId('g-box').props.style).outlineWidth !== rest.outlineWidth) bad.push('outline stays after blur');
+    t.unmount();
+    expect(bad).toEqual([]);
   });
 });
