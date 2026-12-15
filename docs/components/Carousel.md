@@ -29,4 +29,9 @@ import { Carousel } from '@holroyd/building-blocks/native';
 ## Accessibility
 The carousel is a region named by `label`. Each slide is a group that says "n of N"; the slides that are off screen are hidden from screen readers. Previous and Next are labelled buttons at least `minTarget` high; at an end the button is disabled but stays readable (muted words, not faded). The counter is real text and a polite live region (on iPhone the change is also announced). The dots are hidden from screen readers; the current dot is wider as well as a different color, and every dot is 3:1 against the page. With Reduce Motion the page changes without sliding. In right-to-left languages the first slide is on the right and the buttons swap sides.
 
+Standards:
+- WCAG 2.2: 1.4.11 Non-text Contrast; 2.2.2 Pause, Stop, Hide; 2.3.3 Animation from Interactions; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Page controls
+- Material 3: Carousel
+
 Stories: `src/native/stories/Carousel.stories.tsx` (Light, Dark).

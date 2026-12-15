@@ -15,7 +15,7 @@ blockers: []
 ## Go-public cleanup (Dec 15, branch claude/project-thread-eguqni)
 - Chase's call: clean up, then make the repo public. Full-history scan: gitleaks over all 656 commits (with and without `.gitleaksignore`): no findings; `scripts/check-private.mjs`: clean; no personal emails or artifact/task ids in any added line; authors are only the noreply addresses. So no squash needed.
 - Moved the late-night "front door" (3D swarm page, three.js, its tests, the nav link, NOTICE line) and `docs/feedback/` (Chase's site ratings) to private holroydchase-afk/workshop `building-blocks/front-door-archive/` (branch claude/project-thread-eguqni; atlas-portfolio is personal-only now). Not deleted. They stay in git history here (MIT, nothing private).
-- After the flip: `codeql.yml` already runs once the repo is public (`if: !private`), tidy its comment; abundance-town's BB_READ_TOKEN step is no longer needed. Default branch on GitHub is a stale thread branch (claude/project-thread-i3w0mu); main is the live one.
+- Building Blocks is public (Dec 15). The CodeQL private-skip is removed (`codeql.yml` runs on every push and PR). abundance-town's BB_READ_TOKEN step is no longer needed. GitHub's default branch was still a stale thread branch; it needs switching to main in repo settings (the cloud proxy cannot do it).
 
 - Tuning export guard (Dec 13, nightly intake #162, qa-tdd; TUNE-X-1..3 in `src/tuning/__tests__/entry.test.ts`; typecheck, lint, jest 292 pass 3x): the `./tuning` package export, `RangeSlider` and `SensitiveField` from `/native`, and `scrubForLog` from `/platform` were already on main; this adds the test that guards them (goes red if the `./tuning` entry is removed). Consumers can pin `3f1b4c5` or newer. Note: the repo's default branch is still `claude/project-thread-i3w0mu` (frozen at 6da1d61), so API reads that omit `main` see an old tree. Test-only, no deploy change.
 - Tuning kit PR D (Dec 11, engineer, SPEC-TUNING-KIT TK-30..TK-35; qa-tdd red `rangeSlider.test.tsx` 136 tests, now green; full jest 13208 pass 3x, lint, typecheck clean; local branch claude/project-thread-fzb86h, not pushed): `RangeSlider` (two adjustable handles, nearer-handle drag, minGap, step grid, web keys, disabled) in `src/native/components/RangeSlider.tsx`, story (Light, Dark; pay range in $K), `docs/components/RangeSlider.md`, llms.txt regenerated, `stateCoverage.ts` row (cites CS2-11 and CS2-13 because the map test only accepts CS IDs). TK-36 (`number-range` knob) stays for later. Next: ux-reviewer on the story, then push on Chase's go.
@@ -134,6 +134,31 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
   - PS-R4 (rename or warn for the web twin), PS-R5 (bytes doc note), dependency review (needs the repo's dependency graph on), `/messenger` not externally audited.
   - Row for Building Blocks in pm-tools STUDIO-STATUS.md: filed as an intake issue (Product Studio owns that repo).
 
+## Who has what (claim note, Dec 15, thread 'Document every Building Blocks component')
+- This thread alone owns the docs-site accessibility lane (Chase, Dec 15): every component page gets a one-line purpose, a live example, a props table and accessibility notes with the WCAG 2.2, Apple HIG and Material 3 references, about 8 components per PR, tests first. Spec: docs/product/SPEC-SITE-A11Y-NOTES.md. Then coverage under 80%, then Hearth's lowest-coverage modules (later threads).
+- It does not touch PR 164 (go public), repo settings, names or visibility, and never deploys: merging any of these PRs to main redeploys the live site, so each waits for a Codex or Gemini review and Chase's merge.
+- PRs, in merge order (PR 1 first; every later PR is branched from it):
+
+  - PR 1, #165 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Open, not merged: waits for a Codex or Gemini review, and the A11Y-6 and SITE-9 browser tests (need Chromium) are still owed. Item 1 ends with these 10 PRs; item 2 (coverage under 80%) and item 3 (Hearth's lowest-coverage modules) are for later threads.
+
+  - Batch 2, #166 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): notes written on branch claude/site-a11y-notes-batch-2, open, waits for a Codex or Gemini review.
+
+  - Batch 3, #167 (Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider): notes written on branch claude/site-a11y-notes-batch-3, open, waits for a Codex or Gemini review.
+
+  - Batch 4, #168 (EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton): notes written on branch claude/site-a11y-notes-batch-4, open, waits for a Codex or Gemini review.
+
+  - Batch 5, #169 (ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu): notes written on branch claude/site-a11y-notes-batch-5, open, waits for a Codex or Gemini review.
+
+  - Batch 6, #170 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): notes written on branch claude/site-a11y-notes-batch-6, open, waits for a Codex or Gemini review.
+
+  - Batch 7, #171 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): notes written on branch claude/site-a11y-notes-batch-7, open, waits for a Codex or Gemini review.
+
+  - Batch 8, #172 (ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack): notes written on branch claude/site-a11y-notes-batch-8, open, waits for a Codex or Gemini review.
+
+  - Batch 9, #173 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, open, waits for a Codex or Gemini review.
+
+  - Batch 10, #174 (Txt, UploadStatus, VideoPlayer, VideoPoster): notes written on branch claude/site-a11y-notes-batch-10, open, waits for a Codex or Gemini review.
+
 ## Who has what (claim note, Dec 1, thread 'Fill Building Blocks component gaps')
 - This thread leads `/native`: tokens, themes and every general component in docs/product/SPEC-COMPONENT-GAPS.md (foundation PR first, then Tier 1, Tier 2, extras). Foundation review: docs/design/FOUNDATION-REVIEW-2026-12-01.md.
 - `/chat` thread owns only its own chat folder and rebases on the foundation PR. The eval and MVP-o-matic threads do not edit this repo.
@@ -226,7 +251,7 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 
 ## Decisions to review
 - Privacy labels follow-ups (Dec 9, from security re-check and qa-tdd): compliance-word list rejects honest 'secure text entry' and misses safe/protected/encrypted/certified and look-alike letters (normalise NFKC, strip Cf characters, allow the exact phrase, say what to write instead); orphan-label check only in checkManifest; zero-width/bidi characters pass; scan is token-based and misses src/blocks, src/chat, Clipboard/Share/fetch (QA-R2, QA-R3); PS-R7 Apple/Google name mapping table, re-verify before any store submission. None above P2.
-- CodeQL skipped while the repo is private (Chase's call, Dec 9): `analyze` has `if: !github.event.repository.private`, because code scanning on a private repo needs paid GitHub Advanced Security. Secrets, audit, lint and tests still run. Remove the guard when the repo is public again or paid scanning is on.
+- CodeQL: skipped while the repo was private; the skip was removed when it went public (Dec 15).
 - Privacy plan v3 (PRV, docs/product/SPEC-PRIVACY-LAYER.md, Dec 8): Chase's go to build everything. Contract + ledger + gate + agent protocol; label field `privacy` lives in cli/registry.mjs. Security kit was already installed here. In progress: SensitiveField and scrubForLog first, tests first.
 - DECIDED (Chase, Dec 1): Easy view is a separate opt-in preset, not baked into base components. Base: 44 pt, 4.5:1, scaling text, labels. Easy view: 48 pt, 17+ text, 7:1. CLAUDE.md rule reworded in this PR. Code still enforces 48 pt in the base (`MIN_TARGET`) and the tests assert it: follow-up is a named Easy view preset, a base `MIN_TARGET` of 44, and tests in both modes (about 3 to 4 agent-days). Plan and gap list: studio project files `audit/ui-lib/component-gap-audit-2026-12-01.md`.
 - STANDING RULE (Chase, Nov 28): Building Blocks is all MIT, and anything from Hearth (currently AGPL-3.0, his own code) can come into Building Blocks in full, relicensed MIT, whenever that is what the job needs. Never build a thinner rewrite, an interface-only version or a fake because of licensing. Licensing audit Nov 28 found two places this had happened: the messenger engine (intake #24; PR #21 is interface plus fake only) and the visibility core (intake #25, "stays separate" below is superseded). Hearth side: Hearth intake #233. Not licensing-driven but not yet queued, to check for the Hearth imports: upload queue, media cleaning pipeline (clean, cleanVideo, captureDate, pick), per-item media crypto, FakeBackend.

@@ -1,0 +1,21 @@
+# Accessibility notes still pending (SPEC-SITE-A11Y-NOTES)
+
+The component docs listed here are skipped by A11Y-4 until their Accessibility notes and Standards list land, and each batch PR rewrites its own line to "- Batch N landed." in place, so parallel batch PRs merge cleanly.
+
+- Batch 2 landed.
+
+- Batch 3 landed.
+
+- Batch 4 landed.
+
+- Batch 5 landed.
+
+- Batch 6 landed.
+
+- Batch 7 landed.
+
+- Batch 8 landed.
+
+- Batch 9 landed.
+
+- Batch 10 landed.

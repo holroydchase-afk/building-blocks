@@ -25,4 +25,8 @@ import { Skeleton } from '@holroyd/building-blocks/native';
 ## Accessibility
 Hidden from the accessibility tree, no role and no words. It pulses slowly (one loop for the whole block); with Reduce Motion it stays still. Text lines are as tall as the body size times the phone's text scale, with the body's leading between them, so a placeholder takes the room the real text will.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 2.2.2 Pause, Stop, Hide
+- Apple HIG: Loading
+
 Stories: `src/native/stories/Skeleton.stories.tsx` (Light, Dark).

@@ -28,4 +28,8 @@ import { FactorMeter } from '@holroyd/building-blocks/native';
 ## Accessibility
 A list named by `label`; each row is a list item holding one progress bar named "`label`, 72 of 100" (with the note after a full stop, or "no score"). The number is always drawn as text beside the bar, so colour is never the only signal. The number shown and spoken is the clamped score rounded; the bar is drawn from the unrounded score, so 72.5 shows 73 on a bar 72.5 percent wide. Labels wrap at large text sizes and nothing has a fixed height. Nothing animates. The track is 3:1 on the page in every theme and mode, the bar 3:1 on the track, and the words 4.5:1.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value
+- Apple HIG: Accessibility
+
 Stories: `src/native/stories/FactorMeter.stories.tsx` (Light, Dark).

@@ -33,4 +33,9 @@ import { ButtonGroup } from '@holroyd/building-blocks/native';
 ## Accessibility
 A toggle is a radio group with one radio per item and the selected state set; actions are a group of buttons. Disabled items stay readable. On the web there is one tab stop; ArrowLeft and ArrowRight move between items (swapped in right-to-left), wrapping and skipping disabled ones. In a toggle they also select; in actions they only move. Home and End jump to the first and last enabled item.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Segmented controls
+- Material 3: Button groups; Segmented buttons
+
 Stories: `src/native/stories/ButtonGroup.stories.tsx` (Light, Dark).

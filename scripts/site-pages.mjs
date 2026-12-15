@@ -11,9 +11,12 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_ENTRY = "@holroyd/building-blocks/native";
 
-/** The h2 sections of a component page: API Reference only when the component documents at least one prop (SITE-9). */
-export function sectionsFor({ props }) {
-  return ["Preview", "Installation", "Usage", ...(props?.length ? ["API Reference"] : [])];
+/**
+ * The h2 sections of a component page: API Reference only when the component documents at least one prop (SITE-9),
+ * then Accessibility last when its doc has accessibility prose (A11Y-2, docs/product/SPEC-SITE-A11Y-NOTES.md).
+ */
+export function sectionsFor({ props, accessibility }) {
+  return ["Preview", "Installation", "Usage", ...(props?.length ? ["API Reference"] : []), ...(accessibility?.trim() ? ["Accessibility"] : [])];
 }
 
 /** The one shared install line: the first line of docs/GETTING-STARTED.md that starts with "npm install " (SITE-10). */
@@ -140,6 +143,33 @@ export function leadOf(md) {
   return flat.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? flat;
 }
 
+/** The Accessibility section's paragraphs, without its "Standards:" list and any "Stories:" line (A11Y-1). */
+function accessibilityParts(md) {
+  const prose = [];
+  const standards = [];
+  let inStandards = false;
+  for (const line of section(md, "Accessibility").split("\n")) {
+    const t = line.trim();
+    if (/^Standards:\s*$/.test(t)) { inStandards = true; continue; }
+    if (inStandards) {
+      const m = t.match(/^- ([^:]+):\s*(.*)$/);
+      if (m) { standards.push({ name: m[1].trim(), items: m[2].split(";").map((s) => s.trim()).filter(Boolean) }); continue; }
+      if (t === "" && !standards.length) continue;
+      inStandards = false;
+    }
+    if (/^Stories:/.test(t)) continue;
+    prose.push(line);
+  }
+  const text = prose.join("\n").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).join("\n\n");
+  return { text, standards };
+}
+
+/** The Accessibility prose of a component doc (paragraphs joined by a blank line), or "" (A11Y-1). */
+export const accessibilityOf = (md) => accessibilityParts(md).text;
+
+/** The doc's "Standards:" groups, `[{ name, items }]` in doc order, or [] (A11Y-1; checked by scripts/a11y-standards.mjs). */
+export const standardsOf = (md) => accessibilityParts(md).standards;
+
 /** The documented props: one row per bullet of the doc's "Props" (or "API") section. name is the part before ": ". */
 export function propsOf(md) {
   return section(md, "Props", "API").split("\n").filter((l) => /^- /.test(l)).map((l) => {
@@ -170,11 +200,13 @@ export function pageData(name, root = ROOT) {
   if (!docs) throw new Error(`${name}: no docs/components/${name}.md${component ? ` or ${component}.md` : ""}`);
   const md = fs.readFileSync(docs, "utf8");
   const props = propsOf(md);
+  const { text: accessibility, standards } = accessibilityParts(md);
   const firstStory = src.slice(Math.max(0, src.search(/export default/))).match(/export const (\w+)\s*(?::[^=]+)?=\s*\{/)?.[1];
   if (!firstStory) throw new Error(`${name}: no exported story`);
   return {
     name, slug: slugOf(name), firstStory, lead: leadOf(md), install: installLine(root), usage: usageCode(src), props,
-    sections: sectionsFor({ props }), storyFile: file, storybookId: `${storyId(title)}--docs`,
+    sections: sectionsFor({ props, accessibility }), storyFile: file, storybookId: `${storyId(title)}--docs`,
+    doc: path.basename(docs, ".md"), accessibility, standards,
   };
 }
 

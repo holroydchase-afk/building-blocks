@@ -27,4 +27,8 @@ import { ErrorState } from '@holroyd/building-blocks/native';
 ## Accessibility
 The block is an alert and a polite live region, so a screen reader announces it when it appears (iOS too). The words are one accessible group, as in `Notice`; the retry is its own reachable button beside them. The title is a header, the retry is a tinted `Button` (labelled, 44 pt; 48 pt with Easy view on). Text scales with the phone's text size and stays 17 or more in Easy view.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.4 Resize Text; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Feedback
+
 Stories: `src/native/stories/ErrorState.stories.tsx` (Light, Dark, EasyView).

@@ -28,3 +28,8 @@ import { FeedCard } from '@holroyd/building-blocks/native';
 ## Accessibility
 - The round face is hidden from screen readers; the author's name is read instead.
 - Reactions are buttons with the selected state, at least `theme.minTarget` tall; the author line stays on one line.
+- The More button is named by `moreLabel` and each reaction by its `label` (and count), so no icon or glyph is the only name.
+
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Material 3: Cards

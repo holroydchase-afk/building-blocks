@@ -11,7 +11,8 @@ import { IconButton } from '@holroyd/building-blocks/native';
 - `label` (required): the accessible name.
 - `text` (required): the visible caption under the icon.
 - `icon` (required): `{ sf, md }` symbol names.
-- `onPress` (required), `testID`.
+- `onPress` (required): runs on press.
+- `testID`: the button's test id.
 - `disabled`: no press, nothing on press, reported to screen readers as disabled; muted words (never faded).
 - `busy`: presses are ignored, a spinner replaces the icon, label and size stay; reported to screen readers as busy.
 
@@ -25,6 +26,11 @@ import { IconButton } from '@holroyd/building-blocks/native';
 - Don't use it for the one main action of a screen; use `Button`.
 
 ## Accessibility
-Role `button` with a label, and iOS's large content viewer shows the caption. The target is at least 60 by 60 pt. The caption grows with the text size up to 1.5x so a row still fits.
+Role `button` with a label, and iOS's large content viewer shows the caption. The target is at least `theme.minTarget` plus 12 pt tall and wide: 56 by 56 pt as standard, 60 by 60 pt in Easy view. The caption grows with the text size up to 1.5x so a row still fits.
+
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons; Toolbars
+- Material 3: Toolbars
 
 Stories: `src/native/stories/IconButton.stories.tsx` (Light, Dark, EasyView).

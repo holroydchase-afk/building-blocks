@@ -24,4 +24,9 @@ import { PullToRefresh } from '@holroyd/building-blocks/native';
 ## Accessibility
 The Refresh button is a labelled button (at least 44 pt). While busy it shows "Refreshing" in a polite live region, which is also announced where the platform does not read live regions (not Android). The button and the pull share one handler and never run a second refresh while one is busy.
 
+Standards:
+- WCAG 2.2: 2.5.1 Pointer Gestures; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Loading
+- Material 3: Loading indicator
+
 Stories: `src/native/stories/PullToRefresh.stories.tsx` (Light, Dark).

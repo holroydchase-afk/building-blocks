@@ -30,4 +30,8 @@ The action and Close are the same outlined button (no fill, a muted outline at 3
 ## Accessibility
 One polite live region (`danger` is assertive) holds the tone word, title and text, so they are announced once. The action and Close are buttons outside it, labelled with their visible words, at least 44 pt. Text on every tone fill is 4.5:1 in every theme and mode.
 
+Standards:
+- WCAG 2.2: 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.11 Non-text Contrast; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Feedback
+
 Stories: `src/native/stories/Banner.stories.tsx` (Light, Dark).

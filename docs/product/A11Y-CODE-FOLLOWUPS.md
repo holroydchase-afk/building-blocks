@@ -1,0 +1,39 @@
+# Accessibility code follow-ups (from the docs-site notes reviews, Dec 15)
+
+The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against the code. Where the code fell short, the docs were corrected to say only what the code does, and the component gap was listed here. None of these are fixed yet; each needs a failing test first. P1 means a core user gets a wrong result.
+
+## P1
+- Loading (iPhone, web): the words are never announced; it sets only a polite live region. Call announceForAccessibility as Spinner does.
+- Spinner (web): announceForAccessibility is a no-op in react-native-web and the live region mounts already filled, so nothing is announced.
+- UploadStatus (iPhone): progress is never announced; VoiceOver ignores the polite live region.
+- VideoPlayer (iPhone, Android): the error line has only the alert role and is not announced when it appears.
+- SwipeableRow action buttons (web): the focus ring is the accent colour, the same as an accent or danger fill, so focus is invisible.
+- Switch (web): Space does nothing, and a hidden second input makes a second Tab stop.
+- Tabs, segmented (web): the focus outline is invisible on the accent pill.
+- StepScale (web): the selected row looks the same focused and unfocused.
+
+## P2
+- BottomSheet (web, iOS): the container has no dialog role, so its name is not announced.
+- Avatar: decorative together with onPress hides a working button.
+- AvatarTile: count is not checked (NaN, -1, 1.5 are read out); across 0 gives an Infinity% width.
+- IconButton: no label-in-name guard like Button's (WCAG 2.5.3).
+- FAB (web): a small focused control under the floating FAB can be fully covered (2.4.11).
+- InputGroup (web): with an error the danger border replaces the focus ring.
+- ImageViewer: panning a zoomed picture is drag only. The fade ignores Reduce Motion.
+- ImageTile: onPress without label gives a button with no name and no warning.
+- Modal: the fade ignores Reduce Motion.
+- OtpInput (web): default autoComplete sms-otp is not the web one-time-code token.
+- SensitiveField (web): default autoComplete password is not a valid token (current-password).
+- Rating (web): the adjustable role becomes role=slider, which hides its mark buttons and has no arrow keys.
+- SwipeableRow More, StatusAction busy, Switch busy (web): react-native-web drops accessibilityState, so no aria-expanded or aria-busy.
+- StepScale readOnly: rows have no radio role and say selected, not checked.
+- Stepper with onStepPress (web): buttons sit directly under role=list.
+- StickySectionList (web): role=list has no listitem children.
+- VideoPlayer: Pause, Play, Sound on and Sound off show fixed English words, so translated labels are never spoken (label-in-name).
+- Spinner (Android): relies on the live region alone; check on a device whether TalkBack reads it when it appears.
+
+## P3 and product calls
+- Screen with a floating tab bar: no scroll padding, so a focused control at the bottom can sit behind the bar.
+- VideoPlayer (Android): supportedOrientations works only on iOS.
+- scripts/a11y-standards.mjs: Apple's Gauges page is missing from HIG_PAGES; RangeBar and FactorMeter would cite it.
+- scripts/tests/site-a11y-notes-post.test.mjs: the citation-backing checks cover batch 1 only.

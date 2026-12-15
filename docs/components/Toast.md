@@ -27,6 +27,10 @@ Put `ToastProvider` once near the app root. To sit above a tab bar, put it insid
 - Don't show a toast for every small thing.
 
 ## Accessibility
-The words sit in a live region (polite; assertive for `danger`) read once on Android and the web; on iPhone, where VoiceOver ignores live regions, the words are also announced when the toast shows. The buttons are outside the live region. Close is always there and so is the action when given, each a labelled button with a visible word and a target of at least 44 pt. Ink on the toast fill is 4.5:1 in every theme and mode. Unmounting the provider clears every timer.
+The words sit in a live region (polite; assertive for `danger`) read once on Android and the web; on iPhone, where VoiceOver ignores live regions, the words are also announced when the toast shows. The buttons are outside the live region. Close is always there and so is the action when given, each a labelled button with a visible word and a target of at least 44 pt. Ink on the toast fill is 4.5:1 in every theme and mode. Unmounting the provider clears every timer. With a screen reader on, a toast never times out, and hover or focus on the web pauses it.
+
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.2.1 Timing Adjustable; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Material 3: Snackbar
 
 Stories: `src/native/stories/Toast.stories.tsx` (Light, Dark).

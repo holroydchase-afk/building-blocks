@@ -14,7 +14,11 @@ import { createRequire } from "node:module";
 export function hasPlaywright() {
   const req = createRequire(import.meta.url);
   const tries = ["playwright", ...(process.env.NODE_PATH || "").split(path.delimiter).filter(Boolean).map((p) => path.join(p, "playwright"))];
-  for (const t of tries) { try { req(t); return true; } catch { /* next */ } }
+  // QA-R (2026-12-15, SPEC-SITE-A11Y-NOTES): the package alone is not enough; a sandbox with the playwright package
+  // but no downloaded Chromium (PLAYWRIGHT_BROWSERS_PATH empty) made every browser hook fail instead of skipping.
+  for (const t of tries) {
+    try { const pw = req(t); return fs.existsSync(pw.chromium.executablePath()); } catch { /* next */ }
+  }
   return false;
 }
 

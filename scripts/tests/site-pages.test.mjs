@@ -7,7 +7,8 @@
 //   - each component page is a real file at components/<lowercase name>/index.html (deep links work on Pages, no
 //     SPA fallback); ?mode=dark opens it dark (PR 2 QA-R2); the switch is two buttons named "Light" and "Dark";
 //   - a preview box is `.preview` or `[data-preview]`; the contents rail is the complementary landmark "On this page";
-//   - scripts/site-pages.mjs exports sectionsFor({ props }) -> the h2 list (SITE-9's 0-props case).
+//   - scripts/site-pages.mjs exports sectionsFor({ props }) -> the h2 list (SITE-9's 0-props case); since
+//     SPEC-SITE-A11Y-NOTES (A11Y-2) pages with Accessibility prose end with an "Accessibility" h2.
 // Browser cases need Playwright with Chromium and skip, labeled, where it is missing (CI's npm test job).
 // SITE_DIST=<built folder> reuses a build you just made instead of building fresh.
 // Pixel numbers: +-8 px (spec); font size and radius +-2 px. Written first (red) by qa-tdd, 2026-12-04.
@@ -131,10 +132,11 @@ test("SITE-9 sectionsFor: 0 documented props gives 3 headings, no API Reference;
   assert.deepEqual(sectionsFor({ props: [{ name: "label" }] }), ["Preview", "Installation", "Usage", "API Reference"]);
 });
 
+// SPEC-SITE-A11Y-NOTES A11Y-2 changed this: the four batch-1 pages now end with an "Accessibility" h2 (qa-tdd, 2026-12-15).
 for (const name of PAGES) {
-  test(`SITE-9 ${name} page h2 headings are Preview, Installation, Usage, API Reference in order`, { skip: NO_PW, timeout: 60000 }, async () => {
+  test(`SITE-9 ${name} page h2 headings are Preview, Installation, Usage, API Reference, Accessibility in order`, { skip: NO_PW, timeout: 60000 }, async () => {
     const page = await open(name);
-    try { assert.deepEqual(await h2s(page), ["Preview", "Installation", "Usage", "API Reference"]); } finally { await page.close(); }
+    try { assert.deepEqual(await h2s(page), ["Preview", "Installation", "Usage", "API Reference", "Accessibility"]); } finally { await page.close(); }
   });
 }
 

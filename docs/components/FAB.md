@@ -30,4 +30,9 @@ import { FAB } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `button`, name = `label`, at least `theme.minTarget` (44 pt) tall and wide. The word on the accent fill is 4.5:1 in every theme and mode. It sits above `useTabBarSpace()` plus a gap and the bottom safe area. While any text field is focused it renders nothing (the same signal the tab bar uses) and returns about a quarter of a second after the field blurs, so it never covers the keyboard or the field. Pressed feedback is an opacity change; on the web it shows a focus ring.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.4.7 Focus Visible; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons
+- Material 3: FAB; Extended FAB
+
 Stories: `src/native/stories/FAB.stories.tsx` (Light, Dark, and a collapsed one).

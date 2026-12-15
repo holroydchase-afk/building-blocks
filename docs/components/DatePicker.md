@@ -49,4 +49,9 @@ The trigger is a button named "Due date, Tuesday 10 March 2026" (the value is in
 
 Keyboard (web): arrow keys move a day or a week, Home and End go to the start and end of the week, PageUp and PageDown a month (Shift a year), Enter or Space picks, Escape cancels. One day holds the tab stop. Time steppers are buttons with words (Earlier hour, Later minute); AM or PM is a button, not a gesture. Text scales with the phone's setting; text and the selected day are 4.5:1 in every theme and mode.
 
+Standards:
+- WCAG 2.2: 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 3.3.1 Error Identification; 4.1.2 Name, Role, Value
+- Apple HIG: Pickers
+- Material 3: Date pickers; Time pickers
+
 Stories: `src/native/stories/DatePicker.stories.tsx` (Light, Dark; in-kit picker only).

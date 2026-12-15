@@ -12,7 +12,7 @@ import { StepScale } from '@holroyd/building-blocks/native';
 - `steps` (required): `{ key, label, description? }[]` in order. The number is the position, 1-based. An empty list draws the label only.
 - `value`: the key of the selected step. A missing or unknown key selects nothing.
 - `onChange`: called with the key of a pressed step. Pressing the selected step calls nothing.
-- `readOnly`: shows the scale at normal contrast with nothing pressable; the selected row is still announced as selected.
+- `readOnly`: shows the scale at normal contrast with nothing pressable; on iOS and Android the selected row is still announced as selected.
 - `disabled`: dimmed and not pressable. If both are set, `disabled` wins.
 - `testID`.
 
@@ -26,6 +26,10 @@ import { StepScale } from '@holroyd/building-blocks/native';
 - Don't count on the colour: the selected row also has a check, a filled number, a thicker edge and bold words.
 
 ## Accessibility
-A radio group named by `label`; each row is a radio named "n, label, description" with its checked state. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap.
+A radio group named by `label`; when the scale can change (or is `disabled`), each row is a radio named "n, label, description" with its checked state. With `readOnly` the rows are plain items with the same names and are not radios; on iOS and Android the selected one says selected. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap.
+
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Material 3: Radio button
 
 Stories: `src/native/stories/StepScale.stories.tsx` (Light, Dark).
