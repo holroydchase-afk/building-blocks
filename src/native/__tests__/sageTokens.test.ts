@@ -234,3 +234,68 @@ describe('SAGE-9 palettes.ts stays pure data', () => {
     expect(src).not.toMatch(/from ['"]react(-native)?['"]/);
   });
 });
+
+// Added after the build (qa-tdd post-build review): SAGE-5 checks each block's contents, but not which block wins when
+// several match. This resolves the cascade the way a browser does (specificity, then source order) for every mix of the
+// device setting, data-mode and data-contrast, and every selector form the selector option allows.
+describe('SAGE-5 the cascade gives the right look for every device setting, data-mode and data-contrast', () => {
+  type Rule = { sel: string; darkMedia: boolean; decls: Record<string, string> };
+  /** The rules of a sheet paletteCss writes: top-level blocks and blocks inside @media (prefers-color-scheme: dark). */
+  const rulesOf = (text: string): Rule[] => {
+    const rules: Rule[] = [];
+    const re = /(@media \(prefers-color-scheme: dark\) \{\s*)?([^{}@]+?)\s*\{([^{}]*)\}/g;
+    for (const m of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(re)) {
+      const decls = Object.fromEntries([...m[3]!.matchAll(/(--[a-z0-9-]+|color-scheme):\s*([^;]+);/g)].map((d) => [d[1]!, d[2]!.trim()]));
+      rules.push({ sel: m[2]!.trim(), darkMedia: !!m[1], decls });
+    }
+    return rules;
+  };
+  type State = { deviceDark: boolean; mode?: 'light' | 'dark' | 'auto'; contrast?: 'more' };
+  /** Does the compound selector match the element that `base` names, given its data attributes? Returns its specificity. */
+  const match = (sel: string, base: string, st: State): [number, number, number] | null => {
+    if (!sel.startsWith(base)) return null;
+    let rest = sel.slice(base.length);
+    const attrs: Record<string, string | undefined> = { 'data-mode': st.mode, 'data-contrast': st.contrast };
+    const spec: [number, number, number] = base.startsWith('#') ? [1, 0, 0] : base.startsWith('.') || base === ':root' ? [0, 1, 0] : [0, 0, 1];
+    while (rest) {
+      const a = /^\[([a-z-]+)="([^"]*)"\]/.exec(rest);
+      const n = /^:not\(\[([a-z-]+)="([^"]*)"\]\)/.exec(rest);
+      if (a) { if (attrs[a[1]!] !== a[2]) return null; spec[1]++; rest = rest.slice(a[0].length); continue; }
+      if (n) { if (attrs[n[1]!] === n[2]) return null; spec[1]++; rest = rest.slice(n[0].length); continue; }
+      return null;
+    }
+    return spec;
+  };
+  const cmp = (a: [number, number, number], b: [number, number, number]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  /** The value each variable takes on the element: the matching declaration with the highest specificity, later wins ties. */
+  const resolve = (rules: Rule[], base: string, st: State): Record<string, string> => {
+    const won: Record<string, { spec: [number, number, number]; v: string }> = {};
+    for (const r of rules) {
+      if (r.darkMedia && !st.deviceDark) continue;
+      const spec = match(r.sel, base, st);
+      if (!spec) continue;
+      for (const [k, v] of Object.entries(r.decls)) if (!won[k] || cmp(spec, won[k]!.spec) >= 0) won[k] = { spec, v };
+    }
+    return Object.fromEntries(Object.entries(won).map(([k, w]) => [k, w.v]));
+  };
+
+  const STATES: State[] = [];
+  for (const deviceDark of [false, true]) for (const mode of [undefined, 'light', 'dark', 'auto'] as const) for (const contrast of [undefined, 'more'] as const) STATES.push({ deviceDark, mode, contrast });
+  /** What a person should see: data-mode="light" or "dark" wins over the device; anything else follows the device. */
+  const want = (st: State) => ({ dark: st.mode === 'dark' || (st.mode !== 'light' && st.deviceDark), high: st.contrast === 'more' });
+  const label = (st: State) => `device ${st.deviceDark ? 'dark' : 'light'}, data-mode=${st.mode ?? 'none'}, data-contrast=${st.contrast ?? 'none'}`;
+
+  for (const selector of [':root', '.app', '#shell', 'main']) {
+    for (const st of STATES) {
+      it(`SAGE-5 ${selector}: ${label(st)} gives every role of the right look and color-scheme`, () => {
+        const text = paletteCss(SAGE_PALETTE, selector === ':root' ? {} : { selector });
+        const got = resolve(rulesOf(text), selector, st);
+        const w = want(st);
+        const roles = rolesOf(SAGE_PALETTE, w.dark, w.high);
+        for (const r of ROLE_NAMES) expect([r, got[`--bb-${r}`]]).toEqual([r, roles[r]]);
+        expect(got['color-scheme']).toBe(w.dark ? 'dark' : 'light');
+        expect(got['--bb-space-md']).toBe(`${SPACE.md}px`);
+      });
+    }
+  }
+});
