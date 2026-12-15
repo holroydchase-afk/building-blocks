@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Avatar, AvatarTile, ThemeProvider } from '..';
+import { Avatar, AvatarTile, Button, IconButton, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const OSES: OS[] = ['ios', 'android', 'web'];
@@ -83,5 +83,31 @@ describe('A11Y-P2-8 AvatarTile: only a whole count above 0 is shown and spoken; 
     expect(Number.isFinite(n)).toBe(true);
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThanOrEqual(100);
+  });
+});
+
+// ---------- A11Y-P2-9 IconButton ----------
+describe('A11Y-P2-9 IconButton: the spoken name contains the visible word (WCAG 2.5.3), the same guard as Button', () => {
+  const ICON = { sf: 'square.and.arrow.up', md: 'share' };
+  const nameOf = (ui: React.ReactElement) => {
+    const t = render(<In>{ui}</In>);
+    const n = String(t.getByRole('button').props.accessibilityLabel);
+    t.unmount();
+    return n;
+  };
+  it('A11Y-P2-9 a label that leaves out the visible word is replaced by the word', () => {
+    expect(nameOf(<IconButton label="Share this item" text="Send" icon={ICON} onPress={() => {}} />)).toBe('Send');
+  });
+  it.each([
+    ['Share this item', 'Send'], ['Compartir', 'Share'], ['Close this window', 'Close'], ['close this window', 'Close'],
+    ['Close', 'Close'], ['Close this window', ' Close '], ['Save', 'Save changes'],
+  ])('A11Y-P2-9 label %p with word %p gets the same name as Button would', (label, text) => {
+    const icon = nameOf(<IconButton label={label} text={text} icon={ICON} onPress={() => {}} />);
+    const button = nameOf(<Button label={label} text={text} onPress={() => {}} />);
+    expect(icon).toBe(button);
+    expect(icon.toLowerCase()).toContain(text.trim().toLowerCase());
+  });
+  it('A11Y-P2-9 the other direction: a longer label that contains the word is kept as the name', () => {
+    expect(nameOf(<IconButton label="Close this window" text="Close" icon={ICON} onPress={() => {}} />)).toBe('Close this window');
   });
 });
