@@ -1,16 +1,16 @@
 # Accessibility code follow-ups (from the docs-site notes reviews, Dec 15)
 
-The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against the code. Where the code fell short, the docs were corrected to say only what the code does, and the component gap was listed here. None of these are fixed yet; each needs a failing test first. P1 means a core user gets a wrong result.
+The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against the code. Where the code fell short, the docs were corrected to say only what the code does, and the component gap was listed here. Each needs a failing test first; lines marked Fixed name the branch that fixed them. P1 means a core user gets a wrong result.
 
 ## P1
 - Loading (iPhone, web): the words are never announced; it sets only a polite live region. Call announceForAccessibility as Spinner does.
 - Spinner (web): announceForAccessibility is a no-op in react-native-web and the live region mounts already filled, so nothing is announced.
 - UploadStatus (iPhone): progress is never announced; VoiceOver ignores the polite live region.
 - VideoPlayer (iPhone, Android): the error line has only the alert role and is not announced when it appears.
-- SwipeableRow action buttons (web): the focus ring is the accent colour, the same as an accent or danger fill, so focus is invisible.
-- Switch (web): Space does nothing, and a hidden second input makes a second Tab stop.
-- Tabs, segmented (web): the focus outline is invisible on the accent pill.
-- StepScale (web): the selected row looks the same focused and unfocused.
+- Fixed (duet/a11y-web-focus): SwipeableRow action buttons (web): the focus ring is the accent colour, the same as an accent or danger fill, so focus is invisible.
+- Fixed (duet/a11y-web-focus): Switch (web): Space does nothing, and a hidden second input makes a second Tab stop.
+- Fixed (duet/a11y-web-focus): Tabs, segmented (web): the focus outline is invisible on the accent pill.
+- Fixed (duet/a11y-web-focus): StepScale (web): the selected row looks the same focused and unfocused.
 
 ## P2
 - BottomSheet (web, iOS): the container has no dialog role, so its name is not announced.

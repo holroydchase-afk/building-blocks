@@ -26,10 +26,10 @@ import { StepScale } from '@holroyd/building-blocks/native';
 - Don't count on the colour: the selected row also has a check, a filled number, a thicker edge and bold words.
 
 ## Accessibility
-A radio group named by `label`; when the scale can change (or is `disabled`), each row is a radio named "n, label, description" with its checked state. With `readOnly` the rows are plain items with the same names and are not radios; on iOS and Android the selected one says selected. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap.
+A radio group named by `label`; when the scale can change (or is `disabled`), each row is a radio named "n, label, description" with its checked state. With `readOnly` the rows are plain items with the same names and are not radios; on iOS and Android the selected one says selected. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap. A focused row, selected or not, draws a 2 pt outline 2 pt outside its edge in the theme's focus-ring colour (3:1 against the page) and turns its edge the same colour; the edge keeps its width, so the row does not change size. iOS and Android keep their own focus look.
 
 Standards:
-- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
 - Material 3: Radio button
 
 Stories: `src/native/stories/StepScale.stories.tsx` (Light, Dark).
