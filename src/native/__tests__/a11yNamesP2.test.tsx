@@ -11,8 +11,8 @@
 //              the English words as defaults, so a translated label and its visible word match.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
-import { Avatar, AvatarTile, Button, IconButton, ThemeProvider } from '..';
+import { StyleSheet, Text } from 'react-native';
+import { Avatar, AvatarTile, Button, IconButton, ImageTile, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const OSES: OS[] = ['ios', 'android', 'web'];
@@ -109,5 +109,34 @@ describe('A11Y-P2-9 IconButton: the spoken name contains the visible word (WCAG 
   });
   it('A11Y-P2-9 the other direction: a longer label that contains the word is kept as the name', () => {
     expect(nameOf(<IconButton label="Close this window" text="Close" icon={ICON} onPress={() => {}} />)).toBe('Close this window');
+  });
+});
+
+// ---------- A11Y-P2-10 ImageTile ----------
+describe('A11Y-P2-10 ImageTile: onPress without a label is never a nameless button', () => {
+  const mine = () => warn.mock.calls.filter((c) => /ImageTile/.test(String(c[0])));
+  it.each([[undefined], [''], ['   ']])('A11Y-P2-10 label %p with onPress: a button with a spoken name, and one dev warning', (label) => {
+    const onPress = jest.fn();
+    const t = render(<In><ImageTile label={label} onPress={onPress} testID="t"><Text>x</Text></ImageTile></In>);
+    t.rerender(<In><ImageTile label={label} onPress={onPress} testID="t"><Text>x</Text></ImageTile></In>);
+    const btn = t.getByTestId('t');
+    expect(btn.props.accessibilityRole).toBe('button');
+    expect(String(btn.props.accessibilityLabel ?? '').trim()).not.toBe('');
+    fireEvent.press(btn);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(mine()).toHaveLength(1);
+    expect(String(mine()[0]?.[0])).toMatch(/label/);
+  });
+  it('A11Y-P2-10 the other direction: with a label the button is named by it and nothing warns', () => {
+    render(<In><ImageTile label="Open the first" onPress={() => {}} testID="t"><Text>x</Text></ImageTile></In>);
+    expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Open the first');
+    expect(mine()).toHaveLength(0);
+  });
+  it('A11Y-P2-10 without onPress and without a label it stays a plain decorative view, and nothing warns', () => {
+    render(<In><ImageTile testID="t"><Text>x</Text></ImageTile></In>);
+    const v = screen.getByTestId('t');
+    expect(v.props.accessibilityRole).toBeUndefined();
+    expect(v.props.accessible).toBeFalsy();
+    expect(mine()).toHaveLength(0);
   });
 });
