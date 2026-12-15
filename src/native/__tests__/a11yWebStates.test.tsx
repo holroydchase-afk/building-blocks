@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Accordion, DatePicker, Menu, Popover, Select, ThemeProvider } from '..';
+import { Accordion, Button, DatePicker, FAB, IconButton, Menu, Popover, Select, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -143,5 +143,52 @@ describe('QA-R8-5 DatePicker trigger: aria-expanded on the web', () => {
     dp(os);
     expect(outer('d')).not.toHaveProperty('aria-expanded');
     expect(outer('d').accessibilityState).toEqual({ expanded: false, disabled: false });
+  });
+});
+
+// ---------- QA-R8-7 Button, IconButton and FAB busy; Button selected ----------
+const ICON = { sf: 'plus', md: 'add' };
+type Busy = (os: OS, busy: boolean) => void;
+const BUSY: Array<[string, Busy, Props]> = [
+  ['Button', (os, busy) => { render(<In os={os}><Button label="Save" onPress={noop} busy={busy} testID="x" /></In>); }, { disabled: false, selected: false }],
+  ['IconButton', (os, busy) => { render(<In os={os}><IconButton label="Share" text="Share" icon={ICON} onPress={noop} busy={busy} testID="x" /></In>); }, { disabled: false }],
+  ['FAB', (os, busy) => { render(<In os={os}><FAB label="Add" icon={ICON} onPress={noop} busy={busy} testID="x" /></In>); }, { disabled: false }],
+];
+describe.each(BUSY)('QA-R8-7 %s busy: aria-busy on the web', (_name, draw, phoneState) => {
+  it('QA-R8-7 web: a busy one says aria-busy true, and it reaches the DOM', () => {
+    draw('web', true);
+    expect(outer('x')['aria-busy']).toBe(true);
+    expect(pressableDom(outer('x'))['aria-busy']).toBe(true);
+  });
+  it('QA-R8-7 web: one that is not busy has no aria-busy at all', () => {
+    draw('web', false);
+    expect(outer('x')).not.toHaveProperty('aria-busy');
+    expect(pressableDom(outer('x'))).not.toHaveProperty('aria-busy');
+  });
+  it.each(PHONES)('QA-R8-7 %s: unchanged, busy stays in accessibilityState and no aria-busy is added', (os) => {
+    draw(os, true);
+    expect(outer('x')).not.toHaveProperty('aria-busy');
+    expect(outer('x').accessibilityState).toEqual({ ...phoneState, busy: true });
+  });
+});
+
+describe('QA-R8-7 Button selected: aria-pressed on the web', () => {
+  const btn = (os: OS, selected?: boolean) => render(<In os={os}><Button label="Grid" onPress={noop} selected={selected} testID="b" /></In>);
+  it.each([true, false])('QA-R8-7 web: a Button given selected=%s says aria-pressed with that value, and it reaches the DOM', (selected) => {
+    btn('web', selected);
+    expect(outer('b')['aria-pressed']).toBe(selected);
+    const dom = pressableDom(outer('b'));
+    expect(dom['aria-pressed']).toBe(selected);
+    expect(dom.role).toBe('button');
+  });
+  it('QA-R8-7 web: a Button with no selected prop is a plain button, with no aria-pressed', () => {
+    btn('web');
+    expect(outer('b')).not.toHaveProperty('aria-pressed');
+    expect(pressableDom(outer('b'))).not.toHaveProperty('aria-pressed');
+  });
+  it.each(PHONES)('QA-R8-7 %s: unchanged, selected stays in accessibilityState and no aria-pressed is added', (os) => {
+    btn(os, true);
+    expect(outer('b')).not.toHaveProperty('aria-pressed');
+    expect(outer('b').accessibilityState).toEqual({ disabled: false, selected: true, busy: false });
   });
 });
