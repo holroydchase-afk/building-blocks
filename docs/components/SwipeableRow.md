@@ -9,7 +9,7 @@ import { SwipeableRow } from '@holroyd/building-blocks/native';
 
 ## Props
 - `children`: the row's own content.
-- `actions`: `{ label, onPress, tone?: 'danger' }[]`. Each is a button with its words.
+- `actions` (required): `{ label, onPress, tone?: 'danger' }[]`. Each is a button with its words.
 - `moreLabel`: name of the "More" button, default "More".
 - `showMore`: show "More" always. It already shows with a screen reader and on the web; React Native cannot detect switch access, so an app that supports it should set this.
 - `testID`.
@@ -31,10 +31,10 @@ import { SwipeableRow } from '@holroyd/building-blocks/native';
 - Don't rely on the swipe in your instructions to people.
 
 ## Accessibility
-Every action is also a screen reader custom action on the row (VoiceOver rotor, TalkBack actions menu), named by its label. A "More" button (44 pt or taller, `expanded` state) appears with a screen reader, on the web, or with `showMore`. Revealed buttons are at least `theme.minTarget` tall with visible words; danger text on its fill is 4.5:1 in every theme and mode. On the web the More button and the revealed buttons take keyboard focus and show a focus ring.
+Every action is also a screen reader custom action on the row (VoiceOver rotor, TalkBack actions menu), named by its label. A "More" button (44 pt or taller) appears with a screen reader, on the web, or with `showMore`; on iOS and Android it also reports its `expanded` state, which the web version does not expose. Revealed buttons are at least `theme.minTarget` tall with visible words; danger text on its fill is 4.5:1 in every theme and mode. On the web the More button and the revealed buttons are in the tab order.
 
 Standards:
-- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
 - Apple HIG: Lists and tables
 - Material 3: Lists
 

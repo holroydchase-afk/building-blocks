@@ -1,7 +1,7 @@
 # Switch
 
 ## What it is for
-A standalone on/off control for toolbars, cards and custom rows. For a whole-row setting with a title and detail line, use `Choice` with `kind="switch"`, which stays as it is.
+A standalone on/off control for toolbars, cards and custom rows. For a whole-row setting with a title and detail line, use `Choice` with `kind="switch"`, which stays as it is. gluestack calls it Switch.
 
 ```tsx
 import { Switch } from '@holroyd/building-blocks/native';
@@ -10,9 +10,10 @@ import { Switch } from '@holroyd/building-blocks/native';
 
 ## Props
 - `label` (required): what it controls; visible and the accessible name.
-- `value`, `onValueChange(next)` (required).
+- `value` (required): on (true) or off (false).
+- `onValueChange` (required): called with the new value when it is toggled.
 - `disabled`: cannot be changed; the label and word turn muted (still 4.5:1, never faded) and the platform's control looks off.
-- `busy`: working on it. Says busy to screen readers, ignores presses (two quick taps change nothing) and keeps the label; a spinner replaces the control in a box the same size, so nothing shifts. Not a loading look for the label.
+- `busy`: working on it. Says busy to screen readers on iOS and Android, ignores presses (two quick taps change nothing) and keeps the label; a spinner replaces the control in a box the same size, so nothing shifts. Not a loading look for the label.
 - `showWord` (default true): shows "On" or "Off" beside the control.
 - `testID`.
 
@@ -26,12 +27,10 @@ import { Switch } from '@holroyd/building-blocks/native';
 - Don't hide the label.
 
 ## Accessibility
-On the web it draws a focus ring. Role `switch`, name = label, `checked` state (and `aria-checked` on web). Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode, and the thumb is 3:1 against both tracks (in dark it is the ink colour, so it also shows against the page).
-
-What gluestack calls it: Switch.
+On iOS and Android it is role `switch`, named by its label, with its `checked` state. Pressing the label, the word or the control toggles once. The whole row is at least `theme.minTarget` tall. Off and on tracks are 3:1 against the page in every theme and mode, and the thumb is 3:1 against both tracks (in dark it is the ink colour, so it also shows against the page).
 
 Standards:
-- WCAG 2.2: 1.4.11 Non-text Contrast; 2.4.7 Focus Visible; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.4.11 Non-text Contrast; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
 - Apple HIG: Toggles
 - Material 3: Switch
 

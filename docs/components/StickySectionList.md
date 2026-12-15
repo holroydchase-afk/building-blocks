@@ -22,10 +22,10 @@ import { StickySectionList } from '@holroyd/building-blocks/native';
 - Don't pass your own header styling; the header sits on the solid page color so rows never show through it.
 
 ## Accessibility
-The list has role `list`; each header is a `header` named by its title, in the body ink on the page color (4.5:1 in every theme and mode). Header text scales with the phone's text size.
+Each section header is a `header` named by its title, so sections show in a screen reader's heading list; the rows are not list items. Headers are in the body ink on the page color (4.5:1 in every theme and mode). Header text scales with the phone's text size.
 
 Standards:
-- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.4.10 Section Headings
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.4.10 Section Headings
 - Apple HIG: Lists and tables
 - Material 3: Lists
 
