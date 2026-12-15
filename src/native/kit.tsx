@@ -105,6 +105,11 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
  *  tall to tap. */
 export type ButtonVariant = 'primary' | 'secondary' | 'tinted' | 'danger' | 'quiet';
 
+/** WCAG 2.5.3 label in name: the spoken name always contains the visible words. A label that already contains them (any
+ *  case) is kept; otherwise the visible words are the name. */
+const labelInName = (label: string, words: unknown): string =>
+  typeof words === 'string' && !label.toLowerCase().includes(words.trim().toLowerCase()) ? words : label;
+
 export function Button({ label, text, onPress, variant = 'primary', disabled, softDisabled, style, selected, testID, busy, role = 'button', icon, ink }: {
   /** A quiet button in the words' own color, for secondary tools (the accent is saved for the one main tap word). */
   ink?: boolean;
@@ -136,7 +141,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const words = text ?? label;
   const ring = useRing(variant === 'primary' || variant === 'danger', selected ? c.accent : border);
   // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
-  const name = typeof text === 'string' && !label.toLowerCase().includes(text.trim().toLowerCase()) ? text : label;
+  const name = labelInName(label, text);
   return (
     <Pressable
       accessibilityRole={role}
@@ -179,7 +184,8 @@ export function IconButton({ label, text, icon, onPress, testID, disabled, busy 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      // WCAG 2.5.3 label in name, the same guard as Button: the name always contains the visible word.
+      accessibilityLabel={labelInName(label, text)}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       disabled={off || undefined}
       {...ring.handlers}
