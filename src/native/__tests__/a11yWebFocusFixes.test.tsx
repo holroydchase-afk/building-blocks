@@ -351,3 +351,16 @@ describe('A11Y-FIX-5 post: the More button keeps the page ring', () => {
     t.unmount();
   });
 });
+
+describe('A11Y-FIX-7 post: an inactive segmented tab sits on the accentSoft track, not the page', () => {
+  const TABS = [{ key: 'a', label: 'First' }, { key: 'b', label: 'Second' }];
+  it.each(ALL)('A11Y-FIX-7 post %s: the focused inactive segmented tab outline is 3:1 against the track it sits on', (_l, combo) => {
+    const theme = themeOf(combo);
+    const t = web(combo, <Tabs testID="t" tabs={TABS} value="a" onChange={noop} variant="segmented" />);
+    fireEvent(t.getByTestId('t-tab-b'), 'focus');
+    const s = flat(t.getByTestId('t-tab-b').props.style);
+    expect(s.backgroundColor).toBe('transparent');
+    expect(ratio(s.outlineColor, theme.c.accentSoft)).toBeGreaterThanOrEqual(3);
+    t.unmount();
+  });
+});
