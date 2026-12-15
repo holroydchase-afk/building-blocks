@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Avatar, ThemeProvider } from '..';
+import { Avatar, AvatarTile, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const OSES: OS[] = ['ios', 'android', 'web'];
@@ -47,5 +47,41 @@ describe('A11Y-P2-7 Avatar: decorative never hides a pressable avatar', () => {
     expect(screen.queryByLabelText('Ada Lovelace')).toBeNull();
     expect(screen.getByTestId('a', HIDDEN).props.accessibilityElementsHidden).toBe(true);
     expect(warn.mock.calls.filter((c) => /Avatar/.test(String(c[0])))).toHaveLength(0);
+  });
+});
+
+// ---------- A11Y-P2-8 AvatarTile ----------
+describe('A11Y-P2-8 AvatarTile: only a whole count above 0 is shown and spoken; across never gives an Infinity or NaN width', () => {
+  const tile = (count: number, across = 3) => (
+    <In><AvatarTile name="Team" count={count} avatars={['Ann Ray']} picked={false} across={across} onPress={() => {}} /></In>
+  );
+  it.each([[NaN], [-1], [0], [Infinity], [-Infinity]])('A11Y-P2-8 count %p: no count is drawn or spoken', (count) => {
+    render(tile(count));
+    expect(screen.queryByTestId('tile-count')).toBeNull();
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Team, not picked');
+  });
+  it('A11Y-P2-8 count 1.5 is shown and spoken as the whole number 1 (the Tabs badge rule), never 1.5', () => {
+    render(tile(1.5));
+    expect(screen.getByTestId('tile-count').props.children).toBe('1 person');
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Team, 1 person, not picked');
+  });
+  it.each([[1, '1 person'], [3, '3 people'], [120, '120 people']])('A11Y-P2-8 the other direction: count %p still reads %p', (count, words) => {
+    render(tile(count));
+    expect(screen.getByTestId('tile-count').props.children).toBe(words);
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe(`Team, ${words}, not picked`);
+  });
+  it.each([[0], [-2], [NaN], [Infinity], [0.5]])('A11Y-P2-8 across %p gives a finite width between 0 and 100%%', (across) => {
+    const t = render(tile(2, across));
+    // The tile's width is on the box around its button: the nearest ancestor whose style sets a width.
+    let width = '';
+    for (let n = t.getByRole('button').parent; n && !width; n = n.parent) {
+      const w = flat(n.props?.style).width;
+      if (w !== undefined) width = String(w);
+    }
+    const n = Number.parseFloat(width);
+    expect(width).toMatch(/%$/);
+    expect(Number.isFinite(n)).toBe(true);
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThanOrEqual(100);
   });
 });
