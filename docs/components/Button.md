@@ -31,4 +31,9 @@ import { Button } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `button` (or `link`), a required label, and the state (`disabled`, `selected`, `busy`) is reported to the phone. The minimum target is 44 by 44 pt in every variant (48 with Easy view on). A waiting button keeps readable, high-contrast words.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons
+- Material 3: Buttons
+
 Stories: `src/native/stories/Button.stories.tsx` (Light, Dark, EasyView).

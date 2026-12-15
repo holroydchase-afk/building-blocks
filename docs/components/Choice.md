@@ -27,4 +27,9 @@ import { Choice } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `checkbox`, `radio` or `switch` with the checked state (and `aria-checked` on the web). The row is at least 56 pt tall. A radio draws a ring at the end of the row: empty and muted when not picked, filled in the accent when picked. A checkbox draws an empty round mark, then a round mark with a check in the accent (outline symbols only, no filled square). A switch shows the word On or Off beside the control, so state is never color alone.
 
+Standards:
+- WCAG 2.2: 1.4.1 Use of Color; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Toggles
+- Material 3: Checkbox; Radio button; Switch
+
 Stories: `src/native/stories/Choice.stories.tsx` (Light, Dark, EasyView).
