@@ -6,7 +6,7 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 3 landed.
 
-- Batch 4: EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton
+- Batch 4 landed.
 
 - Batch 5: ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu
 

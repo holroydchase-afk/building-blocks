@@ -145,7 +145,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - Batch 3, #167 (Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider): notes written on branch claude/site-a11y-notes-batch-3, open, waits for a Codex or Gemini review.
 
-  - Batch 4 (EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton): not started.
+  - Batch 4, #168 (EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton): notes written on branch claude/site-a11y-notes-batch-4, open, waits for a Codex or Gemini review.
 
   - Batch 5 (ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu): not started.
 
