@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Accordion, Menu, ThemeProvider } from '..';
+import { Accordion, Menu, Select, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -79,5 +79,28 @@ describe('QA-R8-2 Menu trigger: aria-expanded on the web', () => {
     expect(outer('menu').accessibilityState).toEqual({ expanded: false, disabled: false });
     fireEvent.press(screen.getByTestId('menu'));
     expect(outer('menu').accessibilityState).toEqual({ expanded: true, disabled: false });
+  });
+});
+
+// ---------- QA-R8-3 Select trigger ----------
+const OPTIONS = [{ value: 'red', label: 'Red' }, { value: 'green', label: 'Green' }, { value: 'blue', label: 'Blue', disabled: true }];
+describe('QA-R8-3 Select trigger: aria-expanded on the web', () => {
+  const sel = (os: OS) => render(<In os={os}><Select label="Colour" value="green" options={OPTIONS} onChange={noop} testID="sel" /></In>);
+  it('QA-R8-3 web: the combobox trigger says aria-expanded false while closed and true once open, and both reach the DOM', () => {
+    sel('web');
+    expect(outer('sel')['aria-expanded']).toBe(false);
+    expect(pressableDom(outer('sel'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('sel'));
+    expect(outer('sel')['aria-expanded']).toBe(true);
+    const dom = pressableDom(outer('sel'));
+    expect(dom['aria-expanded']).toBe(true);
+    expect(dom.role).toBe('combobox');
+  });
+  it.each(PHONES)('QA-R8-3 %s: unchanged, expanded stays in accessibilityState and no aria-expanded is added', (os) => {
+    sel(os);
+    expect(outer('sel')).not.toHaveProperty('aria-expanded');
+    expect(outer('sel').accessibilityState).toEqual({ expanded: false, disabled: false });
+    fireEvent.press(screen.getByTestId('sel'));
+    expect(outer('sel').accessibilityState).toEqual({ expanded: true, disabled: false });
   });
 });
