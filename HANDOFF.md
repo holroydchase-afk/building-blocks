@@ -136,7 +136,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - PR 1 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Open, not merged: waits for a Codex or Gemini review.
 
-  - Batch 2 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): not started.
+  - Batch 2 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): notes written on branch claude/site-a11y-notes-batch-2, open, waits for a Codex or Gemini review.
 
   - Batch 3 (Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider): not started.
 

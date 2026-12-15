@@ -25,4 +25,9 @@ import { BackButton } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `button`, named "Back to <to>". At least 44 pt tall, 48 pt in Easy view. The word scales with the phone's text size.
 
+Standards:
+- WCAG 2.2: 1.4.4 Resize Text; 2.4.6 Headings and Labels; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Navigation bars
+- Material 3: Top app bar
+
 Stories: `src/native/stories/BackButton.stories.tsx` (Light, Dark, EasyView).

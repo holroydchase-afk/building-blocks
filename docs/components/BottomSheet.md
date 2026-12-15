@@ -26,4 +26,9 @@ import { BottomSheet } from '@holroyd/building-blocks/native';
 ## Accessibility
 The sheet has an accessible name and is marked modal. The tap-outside area is hidden from screen readers, so there is only one Close. The visible Close button is a full `Button` (labelled, 44 pt; 48 pt with Easy view on), so closing never needs a gesture. With the phone's Reduce Motion on, the sheet fades in instead of sliding.
 
+Standards:
+- WCAG 2.2: 2.3.3 Animation from Interactions; 2.5.1 Pointer Gestures; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Sheets
+- Material 3: Bottom sheets
+
 Stories: `src/native/stories/BottomSheet.stories.tsx` (Light, Dark, EasyView, LongContent).

@@ -29,3 +29,10 @@ import { BatchReview } from '@holroyd/building-blocks/native';
 ## Accessibility
 - The summary is a header. Send, Change, Put back and the way out are labelled buttons at least `theme.minTarget` tall.
 - The status line is a polite live region. Destinations are checkboxes with their members in the detail line.
+
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 2.5.8 Target Size (Minimum); 3.3.2 Labels or Instructions; 3.3.6 Error Prevention (All); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Buttons
+- Material 3: Buttons; Checkbox
+
+Stories: `src/native/stories/BatchReview.stories.tsx` (Light, Dark).

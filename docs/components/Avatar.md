@@ -26,6 +26,10 @@ import { Avatar } from '@holroyd/building-blocks/native';
 - Don't rely on the dot's color; the word in the label carries the status.
 
 ## Accessibility
-Without `onPress` the avatar is one element named by `name` with no role. With `onPress` it is a button named by `name` and at least `theme.minTarget` (44 pt) in both directions, even for `sm`. The letters are 4.5:1 on their fill in every theme and mode (7:1 in a high-contrast set, where the disc falls back to a plainer fill if the soft accent cannot reach it). The letters scale with the phone's text size up to a cap so they stay inside the disc. On the web a pressable avatar shows a focus ring.
+Without `onPress` the avatar is one element named by `name` with no role. With `onPress` it is a button named by `name` and at least `theme.minTarget` (44 pt) in both directions, even for `sm`. The letters are 4.5:1 on their fill in every theme and mode (7:1 in a high-contrast set, where the disc falls back to a plainer fill if the soft accent cannot reach it). The letters scale with the phone's text size up to a cap so they stay inside the disc. On the web a pressable avatar shows a focus ring. A `status` word is part of the spoken name, so the dot is never the only cue.
+
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Image views
 
 Stories: `src/native/stories/Avatar.stories.tsx` (Light, Dark).
