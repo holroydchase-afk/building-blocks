@@ -18,6 +18,7 @@ declare module 'virtual:site-pages' {
   export interface SitePage {
     name: string; slug: string; firstStory: string; lead: string; install: string; usage: string;
     props: SiteProp[]; sections: string[]; storybookId: string;
+    doc: string; accessibility: string; standards: { name: string; items: string[] }[];
   }
   export const site: { pages: SitePage[]; blocks: { name: string; storybookId: string }[]; install: string };
   export const stories: Record<string, Record<string, { render?: () => ReactNode; decorators?: ((Story: () => ReactNode) => ReactNode)[]; parameters?: { layout?: string } } | undefined>>;
