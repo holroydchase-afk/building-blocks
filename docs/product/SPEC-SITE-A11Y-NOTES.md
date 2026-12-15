@@ -27,7 +27,7 @@ Items are separated by semicolons (criterion names contain commas). WCAG items a
 - A11Y-4 (auto) Every page whose doc is not listed in `docs/product/A11Y-NOTES-PENDING.md` has a lead, at least one documented prop, Accessibility prose, a WCAG 2.2 list with at least one item, and an Apple HIG or Material 3 list.
 - A11Y-5 (auto) The pending list names only real page docs, each once.
 - A11Y-6 (auto, Playwright) A built page shows the Accessibility h2 last, its prose, and each standards line; the rail lists it.
-- A11Y-7 (manual) Batch PRs: each removes its names from the pending list (red) and adds the notes (green); last PR empties the list.
+- A11Y-7 (manual) Batch PRs: each rewrites its own pending line to "- Batch N landed." (red) and adds the notes (green); when every line reads landed, no doc is pending.
 
 Not now: pages for ThemeProvider, IconProvider and TabBarSpaceContext (providers with no story; a story first), links out to W3C, Apple or Google pages, deploying (merge to main redeploys; Chase's call after review).
 

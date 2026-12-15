@@ -20,7 +20,7 @@
 //       pageData(name) also returns doc (the docs/components base name used, e.g. "Choice" for Checkbox),
 //         accessibility, standards, and sections computed with accessibility.
 //   - docs/product/A11Y-NOTES-PENDING.md lists the docs A11Y-4 skips, one "- Batch N: A, B, ..." line per batch,
-//     a blank line between batch lines (parallel batch PRs delete different lines without conflicts).
+//     a blank line between batch lines (a batch PR rewrites its own line to "- Batch N landed." in place, so parallel batch PRs merge without conflicts).
 // Browser case (A11Y-6) needs Playwright with its Chromium and skips, labeled, where either is missing (CI's npm test
 // job; a sandbox with no downloaded browser).
 // SITE_DIST=<built folder> reuses a build you just made instead of building fresh.
@@ -225,7 +225,7 @@ for (const name of PAGE_NAMES) {
     const d = pageData(name);
     assert.ok(d.doc, `${name}: pageData has no doc (the docs/components base name it used)`);
     const pending = pendingNames();
-    // Listed in docs/product/A11Y-NOTES-PENDING.md: skipped, labeled, until its batch PR deletes the line.
+    // Listed in docs/product/A11Y-NOTES-PENDING.md: skipped, labeled, until its batch PR marks the line landed.
     if (pending.includes(d.doc)) { t.skip(`${d.doc} is pending in docs/product/A11Y-NOTES-PENDING.md`); return; }
     const { checkStandards } = await standardsMod();
     assert.ok(d.lead && d.lead.trim(), `${name} (${d.doc}.md): empty lead`);
@@ -242,13 +242,16 @@ for (const name of PAGE_NAMES) {
 }
 
 // ---------- A11Y-5 the pending list ----------
-test("A11Y-5 pending list format: title, one sentence, batch lines with a blank line between each", () => {
+test("A11Y-5 pending list format: title, one sentence, batch lines (pending or landed) with a blank line between each", () => {
   const text = fs.readFileSync(PENDING_FILE, "utf8");
   const ls = text.split("\n");
   assert.match(ls[0], /^# \S/, "first line is not a title");
   assert.match(text, /skipped by A11Y-4/);
-  const at = ls.map((l, i) => (/^- Batch \d+: /.test(l) ? i : -1)).filter((i) => i >= 0);
+  // A pending line is "- Batch N: A, B"; a batch PR rewrites its own line to "- Batch N landed." in place
+  // (not a delete), so parallel batch PRs never touch the same lines and merge without conflicts.
+  const at = ls.map((l, i) => (/^- Batch \d+(: \S| landed\.$)/.test(l) ? i : -1)).filter((i) => i >= 0);
   assert.ok(at.length >= 1, "no batch lines");
+  assert.deepEqual(ls.filter((l) => /^- Batch/.test(l) && !/^- Batch \d+(: \S| landed\.$)/.test(l)), [], "batch lines in neither form");
   for (let k = 1; k < at.length; k++) {
     assert.equal(at[k] - at[k - 1], 2, `batch lines at ${at[k - 1] + 1} and ${at[k] + 1} are not separated by one blank line`);
     assert.equal(ls[at[k] - 1], "", `line ${at[k]} between batch lines is not blank`);

@@ -1,6 +1,6 @@
 # Accessibility notes still pending (SPEC-SITE-A11Y-NOTES)
 
-The component docs listed here are skipped by A11Y-4 until their Accessibility notes and Standards list land, and each batch PR deletes its own line.
+The component docs listed here are skipped by A11Y-4 until their Accessibility notes and Standards list land, and each batch PR rewrites its own line to "- Batch N landed." in place, so parallel batch PRs merge cleanly.
 
 - Batch 2: Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup
 
