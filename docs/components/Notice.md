@@ -24,4 +24,8 @@ import { Notice } from '@holroyd/building-blocks/native';
 ## Accessibility
 The message has role `alert` inside a polite live region, so it is announced when it appears. The OK button is a full `Button`: labelled, visible and 44 pt (48 pt with Easy view on).
 
+Standards:
+- WCAG 2.2: 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Feedback
+
 Stories: `src/native/stories/Notice.stories.tsx` (Light, Dark, EasyView).

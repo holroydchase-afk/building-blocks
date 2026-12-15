@@ -25,6 +25,11 @@ Defaults the app can override: `autoComplete="password"`, `textContentType="pass
 - Don't log or echo the value anywhere.
 
 ## Accessibility
-The toggle is a button named "Show Password" or "Hide Password" (its word plus the label) with the same word drawn on it, at least 44 pt. The box keeps `Field`'s label, error alert and invalid state. While masked the platform never speaks the typed characters, and the value is in no accessibility label.
+The toggle is a button named "Show Password" or "Hide Password" (its word plus the label) with the same word drawn on it, at least 44 pt. The box keeps `Field`'s label, error alert and invalid state. While masked the platform never speaks the typed characters, and the value is in no accessibility label. The password autofill hints are on by default and paste is never blocked, so a password manager can fill it.
+
+Standards:
+- WCAG 2.2: 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 3.3.8 Accessible Authentication (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Text fields; Managing accounts
+- Material 3: Text fields
 
 Stories: `src/native/stories/PasswordField.stories.tsx` (Light, Dark).
