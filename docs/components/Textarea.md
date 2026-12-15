@@ -28,4 +28,9 @@ Every `Field` prop (label, error, value, onChangeText, any `TextInput` prop), pl
 ## Accessibility
 Label, error alert and invalid state come from `Field`. The "n of max" text is plain text, so it is not read on every keystroke. A separate polite live region stays empty until the text reaches 90 percent of the limit, then says `nearLimitText` once; at the limit it says `limitText` (on iPhone, where VoiceOver ignores live regions, the words are announced directly). The box grows with the phone's text size.
 
+Standards:
+- WCAG 2.2: 1.4.4 Resize Text; 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Text fields
+- Material 3: Text fields
+
 Stories: `src/native/stories/Textarea.stories.tsx` (Light, Dark).
