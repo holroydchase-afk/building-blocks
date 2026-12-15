@@ -256,3 +256,8 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 ## Site agent files (SITE-AGENT-1..3)
 - Done: `npm run build-site` emits llms.txt (links rewritten to resolve) and AGENTS.md (copy of AGENT.md) at the site root; `<link rel="alternate" type="text/markdown">` in the head; pages.yml runs `node scripts/gen-llms.mjs` first. Test: scripts/tests/site-agent-files.test.mjs.
 - Next: Chase's go to merge (it deploys); then check https://chaseholroyd.com/building-blocks/llms.txt and /AGENTS.md live.
+
+## Coverage lane, item 2 (claim note, Dec 15, thread 'Document every Building Blocks component')
+- This thread alone owns item 2 of Chase's Dec 15 lane: tests for every exported component under 80% coverage, about 8 components per PR, tests first. It does not touch PR 164, repo settings, names or visibility, never deploys, and fixes no component bug: a test that needs a fix is skipped with a pointer to docs/product/A11Y-CODE-FOLLOWUPS.md (on PR #165) instead.
+- Baseline on main 808b20d (jest --coverage over src, per component, statements, branches and functions): all 79 manifest components are at 85% of statements or more. Under 80% on functions or branches: FAB, Link, AppTabBar, Popover (focus and blur handlers never fired), AddCard and Screen (branches inside kit.tsx), and the two shared parts they draw with, _internal/AnchoredLayer and _internal/GlyphIcon.
+- PRs: coverage batch 1 (those 8), branch claude/coverage-under-80: in progress.
