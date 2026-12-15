@@ -124,7 +124,8 @@ export function Menu({ trigger, items, label, closeLabel = 'Close', testID = 'me
         accessibilityLabel={triggerName}
         accessibilityHint={triggerHint}
         accessibilityState={{ expanded: isOpen, disabled }}
-        {...(web ? { 'aria-haspopup': 'menu' as const } : null)}
+        // QA-R8-2: react-native-web drops accessibilityState, so the web gets aria-expanded itself. Phones keep accessibilityState.
+        {...(web ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': isOpen } : null)}
         disabled={disabled || undefined}
         onPress={show}
         onFocus={() => setFocused(true)}
