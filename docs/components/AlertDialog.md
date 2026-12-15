@@ -25,4 +25,9 @@ import { AlertDialog } from '@holroyd/building-blocks/native';
 ## Accessibility
 Both choices are labelled buttons, at least 48 pt, with visible words. The title is a header and the dialog is marked modal so a screen reader stays inside it. The phone's back action chooses `keep`, so it is never a trap.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Alerts
+- Material 3: Dialogs
+
 Stories: `src/native/stories/AlertDialog.stories.tsx` (Light, Dark, EasyView).

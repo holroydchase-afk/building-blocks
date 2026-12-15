@@ -197,6 +197,29 @@ function ComponentPage({ page, mode }: { page: SitePage; mode: Mode }) {
           </div>
         </>
       )}
+      {page.sections.includes('Accessibility') && <Accessibility page={page} />}
+    </>
+  );
+}
+
+/** The doc's Accessibility prose and the WCAG 2.2, Apple HIG and Material 3 guidance it names (A11Y-1, A11Y-6). */
+function Accessibility({ page }: { page: SitePage }) {
+  return (
+    <>
+      <h2 id="accessibility">Accessibility</h2>
+      <div className="a11y">
+        {page.accessibility.split('\n\n').map((para, i) => {
+          const lines = para.split('\n');
+          return lines.every((l) => l.startsWith('- '))
+            ? <ul key={i} className="list">{lines.map((l, k) => <li key={k}><Inline text={l.slice(2)} /></li>)}</ul>
+            : <p key={i}><Inline text={lines.join(' ')} /></p>;
+        })}
+        {page.standards.length > 0 && (
+          <ul className="standards" aria-label="Standards">
+            {page.standards.map((g) => <li key={g.name}><strong>{g.name}:</strong> {g.items.join('; ')}</li>)}
+          </ul>
+        )}
+      </div>
     </>
   );
 }

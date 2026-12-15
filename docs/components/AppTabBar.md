@@ -33,4 +33,9 @@ Needs a `SafeAreaProvider` above it (as `Screen` does).
 ## Accessibility
 The bar is a `tablist`; each tab has role `tab`, a `selected` state and the label as its name ("Inbox, 3" when there is a count: the full count, even when 99+ is drawn). The selected tab shows an accent word and icon on a filled pill, not colour alone; selected and unselected are at least 4.5:1 on the bar in every theme and mode. Targets are at least `theme.minTarget`. Words use the standard type scale and stop at `LABEL_SCALE_CAP`. The bar sits above the bottom safe area. It hides while any field using `useTypingField` (Field, SearchField, Textarea) is focused and returns 250 ms after the field is left.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Tab bars
+- Material 3: Navigation bar
+
 Stories: `src/native/stories/AppTabBar.stories.tsx` (Light, Dark, IconOnlyLight).

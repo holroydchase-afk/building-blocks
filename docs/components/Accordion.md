@@ -25,4 +25,8 @@ import { Accordion } from '@holroyd/building-blocks/native';
 ## Accessibility
 Each header is a button named by its title with `expanded` state (react-native-web writes `aria-expanded`), at least `theme.minTarget` tall. The open body is a `region` named by the title. The chevron is decorative and rotates; with Reduce Motion nothing animates (no rotation tween, no height growth) and the state still changes. While opening, the body's height grows from 0, then it settles to a plain view so large text never clips. On the web Enter and Space press the header (it is a button), Arrow Down/Up move to the next or previous header (wrapping), Home and End go to the first or last. The focus ring uses `useWebFocusRing`.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 2.1.1 Keyboard; 2.3.3 Animation from Interactions; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Disclosure controls
+
 Stories: `src/native/stories/Accordion.stories.tsx` (Light, Dark).
