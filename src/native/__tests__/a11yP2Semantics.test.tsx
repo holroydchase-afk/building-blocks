@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, StatusAction, Stepper, StepScale, SwipeableRow, Switch, ThemeProvider } from '..';
+import { BottomSheet, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -193,6 +193,29 @@ describe('A11Y-P2-4 Stepper with onStepPress: the list owns only list items (web
     fireEvent.press(screen.getByTestId('st-step-1'));
     expect(onStepPress).toHaveBeenCalledWith(1);
     expect(screen.getByTestId('st-step-0').props.accessibilityLabel).toBe('Step 1 of 4, Account, complete');
+  });
+});
+
+// ---------- A11Y-P2-5 StickySectionList ----------
+describe('A11Y-P2-5 StickySectionList: the list owns only list items (web)', () => {
+  interface Row { id: string; name: string }
+  const SECTIONS = [
+    { key: 'a', title: 'Today', data: [{ id: '1', name: 'one' }, { id: '2', name: 'two' }] },
+    { key: 'c', title: 'Earlier', data: [{ id: '3', name: 'three' }] },
+  ];
+  const ssl = (os: OS) => render(
+    <In os={os}>
+      <StickySectionList<Row> sections={SECTIONS} keyExtractor={(r) => r.id} testID="l"
+        renderItem={({ item }) => <Text testID={`row-${item.id}`}>{item.name}</Text>} />
+    </In>,
+  );
+  it('A11Y-P2-5 web: every element the list owns is a listitem, and every row and section header sits inside one', () => {
+    ssl('web');
+    const list = screen.getByTestId('l') as unknown as N;
+    expect(roleOf(list.props)).toBe('list');
+    expect(ownedRoles(list).filter((r) => r !== 'listitem')).toEqual([]);
+    for (const id of ['1', '2', '3']) expect(inListItem(screen.getByTestId(`row-${id}`) as unknown as N, list)).toBe(true);
+    for (const h of screen.getAllByRole('header')) expect(inListItem(h as unknown as N, list)).toBe(true);
   });
 });
 
