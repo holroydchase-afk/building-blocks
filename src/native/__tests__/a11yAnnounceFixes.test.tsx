@@ -186,3 +186,12 @@ describe('A11Y-FIX-1 empty words', () => {
     expect(say).toHaveBeenCalledWith('Loading your list');
   });
 });
+
+describe('A11Y-FIX-3 waiting batch', () => {
+  it('A11Y-FIX-3 iPhone: a batch that is waiting to send the rest is announced with its waiting line', () => {
+    const jobs = [job({ id: 'a', batchId: 'b1', state: 'published' }), job({ id: 'b', batchId: 'b1', state: 'failed-retryable' })];
+    render(<In os="ios"><UploadStatus jobs={jobs} queue={queue(1, 3)} /></In>);
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(String(say.mock.calls[0]?.[0])).toContain('Sent 1 of 3 items. Waiting to send the rest.');
+  });
+});
