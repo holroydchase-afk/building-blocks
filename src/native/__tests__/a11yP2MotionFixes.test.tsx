@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { contrast, ImageViewer, InputGroup, OtpInput, paletteFor, SensitiveField, ThemeProvider } from '..';
+import { contrast, ImageViewer, InputGroup, OtpInput, paletteFor, PasswordField, SensitiveField, ThemeProvider } from '..';
 import { buildTheme } from '../theme';
 import { COMBOS } from './modes';
 
@@ -283,5 +283,25 @@ describe('A11Y-P2-16 post: the error outline only where it belongs, and with roo
       expect(Number(on.outlineWidth)).toBeGreaterThanOrEqual(2);
       t.unmount();
     }
+  });
+});
+
+// ---------- QA-R1 (found post-build): PasswordField has the same web autofill bug as A11Y-P2-15 ----------
+describe('QA-R1 PasswordField: the web gets current-password; phones keep password', () => {
+  const field = (os: string, extra: Record<string, unknown> = {}) =>
+    render(<P os={os}><PasswordField label="Password" value="" onChangeText={noop} {...extra} /></P>);
+  const input = () => screen.getByLabelText('Password');
+  it('QA-R1 web: default autoComplete is current-password (password is not an HTML token)', () => {
+    field('web');
+    expect(input().props.autoComplete).toBe('current-password');
+  });
+  it.each(['ios', 'android'])('QA-R1 %s: default stays password with textContentType password', (os) => {
+    field(os);
+    expect(input().props.autoComplete).toBe('password');
+    expect(input().props.textContentType).toBe('password');
+  });
+  it('QA-R1 web: a caller new-password is kept', () => {
+    field('web', { autoComplete: 'new-password' });
+    expect(input().props.autoComplete).toBe('new-password');
   });
 });
