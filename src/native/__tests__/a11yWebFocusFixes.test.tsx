@@ -66,3 +66,125 @@ describe('A11Y-FIX-5 SwipeableRow: a focused action button shows a ring that con
   });
 });
 
+// ---------- A11Y-FIX-6 Switch on the web ----------
+describe('A11Y-FIX-6 Switch: Space on the web', () => {
+  const sw = (props: Partial<React.ComponentProps<typeof Switch>> = {}, os = 'web') => {
+    const onValueChange = jest.fn();
+    render(<P os={os}><Switch label="Alerts" value={false} onValueChange={onValueChange} testID="sw" {...props} /></P>);
+    return onValueChange;
+  };
+  const press = (k: KeyArg) => {
+    const h = screen.getByTestId('sw').props.onKeyDown as ((e: KeyArg) => void) | undefined;
+    expect(typeof h).toBe('function');
+    act(() => { h?.(k); });
+  };
+  it('A11Y-FIX-6 Space toggles exactly once and stops the page from scrolling', () => {
+    const onValueChange = sw();
+    const k = keyEvent(' ');
+    press(k);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(true);
+    expect(k.preventDefault).toHaveBeenCalled();
+  });
+  it('A11Y-FIX-6 Space on an On switch turns it Off', () => {
+    const onValueChange = sw({ value: true });
+    press(keyEvent(' '));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(false);
+  });
+  it('A11Y-FIX-6 the old "Spacebar" key name also toggles once', () => {
+    const onValueChange = sw();
+    press(keyEvent('Spacebar'));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+  it('A11Y-FIX-6 a held Space (key repeat) does not toggle again, and still does not scroll', () => {
+    const onValueChange = sw();
+    const k = keyEvent(' ', true);
+    press(k);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(k.preventDefault).toHaveBeenCalled();
+  });
+  it('A11Y-FIX-6 Enter is left to the press (the key handler does not toggle it a second time) and a press still toggles once', () => {
+    const onValueChange = sw();
+    const k = keyEvent('Enter');
+    press(k);
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('sw'));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+  it('A11Y-FIX-6 other keys (Tab, a letter) do nothing and are not swallowed', () => {
+    const onValueChange = sw();
+    for (const key of ['Tab', 'a', 'ArrowRight']) {
+      const k = keyEvent(key);
+      press(k);
+      expect(k.preventDefault).not.toHaveBeenCalled();
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+  it('A11Y-FIX-6 a disabled switch ignores Space', () => {
+    const onValueChange = sw({ disabled: true });
+    press(keyEvent(' '));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+  it('A11Y-FIX-6 a busy switch ignores Space', () => {
+    const onValueChange = sw({ busy: true });
+    press(keyEvent(' '));
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('A11Y-FIX-6 Switch: one Tab stop on the web', () => {
+  it('A11Y-FIX-6 the web draws no native switch (its hidden checkbox input was a second Tab stop) and nothing inside is a control', () => {
+    const t = render(<P os="web"><Switch label="Alerts" value onValueChange={noop} testID="sw" /></P>);
+    expect(t.UNSAFE_queryAllByType(RNSwitch)).toHaveLength(0);
+    const controls = t.root.findAll((n) => typeof n.type === 'string' && (n.props.accessibilityRole === 'switch' || n.props.role === 'switch' || n.props.role === 'checkbox' || n.props.accessibilityRole === 'checkbox'));
+    expect(controls).toHaveLength(1);
+    const focusable = t.root.findAll((n) => typeof n.type === 'string' && (n.props.focusable === true || (typeof n.props.tabIndex === 'number' && n.props.tabIndex >= 0)));
+    expect(focusable.filter((n) => n.props.testID !== 'sw')).toHaveLength(0);
+  });
+  it.each(ALL)('A11Y-FIX-6 %s: the web track and thumb use switchColors (thumb 3:1 on the track, track 3:1 on the page), on and off', (_l, combo) => {
+    const theme = themeOf(combo);
+    const want = switchColors(theme.c, combo.dark);
+    const bad: string[] = [];
+    for (const value of [true, false]) {
+      const t = web(combo, <Switch label="Alerts" value={value} onValueChange={noop} testID="sw" />);
+      const track = t.queryByTestId('sw-track');
+      const thumb = t.queryByTestId('sw-thumb');
+      if (!track || !thumb) { bad.push(`${value ? 'on' : 'off'}: no sw-track / sw-thumb drawn`); t.unmount(); continue; }
+      const tr = flat(track.props.style).backgroundColor;
+      const th = flat(thumb.props.style).backgroundColor;
+      if (tr !== (value ? want.on : want.off)) bad.push(`${value ? 'on' : 'off'} track ${String(tr)}`);
+      if (th !== want.thumb) bad.push(`thumb ${String(th)}`);
+      if (!(ratio(th, tr) >= 3)) bad.push(`${value ? 'on' : 'off'} thumb on track ${ratio(th, tr).toFixed(2)}:1`);
+      if (!(ratio(tr, theme.c.bg) >= 3)) bad.push(`${value ? 'on' : 'off'} track on page ${ratio(tr, theme.c.bg).toFixed(2)}:1`);
+      t.unmount();
+    }
+    expect(bad).toEqual([]);
+  });
+  it('A11Y-FIX-6 on and off look different on the web: the thumb sits at opposite ends', () => {
+    const at = (value: boolean) => {
+      const t = render(<P os="web"><Switch label="Alerts" value={value} onValueChange={noop} testID="sw" /></P>);
+      const s = flat(t.getByTestId('sw-track').props.style);
+      t.unmount();
+      return s.justifyContent ?? s.alignItems;
+    };
+    expect(at(true)).not.toEqual(at(false));
+  });
+  it('A11Y-FIX-6 the web switch keeps the minTarget control box, and busy still shows the spinner in place of it', () => {
+    const { minTarget } = buildTheme({ os: 'web' });
+    const t = render(<P os="web"><Switch label="Alerts" value onValueChange={noop} testID="sw" /></P>);
+    expect(Number(flat(t.getByTestId('sw').props.style).minHeight)).toBeGreaterThanOrEqual(minTarget);
+    t.unmount();
+    const b = render(<P os="web"><Switch label="Alerts" value busy onValueChange={noop} testID="sw" /></P>);
+    expect(b.queryByTestId('sw-track')).toBeNull();
+  });
+  it('A11Y-FIX-6 iPhone and Android still draw the native switch and add no key handler', () => {
+    for (const os of ['ios', 'android']) {
+      const t = render(<P os={os}><Switch label="Alerts" value onValueChange={noop} testID="sw" /></P>);
+      expect(t.UNSAFE_queryAllByType(RNSwitch)).toHaveLength(1);
+      expect(t.getByTestId('sw').props.onKeyDown).toBeUndefined();
+      t.unmount();
+    }
+  });
+});
+
