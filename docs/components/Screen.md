@@ -23,10 +23,10 @@ import { Screen } from '@holroyd/building-blocks/native';
 - Don't put more than one main action in the footer.
 
 ## Accessibility
-It keeps content inside the safe area, keeps the keyboard from covering fields (`keyboardShouldPersistTaps="handled"`, automatic keyboard insets), and the footer is always on screen so the main action is reachable without scrolling. Under a floating tab bar, the screen leaves room at the bottom so the bar never covers the content or the footer.
+It keeps content inside the safe area (top and sides), keeps taps working while the keyboard is up (`keyboardShouldPersistTaps="handled"`), and on iOS insets the scrolling content for the keyboard (`automaticallyAdjustKeyboardInsets`). The footer sits outside the scrolling content, so the main action is on screen without scrolling. Under a floating tab bar, the footer sits above the bar; with no footer, the end of the content is padded by the bar's height so the last item can scroll clear of it. The bar still floats over the bottom of the screen, so a control there can sit behind it until scrolled up.
 
 Standards:
-- WCAG 2.2: 1.4.10 Reflow; 2.4.11 Focus Not Obscured (Minimum)
+- WCAG 2.2: 1.4.10 Reflow
 - Apple HIG: Layout
 
 Stories: `src/native/stories/Screen.stories.tsx` (Light, Dark, EasyView).
