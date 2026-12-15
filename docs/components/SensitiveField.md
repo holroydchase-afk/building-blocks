@@ -28,7 +28,7 @@ Every `Field` prop (label, error, value, onChangeText, any `TextInput` prop), pl
 SensitiveField itself never logs or echoes the value. Anything you pass through the rest props is the caller's responsibility: for example `accessibilityValue`, `placeholder`, `accessibilityLabel` and your own `onChangeText` handler can all carry the value if you put it there.
 
 ## Accessibility
-Same as `Field`: label, error alert, invalid state, text that scales. The input is at least 56 pt tall at standard size (the 44 pt minimum target plus 12 pt of padding) and 60 pt tall in Easy view (48 pt plus 12 pt); text is 17 or more in Easy view. Password-manager and one-time-code autofill stay on for `password` and `code`.
+Same as `Field`: label, error alert, invalid state, text that scales. The input is at least 56 pt tall at standard size (the 44 pt minimum target plus 12 pt of padding) and 60 pt tall in Easy view (48 pt plus 12 pt); text is 17 or more in Easy view. Password-manager and one-time-code autofill stay on for `password` and `code`. The default hints are web tokens on the web: `password` gets `current-password` there (`password` on iPhone and Android), `code` gets `one-time-code` everywhere, and `private` gets `off`.
 
 Standards:
 - WCAG 2.2: 2.5.8 Target Size (Minimum); 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 3.3.8 Accessible Authentication (Minimum); 4.1.2 Name, Role, Value
