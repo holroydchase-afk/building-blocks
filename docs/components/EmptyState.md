@@ -23,7 +23,7 @@ import { EmptyState } from '@holroyd/building-blocks/native';
 - Don't set a fixed height; long words and large text wrap.
 
 ## Accessibility
-The title is a header and the button is a tinted `Button` (labelled, 48 pt; busy is announced). Text scales with the phone's text size and stays 17 or more in Easy view.
+The title is a header and the button is a tinted `Button` (labelled, at least `theme.minTarget` tall and wide: 44 pt as standard, 48 pt in Easy view; busy is reported to screen readers). Text scales with the phone's text size and stays 17 or more in Easy view.
 
 Standards:
 - WCAG 2.2: 1.3.1 Info and Relationships; 1.4.4 Resize Text; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
