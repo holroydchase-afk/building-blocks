@@ -144,3 +144,11 @@ describe('A11Y-FIX-2 the shared web region does not grow', () => {
     expect(region()!.textContent).toBe('Loading part 49');
   });
 });
+
+describe('A11Y-FIX-4 failed from the start on the web', () => {
+  it('A11Y-FIX-4 a player opened already failed writes the default error line into the region', () => {
+    render(<Web><VideoPlayer uri={null} failed onRetry={() => {}} onClose={() => {}} surface={Surface} /></Web>);
+    later();
+    expect(region()?.textContent).toBe("This video can't play right now.");
+  });
+});
