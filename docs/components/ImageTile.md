@@ -6,7 +6,7 @@ One rounded tile that holds an image the app draws: 16 pt corners, a soft shadow
 ## Props
 - `children`: what the app draws inside the tile (usually an image); clipped to the rounded corners.
 - `onPress`: makes the whole tile one button.
-- `label`: the spoken name; required whenever `onPress` is set (the types do not enforce it, and without it the button has no name). With `onPress` it names the button; without it, it makes the tile one image stop. With neither, the tile is decorative.
+- `label` (optional, but always pass it with `onPress`): the spoken name. The types do not enforce it, and without it the button has no name. With `onPress` it names the button; without it, it makes the tile one image stop. With neither, the tile is decorative.
 - `extra`: a number above 0 draws a solid dark "+N" chip in the bottom corner.
 - `compact`: a hint for what the app draws inside; the tile itself looks the same.
 - `disabled` (with `onPress`): the tile says it is disabled to screen readers, ignores presses and shows no pressed dim. The image and chip are never faded, so the picture stays fully readable.
