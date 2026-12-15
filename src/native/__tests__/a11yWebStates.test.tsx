@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// QA-R8-1..QA-R8-7 (follow-up from the A11Y-P2 semantics run): react-native-web drops accessibilityState, so an open/closed,
+// busy or selected state never reaches the DOM unless the aria-* prop is passed itself. Written first (red) by qa-tdd,
+// 2026-12-15, in the A11Y-P2-2 pattern (a11yP2Semantics.test.tsx): the platform comes from the ThemeProvider `os` prop, and
+// "what reaches the DOM" is proven two ways: the props a component hands its Pressable, and react-native-web's own
+// createDOMProps run on those props. Conventions: web only; aria-busy only while busy (absent otherwise); phones unchanged.
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { Text } from 'react-native';
+import { Accordion, ThemeProvider } from '..';
+
+type OS = 'ios' | 'android' | 'web';
+const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
+const In = ({ os, children }: { os: OS; children: React.ReactNode }) => <P os={os}>{children}</P>;
+type Props = Record<string, unknown>;
+const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
+const PHONES = ['ios', 'android'] as const;
+
+/** The props a component handed to its Pressable: the outermost element with this testID that carries a role. */
+const outer = (testID: string): Props =>
+  screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
+
+/** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
+function domOf(props: Props, element = 'div'): Record<string, unknown> {
+  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
+  const plain: Props = {};
+  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
+  return createDOMProps(element, plain);
+}
+
+/** What react-native-web's Pressable hands its View: every prop, then `aria-disabled` set from `disabled` (it overwrites any
+ *  aria-disabled passed in). Run through createDOMProps, this is the DOM a Pressable with these props gets. */
+const pressableDom = (props: Props): Record<string, unknown> => domOf({ ...props, 'aria-disabled': props.disabled });
+
+// ---------- QA-R8-1 Accordion header ----------
+const ITEMS = [
+  { key: 'a', title: 'First', children: <Text>Body of first</Text> },
+  { key: 'b', title: 'Second', children: <Text>Body of second</Text> },
+];
+describe('QA-R8-1 Accordion header: aria-expanded on the web', () => {
+  const acc = (os: OS) => render(<In os={os}><Accordion items={ITEMS} testID="a" /></In>);
+  it('QA-R8-1 web: a header says aria-expanded false while closed and true once open, and both reach the DOM', () => {
+    acc('web');
+    expect(outer('a-header-a')['aria-expanded']).toBe(false);
+    expect(domOf(outer('a-header-a'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('a-header-a'));
+    expect(outer('a-header-a')['aria-expanded']).toBe(true);
+    expect(domOf(outer('a-header-a'))['aria-expanded']).toBe(true);
+    expect(domOf(outer('a-header-b'))['aria-expanded']).toBe(false);
+  });
+  it.each(PHONES)('QA-R8-1 %s: unchanged, expanded stays in accessibilityState and no aria-expanded is added', (os) => {
+    acc(os);
+    expect(outer('a-header-a')).not.toHaveProperty('aria-expanded');
+    expect(outer('a-header-a').accessibilityState).toEqual({ expanded: false });
+    fireEvent.press(screen.getByTestId('a-header-a'));
+    expect(outer('a-header-a').accessibilityState).toEqual({ expanded: true });
+  });
+});
