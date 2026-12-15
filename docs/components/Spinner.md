@@ -27,4 +27,9 @@ Role `progressbar`, name = label, busy state, polite live region. The label is a
 
 What gluestack calls it: Spinner.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Progress indicators
+- Material 3: Progress indicators
+
 Stories: `src/native/stories/Spinner.stories.tsx` (Light, Dark).

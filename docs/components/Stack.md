@@ -21,4 +21,8 @@ import { Stack } from '@holroyd/building-blocks/native';
 ## Accessibility
 `align` takes plain flex values (`alignItems`), such as `flex-start`, `center`, `flex-end`, `space-between`. In right-to-left languages only the direction flips ("flex-start" is the start side). No accessible role of its own. Children keep their reading order.
 
+Standards:
+- WCAG 2.2: 1.3.2 Meaningful Sequence
+- Apple HIG: Layout
+
 Stories: `src/native/stories/Stack.stories.tsx` (Light, Dark, EasyView).

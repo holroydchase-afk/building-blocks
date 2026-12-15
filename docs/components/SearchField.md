@@ -26,4 +26,9 @@ import { SearchField } from '@holroyd/building-blocks/native';
 ## Accessibility
 A button with `label` as its name and `hint` as its hint. At least 44 pt tall, and 48 pt in Easy view. The label can wrap onto more lines and the field grows. Text scales with the phone's text size and stays 17 or more in Easy view; the muted words read at 4.5:1 on the fill in every theme and high contrast.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Search fields
+- Material 3: Search
+
 Stories: `src/native/stories/SearchField.stories.tsx` (Light, Dark, EasyView).
