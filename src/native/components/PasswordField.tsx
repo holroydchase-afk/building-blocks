@@ -4,6 +4,7 @@
 import React, { useState, type ComponentProps } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Button, Field } from '../kit';
+import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 
 export type PasswordFieldProps = ComponentProps<typeof Field> & {
@@ -14,6 +15,7 @@ export type PasswordFieldProps = ComponentProps<typeof Field> & {
 };
 
 export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, style, onLayout, disabled, ...rest }: PasswordFieldProps) {
+  const { os } = useTheme();
   const [shown, setShown] = useState(false);
   const [box, setBox] = useState<{ y: number; height: number } | null>(null);
   const [toggleWidth, setToggleWidth] = useState(0);
@@ -21,7 +23,8 @@ export function PasswordField({ showLabel = 'Show', hideLabel = 'Hide', label, s
   return (
     <View>
       <Field
-        autoComplete="password"
+        // "password" is not an HTML autocomplete token; the web's sign-in token is current-password.
+        autoComplete={os === 'web' ? 'current-password' : 'password'}
         textContentType="password"
         autoCapitalize="none"
         autoCorrect={false}

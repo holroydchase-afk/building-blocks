@@ -13,7 +13,7 @@ Every `Field` prop (label, error, value, onChangeText, underline, any `TextInput
 - `hideLabel`: the toggle's word while the text is shown (default "Hide").
 - `disabled`: as on Field; the Show or Hide button is disabled too.
 
-Defaults the app can override: `autoComplete="password"`, `textContentType="password"`, `autoCapitalize="none"`, `autoCorrect={false}`. For a sign-up form pass `autoComplete="new-password"` and `textContentType="newPassword"`.
+Defaults the app can override: `autoComplete="password"` on iPhone and Android and `"current-password"` on the web (the HTML token), `textContentType="password"`, `autoCapitalize="none"`, `autoCorrect={false}`. For a sign-up form pass `autoComplete="new-password"` and `textContentType="newPassword"`.
 
 ## Do and don't
 **Do**
