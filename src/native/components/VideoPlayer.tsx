@@ -36,6 +36,11 @@ export interface VideoPlayerProps {
   pauseLabel?: string;
   soundOnLabel?: string;
   soundOffLabel?: string;
+  /** The visible words on the controls (translate them with their labels, so the spoken name contains the word). */
+  playText?: string;
+  pauseText?: string;
+  soundOnText?: string;
+  soundOffText?: string;
   retryLabel?: string;
   testID?: string;
 }
@@ -43,7 +48,8 @@ export interface VideoPlayerProps {
 export function VideoPlayer({
   uri, failed, onRetry, onClose, surface: Surface, errorLine = "This video can't play right now.", loadingWords = 'Getting the video ready…',
   closeLabel = 'Close the video', closeText = 'Close', playLabel = 'Play the video', pauseLabel = 'Pause the video',
-  soundOnLabel = 'Turn sound on', soundOffLabel = 'Turn sound off', retryLabel = 'Try again', testID,
+  soundOnLabel = 'Turn sound on', soundOffLabel = 'Turn sound off', playText = 'Play', pauseText = 'Pause', soundOnText = 'Sound on',
+  soundOffText = 'Sound off', retryLabel = 'Try again', testID,
 }: VideoPlayerProps) {
   const { os, theme, highContrast } = useTheme();
   const p = paletteFor(os, true, theme, highContrast);
@@ -69,7 +75,7 @@ export function VideoPlayer({
         ) : uri ? (
           // Keyed by the file: a new video starts playing again with sound, whatever the last one was set to.
           <Playing key={uri} uri={uri} surface={Surface} onError={() => setBrokenUri(uri)}
-            labels={{ playLabel, pauseLabel, soundOnLabel, soundOffLabel }} />
+            labels={{ playLabel, pauseLabel, soundOnLabel, soundOffLabel, playText, pauseText, soundOnText, soundOffText }} />
         ) : (
           <View style={styles.center}><Txt>{loadingWords}</Txt></View>
         )}
@@ -80,7 +86,10 @@ export function VideoPlayer({
 
 function Playing({ uri, surface: Surface, onError, labels }: {
   uri: string; surface: ComponentType<VideoSurfaceProps>; onError: () => void;
-  labels: { playLabel: string; pauseLabel: string; soundOnLabel: string; soundOffLabel: string };
+  labels: {
+    playLabel: string; pauseLabel: string; soundOnLabel: string; soundOffLabel: string;
+    playText: string; pauseText: string; soundOnText: string; soundOffText: string;
+  };
 }) {
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(false);
@@ -91,14 +100,14 @@ function Playing({ uri, surface: Surface, onError, labels }: {
       </View>
       <View style={styles.controls}>
         {playing ? (
-          <Button variant="secondary" label={labels.pauseLabel} text="Pause" icon={{ sf: 'pause', md: 'pause' }} style={styles.grow} onPress={() => setPlaying(false)} />
+          <Button variant="secondary" label={labels.pauseLabel} text={labels.pauseText} icon={{ sf: 'pause', md: 'pause' }} style={styles.grow} onPress={() => setPlaying(false)} />
         ) : (
-          <Button variant="secondary" label={labels.playLabel} text="Play" icon={{ sf: 'play', md: 'play_arrow' }} style={styles.grow} onPress={() => setPlaying(true)} />
+          <Button variant="secondary" label={labels.playLabel} text={labels.playText} icon={{ sf: 'play', md: 'play_arrow' }} style={styles.grow} onPress={() => setPlaying(true)} />
         )}
         {muted ? (
-          <Button variant="secondary" label={labels.soundOnLabel} text="Sound on" icon={{ sf: 'speaker.wave.2', md: 'volume_up' }} style={styles.grow} onPress={() => setMuted(false)} />
+          <Button variant="secondary" label={labels.soundOnLabel} text={labels.soundOnText} icon={{ sf: 'speaker.wave.2', md: 'volume_up' }} style={styles.grow} onPress={() => setMuted(false)} />
         ) : (
-          <Button variant="secondary" label={labels.soundOffLabel} text="Sound off" icon={{ sf: 'speaker.slash', md: 'volume_off' }} style={styles.grow} onPress={() => setMuted(true)} />
+          <Button variant="secondary" label={labels.soundOffLabel} text={labels.soundOffText} icon={{ sf: 'speaker.slash', md: 'volume_off' }} style={styles.grow} onPress={() => setMuted(true)} />
         )}
       </View>
     </>
