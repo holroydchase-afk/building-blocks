@@ -16,7 +16,7 @@ import { Progress } from '@holroyd/building-blocks/native';
 
 ## Do and don't
 **Do**
-- Give a `valueText` that says something useful ("3 of 5 photos").
+- Give a `valueText` that says something useful ("3 of 5 files").
 - Keep the state somewhere else too if it matters; the bar is a summary.
 
 **Don't**
@@ -24,5 +24,10 @@ import { Progress } from '@holroyd/building-blocks/native';
 
 ## Accessibility
 Role `progressbar`, name = `label`, value min 0, max 100 and `now` (left out when not known), plus the `valueText`. The bar against its track is 3:1 in every theme and mode. The not-known bar slides back and forth; with Reduce Motion it stays still and the label still names it.
+
+Standards:
+- WCAG 2.2: 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value
+- Apple HIG: Progress indicators
+- Material 3: Progress indicators
 
 Stories: `src/native/stories/Progress.stories.tsx` (Light, Dark).

@@ -12,7 +12,7 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 6: MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad
 
-- Batch 7: Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen
+- Batch 7 landed.
 
 - Batch 8: ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack
 
