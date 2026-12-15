@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Accordion, ThemeProvider } from '..';
+import { Accordion, Menu, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -16,6 +16,7 @@ const In = ({ os, children }: { os: OS; children: React.ReactNode }) => <P os={o
 type Props = Record<string, unknown>;
 const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
 const PHONES = ['ios', 'android'] as const;
+const noop = () => {};
 
 /** The props a component handed to its Pressable: the outermost element with this testID that carries a role. */
 const outer = (testID: string): Props =>
@@ -55,5 +56,28 @@ describe('QA-R8-1 Accordion header: aria-expanded on the web', () => {
     expect(outer('a-header-a').accessibilityState).toEqual({ expanded: false });
     fireEvent.press(screen.getByTestId('a-header-a'));
     expect(outer('a-header-a').accessibilityState).toEqual({ expanded: true });
+  });
+});
+
+// ---------- QA-R8-2 Menu trigger ----------
+const MENU_ITEMS = [{ label: 'Rename', onPress: noop }, { label: 'Archive', onPress: noop, disabled: true }];
+describe('QA-R8-2 Menu trigger: aria-expanded on the web', () => {
+  const menu = (os: OS) => render(<In os={os}><Menu trigger={{ label: 'More actions' }} items={MENU_ITEMS} testID="menu" /></In>);
+  it('QA-R8-2 web: the trigger says aria-expanded false while closed and true once open, next to aria-haspopup, and both reach the DOM', () => {
+    menu('web');
+    expect(outer('menu')['aria-expanded']).toBe(false);
+    expect(pressableDom(outer('menu'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('menu'));
+    expect(outer('menu')['aria-expanded']).toBe(true);
+    const dom = pressableDom(outer('menu'));
+    expect(dom['aria-expanded']).toBe(true);
+    expect(dom['aria-haspopup']).toBe('menu');
+  });
+  it.each(PHONES)('QA-R8-2 %s: unchanged, expanded stays in accessibilityState and no aria-expanded is added', (os) => {
+    menu(os);
+    expect(outer('menu')).not.toHaveProperty('aria-expanded');
+    expect(outer('menu').accessibilityState).toEqual({ expanded: false, disabled: false });
+    fireEvent.press(screen.getByTestId('menu'));
+    expect(outer('menu').accessibilityState).toEqual({ expanded: true, disabled: false });
   });
 });
