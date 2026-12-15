@@ -27,4 +27,8 @@ States are told apart by shape and word, not color: a finished step shows a chec
 ## Accessibility
 The root is a list and each step a list item named "Step 2 of 4, Profile, current" (or "complete" or "upcoming"). With `onStepPress`, finished steps are buttons with the same name and a hit area of at least 44 pt. Marks are 3:1 against the page in every theme and mode. Names scale with the phone's text size.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.4 Resize Text; 1.4.11 Non-text Contrast; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Page controls
+
 Stories: `src/native/stories/Stepper.stories.tsx` (Light, Dark).

@@ -30,4 +30,9 @@ On the web it draws a focus ring. Role `switch`, name = label, `checked` state (
 
 What gluestack calls it: Switch.
 
+Standards:
+- WCAG 2.2: 1.4.11 Non-text Contrast; 2.4.7 Focus Visible; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Toggles
+- Material 3: Switch
+
 Stories: `src/native/stories/Switch.stories.tsx` (Light, Dark).

@@ -28,4 +28,8 @@ import { StepScale } from '@holroyd/building-blocks/native';
 ## Accessibility
 A radio group named by `label`; each row is a radio named "n, label, description" with its checked state. The selected row is marked by a check mark, a filled badge, a 2 wide border and a bold label as well as colour. Rows are at least the theme's minimum target tall and grow with the text size. On the web only the selected row (or the first, when none) is in the tab order; ArrowDown and ArrowUp pick and focus the next and previous row, Home and End the first and last, with no wrap.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Material 3: Radio button
+
 Stories: `src/native/stories/StepScale.stories.tsx` (Light, Dark).

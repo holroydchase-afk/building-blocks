@@ -24,4 +24,9 @@ import { StickySectionList } from '@holroyd/building-blocks/native';
 ## Accessibility
 The list has role `list`; each header is a `header` named by its title, in the body ink on the page color (4.5:1 in every theme and mode). Header text scales with the phone's text size.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.4.10 Section Headings
+- Apple HIG: Lists and tables
+- Material 3: Lists
+
 Stories: `src/native/stories/StickySectionList.stories.tsx` (Light, Dark).

@@ -27,4 +27,9 @@ import { Tabs } from '@holroyd/building-blocks/native';
 ## Accessibility
 The strip is a `tablist`, each tab a `tab` with `selected`, the panel a `tabpanel` named by its tab. A badge is spoken after the name ("Inbox, 3"). The active tab is shown by a heavier word plus an underline or a filled pill, never colour alone. Every tab is at least `theme.minTarget` (44) tall with no fixed height, text scales with the phone and nothing is cut to one line. Active and inactive words read at 4.5:1 on their fill in every theme and mode. On the web the left and right arrows move and select (wrapping, flipped in right-to-left), Home and End go to the ends, and only the active tab is in the tab order.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Segmented controls
+- Material 3: Tabs
+
 Stories: `src/native/stories/Tabs.stories.tsx` (Light, Dark).

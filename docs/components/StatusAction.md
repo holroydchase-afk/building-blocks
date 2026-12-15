@@ -28,4 +28,9 @@ import { StatusAction } from '@holroyd/building-blocks/native';
 ## Accessibility
 A button named by its label, with disabled and busy state. The button draws at least 160 pt and grows when text is larger; a long label wraps inside it. Ink on the fill is 4.5:1 for every tone in every theme and mode. Pressed dims it; nothing scales or moves. On the web Enter and Space press it and a focused button shows a 2 wide ring offset 2.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons
+- Material 3: Buttons
+
 Stories: `src/native/stories/StatusAction.stories.tsx` (Light, Dark).
