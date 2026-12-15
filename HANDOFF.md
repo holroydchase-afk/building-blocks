@@ -109,6 +109,10 @@ blockers: []
 - Next cycle target: the MVP-o-matic pipeline (separate thread).
 - Not yet verified: real phone, VoiceOver, TalkBack (confirm on device).
 
+## Accessibility follow-ups, P2 names and labels (Dec 15, Duet thread, branch duet/a11y-p2-names, stacked on duet/a11y-p2-semantics)
+- A11Y-P2-7..11 fixed test-first (qa-tdd, jest 13840/0 3x): a pressable Avatar ignores decorative (dev warning); AvatarTile shows and speaks only a whole count above 0, across under 1 is one per row (count 0 now says nothing, was "0 people"); IconButton shares Button's label-in-name guard (`labelInName` in kit.tsx); ImageTile with onPress and no label is named "Open" with a dev warning; VideoPlayer has pauseText, playText, soundOnText, soundOffText (English defaults) and a blank word falls back to the label (QA-R1, also closeText).
+- Open (docs/runs/2026-12-15-qa-tdd-a11y-p2-names.md): no real screen reader check; Button and IconButton still draw an empty word for blank text (QA-R4).
+
 ## create-app DEPS.md (Dec 1, MV-6)
 - Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.
 - Lands before the v0.2.1 tag.
