@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, ThemeProvider } from '..';
+import { BottomSheet, StatusAction, SwipeableRow, Switch, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -50,6 +50,73 @@ describe('A11Y-P2-1 BottomSheet is a named dialog', () => {
     sheet('android');
     act(() => {});
     expect(say).not.toHaveBeenCalled();
+  });
+});
+
+// ---------- A11Y-P2-2 expanded and busy on the web ----------
+/** The props a component handed to its Pressable: the outermost element carrying the testID and a role (above it sits the
+ *  component itself; below it the host View only gets what react-native's own Pressable passes down, which is not what
+ *  react-native-web's Pressable passes down). */
+const outer = (testID: string): Props =>
+  screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
+describe('A11Y-P2-2 SwipeableRow More: aria-expanded on the web', () => {
+  const row = (os: OS) => render(<In os={os}><SwipeableRow actions={[{ label: 'Archive', onPress: noop }]} showMore testID="sw"><Text>Row</Text></SwipeableRow></In>);
+  it('A11Y-P2-2 web: More says aria-expanded false while closed and true once open, and both reach the DOM', () => {
+    row('web');
+    expect(outer('sw-more')['aria-expanded']).toBe(false);
+    expect(domOf(outer('sw-more'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('sw-more'));
+    expect(outer('sw-more')['aria-expanded']).toBe(true);
+    expect(domOf(outer('sw-more'))['aria-expanded']).toBe(true);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-2 %s: unchanged, the expanded state stays in accessibilityState and no aria-expanded is added', (os) => {
+    row(os);
+    expect(outer('sw-more')).not.toHaveProperty('aria-expanded');
+    expect(outer('sw-more').accessibilityState).toEqual({ expanded: false });
+    fireEvent.press(screen.getByTestId('sw-more'));
+    expect(outer('sw-more').accessibilityState).toEqual({ expanded: true });
+  });
+});
+
+describe('A11Y-P2-2 StatusAction busy: aria-busy on the web', () => {
+  const act1 = (os: OS, busy: boolean) =>
+    render(<In os={os}><StatusAction label="Send" tone="neutral" onPress={noop} busy={busy} testID="sa" /></In>);
+  it('A11Y-P2-2 web: a busy StatusAction says aria-busy true, and it reaches the DOM', () => {
+    act1('web', true);
+    expect(outer('sa')['aria-busy']).toBe(true);
+    expect(domOf(outer('sa'))['aria-busy']).toBe(true);
+  });
+  it('A11Y-P2-2 web: a StatusAction that is not busy does not say busy', () => {
+    act1('web', false);
+    expect(outer('sa')['aria-busy']).not.toBe(true);
+    expect(domOf(outer('sa'))['aria-busy']).not.toBe(true);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-2 %s: unchanged, busy stays in accessibilityState and no aria-busy is added', (os) => {
+    act1(os, true);
+    expect(outer('sa')).not.toHaveProperty('aria-busy');
+    expect(outer('sa').accessibilityState).toEqual({ disabled: false, busy: true });
+  });
+});
+
+describe('A11Y-P2-2 Switch busy: aria-busy on the web', () => {
+  const sw = (os: OS, busy: boolean) => render(<In os={os}><Switch label="Alerts" value onValueChange={noop} busy={busy} testID="sx" /></In>);
+  it('A11Y-P2-2 web: a busy Switch says aria-busy true next to aria-checked, and both reach the DOM', () => {
+    sw('web', true);
+    expect(outer('sx')['aria-busy']).toBe(true);
+    const dom = domOf(outer('sx'));
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom['aria-checked']).toBe(true);
+    expect(dom.role).toBe('switch');
+  });
+  it('A11Y-P2-2 web: a Switch that is not busy does not say busy', () => {
+    sw('web', false);
+    expect(outer('sx')['aria-busy']).not.toBe(true);
+    expect(domOf(outer('sx'))['aria-busy']).not.toBe(true);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-2 %s: unchanged, busy stays in accessibilityState and no aria-busy is added', (os) => {
+    sw(os, true);
+    expect(outer('sx')).not.toHaveProperty('aria-busy');
+    expect(outer('sx').accessibilityState).toEqual({ checked: true, busy: true });
   });
 });
 
