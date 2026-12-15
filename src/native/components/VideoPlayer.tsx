@@ -12,6 +12,9 @@ import { useTheme } from '../theme';
 import { paletteFor, SPACE } from '../tokens';
 import { announce } from './_internal/announce';
 
+/** A blank word is no word: the button then shows its label, so a control never draws an icon alone. */
+const word = (w: string) => (w.trim() ? w : undefined);
+
 /** What a video surface receives. The app's surface draws the video and reports back. */
 export interface VideoSurfaceProps {
   uri: string;
@@ -63,7 +66,7 @@ export function VideoPlayer({
     <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.screen, { backgroundColor: p.bg }]} testID={testID}>
         <View style={styles.top}>
-          <Button label={closeLabel} text={closeText} icon={{ sf: 'xmark', md: 'close' }} variant="secondary" onPress={onClose} />
+          <Button label={closeLabel} text={word(closeText)} icon={{ sf: 'xmark', md: 'close' }} variant="secondary" onPress={onClose} />
         </View>
         {bad ? (
           <View style={styles.center}>
@@ -100,14 +103,14 @@ function Playing({ uri, surface: Surface, onError, labels }: {
       </View>
       <View style={styles.controls}>
         {playing ? (
-          <Button variant="secondary" label={labels.pauseLabel} text={labels.pauseText} icon={{ sf: 'pause', md: 'pause' }} style={styles.grow} onPress={() => setPlaying(false)} />
+          <Button variant="secondary" label={labels.pauseLabel} text={word(labels.pauseText)} icon={{ sf: 'pause', md: 'pause' }} style={styles.grow} onPress={() => setPlaying(false)} />
         ) : (
-          <Button variant="secondary" label={labels.playLabel} text={labels.playText} icon={{ sf: 'play', md: 'play_arrow' }} style={styles.grow} onPress={() => setPlaying(true)} />
+          <Button variant="secondary" label={labels.playLabel} text={word(labels.playText)} icon={{ sf: 'play', md: 'play_arrow' }} style={styles.grow} onPress={() => setPlaying(true)} />
         )}
         {muted ? (
-          <Button variant="secondary" label={labels.soundOnLabel} text={labels.soundOnText} icon={{ sf: 'speaker.wave.2', md: 'volume_up' }} style={styles.grow} onPress={() => setMuted(false)} />
+          <Button variant="secondary" label={labels.soundOnLabel} text={word(labels.soundOnText)} icon={{ sf: 'speaker.wave.2', md: 'volume_up' }} style={styles.grow} onPress={() => setMuted(false)} />
         ) : (
-          <Button variant="secondary" label={labels.soundOffLabel} text={labels.soundOffText} icon={{ sf: 'speaker.slash', md: 'volume_off' }} style={styles.grow} onPress={() => setMuted(true)} />
+          <Button variant="secondary" label={labels.soundOffLabel} text={word(labels.soundOffText)} icon={{ sf: 'speaker.slash', md: 'volume_off' }} style={styles.grow} onPress={() => setMuted(true)} />
         )}
       </View>
     </>
