@@ -7,7 +7,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, Rating, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
+import { BottomSheet, Rating, Select, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
+import { buildTheme } from '../theme';
 import { focusInto } from '../components/_internal/focus';
 
 jest.mock('../components/_internal/focus', () => ({ ...jest.requireActual('../components/_internal/focus'), focusInto: jest.fn() }));
@@ -319,6 +320,157 @@ describe('A11Y-P2-6 Rating on the web is a radiogroup of marks with arrow keys',
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     fireEvent(screen.getByTestId('r'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     expect(onChange).toHaveBeenCalledWith(4);
+  });
+});
+
+// ================= post-build (what the fixes revealed) =================
+describe('A11Y-P2-1 post: the sheet name on iPhone', () => {
+  const ui = <BottomSheet testID="sheet" label="Sort options" onClose={noop}><Text>Body</Text></BottomSheet>;
+  it('A11Y-P2-1 post iPhone: closing and opening the sheet again announces the name again (once per open)', () => {
+    const t = render(<In os="ios">{ui}</In>);
+    t.rerender(<In os="ios"><></></In>);
+    t.rerender(<In os="ios">{ui}</In>);
+    expect(say).toHaveBeenCalledTimes(2);
+  });
+  it('A11Y-P2-1 post iPhone: a Select opening its sheet announces the field label once (every phone sheet is a BottomSheet)', () => {
+    render(<In os="ios"><Select label="Fruit" value="" options={[{ value: 'a', label: 'Apple' }]} onChange={noop} testID="sel" /></In>);
+    expect(say).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('sel'));
+    expect(screen.getByTestId('sel-sheet')).toBeTruthy();
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say).toHaveBeenCalledWith('Fruit');
+  });
+});
+
+describe('A11Y-P2-2 post: the web states follow the component', () => {
+  it('A11Y-P2-2 post web: More goes back to aria-expanded false when it is pressed again', () => {
+    render(<In os="web"><SwipeableRow actions={[{ label: 'Archive', onPress: noop }]} testID="sw"><Text>Row</Text></SwipeableRow></In>);
+    fireEvent.press(screen.getByTestId('sw-more'));
+    fireEvent.press(screen.getByTestId('sw-more'));
+    expect(outer('sw-more')['aria-expanded']).toBe(false);
+  });
+  it('A11Y-P2-2 post web: aria-busy goes away when the Switch and the StatusAction stop being busy', () => {
+    const t = render(<In os="web"><Switch label="Alerts" value={false} onValueChange={noop} busy testID="sx" /><StatusAction label="Go" tone="start" onPress={noop} busy testID="sa" /></In>);
+    expect([outer('sx')['aria-busy'], outer('sa')['aria-busy']]).toEqual([true, true]);
+    t.rerender(<In os="web"><Switch label="Alerts" value={false} onValueChange={noop} testID="sx" /><StatusAction label="Go" tone="start" onPress={noop} testID="sa" /></In>);
+    expect([outer('sx')['aria-busy'], outer('sa')['aria-busy']]).toEqual([undefined, undefined]);
+    expect(domOf(outer('sx'))).not.toHaveProperty('aria-busy');
+  });
+});
+
+describe('A11Y-P2-4 post: the Stepper list on every path', () => {
+  const STEPS = ['Account', 'Profile', 'Review', 'Done'];
+  it('A11Y-P2-4 post web without onStepPress: the list still owns exactly one listitem per step, none nested', () => {
+    render(<In os="web"><Stepper steps={STEPS} current={2} testID="st" /></In>);
+    const list = screen.getByTestId('st') as unknown as N;
+    expect(ownedRoles(list)).toEqual(['listitem', 'listitem', 'listitem', 'listitem']);
+    expect(list.findAll((n) => typeof n.type === 'string' && roleOf(n.props) === 'listitem')).toHaveLength(4);
+  });
+  it('A11Y-P2-4 post web with onStepPress: the wrapping list item is not a second stop (not accessible, no name) and shares the row like a step', () => {
+    render(<In os="web"><Stepper steps={STEPS} current={2} onStepPress={noop} testID="st" /></In>);
+    const item = screen.getByTestId('st-item-0').props as Props;
+    expect(item.accessible).not.toBe(true);
+    expect(item.accessibilityLabel).toBeUndefined();
+    expect((item.style as Props).flex).toBe(1);
+    const list = screen.getByTestId('st') as unknown as N;
+    expect(list.findAll((n) => typeof n.type === 'string' && roleOf(n.props) === 'listitem')).toHaveLength(4);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-4 post %s: unchanged, the finished-step buttons sit directly in the row', (os) => {
+    render(<In os={os}><Stepper steps={STEPS} current={2} onStepPress={noop} testID="st" /></In>);
+    expect(ownedRoles(screen.getByTestId('st') as unknown as N)).toEqual(['button', 'button', 'listitem', 'listitem']);
+    expect(screen.queryByTestId('st-item-0')).toBeNull();
+  });
+});
+
+describe('A11Y-P2-5 post: the StickySectionList list on every path', () => {
+  interface Row { id: string; name: string }
+  const SECTIONS = [
+    { key: 'a', title: 'Today', data: [{ id: '1', name: 'one' }, { id: '2', name: 'two' }] },
+    { key: 'b', title: 'Empty', data: [] as Row[] },
+    { key: 'c', title: 'Earlier', data: [{ id: '3', name: 'three' }] },
+  ];
+  const ui = <StickySectionList<Row> sections={SECTIONS} keyExtractor={(r) => r.id} testID="l" renderItem={({ item }) => <Text testID={`row-${item.id}`}>{item.name}</Text>} />;
+  it('A11Y-P2-5 post web: one list item per row and per non-empty section header (the empty section adds none)', () => {
+    render(<In os="web">{ui}</In>);
+    const list = screen.getByTestId('l') as unknown as N;
+    expect(ownedRoles(list)).toHaveLength(5);
+    expect(screen.getAllByRole('header').map((h) => h.props.children)).toEqual(['Today', 'Earlier']);
+  });
+  it('A11Y-P2-5 post web: the header keeps its solid page colour inside its list item, so rows never show through', () => {
+    render(<In os="web">{ui}</In>);
+    const bg = buildTheme({ os: 'web' }).c.bg;
+    const style = [screen.getByTestId('l-header-a').props.style].flat(3).reduce<Props>((a, x) => ({ ...a, ...(x as Props) }), {});
+    expect(style.backgroundColor).toBe(bg);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-5 post %s: unchanged, no list item wrappers are added', (os) => {
+    render(<In os={os}>{ui}</In>);
+    expect(ownedRoles(screen.getByTestId('l') as unknown as N)).toEqual(['header', 'header']);
+  });
+});
+
+describe('A11Y-P2-6 post: the web radiogroup at its edges', () => {
+  const rate = (value: number, onChange: (n: number) => void = noop, extra: Props = {}) =>
+    render(<In os="web"><Rating label="Quality" value={value} onChange={onChange} testID="r" {...extra} /></In>);
+  const key = (n: number, k: string) => {
+    const e = keyEvent(k);
+    act(() => { (outer(`r-mark-${n}`).onKeyDown as (e: KeyArg) => void)(e); });
+    return e;
+  };
+  const tabs = (max = 5) => Array.from({ length: max }, (_v, i) => outer(`r-mark-${i + 1}`).tabIndex);
+  const checked = (max = 5) => Array.from({ length: max }, (_v, i) => outer(`r-mark-${i + 1}`)['aria-checked']);
+  it('A11Y-P2-6 post web: focus moves to the mark that was picked', () => {
+    rate(3);
+    key(3, 'ArrowRight');
+    expect(((focusInto as jest.Mock).mock.calls[0]?.[0] as { props?: Props } | undefined)?.props?.testID).toBe('r-mark-4');
+  });
+  it('A11Y-P2-6 post web: a value past max is the last mark (checked and the Tab stop); NaN and 0 check nothing and the first mark is the stop', () => {
+    rate(7);
+    expect(checked()).toEqual([false, false, false, false, true]);
+    expect(tabs()).toEqual([-1, -1, -1, -1, 0]);
+    screen.unmount();
+    rate(Number.NaN);
+    expect(checked()).toEqual([false, false, false, false, false]);
+    expect(tabs()).toEqual([0, -1, -1, -1, -1]);
+    screen.unmount();
+    rate(-2);
+    expect(tabs()).toEqual([0, -1, -1, -1, -1]);
+  });
+  it('A11Y-P2-6 post web: the Tab stop follows the value when the app changes it', () => {
+    const t = rate(3);
+    t.rerender(<In os="web"><Rating label="Quality" value={4} onChange={noop} testID="r" /></In>);
+    expect(tabs()).toEqual([-1, -1, -1, 0, -1]);
+    expect(checked()).toEqual([false, false, false, true, false]);
+  });
+  it('A11Y-P2-6 post web: with 10 marks in two rows, End picks 10 and ArrowRight crosses from the first row to the second', () => {
+    const onChange = jest.fn();
+    rate(6, onChange, { max: 10 });
+    key(6, 'End');
+    expect(onChange).toHaveBeenLastCalledWith(10);
+    key(6, 'ArrowRight');
+    expect(onChange).toHaveBeenLastCalledWith(7);
+  });
+  it('A11Y-P2-6 post web: Space on the checked mark does nothing, or clears to 0 with allowClear (the same as a press)', () => {
+    const onChange = jest.fn();
+    rate(3, onChange);
+    key(3, ' ');
+    expect(onChange).not.toHaveBeenCalled();
+    screen.unmount();
+    rate(3, onChange, { allowClear: true });
+    key(3, ' ');
+    expect(onChange).toHaveBeenCalledWith(0);
+  });
+  it('A11Y-P2-6 post web: other keys (Tab, letters, Escape) are left alone: no pick, no preventDefault', () => {
+    const onChange = jest.fn();
+    rate(3, onChange);
+    for (const k of ['Tab', 'a', 'Escape', 'PageDown']) expect(key(3, k).preventDefault).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('A11Y-P2-6 post web: read-only stays one image named "Quality, 4 of 5" with no radios or buttons', () => {
+    render(<In os="web"><Rating label="Quality" value={4} readOnly testID="r" /></In>);
+    expect(screen.getByTestId('r').props.accessibilityRole).toBe('image');
+    expect(screen.getByTestId('r').props.accessibilityLabel).toBe('Quality, 4 of 5');
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });
 
