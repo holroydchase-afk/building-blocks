@@ -152,3 +152,33 @@ describe('A11Y-FIX-4 failed from the start on the web', () => {
     expect(region()?.textContent).toBe("This video can't play right now.");
   });
 });
+
+// Post-build (qa-tdd, 2026-12-15): what the fix diff revealed.
+describe('A11Y-FIX post-build: web edges', () => {
+  it('A11Y-FIX-1 web: Loading and UploadStatus carry no live region of their own, so the words are read once, not twice', () => {
+    const t = render(<Web><Loading words="Loading your list" /><UploadStatus jobs={[job({ id: 'a' })]} queue={queue()} testID="us" /></Web>);
+    const live = t.root.findAll((n) => typeof n.type === 'string' && !!(n.props.accessibilityLiveRegion || n.props['aria-live']));
+    expect(live).toEqual([]);
+  });
+  it('A11Y-FIX-1 web: words that change faster than the delay write only the last words', () => {
+    const t = render(<Web><Loading words="Step one" /></Web>);
+    t.rerender(<Web><Loading words="Step two" /></Web>);
+    t.rerender(<Web><Loading words="Step three" /></Web>);
+    expect(region()!.textContent).toBe('');
+    later();
+    expect(region()!.textContent).toBe('Step three');
+  });
+  it('A11Y-FIX-1 web: empty words make no region and write nothing', () => {
+    render(<Web><Loading words="" /></Web>);
+    later();
+    expect(regions()).toHaveLength(0);
+  });
+  it('A11Y-FIX-2 web: the region is a plain hidden element, outside the app tree, with no button or link role', () => {
+    render(<Web><Spinner label="Loading messages" /></Web>);
+    later();
+    const r = region()!;
+    expect(r.tagName).toBe('DIV');
+    expect(r.children).toHaveLength(0);
+    expect(r.getAttribute('aria-hidden')).toBeNull();
+  });
+});

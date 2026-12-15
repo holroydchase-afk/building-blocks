@@ -195,3 +195,45 @@ describe('A11Y-FIX-3 waiting batch', () => {
     expect(String(say.mock.calls[0]?.[0])).toContain('Sent 1 of 3 items. Waiting to send the rest.');
   });
 });
+
+// Post-build (qa-tdd, 2026-12-15): what the fix diff revealed.
+describe('A11Y-FIX post-build: iPhone and Android edges', () => {
+  it('A11Y-FIX-1 iPhone and Android keep the polite live region on Loading (only the web drops it)', () => {
+    for (const os of ['ios', 'android'] as const) {
+      const t = render(<In os={os}><Loading words="Loading your list" /></In>);
+      expect(liveOf(screen.getByText('Loading your list'))).toBe('polite');
+      t.unmount();
+    }
+  });
+  it('A11Y-FIX-3 iPhone: the announcement uses the app title and words, exactly as the cards show them', () => {
+    render(<In os="ios"><UploadStatus jobs={[job({ id: 's', items: [{}, {}] })]} queue={queue()} titleFor={() => 'Trip notes'}
+      words={{ sending: 'Uploading' }} /></In>);
+    expect(screen.getByText('Trip notes: Uploading…')).toBeTruthy();
+    expect(say).toHaveBeenCalledWith('Trip notes: Uploading…');
+  });
+  it('A11Y-FIX-3 iPhone: a job leaving the list (sent) changes the words and announces what is left', () => {
+    const t = render(<In os="ios"><UploadStatus jobs={[job({ id: 's' }), job({ id: 't', state: 'draft' })]} queue={queue()} /></In>);
+    t.rerender(<In os="ios"><UploadStatus jobs={[job({ id: 's', state: 'published' }), job({ id: 't', state: 'draft' })]} queue={queue()} /></In>);
+    expect(say).toHaveBeenCalledTimes(2);
+    expect(say).toHaveBeenLastCalledWith('1 item: Getting ready…');
+  });
+  it('A11Y-FIX-3 iPhone: a batch at 0 of 1 never reads "0 of"', () => {
+    render(<In os="ios"><UploadStatus jobs={[job({ id: 'a', batchId: 'b1' })]} queue={queue(0, 1)} /></In>);
+    expect(String(say.mock.calls[0]?.[0])).not.toMatch(/\b0 of\b/);
+  });
+  it('A11Y-FIX-4 iPhone: new error words while still failed are announced; the same words are not', () => {
+    const t = render(player('ios', { failed: true, errorLine: 'No connection.' }));
+    t.rerender(player('ios', { failed: true, errorLine: 'No connection.' }));
+    t.rerender(player('ios', { failed: true, errorLine: 'The file is damaged.' }));
+    expect(say).toHaveBeenCalledTimes(2);
+    expect(say).toHaveBeenLastCalledWith('The file is damaged.');
+  });
+  it('A11Y-FIX-4 a different file after an error starts clean and says nothing until it fails', () => {
+    render(player('ios'));
+    act(() => { fireEvent.press(screen.getByLabelText('break the surface')); });
+    expect(say).toHaveBeenCalledTimes(1);
+    screen.rerender(player('ios', { uri: 'file://w.mp4' }));
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
