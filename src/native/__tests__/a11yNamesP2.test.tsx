@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { Avatar, AvatarTile, Button, IconButton, ImageTile, ThemeProvider } from '..';
+import { Avatar, AvatarTile, Button, IconButton, ImageTile, ThemeProvider, VideoPlayer } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const OSES: OS[] = ['ios', 'android', 'web'];
@@ -138,5 +138,46 @@ describe('A11Y-P2-10 ImageTile: onPress without a label is never a nameless butt
     expect(v.props.accessibilityRole).toBeUndefined();
     expect(v.props.accessible).toBeFalsy();
     expect(mine()).toHaveLength(0);
+  });
+});
+
+// ---------- A11Y-P2-11 VideoPlayer ----------
+describe('A11Y-P2-11 VideoPlayer: the visible control words are props, so a translated label and its word match', () => {
+  const Surface = () => <Text>surface</Text>;
+  const player = (os: OS, props: Record<string, unknown> = {}) => (
+    <In os={os}>
+      <VideoPlayer {...({ uri: 'file://v.mp4', onRetry: () => {}, onClose: () => {}, surface: Surface, ...props } as unknown as React.ComponentProps<typeof VideoPlayer>)} />
+    </In>
+  );
+  const ES = {
+    pauseLabel: 'Pausar el video', pauseText: 'Pausar', playLabel: 'Reproducir el video', playText: 'Reproducir',
+    soundOffLabel: 'Quitar el sonido', soundOffText: 'Sin sonido', soundOnLabel: 'Activar el sonido', soundOnText: 'Con sonido',
+  };
+  it.each(OSES)('A11Y-P2-11 %s: translated words are drawn and are the spoken names of Pause, Play, Sound off and Sound on', (os) => {
+    render(player(os, ES));
+    for (const w of ['Pause', 'Play', 'Sound on', 'Sound off']) expect(screen.queryByText(w)).toBeNull();
+    expect(screen.getByText('Pausar')).toBeTruthy();
+    expect(screen.getByText('Sin sonido')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pausar el video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Quitar el sonido' })).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Pausar el video' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Quitar el sonido' }));
+    expect(screen.getByText('Reproducir')).toBeTruthy();
+    expect(screen.getByText('Con sonido')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reproducir el video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activar el sonido' })).toBeTruthy();
+  });
+  it('A11Y-P2-11 the other direction: with no props the English words and labels are as before', () => {
+    render(player('ios'));
+    expect(screen.getByText('Pause')).toBeTruthy();
+    expect(screen.getByText('Sound off')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pause the video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn sound off' })).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Pause the video' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Turn sound off' }));
+    expect(screen.getByText('Play')).toBeTruthy();
+    expect(screen.getByText('Sound on')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Play the video' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn sound on' })).toBeTruthy();
   });
 });
