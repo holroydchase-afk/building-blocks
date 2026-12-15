@@ -91,6 +91,8 @@ function Section({ item, open, animate, onToggle, onKey, setRef, headerID, bodyI
         accessibilityRole="button"
         accessibilityLabel={item.title}
         accessibilityState={{ expanded: open }}
+        // QA-R8-1: react-native-web drops accessibilityState, so the web gets aria-expanded itself. Phones keep accessibilityState.
+        {...(os === 'web' ? { 'aria-expanded': open } : null)}
         {...keys}
         onPress={onToggle}
         onFocus={() => setFocused(true)}
