@@ -218,3 +218,44 @@ describe('A11Y-FIX-7 Tabs: the web focus outline on the filled active segmented 
   });
 });
 
+// ---------- A11Y-FIX-8 StepScale ----------
+describe('A11Y-FIX-8 StepScale: a focused row looks different from its unfocused self, 3:1 on the page, same size (web)', () => {
+  const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'Medium', description: 'Some' }, { key: 'c', label: 'High' }];
+  /** The focus indicator: an outline outside the row in a 3:1 colour against the page, or a border that changed to a colour
+   *  3:1 against both the old border and the row's fill. Returns why not, or null. */
+  const indicator = (rest: Style, on: Style, page: string): string | null => {
+    const outline = Number(on.outlineWidth ?? 0) >= 2 && on.outlineStyle === 'solid' && Number(on.outlineOffset ?? 0) >= 0
+      && ratio(on.outlineColor, page) >= 3 && rest.outlineWidth !== on.outlineWidth;
+    const fill = typeof on.backgroundColor === 'string' && HEX.test(on.backgroundColor) ? on.backgroundColor : page;
+    const border = on.borderColor !== rest.borderColor && ratio(on.borderColor, rest.borderColor) >= 3 && ratio(on.borderColor, fill) >= 3;
+    return outline || border ? null : `no visible change: border ${String(rest.borderColor)} -> ${String(on.borderColor)}, outline ${String(on.outlineColor)} ${String(on.outlineWidth)}`;
+  };
+  it.each(ALL)('A11Y-FIX-8 %s: selected and unselected rows', (_l, combo) => {
+    const theme = themeOf(combo);
+    const t = web(combo, <StepScale label="Level" steps={STEPS} value="b" onChange={noop} testID="s" />);
+    const bad: string[] = [];
+    for (const key of ['b', 'c']) {
+      const id = `s-row-${key}`;
+      const rest = flat(t.getByTestId(id).props.style);
+      fireEvent(t.getByTestId(id), 'focus');
+      const on = flat(t.getByTestId(id).props.style);
+      const why = indicator(rest, on, theme.c.bg);
+      if (why) bad.push(`${key === 'b' ? 'selected' : 'unselected'}: ${why}`);
+      if (on.borderWidth !== rest.borderWidth) bad.push(`${key}: border width ${String(rest.borderWidth)} -> ${String(on.borderWidth)} changes the row's size`);
+      for (const p of ['padding', 'paddingVertical', 'paddingHorizontal', 'minHeight', 'margin']) if (on[p] !== rest[p]) bad.push(`${key}: ${p} changes on focus`);
+      fireEvent(t.getByTestId(id), 'blur');
+      const back = flat(t.getByTestId(id).props.style);
+      if (back.borderColor !== rest.borderColor || back.outlineWidth !== rest.outlineWidth) bad.push(`${key}: does not return to its rest look after blur`);
+    }
+    t.unmount();
+    expect(bad).toEqual([]);
+  });
+  it('A11Y-FIX-8 on iPhone focusing a row changes nothing (unchanged)', () => {
+    render(<P os="ios"><StepScale label="Level" steps={STEPS} value="b" onChange={noop} testID="s" /></P>);
+    for (const key of ['b', 'c']) {
+      const before = flat(screen.getByTestId(`s-row-${key}`).props.style);
+      fireEvent(screen.getByTestId(`s-row-${key}`), 'focus');
+      expect(flat(screen.getByTestId(`s-row-${key}`).props.style)).toEqual(before);
+    }
+  });
+});
