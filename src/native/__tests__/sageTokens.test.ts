@@ -299,3 +299,20 @@ describe('SAGE-5 the cascade gives the right look for every device setting, data
     }
   }
 });
+
+// BUG-1 (qa-tdd post-build): the font check allows quotes but not that they pair. `"Inter` passes it, and the unclosed
+// string runs to the end of the line, so a browser drops --bb-font-body and the declaration after it (the first text size).
+describe('SAGE-7 a font with an unclosed quote is unsafe and falls back', () => {
+  for (const fontFamily of ['"Inter', "'Inter", 'Inter", sans-serif', '"Inter", \'Helvetica']) {
+    it(`SAGE-7 fontFamily ${fontFamily} falls back to the default stack, so every variable survives`, () => {
+      const t = paletteCss(SAGE_PALETTE, { fontFamily });
+      expect(t).toBe(paletteCss(SAGE_PALETTE));
+    });
+  }
+  it('SAGE-7 a font with paired quotes is kept', () => {
+    expect(paletteCss(SAGE_PALETTE, { fontFamily: '"Inter Tight", \'Helvetica Neue\', sans-serif' })).toContain('--bb-font-body: "Inter Tight", \'Helvetica Neue\', sans-serif;');
+  });
+  it('SAGE-7 a blank font falls back to the default stack', () => {
+    expect(paletteCss(SAGE_PALETTE, { fontFamily: '   ' })).toBe(paletteCss(SAGE_PALETTE));
+  });
+});
