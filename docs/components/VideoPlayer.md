@@ -13,8 +13,8 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 - `failed`, `errorLine`: when the app cannot get the file. A surface error shows the same line and Try again.
 - `onRetry` (required): runs when Try again is pressed.
 - `onClose` (required): closes the player.
-- `closeLabel`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`: the names a screen reader speaks for the buttons. The visible words on Pause, Play, Sound on and Sound off are fixed English, and a label that does not contain its button's visible word is replaced by that word.
-- `closeText`: the visible word on Close.
+- `closeLabel`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`: the names a screen reader speaks for the buttons. A label that does not contain its button's visible word is replaced by that word, so translate each label together with its word.
+- `closeText`, `pauseText`, `playText`, `soundOnText`, `soundOffText`: the visible words on Close, Pause, Play, Sound on and Sound off (defaults are those English words). A blank word shows the button's label instead, so a control never shows an icon alone.
 - `retryLabel`: the Try again button's name and visible words.
 - `loadingWords`: the line shown while `uri` is `null`.
 - `testID`.
@@ -29,11 +29,11 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 - Don't leave a blank or spinning screen: pass `failed` when the file cannot be fetched.
 
 ## Accessibility
-- Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall.
+- Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall. The words are props, and each button's spoken name contains its visible word (a label without it is replaced by the word).
 - It always uses the dark palette, never pure black, which glares.
 - When the player fails, the error line is announced once, and again only if its words change. On iPhone and Android that is an explicit announcement; on the web the line is written into one shared, visually hidden status region (role status, polite). The line also has the alert role and sits in its own assertive live region (read by Android), apart from Try again. Close stays available in every state.
 - On iPhone the player allows portrait and landscape, as far as the app's own orientation setting allows.
 
 Standards:
-- WCAG 2.2: 1.4.2 Audio Control; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- WCAG 2.2: 1.4.2 Audio Control; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
 - Apple HIG: Playing video

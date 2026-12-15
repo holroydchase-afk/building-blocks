@@ -8,7 +8,7 @@ import { IconButton } from '@holroyd/building-blocks/native';
 ```
 
 ## Props
-- `label` (required): the accessible name.
+- `label` (required): the accessible name. When it does not contain `text` (any case), the name is `text` instead (label in name), as with `Button`.
 - `text` (required): the visible caption under the icon.
 - `icon` (required): `{ sf, md }` symbol names.
 - `onPress` (required): runs on press.
@@ -26,10 +26,10 @@ import { IconButton } from '@holroyd/building-blocks/native';
 - Don't use it for the one main action of a screen; use `Button`.
 
 ## Accessibility
-Role `button` with a label, and iOS's large content viewer shows the caption. The target is at least `theme.minTarget` plus 12 pt tall and wide: 56 by 56 pt as standard, 60 by 60 pt in Easy view. The caption grows with the text size up to 1.5x so a row still fits.
+Role `button` with a label, and iOS's large content viewer shows the caption. The spoken name always contains the caption: a label that leaves it out is replaced by the caption, and a blank caption never replaces the label. The target is at least `theme.minTarget` plus 12 pt tall and wide: 56 by 56 pt as standard, 60 by 60 pt in Easy view. The caption grows with the text size up to 1.5x so a row still fits.
 
 Standards:
-- WCAG 2.2: 1.1.1 Non-text Content; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.1.1 Non-text Content; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
 - Apple HIG: Buttons; Toolbars
 - Material 3: Toolbars
 
