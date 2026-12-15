@@ -9,6 +9,8 @@ import { Link } from '@holroyd/building-blocks/native';
 <Link onPress={openDetails}>Read the details</Link>
 ```
 
+What gluestack calls it: Link.
+
 ## Props
 - `children` (required): the words, a string.
 - Exactly one of `onPress` or `href` (a type error otherwise). `href` opens through `Linking.openURL`; the library makes no network call of its own.
@@ -28,8 +30,6 @@ import { Link } from '@holroyd/building-blocks/native';
 
 ## Accessibility
 Role `link`, name = the words. Underlined, and accent text is 4.5:1 on the page and on a card in every theme and mode. On the web it has the focus ring and Enter activates it.
-
-What gluestack calls it: Link.
 
 Standards:
 - WCAG 2.2: 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
