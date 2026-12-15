@@ -17,13 +17,13 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 - Avatar: decorative together with onPress hides a working button.
 - AvatarTile: count is not checked (NaN, -1, 1.5 are read out); across 0 gives an Infinity% width.
 - IconButton: no label-in-name guard like Button's (WCAG 2.5.3).
-- FAB (web): a small focused control under the floating FAB can be fully covered (2.4.11).
-- InputGroup (web): with an error the danger border replaces the focus ring.
-- ImageViewer: panning a zoomed picture is drag only. The fade ignores Reduce Motion.
+- Open, needs Chase's call (Screen cannot know a FAB is shown; options: a Screen fab prop, a FAB-space context like the tab bar one, or a ThemeProvider registry; skipped test on duet/a11y-p2-motion): FAB (web): a small focused control under the floating FAB can be fully covered (2.4.11).
+- Fixed (duet/a11y-p2-motion): InputGroup (web): with an error the danger border replaces the focus ring.
+- Pan fixed (duet/a11y-p2-motion: Pan buttons while zoomed); fade not a bug (the motion rule keeps fades under Reduce Motion, MOTION-1 and AX-3): ImageViewer: panning a zoomed picture is drag only. The fade ignores Reduce Motion.
 - ImageTile: onPress without label gives a button with no name and no warning.
-- Modal: the fade ignores Reduce Motion.
-- OtpInput (web): default autoComplete sms-otp is not the web one-time-code token.
-- SensitiveField (web): default autoComplete password is not a valid token (current-password).
+- Not a bug (the motion rule keeps fades under Reduce Motion, MOTION-1 and AX-3; no fade at all would be a product call): Modal: the fade ignores Reduce Motion.
+- Fixed (duet/a11y-p2-motion): OtpInput (web): default autoComplete sms-otp is not the web one-time-code token.
+- Fixed (duet/a11y-p2-motion): SensitiveField (web): default autoComplete password is not a valid token (current-password).
 - Rating (web): the adjustable role becomes role=slider, which hides its mark buttons and has no arrow keys.
 - SwipeableRow More, StatusAction busy, Switch busy (web): react-native-web drops accessibilityState, so no aria-expanded or aria-busy.
 - StepScale readOnly: rows have no radio role and say selected, not checked.
