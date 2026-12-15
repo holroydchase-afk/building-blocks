@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { ImageViewer, OtpInput, ThemeProvider } from '..';
+import { ImageViewer, OtpInput, SensitiveField, ThemeProvider } from '..';
 
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 type Style = Record<string, unknown>;
@@ -118,5 +118,35 @@ describe('A11Y-P2-14 OtpInput: the web gets the one-time-code autofill token; ph
   it('A11Y-P2-14 web: a hint the caller passes is kept', () => {
     otp('web', { autoComplete: 'off' });
     expect(screen.getByTestId('otp').props.autoComplete).toBe('off');
+  });
+});
+
+// ---------- A11Y-P2-15 SensitiveField autofill hint ----------
+describe('A11Y-P2-15 SensitiveField: kind password gets current-password on the web; phones keep theirs', () => {
+  const field = (os: string, kind: 'password' | 'code' | 'private', extra: Record<string, unknown> = {}) =>
+    render(<P os={os}><SensitiveField kind={kind} label="Thing" value="" onChangeText={noop} {...extra} /></P>);
+  const input = () => screen.getByLabelText('Thing');
+  it('A11Y-P2-15 web, password: autoComplete is current-password (password is not an HTML token)', () => {
+    field('web', 'password');
+    expect(input().props.autoComplete).toBe('current-password');
+  });
+  it('A11Y-P2-15 web, password: a caller new-password is kept, and a caller off still falls back to current-password', () => {
+    const a = field('web', 'password', { autoComplete: 'new-password' });
+    expect(input().props.autoComplete).toBe('new-password');
+    a.unmount();
+    field('web', 'password', { autoComplete: 'off' });
+    expect(input().props.autoComplete).toBe('current-password');
+  });
+  it.each(['ios', 'android'])('A11Y-P2-15 %s, password: stays password with textContentType password', (os) => {
+    field(os, 'password');
+    expect(input().props.autoComplete).toBe('password');
+    expect(input().props.textContentType).toBe('password');
+  });
+  it('A11Y-P2-15 web, code and private: already valid web tokens (one-time-code, off), unchanged', () => {
+    const a = field('web', 'code');
+    expect(input().props.autoComplete).toBe('one-time-code');
+    a.unmount();
+    field('web', 'private');
+    expect(input().props.autoComplete).toBe('off');
   });
 });
