@@ -176,3 +176,13 @@ describe('A11Y-FIX-4 VideoPlayer announces its error line', () => {
     expect(say).not.toHaveBeenCalled();
   });
 });
+
+describe('A11Y-FIX-1 empty words', () => {
+  it('A11Y-FIX-1 iPhone: empty words announce nothing; the words are announced once they arrive', () => {
+    const t = render(<In os="ios"><Loading words="" /></In>);
+    expect(say).not.toHaveBeenCalled();
+    t.rerender(<In os="ios"><Loading words="Loading your list" /></In>);
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say).toHaveBeenCalledWith('Loading your list');
+  });
+});
