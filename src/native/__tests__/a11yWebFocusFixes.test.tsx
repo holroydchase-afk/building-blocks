@@ -188,3 +188,33 @@ describe('A11Y-FIX-6 Switch: one Tab stop on the web', () => {
   });
 });
 
+// ---------- A11Y-FIX-7 Tabs segmented ----------
+describe('A11Y-FIX-7 Tabs: the web focus outline on the filled active segmented tab contrasts 3:1 with the accent', () => {
+  const TABS = [{ key: 'a', label: 'First' }, { key: 'b', label: 'Second' }];
+  it.each(ALL)('A11Y-FIX-7 %s', (_l, combo) => {
+    const theme = themeOf(combo);
+    const bad: string[] = [];
+    for (const variant of ['segmented', 'underline'] as const) {
+      const t = web(combo, <Tabs testID="t" tabs={TABS} value="a" onChange={noop} variant={variant} />);
+      for (const key of ['a', 'b']) {
+        const id = `t-tab-${key}`;
+        fireEvent(t.getByTestId(id), 'focus');
+        const s = flat(t.getByTestId(id).props.style);
+        const filled = variant === 'segmented' && key === 'a';
+        const behind = filled ? theme.c.accent : theme.c.bg;
+        if (s.outlineStyle !== 'solid' || !(Number(s.outlineWidth) >= 2)) bad.push(`${variant} ${key}: no solid 2 wide outline`);
+        if (filled && !(ratio(s.outlineColor, behind) >= 3)) bad.push(`${variant} ${key}: outline ${String(s.outlineColor)} on accent ${behind} is ${ratio(s.outlineColor, behind).toFixed(2)}:1`);
+        if (!filled && s.outlineColor !== theme.extras.focusRing) bad.push(`${variant} ${key}: outline ${String(s.outlineColor)} is not the focus ring ${theme.extras.focusRing}`);
+        fireEvent(t.getByTestId(id), 'blur');
+      }
+      t.unmount();
+    }
+    expect(bad).toEqual([]);
+  });
+  it('A11Y-FIX-7 phones draw no outline on a focused segmented tab (unchanged)', () => {
+    render(<P os="ios"><Tabs testID="t" tabs={TABS} value="a" onChange={noop} variant="segmented" /></P>);
+    fireEvent(screen.getByTestId('t-tab-a'), 'focus');
+    expect(flat(screen.getByTestId('t-tab-a').props.style).outlineWidth).toBeUndefined();
+  });
+});
+
