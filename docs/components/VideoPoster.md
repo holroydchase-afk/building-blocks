@@ -8,7 +8,8 @@ import { VideoPoster } from '@holroyd/building-blocks/native';
 ```
 
 ## Props
-- `image` (required): the poster picture, drawn by the app. `onPlay` (required): starts the player.
+- `image` (required): the poster picture, drawn by the app.
+- `onPlay` (required): starts the player.
 - `onOpen`, `openLabel`: the picture opens something else; Play becomes its own button.
 - `still`: the picture only, with nothing to press.
 - `playLabel` (default "Play video"), `playText` (default "Play"), `style`, `testID`.
@@ -25,3 +26,8 @@ import { VideoPoster } from '@holroyd/building-blocks/native';
 ## Accessibility
 - The Play word sits on its own dark backing with white text, so it reads on any frame.
 - Both buttons are labelled and at least `theme.minTarget` tall.
+
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Playing video
+- Material 3: Buttons

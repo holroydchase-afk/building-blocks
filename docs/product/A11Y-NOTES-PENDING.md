@@ -18,4 +18,4 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 9: StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea
 
-- Batch 10: Txt, UploadStatus, VideoPlayer, VideoPoster
+- Batch 10 landed.

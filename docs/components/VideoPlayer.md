@@ -10,8 +10,11 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 ## Props
 - `uri` (required): the playable file; `null` while the app is still getting it, which shows `loadingWords`.
 - `surface` (required): a component that receives `{ uri, playing, muted, onPlayingChange, onError }`, draws the video with the app's own engine, and reports back.
-- `failed`, `onRetry`, `errorLine`: when the app cannot get the file. A surface error shows the same line and Try again.
-- `onClose` (required). Words: `closeLabel`, `closeText`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`, `retryLabel`, `loadingWords`.
+- `failed`, `errorLine`: when the app cannot get the file. A surface error shows the same line and Try again.
+- `onRetry` (required): runs when Try again is pressed.
+- `onClose` (required): closes the player.
+- `closeLabel`, `closeText`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`, `retryLabel`, `loadingWords`: the words.
+- `testID`.
 
 ## Do and don't
 **Do**
@@ -26,3 +29,8 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 - Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall.
 - It always uses the dark palette, never pure black, which glares.
 - The error line is an alert, and Close stays available in every state.
+- It turns with the phone, in portrait and landscape.
+
+Standards:
+- WCAG 2.2: 1.3.4 Orientation; 1.4.2 Audio Control; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Playing video

@@ -11,9 +11,12 @@ import { Txt } from '@holroyd/building-blocks/native';
 - `variant`: a text style name (`largeTitle`, `title1`, `title2`, `title3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption1`, `caption2`). Default `body`.
 - `tone`: `ink` (default), `muted`, `accent` or `danger`.
 - `emphasized`: semibold weight.
-- `role`: `header` makes a heading; `level` overrides its level (1 or 2).
+- `role`: `header` makes a heading, `alert` an alert, `text` plain text.
+- `level`: overrides a header's level (1 or 2).
 - `label`: what a screen reader says, when it must differ from the text.
-- `style`, `numberOfLines`, `selectable`, `testID`.
+- `state`: screen reader state on the text itself (`{ selected }`, for a selected row's title).
+- `numberOfLines`, `ellipsizeMode`: clip to a number of lines, and where the clipped line gives way.
+- `style`, `selectable`, `testID`.
 
 ## Do and don't
 **Do**
@@ -28,5 +31,9 @@ import { Txt } from '@holroyd/building-blocks/native';
 
 ## Accessibility
 Text grows with the phone's text size and Easy view raises every style to 17 or more. Ink on the page is 7:1 and muted 4.5:1 in every theme and mode. Headers carry `accessibilityRole="header"` and an `aria-level`.
+
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text
+- Apple HIG: Typography
 
 Stories: `src/native/stories/Txt.stories.tsx` (Light, Dark, EasyView).
