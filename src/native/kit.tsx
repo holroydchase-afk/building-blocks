@@ -908,7 +908,14 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   const { c, os, dark, text: type, minTarget } = useTheme();
   const ring = useRing();
   const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
-  const named = typeof label === 'string' && label !== '' ? label : undefined;
+  const named = typeof label === 'string' && label.trim() !== '' ? label : undefined;
+  // A button always has a name: with onPress and no label it falls back to "Open", and a dev build warns once.
+  const warned = React.useRef(false);
+  React.useEffect(() => {
+    if (!onPress || named || warned.current || !isDev()) return;
+    warned.current = true;
+    console.warn('ImageTile: onPress is set without a label, so the tile is named "Open". Pass a label that says what the tile opens.');
+  });
   const body = (
     <>
       {children}
@@ -923,7 +930,7 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   return (
     <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
       {onPress ? (
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} accessibilityState={disabled ? { disabled: true } : undefined} disabled={disabled || undefined} onPress={() => { if (!disabled) onPress(); }} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed, { disabled }), ring.style]}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? 'Open'} accessibilityState={disabled ? { disabled: true } : undefined} disabled={disabled || undefined} onPress={() => { if (!disabled) onPress(); }} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed, { disabled }), ring.style]}>
           {body}
         </Pressable>
       ) : named ? (
