@@ -7,7 +7,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
+import { BottomSheet, Rating, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
+import { focusInto } from '../components/_internal/focus';
+
+jest.mock('../components/_internal/focus', () => ({ ...jest.requireActual('../components/_internal/focus'), focusInto: jest.fn() }));
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -18,7 +21,7 @@ type Props = Record<string, unknown>;
 const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
 
 let say: jest.SpyInstance;
-beforeEach(() => { say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}); });
+beforeEach(() => { say = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {}); (focusInto as jest.Mock).mockClear(); });
 afterEach(() => { say.mockRestore(); });
 
 // ---------- A11Y-P2-1 BottomSheet ----------
@@ -219,12 +222,110 @@ describe('A11Y-P2-5 StickySectionList: the list owns only list items (web)', () 
   });
 });
 
+// ---------- A11Y-P2-6 Rating ----------
+// Choice: on the web the interactive Rating is a radiogroup of marks (role radio, aria-checked, one Tab stop, arrow keys), not a
+// slider. A slider's children are presentational, so its marks would have to leave the accessibility tree and the tab order; the
+// radiogroup keeps every mark a named, pointer-pressable choice, matches what is drawn (separate marks), and leaves the phones'
+// adjustable group and every existing Rating test as they are.
+type KeyArg = { key: string; nativeEvent: { key: string; repeat?: boolean }; preventDefault: jest.Mock };
+const keyEvent = (key: string): KeyArg => ({ key, nativeEvent: { key }, preventDefault: jest.fn() });
+describe('A11Y-P2-6 Rating on the web is a radiogroup of marks with arrow keys', () => {
+  const rate = (os: OS, value: number, onChange: (n: number) => void = noop, extra: Props = {}) =>
+    render(<In os={os}><Rating label="Quality" value={value} onChange={onChange} testID="r" {...extra} /></In>);
+  const key = (n: number, k: string) => {
+    const e = keyEvent(k);
+    const h = outer(`r-mark-${n}`).onKeyDown as ((e: KeyArg) => void) | undefined;
+    expect(typeof h).toBe('function');
+    act(() => { h?.(e); });
+    return e;
+  };
+  it('A11Y-P2-6 web: the group is a radiogroup named by the label, not a slider, in the props and in the DOM', () => {
+    rate('web', 3);
+    const root = screen.getByTestId('r').props as Props;
+    expect(roleOf(root)).toBe('radiogroup');
+    expect(root.accessibilityLabel).toBe('Quality');
+    const dom = domOf(root);
+    expect(dom.role).toBe('radiogroup');
+    expect(dom['aria-label']).toBe('Quality');
+    expect(dom).not.toHaveProperty('aria-valuenow');
+  });
+  it('A11Y-P2-6 web: each mark is a radio named "n of 5" and only the current one is checked, in the props and in the DOM', () => {
+    rate('web', 3);
+    for (const n of [1, 2, 3, 4, 5]) {
+      const m = outer(`r-mark-${n}`);
+      expect(roleOf(m)).toBe('radio');
+      expect(m.accessibilityLabel).toBe(`${n} of 5`);
+      expect(m['aria-checked']).toBe(n === 3);
+      const dom = domOf(m);
+      expect(dom.role).toBe('radio');
+      expect(dom['aria-checked']).toBe(n === 3);
+    }
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+  it('A11Y-P2-6 web: only the checked mark is a Tab stop; with nothing checked the first mark is', () => {
+    rate('web', 3);
+    expect([1, 2, 3, 4, 5].map((n) => outer(`r-mark-${n}`).tabIndex)).toEqual([-1, -1, 0, -1, -1]);
+    screen.unmount();
+    rate('web', 0, noop, { allowClear: true });
+    expect([1, 2, 3, 4, 5].map((n) => outer(`r-mark-${n}`).tabIndex)).toEqual([0, -1, -1, -1, -1]);
+  });
+  it.each([
+    ['ArrowRight', 4], ['ArrowUp', 4], ['ArrowLeft', 2], ['ArrowDown', 2], ['Home', 1], ['End', 5],
+  ] as const)('A11Y-P2-6 web: %s on the checked mark 3 picks %i, moves focus there and stops the page scrolling', (k, want) => {
+    const onChange = jest.fn();
+    rate('web', 3, onChange);
+    const e = key(3, k);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(want);
+    expect(e.preventDefault).toHaveBeenCalled();
+    expect(focusInto).toHaveBeenCalledTimes(1);
+  });
+  it('A11Y-P2-6 web: arrows stop at the ends (no wrap), and below 1 only with allowClear', () => {
+    const onChange = jest.fn();
+    rate('web', 5, onChange);
+    key(5, 'ArrowRight');
+    key(5, 'End');
+    expect(onChange).not.toHaveBeenCalled();
+    screen.unmount();
+    rate('web', 1, onChange);
+    key(1, 'ArrowLeft');
+    key(1, 'Home');
+    expect(onChange).not.toHaveBeenCalled();
+    screen.unmount();
+    rate('web', 1, onChange, { allowClear: true });
+    key(1, 'ArrowLeft');
+    expect(onChange).toHaveBeenCalledWith(0);
+  });
+  it('A11Y-P2-6 web: Space picks the focused mark (and stops the page scrolling); Enter is left to the press', () => {
+    const onChange = jest.fn();
+    rate('web', 3, onChange);
+    const sp = key(4, ' ');
+    expect(onChange).toHaveBeenCalledWith(4);
+    expect(sp.preventDefault).toHaveBeenCalled();
+    onChange.mockClear();
+    key(4, 'Enter');
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('r-mark-4'));
+    expect(onChange).toHaveBeenCalledWith(4);
+  });
+  it.each(['ios', 'android'] as const)('A11Y-P2-6 %s: unchanged, an adjustable group of mark buttons with increment and decrement', (os) => {
+    const onChange = jest.fn();
+    rate(os, 3, onChange);
+    const root = screen.getByTestId('r').props as Props;
+    expect(root.accessibilityRole).toBe('adjustable');
+    expect(root.accessibilityValue).toEqual({ min: 0, max: 5, now: 3, text: '3 of 5' });
+    expect(screen.getAllByRole('button')).toHaveLength(5);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    fireEvent(screen.getByTestId('r'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(onChange).toHaveBeenCalledWith(4);
+  });
+});
+
 /** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
 function domOf(props: Props, element = 'div'): Record<string, unknown> {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
   const plain: Props = {};
   for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
   return createDOMProps(element, plain);
 }
-void fireEvent;
