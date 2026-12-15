@@ -160,6 +160,8 @@ export function Select({
         accessibilityRole={web ? 'combobox' : 'button'}
         accessibilityLabel={`${label}, ${shownWord}, ${isOpen ? 'expanded' : 'collapsed'}`}
         accessibilityState={{ expanded: isOpen, disabled }}
+        // QA-R8-3: react-native-web drops accessibilityState, so the web combobox gets aria-expanded itself. Phones keep accessibilityState.
+        {...(web ? { 'aria-expanded': isOpen } : null)}
         {...link.input}
         disabled={disabled || undefined}
         onPress={show}
