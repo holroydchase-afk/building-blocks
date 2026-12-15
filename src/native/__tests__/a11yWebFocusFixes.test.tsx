@@ -261,3 +261,93 @@ describe('A11Y-FIX-8 StepScale: a focused row looks different from its unfocused
     }
   });
 });
+
+// ---------- Post-build (qa-tdd, after reading the fix diff) ----------
+describe('A11Y-FIX-6 post: the web switch in its other states', () => {
+  it.each(ALL)('A11Y-FIX-6 post %s: a disabled web switch keeps the same track and thumb colours and is never faded', (_l, combo) => {
+    const want = switchColors(themeOf(combo).c, combo.dark);
+    const t = web(combo, <Switch label="Alerts" value disabled onValueChange={noop} testID="sw" />);
+    expect(flat(t.getByTestId('sw-track', HIDDEN).props.style).backgroundColor).toBe(want.on);
+    expect(flat(t.getByTestId('sw-thumb', HIDDEN).props.style).backgroundColor).toBe(want.thumb);
+    expect(flat(t.getByTestId('sw').props.style).opacity ?? 1).toBe(1);
+    t.unmount();
+  });
+  it('A11Y-FIX-6 post a busy web switch still stops Space from scrolling the page while it ignores it', () => {
+    const onValueChange = jest.fn();
+    render(<P os="web"><Switch label="Alerts" value={false} busy onValueChange={onValueChange} testID="sw" /></P>);
+    const k = keyEvent(' ');
+    act(() => { (screen.getByTestId('sw').props.onKeyDown as (e: KeyArg) => void)(k); });
+    expect(k.preventDefault).toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+  it('A11Y-FIX-6 post Space then a rerender with the new value: the next Space toggles back (no stale value)', () => {
+    const onValueChange = jest.fn();
+    const ui = (value: boolean) => <P os="web"><Switch label="Alerts" value={value} onValueChange={onValueChange} testID="sw" /></P>;
+    const t = render(ui(false));
+    act(() => { (t.getByTestId('sw').props.onKeyDown as (e: KeyArg) => void)(keyEvent(' ')); });
+    t.rerender(ui(true));
+    act(() => { (t.getByTestId('sw').props.onKeyDown as (e: KeyArg) => void)(keyEvent(' ')); });
+    expect(onValueChange.mock.calls).toEqual([[true], [false]]);
+  });
+  it('A11Y-FIX-6 post the web switch keeps its focus ring on the row (one ring, on the one Tab stop)', () => {
+    const { extras } = buildTheme({ os: 'web' });
+    render(<P os="web"><Switch label="Alerts" value onValueChange={noop} testID="sw" /></P>);
+    fireEvent(screen.getByTestId('sw'), 'focus');
+    expect(flat(screen.getByTestId('sw').props.style).borderColor).toBe(extras.focusRing);
+  });
+});
+
+describe('A11Y-FIX-7 post: arrow-key roving moves the outline colour with the selection', () => {
+  const TABS = [{ key: 'a', label: 'First' }, { key: 'b', label: 'Second' }];
+  it.each(ALL)('A11Y-FIX-7 post %s: a focused inactive tab that becomes active switches to the on-accent outline', (_l, combo) => {
+    const theme = themeOf(combo);
+    const ui = (value: string) => <P os="web" theme={combo.theme} dark={combo.dark} highContrast={combo.highContrast}><Tabs testID="t" tabs={TABS} value={value} onChange={noop} variant="segmented" /></P>;
+    const t = render(ui('a'));
+    fireEvent(t.getByTestId('t-tab-b'), 'focus');
+    expect(flat(t.getByTestId('t-tab-b').props.style).outlineColor).toBe(theme.extras.focusRing);
+    t.rerender(ui('b'));
+    const s = flat(t.getByTestId('t-tab-b').props.style);
+    expect(ratio(s.outlineColor, theme.c.accent)).toBeGreaterThanOrEqual(3);
+    expect(flat(t.getByTestId('t-tab-a').props.style).outlineWidth).toBeUndefined();
+    t.unmount();
+  });
+});
+
+describe('A11Y-FIX-8 post: the StepScale outline has room and the read-only scale is untouched', () => {
+  const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'High' }];
+  it('A11Y-FIX-8 post the gap between rows is at least the outline width plus its offset, so a focused row\'s outline never covers the next row', () => {
+    render(<P os="web"><StepScale label="Level" steps={STEPS} value="a" onChange={noop} testID="s" /></P>);
+    fireEvent(screen.getByTestId('s-row-a'), 'focus');
+    const row = flat(screen.getByTestId('s-row-a').props.style);
+    const gap = Number(flat(screen.getByTestId('s').props.style).gap ?? 0);
+    expect(gap).toBeGreaterThanOrEqual(Number(row.outlineWidth) + Number(row.outlineOffset));
+  });
+  it('A11Y-FIX-8 post a read-only scale on the web draws no outline (rows are not focusable)', () => {
+    render(<P os="web"><StepScale label="Level" steps={STEPS} value="a" readOnly testID="s" /></P>);
+    for (const k of ['a', 'b']) expect(flat(screen.getByTestId(`s-row-${k}`).props.style).outlineWidth).toBeUndefined();
+  });
+  it('A11Y-FIX-8 post at 200 percent text and in Easy view the focused row keeps its minTarget and edge width', () => {
+    for (const extra of [{ fontScale: 2 }, { easyView: true }]) {
+      const t = render(<P os="web" {...extra}><StepScale label="Level" steps={STEPS} value="a" onChange={noop} testID="s" /></P>);
+      for (const k of ['a', 'b']) {
+        const rest = flat(t.getByTestId(`s-row-${k}`).props.style);
+        fireEvent(t.getByTestId(`s-row-${k}`), 'focus');
+        const on = flat(t.getByTestId(`s-row-${k}`).props.style);
+        expect([on.minHeight, on.borderWidth]).toEqual([rest.minHeight, rest.borderWidth]);
+      }
+      t.unmount();
+    }
+  });
+});
+
+describe('A11Y-FIX-5 post: the More button keeps the page ring', () => {
+  it.each(ALL)('A11Y-FIX-5 post %s: the unfilled More button still uses extras.focusRing (3:1 on the page)', (_l, combo) => {
+    const theme = themeOf(combo);
+    const t = web(combo, <SwipeableRow actions={[{ label: 'Delete', onPress: noop, tone: 'danger' }]} testID="sw"><></></SwipeableRow>);
+    fireEvent(t.getByTestId('sw-more'), 'focus');
+    const s = flat(t.getByTestId('sw-more').props.style);
+    expect(s.borderColor).toBe(theme.extras.focusRing);
+    expect(ratio(s.borderColor, theme.c.bg)).toBeGreaterThanOrEqual(3);
+    t.unmount();
+  });
+});
