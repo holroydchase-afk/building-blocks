@@ -10,7 +10,7 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 5: ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu
 
-- Batch 6: MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad
+- Batch 6 landed.
 
 - Batch 7: Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen
 

@@ -32,6 +32,11 @@ import { OtpInput } from '@holroyd/building-blocks/native';
 - Don't hide the label.
 
 ## Accessibility
-A screen reader finds one field named "Sign-in code, 6 digits". The boxes are decoration and hidden from it, so digits are not announced per box. Boxes are at least `theme.minTarget` tall, shrink to share the row (no sideways scroll at 320 pt), and the whole row is the touch area. Box edges are 3:1 and digits 4.5:1 in every theme and mode. The error is Field's alert.
+A screen reader finds one field named "Sign-in code, 6 digits". The boxes are decoration and hidden from it, so digits are not announced per box. Boxes are at least `theme.minTarget` tall, shrink to share the row (no sideways scroll at 320 pt), and the whole row is the touch area. Box edges are 3:1 and digits 4.5:1 in every theme and mode. The error is Field's alert. Paste and the keyboard's one-time-code autofill both land in the one field, so a code never has to be retyped from memory.
+
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 1.4.11 Non-text Contrast; 3.3.1 Error Identification; 3.3.2 Labels or Instructions; 3.3.8 Accessible Authentication (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Text fields
+- Material 3: Text fields
 
 Stories: `src/native/stories/OtpInput.stories.tsx` (Light, Dark).

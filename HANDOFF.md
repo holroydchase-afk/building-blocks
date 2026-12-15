@@ -144,7 +144,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - Batch 5 (ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu): not started.
 
-  - Batch 6 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): not started.
+  - Batch 6 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): notes written on branch claude/site-a11y-notes-batch-6, open, waits for a Codex or Gemini review.
 
   - Batch 7 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): not started.
 

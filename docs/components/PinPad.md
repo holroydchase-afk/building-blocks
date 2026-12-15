@@ -31,4 +31,8 @@ import { PinPad } from '@holroyd/building-blocks/native';
 ## Accessibility
 The dots row is one element named "`label`, n of N digits typed" in a polite live region, so each press is announced. With `secure` on, no digit appears in any spoken string or in the drawn dots. Filled and empty dots differ by shape, not only colour. Each key is a button named by its digit; Delete is named by `deleteLabel`, which is also drawn. Keys draw 56 pt, never under the theme's minimum target, and fit three across in 320 pt. Text scales with the phone's text size. On the web, 0 to 9 type a digit, Backspace deletes and the arrow keys move between keys. Pressed, disabled and focus looks follow the shared state rules.
 
+Standards:
+- WCAG 2.2: 1.4.1 Use of Color; 2.1.1 Keyboard; 2.5.8 Target Size (Minimum); 3.3.1 Error Identification; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- Apple HIG: Entering data
+
 Stories: `src/native/stories/PinPad.stories.tsx` (Light, Dark).

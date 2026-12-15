@@ -27,4 +27,9 @@ import { MenuRow } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `button`. The accessible name is the words, then the count and value ("Messages, 2 new"). The row is at least 60 pt tall.
 
+Standards:
+- WCAG 2.2: 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Lists and tables
+- Material 3: Lists
+
 Stories: `src/native/stories/MenuRow.stories.tsx` (Light, Dark, EasyView).
