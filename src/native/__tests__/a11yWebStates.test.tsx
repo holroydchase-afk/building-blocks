@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Accordion, Menu, Select, ThemeProvider } from '..';
+import { Accordion, Menu, Popover, Select, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -102,5 +102,27 @@ describe('QA-R8-3 Select trigger: aria-expanded on the web', () => {
     expect(outer('sel').accessibilityState).toEqual({ expanded: false, disabled: false });
     fireEvent.press(screen.getByTestId('sel'));
     expect(outer('sel').accessibilityState).toEqual({ expanded: true, disabled: false });
+  });
+});
+
+// ---------- QA-R8-4 Popover trigger ----------
+describe('QA-R8-4 Popover trigger: aria-expanded on the web', () => {
+  const pop = (os: OS) => render(<In os={os}><Popover trigger={{ label: 'Details' }} title="About this" testID="pop"><Text>Body</Text></Popover></In>);
+  it('QA-R8-4 web: the trigger says aria-expanded false while closed and true once open, next to aria-haspopup, and both reach the DOM', () => {
+    pop('web');
+    expect(outer('pop')['aria-expanded']).toBe(false);
+    expect(pressableDom(outer('pop'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('pop'));
+    expect(outer('pop')['aria-expanded']).toBe(true);
+    const dom = pressableDom(outer('pop'));
+    expect(dom['aria-expanded']).toBe(true);
+    expect(dom['aria-haspopup']).toBe('dialog');
+  });
+  it.each(PHONES)('QA-R8-4 %s: unchanged, expanded stays in accessibilityState and no aria-expanded is added', (os) => {
+    pop(os);
+    expect(outer('pop')).not.toHaveProperty('aria-expanded');
+    expect(outer('pop').accessibilityState).toEqual({ expanded: false, disabled: false });
+    fireEvent.press(screen.getByTestId('pop'));
+    expect(outer('pop').accessibilityState).toEqual({ expanded: true, disabled: false });
   });
 });
