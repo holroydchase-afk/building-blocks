@@ -30,9 +30,9 @@ import { UploadStatus } from '@holroyd/building-blocks/native';
 - Don't offer Try again when the saved copy is gone.
 
 ## Accessibility
-- The whole list is one polite live region, so progress is announced without stealing focus.
+- The whole list is one polite live region, so on Android and the web progress is announced without stealing focus; iPhone VoiceOver does not read it out.
 - Try again and Remove are labelled buttons at least `theme.minTarget` tall.
 
 Standards:
-- WCAG 2.2: 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages
+- WCAG 2.2: 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
 - Apple HIG: Feedback
