@@ -10,8 +10,14 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 ## Props
 - `uri` (required): the playable file; `null` while the app is still getting it, which shows `loadingWords`.
 - `surface` (required): a component that receives `{ uri, playing, muted, onPlayingChange, onError }`, draws the video with the app's own engine, and reports back.
-- `failed`, `onRetry`, `errorLine`: when the app cannot get the file. A surface error shows the same line and Try again.
-- `onClose` (required). Words: `closeLabel`, `closeText`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`, `retryLabel`, `loadingWords`.
+- `failed`, `errorLine`: when the app cannot get the file. A surface error shows the same line and Try again.
+- `onRetry` (required): runs when Try again is pressed.
+- `onClose` (required): closes the player.
+- `closeLabel`, `playLabel`, `pauseLabel`, `soundOnLabel`, `soundOffLabel`: the names a screen reader speaks for the buttons. The visible words on Pause, Play, Sound on and Sound off are fixed English, and a label that does not contain its button's visible word is replaced by that word.
+- `closeText`: the visible word on Close.
+- `retryLabel`: the Try again button's name and visible words.
+- `loadingWords`: the line shown while `uri` is `null`.
+- `testID`.
 
 ## Do and don't
 **Do**
@@ -25,4 +31,9 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 ## Accessibility
 - Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall.
 - It always uses the dark palette, never pure black, which glares.
-- The error line is an alert, and Close stays available in every state.
+- The error line has the alert role, but it is not set up to be announced when it appears on iPhone or Android. Close stays available in every state.
+- On iPhone the player allows portrait and landscape, as far as the app's own orientation setting allows.
+
+Standards:
+- WCAG 2.2: 1.4.2 Audio Control; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Playing video

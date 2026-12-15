@@ -157,7 +157,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - Batch 9, #173 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, open, waits for a Codex or Gemini review.
 
-  - Batch 10 (Txt, UploadStatus, VideoPlayer, VideoPoster): not started.
+  - Batch 10, #174 (Txt, UploadStatus, VideoPlayer, VideoPoster): notes written on branch claude/site-a11y-notes-batch-10, open, waits for a Codex or Gemini review.
 
 ## Who has what (claim note, Dec 1, thread 'Fill Building Blocks component gaps')
 - This thread leads `/native`: tokens, themes and every general component in docs/product/SPEC-COMPONENT-GAPS.md (foundation PR first, then Tier 1, Tier 2, extras). Foundation review: docs/design/FOUNDATION-REVIEW-2026-12-01.md.
