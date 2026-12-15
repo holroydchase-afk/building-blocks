@@ -93,6 +93,11 @@ blockers: []
 - SITE-53/UXR-R12: with the phone Menu sheet open the bar sits above the sheet (`.menu-open .top` z-index 5), so the search field is on top of the list; placeholder is "Search components"; the sheet no longer scrolls the active link under the field on phones. SITE-54/UXR-R14: toggle icon 20x20, flex-shrink 0 (button too), which also keeps "Close" clear of the brand (SITE-49).
 - Proof: site-*.test.mjs 176/176, jest tests/site- 72/72, site-render-check 65 pages ok, tsc and eslint clean. Not committed. Next: commit, qa-tdd 3x, ux-reviewer re-check at 390 px.
 
+## Accessibility follow-ups, P2 roles and states (Dec 15, Duet thread, branch duet/a11y-p2-semantics, stacked on duet/a11y-web-focus)
+- A11Y-P2-1, 2, 4, 5, 6 fixed test-first (qa-tdd, jest 13829/0 3x): BottomSheet is role=dialog named by its label (iPhone announces the name on open); web aria-expanded on SwipeableRow More and aria-busy on busy StatusAction and Switch; Stepper and StickySectionList wrap their items in role=listitem on the web (no empty item for a null row, BUG-1); Rating on the web is a radiogroup of marks (arrows, Home, End, Space; one Tab stop).
+- A11Y-P2-3 StepScale readOnly NOT fixed: the ticket contradicts the PP-3.5 test (read-only rows say selected, no radio role). Chase picks one; red tests sit as it.failing in a11yP2Semantics.test.tsx.
+- Open (docs/runs/2026-12-15-qa-tdd-a11y-p2-semantics.md QA-R1..R8): no real screen reader check; BottomSheet name still not read on Android; Rating arrows not flipped right-to-left; same aria-expanded/aria-busy gap likely in Accordion, Menu, Select, Popover, DatePicker, FAB, Button, IconButton (code read only); qa-cycle verify miscounts it.failing/it.each tests.
+
 ## v1-to-v2 cycle (Dec 1, thread 'Take Building Blocks from v1 to v2')
 - Cycle file: an archived file (see docs/runs/README.md) (rubric of 8 lines, 63 units: 41 dev, 22 held-out by a sha rule). v1 pinned to main 8b242d8; v1 tag push is blocked from the cloud (record the sha, tag by a release link). Inputs frozen: `node scripts/eval-protocol.mjs verify an archived file (see docs/runs/README.md)` exits 0.
 - Done: Gap 1 of the cycle doc, `scripts/component-packet.mjs` (pack and tally, blind X/Y with a key, sign test), CP-1..CP-40 (53 node:test cases, red then green 3x), wired as `npm run test:scripts` inside `npm test`. QA-R1..R6 in docs/runs/2026-12-01-qa-tdd-component-packet-red.md (units file format, skip rules and verdict rules are assumptions recorded there).
@@ -108,6 +113,10 @@ blockers: []
 - W2 Easy view layer (Dec 2, engineer, PR 114): `ThemePreset`/`STANDARD_PRESET` (src/native/preset.ts, invalid or partial presets fall back to standard), `ThemeProvider preset`, `theme.preset/roomy`, `@holroyd/building-blocks/easy-view` exporting `EASY_VIEW_PRESET`, `easyView` kept as a deprecated shim (explicit preset wins), kit reads `roomy`, 2 px page-colour ring on danger Badge and AppTabBar badge (UX-R16). Jest 8529 pass, 2 red: EV-7 AppTabBar badge looks up testID `t-badge` but the existing contract (appTabBar.test.tsx) is `t-inbox-badge`; needs qa-tdd to fix the test.
 - Next cycle target: the MVP-o-matic pipeline (separate thread).
 - Not yet verified: real phone, VoiceOver, TalkBack (confirm on device).
+
+## Accessibility follow-ups, P2 names and labels (Dec 15, Duet thread, branch duet/a11y-p2-names, stacked on duet/a11y-p2-semantics)
+- A11Y-P2-7..11 fixed test-first (qa-tdd, jest 13840/0 3x): a pressable Avatar ignores decorative (dev warning); AvatarTile shows and speaks only a whole count above 0, across under 1 is one per row (count 0 now says nothing, was "0 people"); IconButton shares Button's label-in-name guard (`labelInName` in kit.tsx); ImageTile with onPress and no label is named "Open" with a dev warning; VideoPlayer has pauseText, playText, soundOnText, soundOffText (English defaults) and a blank word falls back to the label (QA-R1, also closeText).
+- Open (docs/runs/2026-12-15-qa-tdd-a11y-p2-names.md): no real screen reader check; Button and IconButton still draw an empty word for blank text (QA-R4).
 
 ## create-app DEPS.md (Dec 1, MV-6)
 - Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.

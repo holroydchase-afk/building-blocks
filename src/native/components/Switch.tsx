@@ -73,6 +73,8 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
       accessibilityLabel={label}
       accessibilityState={{ checked: value, ...(disabled ? { disabled: true } : null), ...(busy ? { busy: true } : null) }}
       aria-checked={value}
+      // A11Y-P2-2: react-native-web drops accessibilityState, so on the web busy is said with aria-busy. Phones keep accessibilityState.
+      {...(web && busy ? { 'aria-busy': true } : null)}
       disabled={disabled || undefined}
       onPress={() => { if (!inert) onValueChange(!value); }}
       onFocus={() => setFocused(true)}

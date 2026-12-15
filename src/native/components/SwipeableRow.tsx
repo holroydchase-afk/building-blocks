@@ -59,7 +59,7 @@ function ActionButton({ action, onPress, testID }: { action: SwipeAction; onPres
 }
 
 function MoreButton({ label, open, onPress, testID }: { label: string; open: boolean; onPress: () => void; testID?: string }) {
-  const { minTarget } = useTheme();
+  const { minTarget, os } = useTheme();
   const [focused, setFocused] = useState(false);
   const ring = useWebFocusRing(focused);
   return (
@@ -68,6 +68,8 @@ function MoreButton({ label, open, onPress, testID }: { label: string; open: boo
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ expanded: open }}
+      // A11Y-P2-2: react-native-web drops accessibilityState, so the web gets aria-expanded itself. Phones keep accessibilityState.
+      {...(os === 'web' ? { 'aria-expanded': open } : null)}
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
