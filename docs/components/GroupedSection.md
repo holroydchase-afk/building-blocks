@@ -23,4 +23,9 @@ import { GroupedSection } from '@holroyd/building-blocks/native';
 ## Accessibility
 A plain container with no role of its own. The surface color keeps ink at 4.5:1 or better in every theme and mode, and the android outline is a visible edge.
 
+Standards:
+- WCAG 2.2: 1.4.3 Contrast (Minimum)
+- Apple HIG: Lists and tables
+- Material 3: Cards
+
 Stories: `src/native/stories/GroupedSection.stories.tsx` (Light, Dark, EasyView).

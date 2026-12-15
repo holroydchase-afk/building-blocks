@@ -27,4 +27,9 @@ import { IconButton } from '@holroyd/building-blocks/native';
 ## Accessibility
 Role `button` with a label, and iOS's large content viewer shows the caption. The target is at least 60 by 60 pt. The caption grows with the text size up to 1.5x so a row still fits.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Buttons; Toolbars
+- Material 3: Icon buttons
+
 Stories: `src/native/stories/IconButton.stories.tsx` (Light, Dark, EasyView).
