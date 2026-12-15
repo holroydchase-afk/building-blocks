@@ -129,6 +129,11 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
   - PS-R4 (rename or warn for the web twin), PS-R5 (bytes doc note), dependency review (needs the repo's dependency graph on), `/messenger` not externally audited.
   - Row for Building Blocks in pm-tools STUDIO-STATUS.md: filed as an intake issue (Product Studio owns that repo).
 
+## Who has what (claim note, Dec 15, thread 'Document every Building Blocks component')
+- This thread alone owns the docs-site accessibility lane (Chase, Dec 15): every component page gets a one-line purpose, a live example, a props table and accessibility notes with the WCAG 2.2, Apple HIG and Material 3 references, about 8 components per PR, tests first. Spec: docs/product/SPEC-SITE-A11Y-NOTES.md. Then coverage under 80%, then Hearth's lowest-coverage modules (later threads).
+- It does not touch PR 164 (go public), repo settings, names or visibility, and never deploys: merging any of these PRs to main redeploys the live site, so each waits for a Codex or Gemini review and Chase's merge.
+- PRs, in merge order (PR 1 first; every later PR is branched from it):
+
 ## Who has what (claim note, Dec 1, thread 'Fill Building Blocks component gaps')
 - This thread leads `/native`: tokens, themes and every general component in docs/product/SPEC-COMPONENT-GAPS.md (foundation PR first, then Tier 1, Tier 2, extras). Foundation review: docs/design/FOUNDATION-REVIEW-2026-12-01.md.
 - `/chat` thread owns only its own chat folder and rebases on the foundation PR. The eval and MVP-o-matic threads do not edit this repo.
