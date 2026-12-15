@@ -134,7 +134,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 - It does not touch PR 164 (go public), repo settings, names or visibility, and never deploys: merging any of these PRs to main redeploys the live site, so each waits for a Codex or Gemini review and Chase's merge.
 - PRs, in merge order (PR 1 first; every later PR is branched from it):
 
-  - PR 1 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Open, not merged: waits for a Codex or Gemini review.
+  - PR 1, #165 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Open, not merged: waits for a Codex or Gemini review, and the A11Y-6 and SITE-9 browser tests (need Chromium) are still owed. Item 1 ends with these 10 PRs; item 2 (coverage under 80%) and item 3 (Hearth's lowest-coverage modules) are for later threads.
 
   - Batch 2 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): not started.
 
