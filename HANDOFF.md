@@ -150,7 +150,7 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 
   - Batch 8 (ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack): not started.
 
-  - Batch 9 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, open, waits for a Codex or Gemini review.
+  - Batch 9, #173 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, open, waits for a Codex or Gemini review.
 
   - Batch 10 (Txt, UploadStatus, VideoPlayer, VideoPoster): not started.
 
