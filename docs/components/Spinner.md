@@ -25,10 +25,10 @@ What gluestack calls it: Spinner.
 - Don't make it pressable.
 
 ## Accessibility
-Role `progressbar`, name = label, busy state, polite live region. On iPhone the label is announced once when it appears; Android has only the polite live region; the web announces nothing. With Reduce Motion the label is drawn as text, so the ring is never the only signal. Accent ring is 3:1 on the page. It has no hit area and is not focusable.
+Role `progressbar`, name = label, busy state, polite live region. The label is announced once when the spinner appears, not again when it redraws. On iPhone that is an explicit announcement; on Android the polite live region carries it; on the web the label is written into one shared, visually hidden status region (role status, polite) a moment after that region exists, so a browser screen reader reads it. With Reduce Motion the label is drawn as text, so the ring is never the only signal. Accent ring is 3:1 on the page. It has no hit area and is not focusable.
 
 Standards:
-- WCAG 2.2: 1.1.1 Non-text Content; 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value; 4.1.3 Status Messages
 - Apple HIG: Progress indicators
 - Material 3: Progress indicators
 
