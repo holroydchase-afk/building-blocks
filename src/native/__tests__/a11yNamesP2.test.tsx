@@ -182,3 +182,144 @@ describe('A11Y-P2-11 VideoPlayer: the visible control words are props, so a tran
     expect(screen.getByRole('button', { name: 'Turn sound on' })).toBeTruthy();
   });
 });
+
+// ---------- Post-build (qa-tdd, from what the fixes revealed) ----------
+/** Runs `fn` as a production build would (__DEV__ false), then puts the flag back. */
+const asProduction = (fn: () => void) => {
+  const g = globalThis as { __DEV__?: boolean };
+  const was = g.__DEV__;
+  g.__DEV__ = false;
+  try { fn(); } finally { g.__DEV__ = was; }
+};
+
+describe('A11Y-P2-7 post: Avatar decorative and onPress over time, and in a production build', () => {
+  it('A11Y-P2-7 post: a production build does not warn, and the button is still reachable', () => {
+    asProduction(() => {
+      render(<In><Avatar name="Ada" decorative onPress={() => {}} /></In>);
+      expect(screen.getByRole('button', { name: 'Ada' })).toBeTruthy();
+    });
+    expect(warn.mock.calls.filter((c) => /Avatar/.test(String(c[0])))).toHaveLength(0);
+  });
+  it('A11Y-P2-7 post: dropping onPress hides a decorative avatar again; adding it back makes it reachable', () => {
+    const t = render(<In><Avatar name="Ada" decorative onPress={() => {}} testID="a" /></In>);
+    expect(screen.getByRole('button', { name: 'Ada' })).toBeTruthy();
+    t.rerender(<In><Avatar name="Ada" decorative testID="a" /></In>);
+    expect(screen.queryByLabelText('Ada')).toBeNull();
+    t.rerender(<In><Avatar name="Ada" decorative onPress={() => {}} testID="a" /></In>);
+    expect(screen.getByRole('button', { name: 'Ada' })).toBeTruthy();
+  });
+  it('A11Y-P2-7 post: a pressable avatar without decorative does not warn', () => {
+    render(<In><Avatar name="Ada" onPress={() => {}} /></In>);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('A11Y-P2-8 post: AvatarTile count and width edges', () => {
+  const tile = (count: number, across = 3) => (
+    <In><AvatarTile name="Team" count={count} avatars={['Ann Ray']} picked across={across} onPress={() => {}} /></In>
+  );
+  const widthOf = (t: ReturnType<typeof render>) => {
+    for (let n = t.getByRole('button').parent; n; n = n.parent) {
+      const w = flat(n.props?.style).width;
+      if (w !== undefined) return String(w);
+    }
+    return '';
+  };
+  it.each([[0.999], [1e-9], [-0.5]])('A11Y-P2-8 post: count %p (under 1 once whole) draws and speaks no count', (count) => {
+    render(tile(count));
+    expect(screen.queryByTestId('tile-count')).toBeNull();
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Team, picked');
+  });
+  it.each([[99.9, '99 people'], [2.0, '2 people'], [1e6, '1000000 people']])('A11Y-P2-8 post: count %p reads %p, drawn and spoken alike', (count, words) => {
+    render(tile(count));
+    expect(screen.getByTestId('tile-count').props.children).toBe(words);
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe(`Team, ${words}, picked`);
+  });
+  it('A11Y-P2-8 post: a count passed as a string (untyped caller) is not read out', () => {
+    render(<In><AvatarTile {...({ name: 'Team', count: '3', avatars: [], picked: false, across: 3, onPress: () => {} } as unknown as React.ComponentProps<typeof AvatarTile>)} /></In>);
+    expect(screen.queryByTestId('tile-count')).toBeNull();
+  });
+  it.each([[1, '100.000%'], [2.9, '50.000%'], [3, '33.333%'], [4, '25.000%']])('A11Y-P2-8 post: across %p gives %p (whole numbers unchanged)', (across, width) => {
+    const t = render(tile(2, across));
+    expect(widthOf(t)).toBe(width);
+  });
+});
+
+describe('A11Y-P2-9 post: IconButton name edges', () => {
+  const ICON = { sf: 'xmark', md: 'close' };
+  it.each([[''], ['   ']])('A11Y-P2-9 post: a blank word %p never becomes the name; the label stays', (text) => {
+    render(<In><IconButton label="Close this window" text={text} icon={ICON} onPress={() => {}} /></In>);
+    expect(screen.getByRole('button').props.accessibilityLabel).toBe('Close this window');
+  });
+  it.each(OSES)('A11Y-P2-9 post %s: disabled and busy keep the guarded name', (os) => {
+    const t = render(<In os={os}><IconButton label="Share this item" text="Send" icon={ICON} onPress={() => {}} disabled /></In>);
+    expect(t.getByRole('button').props.accessibilityLabel).toBe('Send');
+    t.rerender(<In os={os}><IconButton label="Share this item" text="Send" icon={ICON} onPress={() => {}} busy /></In>);
+    expect(t.getByRole('button').props.accessibilityLabel).toBe('Send');
+  });
+  it('A11Y-P2-9 post: the large content viewer title is still the visible word', () => {
+    render(<In><IconButton label="Share this item" text="Send" icon={ICON} onPress={() => {}} /></In>);
+    expect(screen.getByRole('button').props.accessibilityLargeContentTitle).toBe('Send');
+  });
+});
+
+describe('A11Y-P2-10 post: ImageTile fallback name edges', () => {
+  const mine = () => warn.mock.calls.filter((c) => /ImageTile/.test(String(c[0])));
+  it('A11Y-P2-10 post: the fallback name is "Open", the default word the kit uses for an open action', () => {
+    render(<In><ImageTile onPress={() => {}} testID="t"><Text>x</Text></ImageTile></In>);
+    expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Open');
+  });
+  it('A11Y-P2-10 post: a disabled tile with no label is named and reports disabled', () => {
+    render(<In><ImageTile onPress={() => {}} disabled testID="t"><Text>x</Text></ImageTile></In>);
+    const t = screen.getByTestId('t');
+    expect(t.props.accessibilityLabel).toBe('Open');
+    expect(t.props.accessibilityState).toMatchObject({ disabled: true });
+  });
+  it('A11Y-P2-10 post: a new onPress on every render still warns once', () => {
+    const t = render(<In><ImageTile onPress={() => {}} testID="t"><Text>x</Text></ImageTile></In>);
+    t.rerender(<In><ImageTile onPress={() => {}} testID="t"><Text>x</Text></ImageTile></In>);
+    t.rerender(<In><ImageTile onPress={() => {}} extra={3} testID="t"><Text>x</Text></ImageTile></In>);
+    expect(mine()).toHaveLength(1);
+  });
+  it('A11Y-P2-10 post: a production build names the tile "Open" and does not warn', () => {
+    asProduction(() => {
+      render(<In><ImageTile onPress={() => {}} testID="t"><Text>x</Text></ImageTile></In>);
+      expect(screen.getByTestId('t').props.accessibilityLabel).toBe('Open');
+    });
+    expect(mine()).toHaveLength(0);
+  });
+  it('A11Y-P2-10 post: a blank label without onPress is a plain decorative view, not an image stop named by spaces', () => {
+    render(<In><ImageTile label="   " testID="t"><Text>x</Text></ImageTile></In>);
+    const v = screen.getByTestId('t');
+    expect(v.props.accessibilityRole).toBeUndefined();
+    expect(v.props.accessible).toBeFalsy();
+    expect(mine()).toHaveLength(0);
+  });
+});
+
+describe('A11Y-P2-11 post: VideoPlayer word props', () => {
+  const Surface = () => <Text>surface</Text>;
+  const player = (props: Record<string, unknown> = {}) => (
+    <In>
+      <VideoPlayer {...({ uri: 'file://v.mp4', onRetry: () => {}, onClose: () => {}, surface: Surface, ...props } as unknown as React.ComponentProps<typeof VideoPlayer>)} />
+    </In>
+  );
+  it('A11Y-P2-11 post: a word with an untranslated English label is spoken as the word (label in name still holds)', () => {
+    render(player({ pauseText: 'Pausar' }));
+    expect(screen.getByText('Pausar')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+  });
+  it('A11Y-P2-11 post: a new file starts playing again and keeps the translated words', () => {
+    const t = render(player({ pauseText: 'Pausar', playText: 'Reproducir', pauseLabel: 'Pausar el video', playLabel: 'Reproducir el video' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Pausar el video' }));
+    expect(screen.getByText('Reproducir')).toBeTruthy();
+    t.rerender(player({ uri: 'file://w.mp4', pauseText: 'Pausar', playText: 'Reproducir', pauseLabel: 'Pausar el video', playLabel: 'Reproducir el video' }));
+    expect(screen.getByText('Pausar')).toBeTruthy();
+  });
+  it('A11Y-P2-11 post: the error state (A11Y-FIX-4) is untouched: Try again and Close keep their words', () => {
+    render(player({ failed: true, closeText: 'Cerrar', closeLabel: 'Cerrar el video' }));
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cerrar el video' })).toBeTruthy();
+    expect(screen.queryByText('Pause')).toBeNull();
+  });
+});
