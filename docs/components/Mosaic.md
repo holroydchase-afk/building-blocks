@@ -17,7 +17,7 @@ Shape maths: `mosaicShape`, `mosaicTiles`, `clampAspect`. Right-to-left order fo
 **Do** give every item a unique `id`; duplicate ids are keyed by order of occurrence. **Don't** rely on a default wording; there is none.
 
 ## Accessibility
-Each tile is a button named by `labelFor(index, total, extra)`, the 48 pt is a minimum inside the aspect box (the parent can still be larger, never smaller than the content needs). A tile whose `labelFor` returns an empty string or throws is inert (not a button, so an unnamed button never exists; a dev build warns once) and its "+N" chip text stays readable. `clampAspect` treats negative, zero, NaN and infinite sizes as missing (4:3). A tile whose `renderItem` throws is replaced by an empty tile.
+Each tile is a button named by `labelFor(index, total, extra)`. Each tile is at least `theme.minTarget` (44 pt, or 48 pt in Easy view) inside the aspect box (the parent can still be larger, never smaller than the content needs). A tile whose `labelFor` returns an empty string or throws is inert (not a button, so an unnamed button never exists; a dev build warns once) and its "+N" chip text stays readable. `clampAspect` treats negative, zero, NaN and infinite sizes as missing (4:3). A tile whose `renderItem` throws is replaced by an empty tile.
 
 Standards:
 - WCAG 2.2: 1.1.1 Non-text Content; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
