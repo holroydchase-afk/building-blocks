@@ -26,4 +26,8 @@ A plain divider is decoration: no role, no label, hidden from screen readers. A 
 
 What gluestack calls it: Divider.
 
+Standards:
+- WCAG 2.2: 1.1.1 Non-text Content; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text
+- Material 3: Divider
+
 Stories: `src/native/stories/Divider.stories.tsx` (Light, Dark).

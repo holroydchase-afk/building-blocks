@@ -4,7 +4,7 @@ The component docs listed here are skipped by A11Y-4 until their Accessibility n
 
 - Batch 2: Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup
 
-- Batch 3: Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider
+- Batch 3 landed.
 
 - Batch 4: EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton
 

@@ -29,3 +29,7 @@ import { DemoBar } from '@holroyd/building-blocks/native';
 - The bar is a region named "Demo". Details is a button with `aria-expanded` and `aria-controls` pointing at the drawer.
 - Escape closes the drawer on the web and puts focus back on Details.
 - The row is one target tall (`theme.minTarget`). The badge is real capitals, not small caps.
+
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 2.1.1 Keyboard; 2.4.3 Focus Order; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
+- Apple HIG: Disclosure controls
