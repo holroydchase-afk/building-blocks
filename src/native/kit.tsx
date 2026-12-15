@@ -409,6 +409,8 @@ export function MenuLine() {
 }
 
 const plural = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`;
+/** A whole number above 0, or 0 for anything else (NaN, Infinity, negative, under 1): the same rule as a Tabs badge. */
+const wholeAbove0 = (n: number) => (Number.isFinite(n) && Math.floor(n) > 0 ? Math.floor(n) : 0);
 const initialOf = (name: string) => (name.trim().split(/\s+/).pop() ?? '?').charAt(0).toUpperCase() || '?';
 /** On the web a word wider than its box would spill out; phones already break it. */
 const breakLongWords = (Platform.OS === 'web' ? { overflowWrap: 'anywhere' } : {}) as TextStyle;
@@ -428,13 +430,17 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   const need = highContrast ? 7 : 4.5;
   const disc = [c.fill, c.surface, c.bg].find((d) => contrast(c.ink, d) >= need) ?? c.bg;
   const ring = picked ? c.accentSoft : c.bg; // the dots and tick sit on the tile's own fill
-  const words = plural(count, unit);
+  // Only a whole count above 0 is drawn and spoken; anything else (NaN, -1, 0) leaves the count out.
+  const shown = wholeAbove0(count);
+  const words = shown ? plural(shown, unit) : null;
+  // Fewer than 1 across (0, negative, not a number) is one tile to the row, never an Infinity or NaN width.
+  const perRow = wholeAbove0(across) || 1;
   const focus = useRing();
   return (
-    <View style={{ width: `${(100 / across).toFixed(3)}%` as `${number}%` }}>
+    <View style={{ width: `${(100 / perRow).toFixed(3)}%` as `${number}%` }}>
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${words}, ${picked ? 'picked' : 'not picked'}`}
+      accessibilityLabel={[name, words, picked ? 'picked' : 'not picked'].filter(Boolean).join(', ')}
       {...(os === 'web' ? { 'aria-pressed': picked } : { accessibilityState: { selected: picked } })}
       {...focus.handlers}
       onPress={onPress}
@@ -457,7 +463,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
       </View>
       {/* The whole name, never cut; a word too long even for a narrow tile breaks rather than spills out. */}
       <Text style={[type('headline'), styles.tileName, { color: c.ink }, breakLongWords]}>{name}</Text>
-      <Text testID="tile-count" style={[type(roomy ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
+      {words ? <Text testID="tile-count" style={[type(roomy ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text> : null}
     </Pressable>
     </View>
   );
