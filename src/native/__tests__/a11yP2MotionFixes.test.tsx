@@ -12,7 +12,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { contrast, ImageViewer, InputGroup, OtpInput, SensitiveField, ThemeProvider } from '..';
+import { contrast, ImageViewer, InputGroup, OtpInput, paletteFor, SensitiveField, ThemeProvider } from '..';
 import { buildTheme } from '../theme';
 import { COMBOS } from './modes';
 
@@ -178,5 +178,110 @@ describe('A11Y-P2-16 InputGroup (web): a focused field with an error still shows
     if (flat(t.getByTestId('g-box').props.style).outlineWidth !== rest.outlineWidth) bad.push('outline stays after blur');
     t.unmount();
     expect(bad).toEqual([]);
+  });
+});
+
+// ---------- Post-build (qa-tdd, after reading the fix diffs) ----------
+describe('A11Y-P2-13 post: the pan buttons in every theme, at large text, and when the picture changes', () => {
+  it.each(ALL)('A11Y-P2-13 post %s: zoomed, every pan word reads 4.5:1 on its button and the button edge 3:1 on the scrim', (_l, combo) => {
+    const p = paletteFor('ios', true, combo.theme, combo.highContrast);
+    const t = viewer({}, { os: 'ios', theme: combo.theme, dark: combo.dark, highContrast: combo.highContrast });
+    press('Zoom in');
+    const bad: string[] = [];
+    for (const w of PAN) {
+      const word = flat(t.getByText(w).props.style);
+      const box = flat(t.getByRole('button', { name: w }).props.style);
+      if (!(ratio(word.color, box.backgroundColor) >= 4.5)) bad.push(`${w} word ${String(word.color)} on ${String(box.backgroundColor)}`);
+      if (!(ratio(box.borderColor, p.bg) >= 3) && !(ratio(box.backgroundColor, p.bg) >= 3)) bad.push(`${w} button edge ${String(box.borderColor)} on ${p.bg}`);
+    }
+    t.unmount();
+    expect(bad).toEqual([]);
+  });
+  it('A11Y-P2-13 post at 200 percent text and in Easy view the pan buttons keep the preset target and their words scale', () => {
+    for (const extra of [{ fontScale: 2 }, { easyView: true }]) {
+      const t = viewer({}, extra);
+      press('Zoom in');
+      const min = extra.easyView ? 48 : 44;
+      for (const w of PAN) {
+        const s = flat(t.getByRole('button', { name: w }).props.style);
+        expect(Number(s.minHeight)).toBeGreaterThanOrEqual(min);
+        expect(t.getByText(w).props.allowFontScaling).not.toBe(false);
+      }
+      t.unmount();
+    }
+  });
+  it('A11Y-P2-13 post a new picture starts unzoomed and centred: the pan buttons go away', () => {
+    const ui = (index: number) => <P><ImageViewer visible items={ITEMS} index={index} onIndexChange={noop} onClose={noop} /></P>;
+    const t = render(ui(0));
+    press('Zoom in');
+    press('Pan up');
+    t.rerender(ui(1));
+    for (const w of PAN) expect(screen.queryByRole('button', { name: w })).toBeNull();
+    expect(shift()).toEqual({ x: 0, y: 0 });
+  });
+  it('A11Y-P2-13 post each edge disables only its own direction, and the opposite button brings the picture back', () => {
+    viewer();
+    press('Zoom in');
+    for (let i = 0; i < 20 && !isOff('Pan down'); i++) press('Pan down');
+    expect([isOff('Pan down'), isOff('Pan up'), isOff('Pan left'), isOff('Pan right')]).toEqual([true, false, false, false]);
+    const low = shift().y;
+    press('Pan up');
+    expect(shift().y).toBeGreaterThan(low);
+    expect(isOff('Pan down')).toBe(false);
+  });
+});
+
+describe('A11Y-P2-14/15 post: both directions of the web autofill hint', () => {
+  it('A11Y-P2-14 post web: a caller sms-otp is kept as given (only the default changes)', () => {
+    render(<P os="web"><OtpInput label="Code" value="" onChange={noop} autoComplete="sms-otp" testID="otp" /></P>);
+    expect(screen.getByTestId('otp').props.autoComplete).toBe('sms-otp');
+  });
+  it('A11Y-P2-15 post web: kind code turned off by the caller still falls back to one-time-code', () => {
+    render(<P os="web"><SensitiveField kind="code" label="Thing" value="" onChangeText={noop} autoComplete="off" /></P>);
+    expect(screen.getByLabelText('Thing').props.autoComplete).toBe('one-time-code');
+  });
+});
+
+describe('A11Y-P2-16 post: the error outline only where it belongs, and with room around it', () => {
+  const group = (os: string, extra: Record<string, unknown> = {}) => render(<P os={os} {...extra}>
+    <InputGroup label="Amount" value="" onChangeText={noop} error="Enter an amount" end={{ kind: 'button', label: 'Clear', onPress: noop }} testID="g" {...extra} />
+  </P>);
+  it('A11Y-P2-16 post web, no error: focus still uses the accent ring border and no outline (unchanged)', () => {
+    const theme = buildTheme({ os: 'web' });
+    render(<P os="web"><InputGroup label="Amount" value="" onChangeText={noop} testID="g" /></P>);
+    fireEvent(screen.getByTestId('g'), 'focus');
+    const s = flat(screen.getByTestId('g-box').props.style);
+    expect(s.borderColor).toBe(theme.c.accent);
+    expect(s.outlineWidth).toBeUndefined();
+  });
+  it.each(['ios', 'android'])('A11Y-P2-16 post %s with an error: focusing draws no outline (phones keep their look)', (os) => {
+    const t = group(os);
+    const before = flat(t.getByTestId('g-box').props.style);
+    fireEvent(t.getByTestId('g'), 'focus');
+    expect(flat(t.getByTestId('g-box').props.style)).toEqual(before);
+  });
+  it('A11Y-P2-16 post web with an error: focusing the button addon (not the input) puts no outline on the box', () => {
+    const t = group('web');
+    fireEvent(t.getByTestId('g-end'), 'focus');
+    expect(flat(t.getByTestId('g-box').props.style).outlineWidth).toBeUndefined();
+  });
+  it('A11Y-P2-16 post web: the gap above and below the box is at least the outline width plus its offset, so it never covers the label or the error words', () => {
+    const t = group('web');
+    fireEvent(t.getByTestId('g'), 'focus');
+    const box = flat(t.getByTestId('g-box').props.style);
+    const wrap = t.getByTestId('g-box').parent?.parent;
+    const gap = Number(flat(wrap?.props.style).gap ?? 0);
+    expect(gap).toBeGreaterThanOrEqual(Number(box.outlineWidth) + Number(box.outlineOffset));
+  });
+  it('A11Y-P2-16 post web at 200 percent text and in Easy view the focused error box keeps its size', () => {
+    for (const extra of [{ fontScale: 2 }, { easyView: true }]) {
+      const t = render(<P os="web" {...extra}><InputGroup label="Amount" value="" onChangeText={noop} error="Enter an amount" testID="g" /></P>);
+      const rest = flat(t.getByTestId('g-box').props.style);
+      fireEvent(t.getByTestId('g'), 'focus');
+      const on = flat(t.getByTestId('g-box').props.style);
+      expect([on.minHeight, on.borderWidth]).toEqual([rest.minHeight, rest.borderWidth]);
+      expect(Number(on.outlineWidth)).toBeGreaterThanOrEqual(2);
+      t.unmount();
+    }
   });
 });
