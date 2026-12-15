@@ -132,3 +132,15 @@ describe('A11Y-FIX-4 VideoPlayer on the web reaches a live region', () => {
     expect(region()!.textContent).toBe('The video stopped.');
   });
 });
+
+describe('A11Y-FIX-2 the shared web region does not grow', () => {
+  it('A11Y-FIX-2 fifty announcements in a row still make exactly one region, holding the last words', () => {
+    for (let i = 0; i < 50; i++) {
+      const t = render(<Web><Spinner label={`Loading part ${i}`} /></Web>);
+      t.unmount();
+    }
+    later();
+    expect(regions()).toHaveLength(1);
+    expect(region()!.textContent).toBe('Loading part 49');
+  });
+});
