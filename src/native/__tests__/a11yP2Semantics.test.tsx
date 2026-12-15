@@ -7,7 +7,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { BottomSheet, StatusAction, StepScale, SwipeableRow, Switch, ThemeProvider } from '..';
+import { BottomSheet, StatusAction, Stepper, StepScale, SwipeableRow, Switch, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -143,6 +143,56 @@ describe('A11Y-P2-3 StepScale readOnly: radio semantics with a checked state, st
       expect(dom['aria-checked']).toBe(k === 'b');
       expect(String(dom.tabIndex ?? '-1')).toBe('-1');
     }
+  });
+});
+
+// ---------- shared: what a role=list owns ----------
+type N = { parent: N | null; props: Props; type: unknown; findAll: (f: (n: N) => boolean) => N[] };
+const SKIP = new Set(['none', 'presentation']);
+/** The nearest host ancestor (below `stop`, or `stop` itself) that carries a role a screen reader sees. Components above a host
+ *  element repeat its props, so only host elements (string types) count. */
+const roledParent = (n: N, stop: N): N | null => {
+  for (let p = n.parent; p; p = p.parent) {
+    if (p === stop) return p;
+    const r = roleOf(p.props);
+    if (typeof p.type === 'string' && r !== undefined && !SKIP.has(String(r))) return p;
+  }
+  return null;
+};
+/** Every element under `list` whose nearest roled ancestor is the list itself, with its role: these are what the list owns. */
+const ownedRoles = (list: N): string[] =>
+  list.findAll((n) => typeof n.type === 'string' && n !== list)
+    .filter((n) => { const r = roleOf(n.props); return r !== undefined && !SKIP.has(String(r)) && roledParent(n, list) === list; })
+    .map((n) => String(roleOf(n.props)));
+/** True when `n` sits inside an element with role listitem that is itself owned by `list`. */
+const inListItem = (n: N, list: N): boolean => {
+  for (let p: N | null = n; p && p !== list; p = roledParent(p, list)) if (roleOf(p.props) === 'listitem' && roledParent(p, list) === list) return true;
+  return false;
+};
+
+// ---------- A11Y-P2-4 Stepper with onStepPress ----------
+describe('A11Y-P2-4 Stepper with onStepPress: the list owns only list items (web)', () => {
+  const STEPS = ['Account', 'Profile', 'Review', 'Done'];
+  const st = (os: OS, onStepPress?: (i: number) => void) => render(<In os={os}><Stepper steps={STEPS} current={2} onStepPress={onStepPress} testID="st" /></In>);
+  it('A11Y-P2-4 web: every element the list owns is a listitem, and each finished-step button sits inside one', () => {
+    st('web', noop);
+    const list = screen.getByTestId('st') as unknown as N;
+    expect(roleOf(list.props)).toBe('list');
+    const owned = ownedRoles(list);
+    expect(owned).toHaveLength(STEPS.length);
+    expect(owned.filter((r) => r !== 'listitem')).toEqual([]);
+    for (const i of [0, 1]) {
+      const b = screen.getByTestId(`st-step-${i}`) as unknown as N;
+      expect(roleOf(b.props)).toBe('button');
+      expect(inListItem(b, list)).toBe(true);
+    }
+  });
+  it('A11Y-P2-4 web: the finished-step buttons still press with their index and keep their names', () => {
+    const onStepPress = jest.fn();
+    st('web', onStepPress);
+    fireEvent.press(screen.getByTestId('st-step-1'));
+    expect(onStepPress).toHaveBeenCalledWith(1);
+    expect(screen.getByTestId('st-step-0').props.accessibilityLabel).toBe('Step 1 of 4, Account, complete');
   });
 });
 
