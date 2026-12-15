@@ -322,4 +322,16 @@ describe('A11Y-P2-11 post: VideoPlayer word props', () => {
     expect(screen.getByRole('button', { name: 'Cerrar el video' })).toBeTruthy();
     expect(screen.queryByText('Pause')).toBeNull();
   });
+  it.each([['pauseText'], ['soundOffText']])('A11Y-P2-11 post: QA-R1 A11Y-P2-11 a blank %s never leaves a control with no visible word', (prop) => {
+    render(player({ [prop]: '' }));
+    const bad: string[] = [];
+    for (const name of ['Pause the video', 'Turn sound off']) {
+      const btn = screen.getByRole('button', { name });
+      const words = btn.findAll((n) => typeof n.type === 'string' && /Text/.test(String(n.type)))
+        .map((n) => [n.props.children].flat().filter((x: unknown) => typeof x === 'string').join(''))
+        .join('').trim();
+      if (!words) bad.push(`${name} shows no word`);
+    }
+    expect(bad).toEqual([]);
+  });
 });
