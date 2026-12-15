@@ -21,4 +21,9 @@ import { Card } from '@holroyd/building-blocks/native';
 ## Accessibility
 A Card is a plain container with no role of its own, so it adds nothing to the reading order. Put a header (`Txt role="header"`) inside when the group needs a name.
 
+Standards:
+- WCAG 2.2: 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence
+- Apple HIG: Layout
+- Material 3: Cards
+
 Stories: `src/native/stories/Card.stories.tsx` (Light, Dark, EasyView).
