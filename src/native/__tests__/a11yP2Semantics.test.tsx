@@ -474,6 +474,23 @@ describe('A11Y-P2-6 post: the web radiogroup at its edges', () => {
   });
 });
 
+describe('BUG-1 StickySectionList on the web: a row the app draws as nothing leaves no empty list item', () => {
+  interface Row { id: string; name: string }
+  const SECTIONS = [{ key: 'a', title: 'Today', data: [{ id: '1', name: 'one' }, { id: '2', name: 'hidden' }, { id: '3', name: 'three' }] }];
+  it('BUG-1 web: renderItem returning null (allowed by its type) adds no list item, so the count a screen reader says is right', () => {
+    render(
+      <In os="web">
+        <StickySectionList<Row> sections={SECTIONS} keyExtractor={(r) => r.id} testID="l"
+          renderItem={({ item }) => (item.id === '2' ? null : <Text testID={`row-${item.id}`}>{item.name}</Text>)} />
+      </In>,
+    );
+    const list = screen.getByTestId('l') as unknown as N;
+    const items = list.findAll((n) => typeof n.type === 'string' && roleOf(n.props) === 'listitem');
+    expect({ empty: items.filter((n) => n.findAll((c) => typeof c.type === 'string' && c !== n).length === 0).length }).toEqual({ empty: 0 });
+    expect(items).toHaveLength(3);
+  });
+});
+
 /** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
 function domOf(props: Props, element = 'div'): Record<string, unknown> {
   const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
