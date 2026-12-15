@@ -4,12 +4,13 @@
 // afterwards) and hands in a `uri` and a `surface` that draws it, so this layer adds no video dependency. It starts playing with sound, because the person
 // already tapped Play on the poster. Every control is a word button (Pause or Play, sound off or on, Close), on the dark palette (never pure black, which
 // glares). If the file cannot be fetched or the surface fails, it says so in plain words with Try again; never a blank or spinning screen.
-import React, { useState, type ComponentType } from 'react';
+import React, { useEffect, useState, type ComponentType } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { paletteFor, SPACE } from '../tokens';
+import { announce } from './_internal/announce';
 
 /** What a video surface receives. The app's surface draws the video and reports back. */
 export interface VideoSurfaceProps {
@@ -49,6 +50,9 @@ export function VideoPlayer({
   // The error belongs to the file it happened on: a different file starts clean.
   const [brokenUri, setBrokenUri] = useState<string | null>(null);
   const bad = !!failed || (uri !== null && brokenUri === uri);
+  // The alert role alone is not read when the line appears on iPhone or Android: announce it once on entering the error state
+  // (and again only if the words change), on every platform; the web goes through the shared page region.
+  useEffect(() => { if (bad) announce(errorLine, os); }, [bad, errorLine, os]);
   return (
     <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.screen, { backgroundColor: p.bg }]} testID={testID}>
@@ -57,7 +61,9 @@ export function VideoPlayer({
         </View>
         {bad ? (
           <View style={styles.center}>
-            <Txt style={styles.centerText} role="alert">{errorLine}</Txt>
+            <View accessibilityLiveRegion="assertive">
+              <Txt style={styles.centerText} role="alert">{errorLine}</Txt>
+            </View>
             <Button variant="secondary" label={retryLabel} onPress={() => { setBrokenUri(null); onRetry(); }} />
           </View>
         ) : uri ? (
