@@ -8,7 +8,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Accordion, Menu, Popover, Select, ThemeProvider } from '..';
+import { Accordion, DatePicker, Menu, Popover, Select, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -124,5 +124,24 @@ describe('QA-R8-4 Popover trigger: aria-expanded on the web', () => {
     expect(outer('pop').accessibilityState).toEqual({ expanded: false, disabled: false });
     fireEvent.press(screen.getByTestId('pop'));
     expect(outer('pop').accessibilityState).toEqual({ expanded: true, disabled: false });
+  });
+});
+
+// ---------- QA-R8-5 DatePicker trigger ----------
+const NOW = new Date(2026, 2, 3, 9, 30);
+describe('QA-R8-5 DatePicker trigger: aria-expanded on the web', () => {
+  const dp = (os: OS) => render(<In os={os}><DatePicker label="Due date" value={null} onChange={noop} now={NOW} testID="d" /></In>);
+  it('QA-R8-5 web: the trigger says aria-expanded false while closed and true once open, and both reach the DOM', () => {
+    dp('web');
+    expect(outer('d')['aria-expanded']).toBe(false);
+    expect(pressableDom(outer('d'))['aria-expanded']).toBe(false);
+    fireEvent.press(screen.getByTestId('d'));
+    expect(outer('d')['aria-expanded']).toBe(true);
+    expect(pressableDom(outer('d'))['aria-expanded']).toBe(true);
+  });
+  it.each(PHONES)('QA-R8-5 %s: unchanged, expanded stays in accessibilityState and no aria-expanded is added', (os) => {
+    dp(os);
+    expect(outer('d')).not.toHaveProperty('aria-expanded');
+    expect(outer('d').accessibilityState).toEqual({ expanded: false, disabled: false });
   });
 });
