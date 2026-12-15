@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-14 Avatar: a person's picture, or their letters on a soft accent disc. The name is the spoken label.
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { pressedStyle, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
@@ -24,7 +24,8 @@ export interface AvatarProps {
   status?: string;
   /** Makes the avatar a button named by `name`. */
   onPress?: () => void;
-  /** Hide it from screen readers because the name is drawn right beside it. */
+  /** Hide it from screen readers because the name is drawn right beside it. Ignored when `onPress` is set: a button is
+   *  never hidden (a dev build warns once). */
   decorative?: boolean;
   testID?: string;
 }
@@ -53,7 +54,15 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
   const dot = Math.round(side * DOT_SHARE);
   const sub = (s: string) => (testID ? `${testID}-${s}` : undefined);
   const label = status ? `${name}, ${status}` : name;
-  const hide = decorative ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : null;
+  // A working button is never hidden from screen readers, whatever `decorative` says.
+  const hidden = !!decorative && !onPress;
+  const warned = useRef(false);
+  useEffect(() => {
+    if (!decorative || !onPress || warned.current || typeof __DEV__ === 'undefined' || !__DEV__) return;
+    warned.current = true;
+    console.warn('Avatar: decorative is ignored when onPress is set, because a button must stay reachable by screen readers.');
+  });
+  const hide = hidden ? { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true } : null;
   const disc = (
     <View testID={sub('frame')} style={{ width: side, height: side }}>
       <View testID={sub('fill')} style={[styles.disc, { width: side, height: side, backgroundColor: fillColor }]}>
