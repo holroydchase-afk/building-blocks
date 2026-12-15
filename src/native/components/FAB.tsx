@@ -54,6 +54,8 @@ export function FAB({ label, icon, onPress, extended = true, position = 'end', t
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+        // QA-R8-7: react-native-web drops accessibilityState, so on the web busy is said with aria-busy. Phones keep accessibilityState.
+        {...(os === 'web' && busy ? { 'aria-busy': true } : null)}
         disabled={off || undefined}
         onPress={onPress}
         onFocus={() => setFocused(true)}

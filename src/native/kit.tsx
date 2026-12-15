@@ -147,6 +147,10 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       accessibilityRole={role}
       accessibilityLabel={name}
       accessibilityState={{ disabled: waiting, selected: !!selected, busy: !!busy }}
+      // QA-R8-7: react-native-web drops accessibilityState, so on the web busy is said with aria-busy (only while busy), and a
+      // `selected` that was given is said with aria-pressed (aria-selected is not allowed on a button; a link gets neither).
+      // Phones keep accessibilityState.
+      {...(os === 'web' ? { ...(busy ? { 'aria-busy': true } : null), ...(role === 'button' && selected !== undefined ? { 'aria-pressed': selected } : null) } : null)}
       // undefined, not false: Pressable copies a boolean `disabled` over accessibilityState and would undo softDisabled
       disabled={disabled || busy || undefined}
       onPress={onPress}
@@ -187,6 +191,8 @@ export function IconButton({ label, text, icon, onPress, testID, disabled, busy 
       // WCAG 2.5.3 label in name, the same guard as Button: the name always contains the visible word.
       accessibilityLabel={labelInName(label, text)}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      // QA-R8-7: react-native-web drops accessibilityState, so on the web busy is said with aria-busy. Phones keep accessibilityState.
+      {...(os === 'web' && busy ? { 'aria-busy': true } : null)}
       disabled={off || undefined}
       {...ring.handlers}
       accessibilityShowsLargeContentViewer
