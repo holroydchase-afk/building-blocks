@@ -19,9 +19,13 @@ const noop = () => {};
 const ICON = { sf: 'star', md: 'star' };
 const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'High' }];
 
-/** The props a component handed its Pressable or View: the outermost element with this testID that carries a role. */
+/** The props a component handed its Pressable or View: the outermost element with this testID that carries a role and a
+ *  name (a kit Button's own `role` prop would otherwise match the Button element itself, before its Pressable). */
 const outer = (testID: string): Props =>
-  screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
+  screen.UNSAFE_getAllByProps({ testID }).find((n) => {
+    const p = n.props as Props;
+    return roleOf(p) !== undefined && (p.accessibilityLabel !== undefined || p['aria-label'] !== undefined);
+  })!.props as Props;
 
 interface Seen { tag: string; disabled: boolean; tabindex: string | null; role: string | null; aria: Record<string, string> }
 const fromModel = (m: DomElement): Seen => {
@@ -116,5 +120,40 @@ describe('QA-R15 a hard-disabled Button is a native disabled button; a softDisab
       s.click();
       expect(soft).toHaveBeenCalledTimes(1);
     } finally { t.cleanup(); }
+  });
+});
+
+describe('QA-R15 post: more controls, the model still agrees with the real DOM', () => {
+  const OPTIONS = [{ value: 'red', label: 'Red' }, { value: 'green', label: 'Green' }];
+  const POST: [string, string, (k: WebKit) => React.ReactElement][] = [
+    ['a disabled Chip', 'x', (k) => <k.Chip icon={ICON} label="Unread" set disabled onPress={noop} testID="x" />],
+    ['a disabled pressable ListRow', 'x', (k) => <k.ListRow title="Wi-Fi" onPress={noop} disabled testID="x" />],
+    ['a busy FAB', 'x', (k) => <k.FAB label="Add item" icon={ICON} busy onPress={noop} testID="x" />],
+    ['a link Button (role link: a <div>, not a <button>)', 'x', (k) => <k.Button label="Terms" role="link" onPress={noop} testID="x" />],
+    ['a disabled link Button', 'x', (k) => <k.Button label="Terms" role="link" disabled onPress={noop} testID="x" />],
+    ['a disabled StepScale row that keeps its tab index', 's-row-b', (k) => <k.StepScale label="Level" steps={STEPS} value="b" disabled testID="s" />],
+    ['a closed Select (combobox)', 'x', (k) => <k.Select label="Colour" value="green" options={OPTIONS} onChange={noop} testID="x" />],
+    ['a disabled Select', 'x', (k) => <k.Select label="Colour" value="green" options={OPTIONS} onChange={noop} disabled testID="x" />],
+  ];
+  it.each(POST)('QA-R15 post web: %s', (_name, id, draw) => {
+    const kit = require('..') as WebKit;
+    render(<P os="web">{draw(kit)}</P>);
+    const modelled = fromModel(elementOf(outer(id)));
+    const t = renderWeb((k) => draw(k));
+    try {
+      expect(modelled).toEqual(fromDom(t.byTestId(id) as unknown as El));
+    } finally { t.cleanup(); }
+  });
+  it('QA-R15 post web: a plain View with a role (no press) gets the View model, with no tab index and no aria-disabled', () => {
+    const m = elementOf({ accessibilityRole: 'radiogroup', accessibilityLabel: 'Level', testID: 'g' });
+    expect(m.tag).toBe('div');
+    expect(m.attrs).not.toHaveProperty('tabIndex');
+    expect(m.attrs).not.toHaveProperty('aria-disabled');
+  });
+  it('QA-R15 post web: props react-native-web never forwards (disabled, accessibilityState, a style function) do not leak into the model', () => {
+    const m = elementOf({ accessibilityRole: 'button', accessibilityLabel: 'Go', accessibilityState: { disabled: true }, disabled: true, style: () => null, onPress: noop });
+    expect(m.attrs).not.toHaveProperty('accessibilityState');
+    expect(m.attrs).not.toHaveProperty('style');
+    expect(m.attrs).toMatchObject({ disabled: true, 'aria-disabled': true, tabIndex: -1 });
   });
 });
