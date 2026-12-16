@@ -3,7 +3,9 @@
 // Words and dates behind a day picker. Plain functions, no phone APIs: names are fixed English tables so a test (and every phone) says the same thing. Days travel as `YYYY-MM-DD`.
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** Full weekday names, Sunday first (the order of WEEKDAY_INITIALS and of monthGrid's columns). */
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const WEEKDAYS: readonly string[] = WEEKDAY_NAMES;
 export const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
 
 const two = (n: number) => String(n).padStart(2, '0');
