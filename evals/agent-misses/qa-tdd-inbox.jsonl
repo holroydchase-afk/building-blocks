@@ -18,3 +18,8 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"outer-matches-composite-role-prop","text":"A helper that finds the outermost element with a role can match the composite component's role prop; require a role and a name, or match the host element."}
+{"pattern":"jsdom-focuses-disabled-button","text":"jsdom lets focus land on a disabled button; assert the native disabled attribute and tabindex instead of focus."}
+{"pattern":"hoisted-mock-leaks-into-isolateModules","text":"A hoisted jest.mock also applies inside jest.isolateModules and doMock may not override it; put real-DOM tests that need the real module in their own file."}
+{"pattern":"jsdom-selectionchange-after-cleanup","text":"A focus move queues selectionchange; settle timers inside act before restoring globals."}
+{"pattern":"qa-cycle-it-each-not-counted","text":"qa-cycle verify counts only it( and test( lines; put at least one plain it( in a red commit."}

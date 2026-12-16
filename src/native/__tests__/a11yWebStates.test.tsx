@@ -9,6 +9,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import { Accordion, Button, DatePicker, DemoBar, FAB, IconButton, Menu, Popover, Select, ThemeProvider } from '..';
+import { domOf, pressableDom } from './rnwDom';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -18,21 +19,16 @@ const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
 const PHONES = ['ios', 'android'] as const;
 const noop = () => {};
 
-/** The props a component handed to its Pressable: the outermost element with this testID that carries a role. */
+/** The props a component handed to its Pressable: the outermost element with this testID that carries a role and a name
+ *  (QA-R15: a kit Button's own `role` prop made the Button element itself match first, so a link Button was read from the
+ *  Button's props, not its Pressable's). */
 const outer = (testID: string): Props =>
-  screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
+  screen.UNSAFE_getAllByProps({ testID }).find((n) => {
+    const p = n.props as Props;
+    return roleOf(p) !== undefined && (p.accessibilityLabel !== undefined || p['aria-label'] !== undefined);
+  })!.props as Props;
 
-/** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
-function domOf(props: Props, element = 'div'): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps(element, plain);
-}
 
-/** What react-native-web's Pressable hands its View: every prop, then `aria-disabled` set from `disabled` (it overwrites any
- *  aria-disabled passed in). Run through createDOMProps, this is the DOM a Pressable with these props gets. */
-const pressableDom = (props: Props): Record<string, unknown> => domOf({ ...props, 'aria-disabled': props.disabled });
 
 // ---------- QA-R8-1 Accordion header ----------
 const ITEMS = [

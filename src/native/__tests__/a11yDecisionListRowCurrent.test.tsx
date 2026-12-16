@@ -11,18 +11,13 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { ListRow, ThemeProvider } from '..';
+import { domOf } from './rnwDom';
 
 type OS = 'ios' | 'android' | 'web';
 type Props = Record<string, unknown>;
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
 const PHONES = ['ios', 'android'] as const;
 const ariaKeys = (p: Props): string[] => Object.keys(p).filter((k) => k.startsWith('aria-')).sort();
-function domOf(props: Props): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps('div', plain);
-}
 const row = (os: OS, selected?: boolean) => render(<P os={os}><ListRow title="Red" subtitle="Warm" selected={selected} testID="row" /></P>);
 const rowProps = (): Props => screen.getByTestId('row').props as Props;
 const titleProps = (): Props =>

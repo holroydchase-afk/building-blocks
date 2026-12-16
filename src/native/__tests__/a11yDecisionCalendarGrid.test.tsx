@@ -15,6 +15,7 @@ import { JSDOM } from 'jsdom';
 import React from 'react';
 import { ThemeProvider } from '..';
 import { DatePicker } from '../components/DatePicker';
+import { domOf, pressableDom } from './rnwDom';
 
 type OS = 'ios' | 'android' | 'web';
 type Props = Record<string, unknown>;
@@ -24,13 +25,6 @@ const PHONES = ['ios', 'android'] as const;
 const NOW = new Date(2026, 2, 3, 9, 30); // Tuesday 3 March 2026; 1 March 2026 is a Sunday, 31 March a Tuesday
 const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
 const ariaKeys = (p: Props): string[] => Object.keys(p).filter((k) => k.startsWith('aria-')).sort();
-function domOf(props: Props): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps('div', plain);
-}
-const pressableDom = (props: Props) => domOf({ ...props, 'aria-disabled': props.disabled });
 const mount = (os: OS, props: Props = {}) => {
   render(<P os={os}><DatePicker label="Due date" value={new Date(2026, 2, 10, 12, 0)} onChange={() => {}} now={NOW}
     min={new Date(2026, 2, 5)} testID="d" {...props} /></P>);
