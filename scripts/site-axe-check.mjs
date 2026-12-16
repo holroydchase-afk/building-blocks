@@ -12,7 +12,8 @@
 // toasts); the site chrome (header, nav, rail, page text) is out of scope. axe runs the AXE_TAGS rules, violations only.
 // Prints one line per page x mode x state: `ok <slug> <mode> <state>`, or one
 // `FAIL <slug> <mode> <state> <rule-id> (<n> nodes): <first target>` per violated rule; a requested slug with no built
-// page is `FAIL <slug> - - missing page`, never a silent skip; a scan that cannot run is rule-id `page-error`. Then
+// page is `FAIL <slug> - - missing page`, never a silent skip; a scan that cannot run (no preview, an empty preview,
+// a load or click failure) is rule-id `page-error`. Then
 // `<pages> pages, <checks> checks, <fails> failing`. Exit 1 on any FAIL or 0 pages, 2 on a usage error or no folder.
 // One bad page never stops the rest. Only network use: a static server on 127.0.0.1. Needs Playwright with Chromium
 // (not part of `npm test`; the a11y-browser CI job runs it). Tests: scripts/tests/site-axe-check.test.mjs.
@@ -161,6 +162,17 @@ export function markOpener(attr) {
   return false;
 }
 
+/**
+ * Runs INSIDE the page: true when the preview box drew nothing, that is no text and no image, media, control or named
+ * element, only empty wrappers. A scan of nothing would pass, so the sweep reports it as a page-error (BUG-1).
+ */
+export function previewIsEmpty() {
+  const box = globalThis.document.querySelector("[data-preview]");
+  if (!box) return true;
+  if ((box.textContent ?? "").trim() !== "") return false;
+  return !box.querySelector("img,svg,canvas,video,audio,picture,iframe,object,embed,input,select,textarea,button,a[href],[role],[aria-label],[aria-labelledby],[title]");
+}
+
 async function settle(page) {
   await page.evaluate(() => globalThis.document.fonts.ready.then(() => true));
   await page.waitForTimeout(SETTLE_MS);
@@ -189,6 +201,7 @@ export async function scanMode(browser, base, slug, mode) {
       return [formatPageError(slug, mode.name, state, "no preview box [data-preview] after 15 s")];
     }
     await settle(page);
+    if (await page.evaluate(previewIsEmpty)) return [formatPageError(slug, mode.name, state, "empty preview: the component drew nothing to scan")];
     out.push(...await scanState(page, slug, mode.name, state));
     if (await page.evaluate(markOpener, OPEN_ATTR)) {
       state = "open";
