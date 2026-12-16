@@ -338,8 +338,11 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
   );
   const look = [styles.listRow, { minHeight }, off ? { backgroundColor: extras.disabledFill } : selected ? { backgroundColor: c.accentSoft } : null];
   if (!onPress) {
+    // QA-R14: a static row is not a control and has no listbox parent, so no selected attribute fits; on the web a selected
+    // row says aria-current="true" (the current item of a set, a global state allowed on any element). Phones keep the
+    // title's selected state.
     return (
-      <View testID={testID} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
+      <View testID={testID} {...(os === 'web' && selected ? { 'aria-current': true } : null)} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
         {body}
       </View>
     );
