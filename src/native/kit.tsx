@@ -142,8 +142,24 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const ring = useRing(variant === 'primary' || variant === 'danger', selected ? c.accent : border);
   // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
   const name = labelInName(label, text);
+  // QA-R12: softDisabled on the web is aria-disabled="true" on a button that stays focusable and still takes the tap.
+  // react-native-web's Pressable overwrites a passed aria-disabled with its own `disabled`, and its accessibilityDisabled
+  // route also sets the native disabled attribute (no focus, no click), so the attribute is set on the DOM node itself.
+  // A hard `disabled` or `busy` button already gets aria-disabled from the Pressable. Phones keep accessibilityState.
+  // Synced after React's own DOM update, never in a cleanup: a cleanup runs after React has written a hard disabled's
+  // aria-disabled and would strip it.
+  const node = useRef<unknown>(null);
+  const hard = !!disabled || !!busy;
+  const softOnly = os === 'web' && !!softDisabled && !hard;
+  useEffect(() => {
+    const el = node.current as { setAttribute?: (k: string, v: string) => void; removeAttribute?: (k: string) => void } | null;
+    if (os !== 'web' || !el?.setAttribute) return;
+    if (softOnly) el.setAttribute('aria-disabled', 'true');
+    else if (!hard) el.removeAttribute?.('aria-disabled');
+  }, [os, softOnly, hard]);
   return (
     <Pressable
+      {...(os === 'web' ? { ref: node as never } : null)}
       accessibilityRole={role}
       accessibilityLabel={name}
       accessibilityState={{ disabled: waiting, selected: !!selected, busy: !!busy }}
