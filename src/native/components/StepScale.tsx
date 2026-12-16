@@ -73,8 +73,12 @@ function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProp
   );
   const name = stepName(n, step.label, step.description);
   if (mode === 'readOnly') {
+    // A11Y-P2-3: react-native-web drops accessibilityState, and a radiogroup must own radios, so on the web a read-only row is a
+    // radio with aria-checked (the group says aria-readonly). tabIndex -1 keeps it out of the tab order (react-native-web makes
+    // a radio a Tab stop by default) and it has no press. Phones keep a plain row that says selected.
+    const web = os === 'web' ? { accessibilityRole: 'radio' as const, 'aria-checked': selected, tabIndex: -1 as const } : null;
     return (
-      <View testID={sub(`row-${step.key}`)} accessible accessibilityLabel={name} accessibilityState={{ selected }} style={[styles.row, look]}>
+      <View testID={sub(`row-${step.key}`)} accessible accessibilityLabel={name} accessibilityState={{ selected }} {...web} style={[styles.row, look]}>
         {body}
       </View>
     );
@@ -101,6 +105,7 @@ function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProp
 }
 
 export function StepScale({ label, steps, value, onChange, readOnly = false, disabled = false, testID }: StepScaleProps) {
+  const { os } = useTheme();
   const sub = (s: string) => (testID ? `${testID}-${s}` : undefined);
   const nodes = useRef<unknown[]>([]);
   const current = selectedIndex(steps, value);
@@ -111,7 +116,7 @@ export function StepScale({ label, steps, value, onChange, readOnly = false, dis
     if (key !== undefined && key !== value) onChange?.(key);
   };
   return (
-    <View testID={testID} accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.root}>
+    <View testID={testID} accessibilityRole="radiogroup" accessibilityLabel={label} {...(os === 'web' && mode === 'readOnly' ? { 'aria-readonly': true } : null)} style={styles.root}>
       <Txt variant="headline">{label}</Txt>
       {steps.map((step, i) => (
         <Row

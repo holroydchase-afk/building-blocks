@@ -125,13 +125,13 @@ describe('A11Y-P2-2 Switch busy: aria-busy on the web', () => {
 });
 
 // ---------- A11Y-P2-3 StepScale readOnly ----------
-// OPEN, not fixed: the PP-3.5 contract in stepScale.test.tsx ("rows are not pressable, not radios or buttons", and the selected row
-// says selected) is the opposite of this ticket, so the two cannot both pass. These tests are it.failing until Chase picks one: when
-// the read-only rows become checked radios, they start passing and jest reports them, and PP-3.5 must be changed in the same PR.
+// Decided on duet/a11y-decisions: the web gets the standard read-only radio group (radios with aria-checked, the group
+// aria-readonly), so the web cases are plain tests now and PP-3.5 changed with them. Phones keep their plain rows that say
+// selected (web-only ticket), so the iOS and Android cases stay it.failing on purpose.
 describe('A11Y-P2-3 StepScale readOnly: radio semantics with a checked state, still not a control', () => {
   const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'Medium' }, { key: 'c', label: 'High' }];
   const ro = (os: OS) => render(<In os={os}><StepScale label="Impact" steps={STEPS} value="b" readOnly testID="s" /></In>);
-  it.failing.each(['web', 'ios', 'android'] as const)('A11Y-P2-3 %s: every read-only row is a radio and only the selected one is checked', (os) => {
+  it.each(['web'] as const)('A11Y-P2-3 %s: every read-only row is a radio and only the selected one is checked', (os) => {
     ro(os);
     for (const k of ['a', 'b', 'c']) {
       const p = screen.getByTestId(`s-row-${k}`).props as Props;
@@ -139,7 +139,15 @@ describe('A11Y-P2-3 StepScale readOnly: radio semantics with a checked state, st
       expect((p.accessibilityState as Props | undefined)?.checked ?? p['aria-checked']).toBe(k === 'b');
     }
   });
-  it.failing('A11Y-P2-3 web: the read-only rows reach the DOM as role radio with aria-checked, and are not Tab stops', () => {
+  it.failing.each(['ios', 'android'] as const)('A11Y-P2-3 %s: every read-only row is a radio and only the selected one is checked', (os) => {
+    ro(os);
+    for (const k of ['a', 'b', 'c']) {
+      const p = screen.getByTestId(`s-row-${k}`).props as Props;
+      expect(roleOf(p)).toBe('radio');
+      expect((p.accessibilityState as Props | undefined)?.checked ?? p['aria-checked']).toBe(k === 'b');
+    }
+  });
+  it('A11Y-P2-3 web: the read-only rows reach the DOM as role radio with aria-checked, and are not Tab stops', () => {
     ro('web');
     for (const k of ['a', 'b', 'c']) {
       const dom = domOf(screen.getByTestId(`s-row-${k}`).props);

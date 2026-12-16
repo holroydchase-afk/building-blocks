@@ -142,8 +142,24 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const ring = useRing(variant === 'primary' || variant === 'danger', selected ? c.accent : border);
   // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
   const name = labelInName(label, text);
+  // QA-R12: softDisabled on the web is aria-disabled="true" on a button that stays focusable and still takes the tap.
+  // react-native-web's Pressable overwrites a passed aria-disabled with its own `disabled`, and its accessibilityDisabled
+  // route also sets the native disabled attribute (no focus, no click), so the attribute is set on the DOM node itself.
+  // A hard `disabled` or `busy` button already gets aria-disabled from the Pressable. Phones keep accessibilityState.
+  // Synced after React's own DOM update, never in a cleanup: a cleanup runs after React has written a hard disabled's
+  // aria-disabled and would strip it.
+  const node = useRef<unknown>(null);
+  const hard = !!disabled || !!busy;
+  const softOnly = os === 'web' && !!softDisabled && !hard;
+  useEffect(() => {
+    const el = node.current as { setAttribute?: (k: string, v: string) => void; removeAttribute?: (k: string) => void } | null;
+    if (os !== 'web' || !el?.setAttribute) return;
+    if (softOnly) el.setAttribute('aria-disabled', 'true');
+    else if (!hard) el.removeAttribute?.('aria-disabled');
+  }, [os, softOnly, hard]);
   return (
     <Pressable
+      {...(os === 'web' ? { ref: node as never } : null)}
       accessibilityRole={role}
       accessibilityLabel={name}
       accessibilityState={{ disabled: waiting, selected: !!selected, busy: !!busy }}
@@ -338,8 +354,11 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
   );
   const look = [styles.listRow, { minHeight }, off ? { backgroundColor: extras.disabledFill } : selected ? { backgroundColor: c.accentSoft } : null];
   if (!onPress) {
+    // QA-R14: a static row is not a control and has no listbox parent, so no selected attribute fits; on the web a selected
+    // row says aria-current="true" (the current item of a set, a global state allowed on any element). Phones keep the
+    // title's selected state.
     return (
-      <View testID={testID} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
+      <View testID={testID} {...(os === 'web' && selected ? { 'aria-current': true } : null)} style={[styles.listRow, selected ? { backgroundColor: c.accentSoft } : null]}>
         {body}
       </View>
     );
@@ -699,16 +718,34 @@ export function GroupedSection({ children, style, testID }: { children?: ReactNo
 
 /** A screen on the page color, inside the safe area. `footer` is the screen's one main action, fixed under the
  *  scrolling words and above any tab bar, so it is on screen without scrolling (a form's Save). */
-export function Screen({ children, scroll = true, testID, footer }: { children?: ReactNode; scroll?: boolean; testID?: string; footer?: ReactNode }) {
-  const { c } = useTheme();
+export function Screen({ children, scroll = true, testID, footer, fabSpace = false }: {
+  children?: ReactNode; scroll?: boolean; testID?: string; footer?: ReactNode;
+  /** Web: the screen shows a FAB, so keep the FAB's room clear at the bottom (scroll padding and content padding), and a
+   *  control that gets focus scrolls above the FAB instead of under it (WCAG 2.4.11). Off by default; no effect on phones. */
+  fabSpace?: boolean;
+}) {
+  const { c, os, minTarget, fontScale, text } = useTheme();
   const under = useTabBarSpace(); // room under a floating tab bar
   const room = under && !footer ? { paddingBottom: SPACE.xxl + under } : null;
+  // A11Y-P2-17: the FAB's whole layer, as FAB draws it: its bottom gap and the tab bar under it, its button (minTarget, or
+  // the word's line at this text size) and a compact FAB's caption line with its gap. Web only.
+  const fab = fabSpace && os === 'web'
+    ? SPACE.lg + under + Math.max(minTarget, (text('body').lineHeight ?? 0) * fontScale) + SPACE.xs + (text('footnote').lineHeight ?? 0) * fontScale
+    : 0;
+  // The FAB's room is always more than the content's own bottom padding (and the tab bar's room, which it includes).
+  const fabRoom = fab ? { paddingBottom: fab } : null;
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.screen, room]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
+        <ScrollView
+          // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
+          {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
+          contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >{children}</ScrollView>
       ) : (
-        <View style={[styles.screen, styles.fill, room]}>{children}</View>
+        <View style={fabRoom ? [styles.screen, styles.fill, room, fabRoom] : [styles.screen, styles.fill, room]}>{children}</View>
       )}
       {footer ? (
         <View style={[styles.footer, { backgroundColor: c.bg, borderTopColor: c.line, paddingBottom: SPACE.md + under }]}>{footer}</View>

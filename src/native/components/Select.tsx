@@ -158,7 +158,9 @@ export function Select({
         ref={trigger}
         testID={testID}
         accessibilityRole={web ? 'combobox' : 'button'}
-        accessibilityLabel={`${label}, ${shownWord}, ${isOpen ? 'expanded' : 'collapsed'}`}
+        // QA-R13: on the web the open state is aria-expanded's alone (the combobox pattern keeps state out of the name), so the
+        // web name is "Label, choice". Phones keep the word in the name.
+        accessibilityLabel={web ? `${label}, ${shownWord}` : `${label}, ${shownWord}, ${isOpen ? 'expanded' : 'collapsed'}`}
         accessibilityState={{ expanded: isOpen, disabled }}
         // QA-R8-3: react-native-web drops accessibilityState, so the web combobox gets aria-expanded itself. Phones keep accessibilityState.
         {...(web ? { 'aria-expanded': isOpen } : null)}

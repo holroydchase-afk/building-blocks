@@ -13,3 +13,8 @@
 {"pattern":"docs-overclaim-rnw-maps-state","text":"Accordion's docs and a test said react-native-web turns accessibilityState.expanded into aria-expanded; it does not. A docs claim about what reaches the DOM needs a createDOMProps check."}
 {"pattern":"createDOMProps-misses-pressable-disabled","text":"createDOMProps alone does not show aria-disabled for a Pressable (its Pressable sets it from disabled and overwrites a passed aria-disabled); copy that step in before asserting disabled states."}
 {"pattern":"red-commit-count-mismatch","text":"A [qa:red] commit message gave a different failing count than the run it recorded (8 vs 6); copy counts from the run output."}
+{"pattern":"rn-pressable-folds-aria-into-state","text":"React Native's Pressable folds aria-* into accessibilityState on its host View; read the props handed to the Pressable, not the host."}
+{"pattern":"effect-cleanup-strips-react-attribute","text":"An effect cleanup that removes an attribute React also writes can strip it on the next render; test the soft, hard, soft, plain transitions."}
+{"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
+{"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
+{"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}

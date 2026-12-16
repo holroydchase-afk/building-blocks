@@ -29,7 +29,7 @@ import { Button } from '@holroyd/building-blocks/native';
 - Don't put several `primary` buttons on one screen.
 
 ## Accessibility
-Role `button` (or `link`) and a required label. On iOS and Android the state (`disabled`, `selected`, `busy`) is in its accessibility state. On the web a disabled or busy button carries `aria-disabled`, a busy one also carries `aria-busy="true"` (no `aria-busy` otherwise), and a button (not a link) given `selected` carries `aria-pressed` with that value, so it reads as a toggle button; one given no `selected` is a plain button. `softDisabled` is not exposed on the web: the button only looks off there. The minimum target is 44 by 44 pt in every variant (48 with Easy view on). A waiting button keeps readable, high-contrast words.
+Role `button` (or `link`) and a required label. On iOS and Android the state (`disabled`, `selected`, `busy`) is in its accessibility state. On the web a disabled or busy button carries `aria-disabled`, a busy one also carries `aria-busy="true"` (no `aria-busy` otherwise), and a button (not a link) given `selected` carries `aria-pressed` with that value, so it reads as a toggle button; one given no `selected` is a plain button. A `softDisabled` button carries `aria-disabled="true"` on the web while it stays in the tab order and still takes a click or Enter, so the screen can say why it is off; it never gets the native `disabled` attribute (a hard `disabled` or busy button does, and leaves the tab order). The minimum target is 44 by 44 pt in every variant (48 with Easy view on). A waiting button keeps readable, high-contrast words.
 
 Standards:
 - WCAG 2.2: 1.4.3 Contrast (Minimum); 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value
