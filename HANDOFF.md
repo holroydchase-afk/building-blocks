@@ -158,6 +158,10 @@ blockers: []
 - Screen `fabSpace` now pads the end of the content by the FAB's room on iOS and Android too (it was web only), bottom safe area included. scroll-padding stays web only. Nothing changes on a screen that doesn't opt in. On the web the room now also counts the bottom safe area when a SafeAreaProvider is present. jest 14492/0 3x.
 - PR duet/a11y-r17 (measured FAB height) is stacked on this branch. Open: QA-R26 (phones have no scroll-padding, so a control focused mid-list isn't scrolled clear of the FAB).
 
+## Accessibility follow-up QA-R17, measured FAB room (Dec 16, Duet thread, branch duet/a11y-r17, stacked on duet/a11y-r16)
+- A FAB drawn inside a Screen with `fabSpace` reports its laid-out height through an internal context (`src/native/fabRoom.ts`, not exported), and the Screen uses that measured room instead of the estimate, so a label that wraps to two lines is covered. The estimate from QA-R16 stays as the fallback before layout, after the FAB is gone and when the FAB is drawn elsewhere. No public API change. jest 14509/0 after merging r16.
+- Open: QA-R24 (where a FAB belongs, inside the Screen or beside it, is a product decision the spec doesn't make).
+
 ## v0.2.0 tagged (Dec 1, Chase, at c94ac59; tag not visible from the cloud session, confirmed by Chase)
 - Tag `v0.2.0` covers all 30 new components, the optional DatePicker native subpath and create-app's npx entry, export:web, web deps and check-expo-go.sh (#72). New apps pin it; other projects may now pin `#v0.2.0`.
 
