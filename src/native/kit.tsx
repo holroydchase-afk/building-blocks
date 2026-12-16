@@ -105,6 +105,11 @@ export function Txt({ variant = 'body', tone = 'ink', emphasized, level, style, 
  *  tall to tap. */
 export type ButtonVariant = 'primary' | 'secondary' | 'tinted' | 'danger' | 'quiet';
 
+/** WCAG 2.5.3 label in name: the spoken name always contains the visible words. A label that already contains them (any
+ *  case) is kept; otherwise the visible words are the name. */
+const labelInName = (label: string, words: unknown): string =>
+  typeof words === 'string' && !label.toLowerCase().includes(words.trim().toLowerCase()) ? words : label;
+
 export function Button({ label, text, onPress, variant = 'primary', disabled, softDisabled, style, selected, testID, busy, role = 'button', icon, ink }: {
   /** A quiet button in the words' own color, for secondary tools (the accent is saved for the one main tap word). */
   ink?: boolean;
@@ -136,7 +141,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   const words = text ?? label;
   const ring = useRing(variant === 'primary' || variant === 'danger', selected ? c.accent : border);
   // WCAG 2.5.3 label in name: the name always contains the visible words; a longer label that contains them is kept.
-  const name = typeof text === 'string' && !label.toLowerCase().includes(text.trim().toLowerCase()) ? text : label;
+  const name = labelInName(label, text);
   return (
     <Pressable
       accessibilityRole={role}
@@ -179,7 +184,8 @@ export function IconButton({ label, text, icon, onPress, testID, disabled, busy 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      // WCAG 2.5.3 label in name, the same guard as Button: the name always contains the visible word.
+      accessibilityLabel={labelInName(label, text)}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
       disabled={off || undefined}
       {...ring.handlers}
@@ -409,6 +415,8 @@ export function MenuLine() {
 }
 
 const plural = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`;
+/** A whole number above 0, or 0 for anything else (NaN, Infinity, negative, under 1): the same rule as a Tabs badge. */
+const wholeAbove0 = (n: number) => (Number.isFinite(n) && Math.floor(n) > 0 ? Math.floor(n) : 0);
 const initialOf = (name: string) => (name.trim().split(/\s+/).pop() ?? '?').charAt(0).toUpperCase() || '?';
 /** On the web a word wider than its box would spill out; phones already break it. */
 const breakLongWords = (Platform.OS === 'web' ? { overflowWrap: 'anywhere' } : {}) as TextStyle;
@@ -428,13 +436,17 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
   const need = highContrast ? 7 : 4.5;
   const disc = [c.fill, c.surface, c.bg].find((d) => contrast(c.ink, d) >= need) ?? c.bg;
   const ring = picked ? c.accentSoft : c.bg; // the dots and tick sit on the tile's own fill
-  const words = plural(count, unit);
+  // Only a whole count above 0 is drawn and spoken; anything else (NaN, -1, 0) leaves the count out.
+  const shown = wholeAbove0(count);
+  const words = shown ? plural(shown, unit) : null;
+  // Fewer than 1 across (0, negative, not a number) is one tile to the row, never an Infinity or NaN width.
+  const perRow = wholeAbove0(across) || 1;
   const focus = useRing();
   return (
-    <View style={{ width: `${(100 / across).toFixed(3)}%` as `${number}%` }}>
+    <View style={{ width: `${(100 / perRow).toFixed(3)}%` as `${number}%` }}>
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${words}, ${picked ? 'picked' : 'not picked'}`}
+      accessibilityLabel={[name, words, picked ? 'picked' : 'not picked'].filter(Boolean).join(', ')}
       {...(os === 'web' ? { 'aria-pressed': picked } : { accessibilityState: { selected: picked } })}
       {...focus.handlers}
       onPress={onPress}
@@ -457,7 +469,7 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
       </View>
       {/* The whole name, never cut; a word too long even for a narrow tile breaks rather than spills out. */}
       <Text style={[type('headline'), styles.tileName, { color: c.ink }, breakLongWords]}>{name}</Text>
-      <Text testID="tile-count" style={[type(roomy ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text>
+      {words ? <Text testID="tile-count" style={[type(roomy ? 'body' : 'subheadline'), styles.centerText, { color: c.muted }]}>{words}</Text> : null}
     </Pressable>
     </View>
   );
@@ -899,7 +911,14 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   const { c, os, dark, text: type, minTarget } = useTheme();
   const ring = useRing();
   const more = typeof extra === 'number' && Number.isFinite(extra) && extra > 0 ? Math.floor(extra) : 0;
-  const named = typeof label === 'string' && label !== '' ? label : undefined;
+  const named = typeof label === 'string' && label.trim() !== '' ? label : undefined;
+  // A button always has a name: with onPress and no label it falls back to "Open", and a dev build warns once.
+  const warned = React.useRef(false);
+  React.useEffect(() => {
+    if (!onPress || named || warned.current || !isDev()) return;
+    warned.current = true;
+    console.warn('ImageTile: onPress is set without a label, so the tile is named "Open". Pass a label that says what the tile opens.');
+  });
   const body = (
     <>
       {children}
@@ -914,7 +933,7 @@ export function ImageTile({ children, onPress, label, extra, compact: _compact, 
   return (
     <View style={[styles.imageShadow, { minHeight: minTarget, minWidth: minTarget }, photoShadow(dark)]}>
       {onPress ? (
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? ''} accessibilityState={disabled ? { disabled: true } : undefined} disabled={disabled || undefined} onPress={() => { if (!disabled) onPress(); }} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed, { disabled }), ring.style]}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={named ?? 'Open'} accessibilityState={disabled ? { disabled: true } : undefined} disabled={disabled || undefined} onPress={() => { if (!disabled) onPress(); }} {...ring.handlers} style={({ pressed }) => [look, pressedStyle(os, pressed, { disabled }), ring.style]}>
           {body}
         </Pressable>
       ) : named ? (

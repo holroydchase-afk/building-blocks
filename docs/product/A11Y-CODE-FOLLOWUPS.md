@@ -14,13 +14,13 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 
 ## P2
 - Fixed (duet/a11y-p2-semantics): BottomSheet (web, iOS): the container has no dialog role, so its name is not announced.
-- Avatar: decorative together with onPress hides a working button.
-- AvatarTile: count is not checked (NaN, -1, 1.5 are read out); across 0 gives an Infinity% width.
-- IconButton: no label-in-name guard like Button's (WCAG 2.5.3).
+- Fixed (duet/a11y-p2-names): Avatar: decorative together with onPress hides a working button.
+- Fixed (duet/a11y-p2-names): AvatarTile: count is not checked (NaN, -1, 1.5 are read out); across 0 gives an Infinity% width.
+- Fixed (duet/a11y-p2-names): IconButton: no label-in-name guard like Button's (WCAG 2.5.3).
 - FAB (web): a small focused control under the floating FAB can be fully covered (2.4.11).
 - InputGroup (web): with an error the danger border replaces the focus ring.
 - ImageViewer: panning a zoomed picture is drag only. The fade ignores Reduce Motion.
-- ImageTile: onPress without label gives a button with no name and no warning.
+- Fixed (duet/a11y-p2-names): ImageTile: onPress without label gives a button with no name and no warning.
 - Modal: the fade ignores Reduce Motion.
 - OtpInput (web): default autoComplete sms-otp is not the web one-time-code token.
 - SensitiveField (web): default autoComplete password is not a valid token (current-password).
@@ -29,7 +29,7 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 - Open, needs Chase's call (the ticket contradicts the PP-3.5 test; red tests kept as it.failing on duet/a11y-p2-semantics): StepScale readOnly: rows have no radio role and say selected, not checked.
 - Fixed (duet/a11y-p2-semantics): Stepper with onStepPress (web): buttons sit directly under role=list.
 - Fixed (duet/a11y-p2-semantics): StickySectionList (web): role=list has no listitem children.
-- VideoPlayer: Pause, Play, Sound on and Sound off show fixed English words, so translated labels are never spoken (label-in-name).
+- Fixed (duet/a11y-p2-names): VideoPlayer: Pause, Play, Sound on and Sound off show fixed English words, so translated labels are never spoken (label-in-name).
 - Spinner (Android): relies on the live region alone; check on a device whether TalkBack reads it when it appears.
 
 ## P3 and product calls
