@@ -108,3 +108,42 @@ describe('QA-R18 guards: still read-only, and phones unchanged', () => {
     }
   });
 });
+
+describe('QA-R18 post: the Tab stop follows the props, and edge cases', () => {
+  it('QA-R18 post web: a new value moves the Tab stop with it (no second stop left behind)', () => {
+    const view = (value: string) => <P os="web"><StepScale label="Impact" steps={STEPS} value={value} readOnly testID="s" /></P>;
+    const t = render(view('b'));
+    t.rerender(view('d'));
+    expect(tabs()).toEqual(['-1', '-1', '-1', '0']);
+  });
+  it('QA-R18 post web: turning readOnly off brings back keys that pick; turning it on again stops them', () => {
+    const onChange = jest.fn();
+    const view = (readOnly: boolean) => <P os="web"><StepScale label="Impact" steps={STEPS} value="b" onChange={onChange} readOnly={readOnly} testID="s" /></P>;
+    const t = render(view(true));
+    kd('b', 'ArrowDown');
+    expect(onChange).not.toHaveBeenCalled();
+    t.rerender(view(false));
+    kd('b', 'ArrowDown');
+    expect(onChange).toHaveBeenLastCalledWith('c');
+    t.rerender(view(true));
+    kd('b', 'ArrowDown');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+  it('QA-R18 post web: disabled wins over readOnly: rows take no keys', () => {
+    const onChange = jest.fn();
+    scale('web', { disabled: true, onChange });
+    kd('b', 'ArrowDown');
+    expect(focusInto).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+  it('QA-R18 post web: an empty read-only scale draws no rows and does not throw', () => {
+    expect(() => render(<P os="web"><StepScale label="Impact" steps={[]} readOnly testID="s" /></P>)).not.toThrow();
+    expect(screen.queryByTestId('s-row-a')).toBeNull();
+  });
+  it('QA-R18 post web: a one-step read-only scale has its one row as the Tab stop, and every arrow is a no-op', () => {
+    render(<P os="web"><StepScale label="Impact" steps={[{ key: 'a', label: 'Only' }]} readOnly testID="s" /></P>);
+    expect(String(domOf(rowOf('a')).tabIndex)).toBe('0');
+    for (const key of ['ArrowDown', 'ArrowUp']) expect(kd('a', key)).not.toHaveBeenCalled();
+    expect(focusInto).not.toHaveBeenCalled();
+  });
+});
