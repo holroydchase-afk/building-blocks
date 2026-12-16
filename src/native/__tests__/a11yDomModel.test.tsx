@@ -98,7 +98,7 @@ describe('QA-R15 a hard-disabled Button is a native disabled button; a softDisab
   });
   // jsdom lets any element with a tabindex attribute take .focus(), even a disabled <button> (browsers do not: a disabled form
   // control is never focusable), so focus loss is read from the native disabled attribute and the -1 tab index here.
-  it('QA-R15 web (real DOM): the hard-disabled <button> is out of the Tab order and takes no click; the softDisabled one takes both', () => {
+  it('QA-R15 web (real DOM): the hard-disabled <button> is out of the Tab order and takes no click; the softDisabled one takes both', async () => {
     const hard = jest.fn();
     const soft = jest.fn();
     const t = renderWeb((kit) => (
@@ -112,13 +112,14 @@ describe('QA-R15 a hard-disabled Button is a native disabled button; a softDisab
       const h = t.byTestId('hard') as unknown as B & El;
       const s = t.byTestId('soft') as unknown as B & El;
       expect([h.hasAttribute('disabled'), h.getAttribute('tabindex')]).toEqual([true, '-1']);
-      h.click();
+      t.act(() => h.click());
       expect(hard).not.toHaveBeenCalled();
       expect([s.hasAttribute('disabled'), s.getAttribute('tabindex')]).toEqual([false, '0']);
-      s.focus();
+      t.act(() => s.focus());
       expect(t.document.activeElement).toBe(s);
-      s.click();
+      t.act(() => s.click());
       expect(soft).toHaveBeenCalledTimes(1);
+      await t.settle();
     } finally { t.cleanup(); }
   });
 });

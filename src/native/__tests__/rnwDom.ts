@@ -53,7 +53,8 @@ export type WebKit = Record<'Button' | 'Chip' | 'DatePicker' | 'FAB' | 'IconButt
 
 /** Renders kit pieces on the web for real: react-native-web and react-dom in a jsdom document (react-native is swapped for
  *  react-native-web inside an isolated module registry). `build` gets the isolated kit and React and returns what to draw
- *  inside a web ThemeProvider. Returns the document, a way to draw again and a cleanup that puts the test globals back. */
+ *  inside a web ThemeProvider. Returns the document, a way to draw again, act, settle (await it after a focus move) and a
+ *  cleanup that puts the test globals back. */
 export function renderWeb(build: (kit: WebKit, R: typeof React) => React.ReactNode) {
   const { JSDOM } = require('jsdom') as typeof import('jsdom');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true, url: 'http://localhost/' });
@@ -69,6 +70,8 @@ export function renderWeb(build: (kit: WebKit, R: typeof React) => React.ReactNo
   put('IS_REACT_ACT_ENVIRONMENT', true);
   let draw: (b: typeof build) => void = () => {};
   let unmount = () => {};
+  let act: (f: () => void) => void = (f) => f();
+  let settle: () => Promise<void> = async () => {};
   jest.isolateModules(() => {
     jest.doMock('react-native', () => jest.requireActual('react-native-web'));
     jest.doMock('expo-symbols', () => ({ SymbolView: () => null }));
@@ -84,6 +87,10 @@ export function renderWeb(build: (kit: WebKit, R: typeof React) => React.ReactNo
     const root = createRoot(host);
     draw = (b) => R.act(() => { root.render(R.createElement(kit.ThemeProvider, { os: 'web' }, b(kit, R))); });
     unmount = () => R.act(() => root.unmount());
+    act = (f) => R.act(f);
+    // A focus move makes jsdom queue a selectionchange (setTimeout 0) that react-native-web answers with
+    // window.getSelection, and focus handlers set state: let both run, inside act, before the globals go back.
+    settle = () => R.act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   });
   draw(build);
   const cleanup = () => {
@@ -92,5 +99,5 @@ export function renderWeb(build: (kit: WebKit, R: typeof React) => React.ReactNo
   };
   /** The element react-native-web gave this testID (it writes testID as data-testid). */
   const byTestId = (id: string) => dom.window.document.querySelector(`[data-testid="${id}"]`);
-  return { document: dom.window.document, window: dom.window, draw, cleanup, byTestId };
+  return { document: dom.window.document, window: dom.window, draw, act: (f: () => void) => act(f), settle: () => settle(), cleanup, byTestId };
 }
