@@ -143,25 +143,25 @@ Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md). Any project can n
 - It does not touch PR 164 (go public), repo settings, names or visibility, and never deploys: merging any of these PRs to main redeploys the live site, so each waits for a Codex or Gemini review and Chase's merge.
 - PRs, in merge order (PR 1 first; every later PR is branched from it):
 
-  - PR 1, #165 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Open, not merged: waits for a Codex or Gemini review, and the A11Y-6 and SITE-9 browser tests (need Chromium) are still owed. Item 1 ends with these 10 PRs; item 2 (coverage under 80%) and item 3 (Hearth's lowest-coverage modules) are for later threads.
+  - PR 1, #165 (branch claude/site-a11y-notes): the site shows each doc's Accessibility section with its Standards list (scripts/a11y-standards.mjs checks WCAG 2.2 numbers and names, Apple HIG pages, Material 3 components); pending list docs/product/A11Y-NOTES-PENDING.md; batch 1 notes (Accordion, AddCard, AddTile, AlertDialog, AppTabBar, Button, Choice for Checkbox, Toast); AddCard and AddTile props now bullets, so their pages get a table. Merged by Chase, Dec 15. Still owed: the A11Y-6 and SITE-9 browser tests (need Chromium), never run here. Item 1 ends with these 10 PRs; item 2 (coverage under 80%) and item 3 (Hearth's lowest-coverage modules) are for later threads.
 
-  - Batch 2, #166 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): notes written on branch claude/site-a11y-notes-batch-2, open, waits for a Codex or Gemini review.
+  - Batch 2, #166 (Avatar, AvatarTile, BackButton, Badge, Banner, BatchReview, BottomSheet, ButtonGroup): notes written on branch claude/site-a11y-notes-batch-2, merged by Chase, Dec 15.
 
-  - Batch 3, #167 (Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider): notes written on branch claude/site-a11y-notes-batch-3, open, waits for a Codex or Gemini review.
+  - Batch 3, #167 (Card, Carousel, Chip, Combobox, DatePicker, DateStamp, DemoBar, Divider): notes written on branch claude/site-a11y-notes-batch-3, merged by Chase, Dec 15.
 
-  - Batch 4, #168 (EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton): notes written on branch claude/site-a11y-notes-batch-4, open, waits for a Codex or Gemini review.
+  - Batch 4, #168 (EmptyState, ErrorState, FAB, FactorMeter, FeedCard, Field, GroupedSection, IconButton): notes written on branch claude/site-a11y-notes-batch-4, merged by Chase, Dec 15.
 
-  - Batch 5, #169 (ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu): notes written on branch claude/site-a11y-notes-batch-5, open, waits for a Codex or Gemini review.
+  - Batch 5, #169 (ImageTile, ImageViewer, InputGroup, KeyboardAvoidingForm, Link, ListRow, Loading, Menu): notes written on branch claude/site-a11y-notes-batch-5, merged by Chase, Dec 15.
 
-  - Batch 6, #170 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): notes written on branch claude/site-a11y-notes-batch-6, open, waits for a Codex or Gemini review.
+  - Batch 6, #170 (MenuLine, MenuRow, Modal, Mosaic, Notice, OtpInput, PasswordField, PinPad): notes written on branch claude/site-a11y-notes-batch-6, merged by Chase, Dec 15.
 
-  - Batch 7, #171 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): notes written on branch claude/site-a11y-notes-batch-7, open, waits for a Codex or Gemini review.
+  - Batch 7, #171 (Popover, Progress, PullToRefresh, RangeBar, RangeSlider, Rating, Row, Screen): notes written on branch claude/site-a11y-notes-batch-7, merged by Chase, Dec 15.
 
-  - Batch 8, #172 (ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack): notes written on branch claude/site-a11y-notes-batch-8, open, waits for a Codex or Gemini review.
+  - Batch 8, #172 (ScreenHeader, SearchField, Select, SensitiveField, Skeleton, Slider, Spinner, Stack): notes written on branch claude/site-a11y-notes-batch-8, merged by Chase, Dec 15.
 
-  - Batch 9, #173 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, open, waits for a Codex or Gemini review.
+  - Batch 9, #173 (StatusAction, StepScale, Stepper, StickySectionList, SwipeableRow, Switch, Tabs, Textarea): notes written on branch claude/site-a11y-notes-batch-9, merged by Chase, Dec 15.
 
-  - Batch 10, #174 (Txt, UploadStatus, VideoPlayer, VideoPoster): notes written on branch claude/site-a11y-notes-batch-10, open, waits for a Codex or Gemini review.
+  - Batch 10, #174 (Txt, UploadStatus, VideoPlayer, VideoPoster): notes written on branch claude/site-a11y-notes-batch-10, merged by Chase, Dec 15.
 
 ## Who has what (claim note, Dec 1, thread 'Fill Building Blocks component gaps')
 - This thread leads `/native`: tokens, themes and every general component in docs/product/SPEC-COMPONENT-GAPS.md (foundation PR first, then Tier 1, Tier 2, extras). Foundation review: docs/design/FOUNDATION-REVIEW-2026-12-01.md.
@@ -285,3 +285,9 @@ Cut v0.1.0 (sibling thread), then Chase's phone proof of create-app (CA-17). Aft
 ## Site agent files (SITE-AGENT-1..3)
 - Done: `npm run build-site` emits llms.txt (links rewritten to resolve) and AGENTS.md (copy of AGENT.md) at the site root; `<link rel="alternate" type="text/markdown">` in the head; pages.yml runs `node scripts/gen-llms.mjs` first. Test: scripts/tests/site-agent-files.test.mjs.
 - Next: Chase's go to merge (it deploys); then check https://chaseholroyd.com/building-blocks/llms.txt and /AGENTS.md live.
+
+## Coverage lane, item 2 (claim note, Dec 15, thread 'Document every Building Blocks component')
+- This thread alone owns item 2 of Chase's Dec 15 lane: tests for every exported component under 80% coverage, about 8 components per PR, tests first. It does not touch PR 164, repo settings, names or visibility, never deploys, and fixes no component bug: a test that needs a fix is skipped with a pointer to docs/product/A11Y-CODE-FOLLOWUPS.md (on PR #165) instead.
+- Baseline on main 808b20d (jest --coverage over src, per component, statements, branches and functions): all 79 manifest components are at 85% of statements or more. Under 80% on functions or branches: FAB, Link, AppTabBar, Popover (focus and blur handlers never fired), AddCard and Screen (branches inside kit.tsx), and the two shared parts they draw with, _internal/AnchoredLayer and _internal/GlyphIcon.
+- Live site (checked Dec 15 after #165 to #174 merged): the pages deploy fails at its deploy step with "Ensure GitHub Pages has been enabled" (404), and the repo reports Pages off. Every pages run since Dec 8 has failed; the last good deploy was cf39dec on Dec 8. So the live docs site still shows the Dec 8 build, without the item 1 pages. Turning Pages back on is a repo setting, so it is Chase's call; the next push to main then deploys.
+- PRs: coverage batch 1 (those 8), #176, branch claude/coverage-under-80: tests in src/native/__tests__/coverageBatch1.test.tsx (COV-1..COV-24) bring all 8 to 100% of statements, branches and functions; no product code changed, no bug found, nothing skipped. jest 13408 pass 3x. Open, waits for a Codex or Gemini review. Item 2 ends with this PR: no other component is under 80%. Not components, so left out: platform (uploadStore.web, push, secureSession.web), chat (registry, fake), media and messenger crypto have files under 80% on some measure; item 3 (Hearth) is for a later thread.
