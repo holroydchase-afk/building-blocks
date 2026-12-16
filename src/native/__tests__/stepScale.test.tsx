@@ -167,12 +167,13 @@ describe('PP-3.4 selected is not colour alone', () => {
 });
 
 describe('PP-3.5 readOnly', () => {
-  it('PP-3.5 rows are not pressable, not radios or buttons, not in the tab order', () => {
+  // A11Y-P2-3 replaced "not radios": on the web a read-only row is a read-only radio (aria-checked, the group aria-readonly),
+  // still not pressable and not a Tab stop. Phones keep plain rows (stepScale PP-3.5 below runs on the default OS).
+  it('PP-3.5 rows are not pressable, not buttons, not in the tab order (on the web they are read-only radios, A11Y-P2-3)', () => {
     const onChange = jest.fn();
     render(<P os="web"><StepScale label="Impact" steps={STEPS} value="b" onChange={onChange} readOnly testID="s" /></P>);
     for (const st of STEPS) {
       const r = row(st.key);
-      expect(r.props.accessibilityRole).not.toBe('radio');
       expect(r.props.accessibilityRole).not.toBe('button');
       expect(r.props.onPress).toBeUndefined();
       expect(r.props.onClick).toBeUndefined();
@@ -180,7 +181,7 @@ describe('PP-3.5 readOnly', () => {
       fireEvent.press(r);
     }
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryAllByRole('radio')).toHaveLength(STEPS.length);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
   it('PP-3.5 the selected row is still announced selected', () => {
