@@ -203,7 +203,7 @@ export async function scanInPage({ attr, tags, rulesOff = [], labelRule = null, 
       }
       return "";
     };
-    const cssPath = (el) => (el.id ? `#${globalThis.CSS?.escape ? globalThis.CSS.escape(el.id) : el.id}` : `${el.tagName.toLowerCase()}[aria-label="${el.getAttribute("aria-label").replace(/"/g, '\\"')}"]`);
+    const cssPath = (el) => (el.id ? `#${globalThis.CSS?.escape ? globalThis.CSS.escape(el.id) : el.id}` : `${el.tagName.toLowerCase()}[aria-label=${JSON.stringify(el.getAttribute("aria-label"))}]`);
     const nodes = [];
     for (const root of scope) {
       const all = [root, ...Array.from(root.querySelectorAll("[aria-label]"))];
