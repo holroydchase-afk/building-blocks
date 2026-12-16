@@ -83,3 +83,43 @@ describe('A11Y-P2-3 guards: what must not change', () => {
     expect(domOf(rootOf())).not.toHaveProperty('aria-readonly');
   });
 });
+
+describe('A11Y-P2-3 post: the read-only web state follows the props', () => {
+  it('A11Y-P2-3 post web: aria-checked follows a new value with no stale true', () => {
+    const view = (value?: string) => <In os="web"><StepScale label="Impact" steps={STEPS} value={value} readOnly testID="s" /></In>;
+    const t = render(view('b'));
+    t.rerender(view('c'));
+    expect(['a', 'b', 'c'].map((k) => domOf(rowOf(k))['aria-checked'])).toEqual([false, false, true]);
+  });
+  it('A11Y-P2-3 post web: no value, or a value not in the steps, leaves every radio unchecked', () => {
+    const a = scale('web', { value: undefined });
+    expect(['a', 'b', 'c'].map((k) => domOf(rowOf(k))['aria-checked'])).toEqual([false, false, false]);
+    a.unmount();
+    scale('web', { value: 'zzz' });
+    expect(['a', 'b', 'c'].map((k) => domOf(rowOf(k))['aria-checked'])).toEqual([false, false, false]);
+  });
+  it('A11Y-P2-3 post web: disabled wins over readOnly, so the group says no aria-readonly and the rows are disabled radios', () => {
+    scale('web', { disabled: true });
+    expect(rootOf()).not.toHaveProperty('aria-readonly');
+    const r = screen.UNSAFE_getAllByProps({ testID: 's-row-a' }).find((x) => typeof (x.props as Props).style === 'function')!.props as Props;
+    expect(r.disabled).toBe(true);
+    expect(roleOf(r)).toBe('radio');
+  });
+  it('A11Y-P2-3 post web: turning readOnly off brings back live radios with one Tab stop and drops aria-readonly', () => {
+    const view = (readOnly: boolean) => <In os="web"><StepScale label="Impact" steps={STEPS} value="b" onChange={() => {}} readOnly={readOnly} testID="s" /></In>;
+    const t = render(view(true));
+    t.rerender(view(false));
+    expect(rootOf()).not.toHaveProperty('aria-readonly');
+    const live = (k: string) => screen.UNSAFE_getAllByProps({ testID: `s-row-${k}` }).find((x) => typeof (x.props as Props).style === 'function')!.props as Props;
+    expect(['a', 'b', 'c'].map((k) => live(k).tabIndex)).toEqual([-1, 0, -1]);
+    expect(['a', 'b', 'c'].map((k) => live(k)['aria-checked'])).toEqual([false, true, false]);
+  });
+  it('A11Y-P2-3 post web: a read-only row takes no keys (no onKeyDown), so arrows cannot change it', () => {
+    scale('web');
+    for (const k of ['a', 'b', 'c']) expect(rowOf(k).onKeyDown).toBeUndefined();
+  });
+  it('A11Y-P2-3 post web: an empty read-only scale still names its group and says aria-readonly', () => {
+    render(<In os="web"><StepScale label="Impact" steps={[]} readOnly testID="s" /></In>);
+    expect(domOf(rootOf())).toMatchObject({ role: 'radiogroup', 'aria-readonly': true, 'aria-label': 'Impact' });
+  });
+});
