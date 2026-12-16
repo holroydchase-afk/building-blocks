@@ -59,3 +59,38 @@ describe('QA-R13 guards: phones keep their name', () => {
     expect(trigger().accessibilityLabel).toBe('Colour, Green, expanded');
   });
 });
+
+describe('QA-R13 post: the web name follows the value and never carries a state word', () => {
+  const noWord = (name: unknown) => expect(String(name)).not.toMatch(/collapsed|expanded/);
+  it('QA-R13 post web: with nothing chosen the name is "Colour, Choose"; a value not in the options reads the same', () => {
+    const a = mount('web', { initial: '' });
+    expect(trigger().accessibilityLabel).toBe('Colour, Choose');
+    a.unmount();
+    mount('web', { initial: 'purple' });
+    expect(trigger().accessibilityLabel).toBe('Colour, Choose');
+  });
+  it('QA-R13 post web: picking an option closes the list, the name says the new choice, aria-expanded goes back to false', () => {
+    mount('web');
+    open();
+    fireEvent.press(screen.getByLabelText('Red'));
+    expect(trigger().accessibilityLabel).toBe('Colour, Red');
+    expect(domOf(trigger())['aria-expanded']).toBe(false);
+  });
+  it('QA-R13 post web: a disabled Select has no state word in its name and says aria-disabled', () => {
+    mount('web', { disabled: true });
+    noWord(trigger().accessibilityLabel);
+    expect(domOf(trigger())['aria-disabled']).toBe(true);
+  });
+  it('QA-R13 post web: the name still holds the visible label and value words (WCAG 2.5.3), and a searchable Select is named the same', () => {
+    mount('web', { searchable: true });
+    expect(screen.getByText('Colour')).toBeTruthy();
+    expect(screen.getByText('Green')).toBeTruthy();
+    expect(trigger().accessibilityLabel).toBe('Colour, Green');
+    open();
+    noWord(trigger().accessibilityLabel);
+  });
+  it.each(PHONES)('QA-R13 post %s: a disabled phone Select keeps collapsed in its name', (os) => {
+    mount(os, { disabled: true });
+    expect(trigger().accessibilityLabel).toBe('Colour, Green, collapsed');
+  });
+});
