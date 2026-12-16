@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// CG-30.5 The in-kit month calendar behind DatePicker: month title, Previous and Next month buttons with words, a grid of day cells. Each cell says its full
+// CG-30.5 The in-kit month calendar behind DatePicker: month title, Previous and Next month buttons with words, weekday initials, a grid of day cells. Each cell says its full
 // name ("Tuesday 3 March 2026"), the selected day is marked by a heavy ring and bold words as well as colour, and the keyboard moves a roving tab stop.
 // Not exported from the package: DatePicker is the public piece.
 import React, { useEffect, useRef } from 'react';
@@ -9,7 +9,7 @@ import { Button, Txt } from '../../kit';
 import { useTheme } from '../../theme';
 import { RADIUS, SPACE } from '../../tokens';
 import { isDayDisabled, isoAddDays, isoAddMonths, moveDay, spokenDate } from '../../../app-kit/dateMath';
-import { isoDay, isoOf, monthGrid, monthTitle, parseIso, WEEKDAY_INITIALS } from '../../../app-kit/dayPicker';
+import { isoDay, isoOf, monthGrid, monthTitle, parseIso, WEEKDAY_INITIALS, WEEKDAY_NAMES } from '../../../app-kit/dayPicker';
 import { focusNode } from './anchor';
 
 /** Sizes in one place. */
@@ -85,12 +85,23 @@ export function CalendarGrid({ testID, active, selected, today, min, max, onActi
           <Button testID={`${testID}-next-month`} label={nextMonthLabel} variant="secondary" disabled={!canNext} onPress={() => onActive(clampIso(isoAddMonths(active, 1)))} />
         </View>
       </View>
-      <View style={styles.week} {...hidden}>
-        {WEEKDAY_INITIALS.map((w, i) => (
-          <View key={i} style={styles.cell}><Txt variant="footnote" tone="muted">{w}</Txt></View>
-        ))}
-      </View>
+      {web ? null : (
+        <View style={styles.week} {...hidden}>
+          {WEEKDAY_INITIALS.map((w, i) => (
+            <View key={i} style={styles.cell}><Txt variant="footnote" tone="muted">{w}</Txt></View>
+          ))}
+        </View>
+      )}
       <View testID={`${testID}-grid`} {...({ onKeyDown } as object)} {...(web ? { role: 'grid' as const, 'aria-label': monthTitle(p.year, p.month0) } : null)}>
+        {/* QA-R20: on the web the initials are the APG date grid's header row, inside the grid: one columnheader per
+            weekday, the initial shown and the full weekday as its name. Phones keep the hidden row above. */}
+        {web ? (
+          <View style={styles.week} role="row">
+            {WEEKDAY_INITIALS.map((w, i) => (
+              <View key={i} style={styles.cell} role="columnheader" aria-label={WEEKDAY_NAMES[i]}><Txt variant="footnote" tone="muted">{w}</Txt></View>
+            ))}
+          </View>
+        ) : null}
         {monthGrid(p.year, p.month0).map((week, wi) => (
           <View key={wi} style={styles.week} {...(web ? { role: 'row' as const } : null)}>
             {week.map((day, di) => {
