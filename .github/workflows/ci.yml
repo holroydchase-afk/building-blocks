@@ -25,3 +25,24 @@ jobs:
       - run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/device-catalog"
         env:
           STORYBOOK_DISABLE_TELEMETRY: '1'
+  # A11Y-AXE: axe-core in headless Chromium over the built docs site, for the components the accessibility PRs 177-185
+  # fixed, in light, dark and high contrast (scripts/site-axe-check.mjs). The sweep runs 3 times: a flaky page fails.
+  a11y-browser:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run build-site
+      - run: npm i --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/tests/site-axe-check.test.mjs
+      - name: Accessibility sweep, 3 runs
+        run: |
+          set -e
+          echo "run 1"; node scripts/site-axe-check.mjs site-dist
+          echo "run 2"; node scripts/site-axe-check.mjs site-dist
+          echo "run 3"; node scripts/site-axe-check.mjs site-dist
