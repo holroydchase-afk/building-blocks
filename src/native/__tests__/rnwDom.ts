@@ -10,18 +10,32 @@ type Props = Record<string, unknown>;
 /** A modelled DOM element: its tag and its attributes. */
 export interface DomElement { tag: string; attrs: Record<string, unknown> }
 
-/** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
+const RNW = 'react-native-web/dist/cjs/modules/';
+
+/** What react-native-web's View renders for these props, read from its own code: View keeps only the props in its forward
+ *  list (accessibility, aria-*, role, tabIndex, testID and the like; `disabled`, `accessibilityState` and handlers never reach
+ *  the DOM), createElement picks the native element for the role (button becomes <button>, list <ul>, heading <hN> ...;
+ *  everything else stays the View's <div>, or <a> with an href), and createDOMProps writes the attributes for that element
+ *  (so a disabled <button> also gets the native disabled attribute, and a native <button> gets no tab index of its own). */
 export function viewElement(props: Props): DomElement {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return { tag: 'div', attrs: createDOMProps('div', plain) };
+  const createDOMProps = require(`${RNW}createDOMProps`) as (e: string, p: Props) => Record<string, unknown>;
+  const fwd = require(`${RNW}forwardedProps`) as Record<string, Record<string, boolean>>;
+  const pick = require(`${RNW}pick`) as (o: Props, l: Record<string, boolean>) => Props;
+  const a11y = require(`${RNW}AccessibilityUtil`) as { propsToAccessibilityComponent: (p: Props) => string | undefined };
+  const list: Record<string, boolean> = { href: true, lang: true, pointerEvents: true };
+  for (const k of ['defaultProps', 'accessibilityProps', 'clickProps', 'focusProps', 'keyboardProps', 'mouseProps', 'touchProps', 'styleProps']) Object.assign(list, fwd[k]);
+  const picked: Props = {};
+  for (const [k, v] of Object.entries(pick(props, list))) if (k !== 'style' && k !== 'children' && typeof v !== 'function') picked[k] = v;
+  const tag = a11y.propsToAccessibilityComponent(picked) ?? (picked.href != null ? 'a' : 'div');
+  return { tag, attrs: createDOMProps(tag, picked) };
 }
 
-/** What react-native-web's Pressable hands its View: every prop, then `aria-disabled` set from `disabled` (it overwrites any
- *  aria-disabled passed in). */
+/** What react-native-web's Pressable hands its View: every prop but its own (`disabled`, `tabIndex`, the handlers), then
+ *  `aria-disabled` set from `disabled` (it overwrites any aria-disabled passed in) and the tab index: the one passed, else
+ *  -1 when disabled and 0 otherwise. Then the View above. */
 export function pressableElement(props: Props): DomElement {
-  return viewElement({ ...props, 'aria-disabled': props.disabled });
+  const { disabled, tabIndex, ...rest } = props;
+  return viewElement({ ...rest, 'aria-disabled': disabled, tabIndex: tabIndex !== undefined ? tabIndex : disabled ? -1 : 0 });
 }
 
 /** The attributes only (the shape the a11y web tests read). */
