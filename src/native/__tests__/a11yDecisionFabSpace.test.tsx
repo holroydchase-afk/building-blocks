@@ -10,8 +10,8 @@
 // are unchanged. The platform comes from the ThemeProvider `os` prop.
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import { Screen, SPACE, ThemeProvider } from '..';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button, FAB, Screen, SPACE, TabBarSpaceContext, ThemeProvider } from '..';
 import { buildTheme } from '../theme';
 
 type OS = 'ios' | 'android' | 'web';
@@ -55,5 +55,50 @@ describe('A11Y-P2-17 guards: default off, phones unchanged', () => {
     expect(scrollStyle()).not.toHaveProperty('scrollPaddingBottom');
     expect(scroll().style).toEqual(before.style);
     expect(contentStyle()).toEqual(before.content);
+  });
+});
+
+describe('A11Y-P2-17 post: the room follows the tab bar, the preset, the text size and the layout (web)', () => {
+  it('A11Y-P2-17 post web: under a floating tab bar the room includes the bar, as the FAB sits above it', () => {
+    render(<P os="web"><TabBarSpaceContext.Provider value={80}><S fabSpace><Text>Row</Text></S></TabBarSpaceContext.Provider></P>);
+    expect(Number(scrollStyle().scrollPaddingBottom)).toBeGreaterThanOrEqual(least({}, 80));
+    expect(Number(contentStyle().paddingBottom)).toBeGreaterThanOrEqual(least({}, 80));
+  });
+  it('A11Y-P2-17 post web: Easy view (48 pt targets) grows the room with the FAB', () => {
+    page('web', { fabSpace: true }, { easyView: true });
+    expect(buildTheme({ easyView: true } as never).minTarget).toBe(48);
+    expect(Number(scrollStyle().scrollPaddingBottom)).toBeGreaterThanOrEqual(least({ easyView: true }));
+  });
+  it('A11Y-P2-17 post web: a larger text size grows the room (the FAB word and caption grow), never shrinks it', () => {
+    const at = (fontScale: number) => { const t = page('web', { fabSpace: true }, { fontScale }); const v = Number(scrollStyle().scrollPaddingBottom); t.unmount(); return v; };
+    const [one, two, three] = [at(1), at(2), at(3.1)];
+    expect(two).toBeGreaterThan(one);
+    expect(three).toBeGreaterThan(two);
+    const t = buildTheme({ fontScale: 3.1 } as never);
+    expect(three).toBeGreaterThanOrEqual(SPACE.lg + (t.text('body').lineHeight ?? 0) * 3.1);
+  });
+  it('A11Y-P2-17 post web: a screen that does not scroll still pads its bottom by the room', () => {
+    render(<P os="web"><S fabSpace scroll={false} testID="s"><Text>Row</Text></S></P>);
+    expect(screen.UNSAFE_queryByType(ScrollView)).toBeNull();
+    const pads = screen.UNSAFE_getAllByType(View).map((v) => Number(flat(v.props.style).paddingBottom ?? 0));
+    expect(Math.max(...pads)).toBeGreaterThanOrEqual(least());
+  });
+  it('A11Y-P2-17 post web: fabSpace false is the same as leaving it out', () => {
+    page('web', { fabSpace: false });
+    expect(scrollStyle()).not.toHaveProperty('scrollPaddingBottom');
+    expect(contentStyle().paddingBottom).toBe(SPACE.xxl);
+  });
+  it('A11Y-P2-17 post web: with a footer the scroll area still keeps the room (the FAB floats over the screen, not the footer)', () => {
+    render(<P os="web"><S fabSpace footer={<Button label="Save" onPress={() => {}} />}><Text>Row</Text></S></P>);
+    expect(Number(scrollStyle().scrollPaddingBottom)).toBeGreaterThanOrEqual(least());
+  });
+  it('A11Y-P2-17 post web: the FAB itself is unchanged by fabSpace (same layer padding with or without it)', () => {
+    const layer = () => flat(screen.getByTestId('f-layer').props.style).paddingBottom;
+    const a = render(<P os="web"><View><S><Text>Row</Text></S><FAB label="Add item" icon={{ sf: 'plus', md: 'add' }} onPress={() => {}} testID="f" /></View></P>);
+    const before = layer();
+    a.unmount();
+    render(<P os="web"><View><S fabSpace><Text>Row</Text></S><FAB label="Add item" icon={{ sf: 'plus', md: 'add' }} onPress={() => {}} testID="f" /></View></P>);
+    expect(layer()).toBe(before);
+    expect(before).toBe(SPACE.lg);
   });
 });
