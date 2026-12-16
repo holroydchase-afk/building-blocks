@@ -26,6 +26,7 @@ export {
   type EasingName, type Extras, type MotionKind,
 } from './tokensExtra';
 export { figmaVariables, ROLE_NAMES, SEMANTIC_ROLES, semanticCss, semanticFor, semanticFrom, semanticTokens, type RoleName, type SemanticCssOptions } from './semantic';
+export { paletteCss, SAGE_CSS_HEADER, SAGE_PALETTE, type PaletteCssOptions } from './palettes';
 // components (one line each, alphabetical)
 export { Accordion, type AccordionItem, type AccordionProps } from './components/Accordion';
 export { AppTabBar, type AppTab, type AppTabBarProps } from './components/AppTabBar';

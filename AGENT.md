@@ -56,6 +56,7 @@ To own the source rather than import it, run the CLI from the Expo app's root (o
 | `@holroyd/building-blocks/tuning` | A live tuning kit core: knobs, chosen values, reset and export (JSON, CSS, tokens), hex and readability checks. Pure TypeScript. |
 | `@holroyd/building-blocks/semantic.css` | Generated CSS variables for the semantic color roles (`--bb-primary`, `--bb-primary-foreground`, ...). Roles and use: `docs/design/SEMANTIC-TOKENS.md`. |
 | `@holroyd/building-blocks/semantic-tokens.json` | The same roles per theme and mode, plus motion, space, radius and z, as plain data. |
+| `@holroyd/building-blocks/sage.css` | The Sage look (white page, sage green) as one web sheet: every semantic role light and dark (device setting, `data-mode` to force, `data-contrast="more"`), plus type, space, radius, target and focus variables. Build your own with `paletteCss(palette)`. Spec: `docs/product/SPEC-SAGE-TOKENS.md`. |
 | `@holroyd/building-blocks/datepicker-native` | Optional native date and time picker; pass it to `DatePicker` as `nativePicker`. |
 | `@holroyd/building-blocks/platform` | Device pieces: key/value storage, secure session, haptics, bytes, base64, random. |
 | `@holroyd/building-blocks/platform/secure-session.web` | Web version of encrypted session storage. |
