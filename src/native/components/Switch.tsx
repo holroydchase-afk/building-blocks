@@ -7,22 +7,14 @@ import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
 import { switchColors } from '../tokensExtra';
 import { pressedStyle, Txt, useWebFocusRing } from '../kit';
+import { SwitchTrack } from './_internal/SwitchTrack';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
-
-/** Sizes a preset might raise, in one place: the web track and thumb (drawn with plain views, see below). */
-const TRACK_WIDTH = 40;
-const THUMB = 20;
-const TRACK_PAD = 2;
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   grow: { flex: 1 },
   spinBox: { alignItems: 'center', justifyContent: 'center' },
-  track: { flexDirection: 'row', alignItems: 'center', width: TRACK_WIDTH, height: THUMB + TRACK_PAD * 2, padding: TRACK_PAD, borderRadius: (THUMB + TRACK_PAD * 2) / 2 },
-  thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2 },
-  trackOn: { justifyContent: 'flex-end' },
-  trackOff: { justifyContent: 'flex-start' },
 });
 
 type KeyEvent = { key?: string; repeat?: boolean; nativeEvent?: { key?: string; repeat?: boolean }; preventDefault?: () => void };
@@ -50,7 +42,6 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
   const tone = disabled ? 'muted' : 'ink';
   const inert = !!(disabled || busy);
   const web = os === 'web';
-  const sub = (name: string) => (testID ? `${testID}-${name}` : undefined);
   // A11Y-FIX-6: react-native-web presses a Pressable on Space only for the button and menuitem roles, so the switch role
   // needs its own Space key. Enter is left to the Pressable, which already presses on it. Space never scrolls the page,
   // a held key does not toggle again, and disabled or busy ignore it.
@@ -63,11 +54,7 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
   };
   // On the web the native Switch renders a checkbox input that stays in the tab order (a second Tab stop), so the track
   // and thumb are drawn with plain views in the same switchColors. iPhone and Android keep the native Switch.
-  const control = web ? (
-    <View testID={sub('track')} style={[styles.track, value ? styles.trackOn : styles.trackOff, { backgroundColor: value ? sw.on : sw.off }]}>
-      <View testID={sub('thumb')} style={[styles.thumb, { backgroundColor: sw.thumb }]} />
-    </View>
-  ) : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />;
+  const control = web ? <SwitchTrack on={value} colors={sw} testID={testID} /> : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />;
   return (
     <Pressable
       testID={testID}

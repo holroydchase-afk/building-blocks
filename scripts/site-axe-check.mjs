@@ -9,7 +9,8 @@
 // state (after load, preview attached, fonts ready, a short settle), then, when the preview holds a visible
 // aria-expanded="false" control, clicks the first one and scans the "open" state. The scan covers the preview box
 // [data-preview] and every direct child of <body> other than #root (react-native-web portals: menus, popovers, modals,
-// toasts); the site chrome (header, nav, rail, page text) is out of scope. axe runs the AXE_TAGS rules, violations only.
+// toasts); the site chrome (header, nav, rail, page text) is out of scope. axe runs the AXE_TAGS rules, violations only,
+// minus AXE_RULES_OFF; the sweep's own LABEL_RULE (label-in-name, WCAG 2.5.3) takes the place of the rule it turns off.
 // Prints one line per page x mode x state: `ok <slug> <mode> <state>`, or one
 // `FAIL <slug> <mode> <state> <rule-id> (<n> nodes): <first target>` per violated rule; a requested slug with no built
 // page is `FAIL <slug> - - missing page`, never a silent skip; a scan that cannot run (no preview, an empty preview,
@@ -50,6 +51,14 @@ export const MODES = Object.freeze([
 ]);
 
 export const AXE_TAGS = Object.freeze(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+/**
+ * A11Y-AXE-46: the one axe rule turned off. axe 4.14's label-content-name-mismatch reads visible text by joining an
+ * element's text nodes with no space ("Inbox" + "3" in two flex boxes reads "inbox3") and counts aria-hidden icon glyphs,
+ * so every row drawn from several pieces failed it on the first CI sweep whatever its name. LABEL_RULE replaces it.
+ */
+export const AXE_RULES_OFF = Object.freeze(["label-content-name-mismatch"]);
+/** The sweep's own WCAG 2.5.3 Label in Name check, reported like an axe rule. */
+export const LABEL_RULE = "label-in-name";
 export const AXE_SOURCE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 /** Marks the nodes axe scans; OPEN_ATTR marks the control clicked for the open state. */
 export const SCOPE_ATTR = "data-axe-scope";
@@ -134,11 +143,26 @@ export function summarize(lines) {
 }
 
 /**
+ * WCAG 2.5.3 Label in Name: true when every word of the visible `label` appears, in order and side by side, in the
+ * accessible `name`, or when the label is the initials of the name's words (an avatar's "AT" for "Alan Turing"). Words
+ * are letters and digits, lower-cased; punctuation and symbols are ignored. An empty label passes. Self-contained:
+ * scanInPage rebuilds it inside the page from its source.
+ */
+export function labelInName(label, name) {
+  const words = (t) => String(t ?? "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+  const l = words(label);
+  if (!l.length) return true;
+  const n = words(name);
+  for (let i = 0; i + l.length <= n.length; i++) if (l.every((w, j) => n[i + j] === w)) return true;
+  return l.length === 1 && n.length > 1 && l[0] === n.map((w) => w[0]).join("");
+}
+
+/**
  * Runs INSIDE the page (page.evaluate sends its source, so it uses nothing from this module): tags the preview box and
  * every direct child of <body> other than #root, script, style, noscript and template with `attr`, then runs axe on
  * those nodes only. Returns { scoped, violations: [{ id, nodes: [{ target }] }] }.
  */
-export async function scanInPage({ attr, tags }) {
+export async function scanInPage({ attr, tags, rulesOff = [], labelRule = null, labelInNameSource = null }) {
   const doc = globalThis.document;
   const axe = globalThis.axe;
   if (!axe) throw new Error("axe-core is not loaded in the page");
@@ -153,8 +177,49 @@ export async function scanInPage({ attr, tags }) {
   }
   if (scope.length === 0) return { scoped: 0, violations: [] };
   for (const el of scope) el.setAttribute(attr, "");
-  const result = await axe.run({ include: [`[${attr}]`] }, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] });
-  return { scoped: scope.length, violations: result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html, failureSummary: n.failureSummary })) })) };
+  const rules = Object.fromEntries(rulesOff.map((id) => [id, { enabled: false }]));
+  const result = await axe.run({ include: [`[${attr}]`] }, { runOnly: { type: "tag", values: tags }, rules, resultTypes: ["violations"] });
+  const violations = result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html, failureSummary: n.failureSummary })) }));
+  // The label-in-name check: each control named by aria-label, against its visible label, the first visible text in it
+  // that is not inside aria-hidden (an icon glyph or a badge beside the label is not the label).
+  if (labelRule && labelInNameSource) {
+    const labelInName = new Function(`return (${labelInNameSource})`)();
+    const ROLES = ["button", "link", "tab", "option", "menuitem", "menuitemcheckbox", "menuitemradio", "switch", "checkbox", "radio", "combobox", "treeitem"];
+    const shown = (el) => {
+      for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+        const st = globalThis.getComputedStyle(e);
+        if (st.display === "none" || st.visibility === "hidden") return false;
+      }
+      return true;
+    };
+    const firstLabel = (el) => {
+      const walk = doc.createTreeWalker(el, 4);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        const text = (t.nodeValue ?? "").trim();
+        if (!/[\p{L}\p{N}]/u.test(text)) continue;
+        const parent = t.parentElement;
+        if (!parent || parent.closest('[aria-hidden="true"]') || !shown(parent)) continue;
+        return text;
+      }
+      return "";
+    };
+    const cssPath = (el) => (el.id ? `#${globalThis.CSS?.escape ? globalThis.CSS.escape(el.id) : el.id}` : `${el.tagName.toLowerCase()}[aria-label="${el.getAttribute("aria-label").replace(/"/g, '\\"')}"]`);
+    const nodes = [];
+    for (const root of scope) {
+      const all = [root, ...Array.from(root.querySelectorAll("[aria-label]"))];
+      for (const el of all) {
+        if (!el.hasAttribute || !el.hasAttribute("aria-label") || el.closest('[aria-hidden="true"]') || !shown(el)) continue;
+        const role = el.getAttribute("role") || (el.tagName === "BUTTON" ? "button" : el.tagName === "A" && el.hasAttribute("href") ? "link" : "");
+        if (!ROLES.includes(role)) continue;
+        const name = el.getAttribute("aria-label");
+        const label = firstLabel(el);
+        if (labelInName(label, name)) continue;
+        nodes.push({ target: [cssPath(el)], html: el.outerHTML, failureSummary: `visible label "${label}" is not in the name "${name}"` });
+      }
+    }
+    if (nodes.length) violations.push({ id: labelRule, nodes });
+  }
+  return { scoped: scope.length, violations };
 }
 
 /** Runs INSIDE the page: marks the first visible aria-expanded="false" control in the preview with `attr`. */
@@ -190,7 +255,7 @@ async function settle(page) {
 /** Lines for one state: one ok, or one FAIL per violated rule. Injects axe again if the page lost it. */
 async function scanState(page, slug, mode, state) {
   if (!(await page.evaluate(() => typeof globalThis.axe === "object"))) await page.addScriptTag({ path: AXE_SOURCE });
-  const { scoped, violations } = await page.evaluate(scanInPage, { attr: SCOPE_ATTR, tags: [...AXE_TAGS] });
+  const { scoped, violations } = await page.evaluate(scanInPage, { attr: SCOPE_ATTR, tags: [...AXE_TAGS], rulesOff: [...AXE_RULES_OFF], labelRule: LABEL_RULE, labelInNameSource: labelInName.toString() });
   if (scoped === 0) return [formatPageError(slug, mode, state, "nothing to scan: no preview box")];
   if (!violations.length) return [formatLine(slug, mode, state)];
   return violations.flatMap((v) => { const detail = formatDetail(v); return detail ? [formatViolation(slug, mode, state, v), detail] : [formatViolation(slug, mode, state, v)]; });

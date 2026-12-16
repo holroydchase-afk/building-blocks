@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { announce } from './components/_internal/announce';
 import { ArcTrack } from './components/_internal/ArcTrack';
+import { SwitchTrack } from './components/_internal/SwitchTrack';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
 import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
@@ -485,7 +486,9 @@ export function AvatarTile({ name, count, avatars, picked, onPress, across, unit
       style={({ pressed }) => [styles.tile, { minHeight: minTarget, minWidth: minTarget, ...pressedStyle(os, pressed) }, focus.style]}
     >
       <View style={[styles.tileRing, { borderWidth: edge, borderColor: picked ? c.accent : c.tabLine, backgroundColor: picked ? c.accentSoft : c.bg, paddingVertical: 12 - edge }]}>
-        <View style={styles.tileStack}>
+        {/* A11Y-AXE-57: the member initials are decoration (the tile's name says who and how many), so on the web they are hidden
+            with the dots. Phones already read the tile as one element by its label. */}
+        <View style={styles.tileStack} {...(os === 'web' ? hidden : null)}>
           {avatars.slice(0, 3).map((a, i) => (
             <View key={`${a}-${i}`} testID="tile-dot" style={[styles.tileDot, i ? styles.tileOverlap : null, { backgroundColor: disc, borderColor: ring }]}>
               <Text maxFontSizeMultiplier={LABEL_SCALE_CAP} style={[type('headline'), { color: c.ink }]}>{initialOf(a)}</Text>
@@ -617,7 +620,10 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled,
           <Text style={[type('headline'), { color: c.ink }]}>{checked ? 'On' : 'Off'}</Text>
           {/* The web's default On thumb is teal (phones ignore activeThumbColor); the Off track is muted, not line,
               so the switch shows at 3:1 (WCAG 1.4.11). */}
-          <Switch style={{ minHeight: minTarget }} value={checked} disabled={off} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} {...({ activeThumbColor: sw.thumb } as object)} />
+          {/* A11Y-AXE-52: on the web the native Switch is a checkbox <input> that stays a Tab stop inside the row, so the web
+              draws the track and thumb (the same drawing as Switch). Phones keep the native Switch. */}
+          {os === 'web' ? <View style={[styles.switchTrackBox, { minHeight: minTarget }]}><SwitchTrack on={checked} colors={sw} /></View>
+            : <Switch style={{ minHeight: minTarget }} value={checked} disabled={off} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} {...({ activeThumbColor: sw.thumb } as object)} />}
         </View>
       ) : null}
     </Pressable>
@@ -1115,6 +1121,7 @@ const styles = StyleSheet.create({
   btn: { borderRadius: RADIUS.pill, borderWidth: 1, paddingHorizontal: 18, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: SPACE.sm },
   choice: { paddingVertical: SPACE.sm, flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   switchBox: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
+  switchTrackBox: { justifyContent: 'center' },
   field: { gap: 6 },
   back: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingVertical: 10 },
   menuLine: { height: StyleSheet.hairlineWidth },
