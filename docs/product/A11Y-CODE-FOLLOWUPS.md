@@ -13,7 +13,7 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 - Fixed (duet/a11y-web-focus): StepScale (web): the selected row looks the same focused and unfocused.
 
 ## P2
-- BottomSheet (web, iOS): the container has no dialog role, so its name is not announced.
+- Fixed (duet/a11y-p2-semantics): BottomSheet (web, iOS): the container has no dialog role, so its name is not announced.
 - Avatar: decorative together with onPress hides a working button.
 - AvatarTile: count is not checked (NaN, -1, 1.5 are read out); across 0 gives an Infinity% width.
 - IconButton: no label-in-name guard like Button's (WCAG 2.5.3).
@@ -24,11 +24,11 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 - Modal: the fade ignores Reduce Motion.
 - OtpInput (web): default autoComplete sms-otp is not the web one-time-code token.
 - SensitiveField (web): default autoComplete password is not a valid token (current-password).
-- Rating (web): the adjustable role becomes role=slider, which hides its mark buttons and has no arrow keys.
-- SwipeableRow More, StatusAction busy, Switch busy (web): react-native-web drops accessibilityState, so no aria-expanded or aria-busy.
-- StepScale readOnly: rows have no radio role and say selected, not checked.
-- Stepper with onStepPress (web): buttons sit directly under role=list.
-- StickySectionList (web): role=list has no listitem children.
+- Fixed (duet/a11y-p2-semantics): Rating (web): the adjustable role becomes role=slider, which hides its mark buttons and has no arrow keys.
+- Fixed (duet/a11y-p2-semantics): SwipeableRow More, StatusAction busy, Switch busy (web): react-native-web drops accessibilityState, so no aria-expanded or aria-busy.
+- Open, needs Chase's call (the ticket contradicts the PP-3.5 test; red tests kept as it.failing on duet/a11y-p2-semantics): StepScale readOnly: rows have no radio role and say selected, not checked.
+- Fixed (duet/a11y-p2-semantics): Stepper with onStepPress (web): buttons sit directly under role=list.
+- Fixed (duet/a11y-p2-semantics): StickySectionList (web): role=list has no listitem children.
 - VideoPlayer: Pause, Play, Sound on and Sound off show fixed English words, so translated labels are never spoken (label-in-name).
 - Spinner (Android): relies on the live region alone; check on a device whether TalkBack reads it when it appears.
 

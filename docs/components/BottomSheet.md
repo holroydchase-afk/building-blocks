@@ -25,7 +25,7 @@ import { BottomSheet } from '@holroyd/building-blocks/native';
 - Don't use it for a form with unsent typing: a stray tap outside closes it at once. Sheets are for choices; for typing use a screen.
 
 ## Accessibility
-The sheet's container carries `label` and is marked modal (`accessibilityViewIsModal`, `aria-modal`), but it has no dialog role yet, so a screen reader may not announce it as a dialog or read its name. The tap-outside area is hidden from screen readers, so there is only one Close. The visible Close button is a full `Button` (labelled, 44 pt; 48 pt with Easy view on), so closing never needs a gesture. With the phone's Reduce Motion on, the sheet fades in instead of sliding.
+The sheet's container is a modal dialog named by `label` (`role="dialog"`, `accessibilityViewIsModal`, `aria-modal`), so on the web a screen reader announces it as a dialog with that name. On iOS VoiceOver does not read a container's name, so the sheet announces `label` once when it opens; Android is unchanged and does not announce it. The tap-outside area is hidden from screen readers, so there is only one Close. The visible Close button is a full `Button` (labelled, 44 pt; 48 pt with Easy view on), so closing never needs a gesture. With the phone's Reduce Motion on, the sheet fades in instead of sliding.
 
 Standards:
 - WCAG 2.2: 2.3.3 Animation from Interactions; 2.5.1 Pointer Gestures; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum)

@@ -860,19 +860,22 @@ function sheetPan(close: () => void): PanResponderCallbacks {
 
 /** A sheet from the bottom of the screen. It shows a grabber and closes with a swipe down, but the visible Close
  *  button inside stays (never gesture-only). With Reduce Motion on it fades in instead of sliding. `label` is the
- *  sheet's accessible name. */
+ *  sheet's accessible name: a modal dialog named `label`, and on iPhone the name is announced once when it opens. */
 export function BottomSheet({ testID, label, onClose, closeLabel = 'Close', children }: {
   testID: string; label: string; onClose: () => void; closeLabel?: string; children?: ReactNode;
 }) {
   const { c, os, reduceMotion, minTarget } = useTheme();
   const drag = useMemo(() => PanResponder.create(sheetPan(onClose)), [onClose]);
   const corner = dialogRadius(os);
+  // A11Y-P2-1: VoiceOver never reads the label of a container it does not stop on, so on iPhone the sheet's name is announced
+  // once when it opens. The web reads it from the dialog role and aria-label; Android is left as it was.
+  useEffect(() => { if (os === 'ios') announce(label, os); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once on open
   return (
     <Modal transparent visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
       <View style={styles.sheetScrim}>
         {/* A tap outside closes it. Not a second Close for screen readers: the visible Close button below is the one. */}
         <Pressable testID={`${testID}-scrim`} accessible={false} accessibilityLabel={closeLabel} importantForAccessibility="no" onPress={onClose} style={[StyleSheet.absoluteFill, { minHeight: minTarget, minWidth: minTarget, backgroundColor: c.scrim }]} />
-        <SafeAreaView edges={['bottom']} testID={testID} accessibilityLabel={label} accessibilityViewIsModal aria-modal
+        <SafeAreaView edges={['bottom']} testID={testID} role="dialog" accessibilityLabel={label} accessibilityViewIsModal aria-modal
           style={[styles.menu, { backgroundColor: c.surface, borderTopLeftRadius: corner, borderTopRightRadius: corner }]}>
           {/* The swipe lives on the grabber strip, so a swipe inside tall content scrolls it instead of closing. */}
           <View testID={`${testID}-grab`} style={[styles.grabStrip, { minHeight: minTarget }]} {...drag.panHandlers}>

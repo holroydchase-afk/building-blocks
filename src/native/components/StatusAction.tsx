@@ -46,6 +46,8 @@ export function StatusAction({ label, tone, onPress, icon, busy, disabled, testI
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      // A11Y-P2-2: react-native-web drops accessibilityState, so on the web busy is said with aria-busy. Phones keep accessibilityState.
+      {...(os === 'web' && busy ? { 'aria-busy': true } : null)}
       disabled={off || undefined}
       onPress={onPress}
       onFocus={() => setFocused(true)}
