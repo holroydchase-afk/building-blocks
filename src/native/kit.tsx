@@ -3,7 +3,7 @@
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
 // 44 pt minimum target (48 pt with the roomy preset), from theme.minTarget.
-import React, { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { announce } from './components/_internal/announce';
 import { ArcTrack } from './components/_internal/ArcTrack';
+import { FabRoomContext } from './fabRoom';
 import { useTabBarSpace } from './tabBarSpace';
 import { useTheme } from './theme';
 import { contrast, dialogRadius, iconSize, LABEL_SCALE_CAP, photoShadow, RADIUS, sheetShouldClose, SPACE, STAMP_MARK, type TextStyleName } from './tokens';
@@ -732,14 +733,21 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
   const fab = fabSpace && os === 'web'
     ? SPACE.lg + under + Math.max(minTarget, (text('body').lineHeight ?? 0) * fontScale) + SPACE.xs + (text('footnote').lineHeight ?? 0) * fontScale
     : 0;
+  // QA-R17: a FAB drawn inside this Screen reports its layer's laid-out height; that measure replaces the estimate (a word
+  // that wraps makes the FAB taller than the estimate). The estimate stays before the first layout, when the FAB is drawn
+  // elsewhere, and once it is gone. Only with fabSpace: without it nothing is measured.
+  const [measured, setMeasured] = useState(0);
+  const report = useCallback((h: number) => setMeasured(Number.isFinite(h) && h > 0 ? h : 0), []);
+  const space = fab && measured > 0 ? measured : fab;
   // The FAB's room is always more than the content's own bottom padding (and the tab bar's room, which it includes).
-  const fabRoom = fab ? { paddingBottom: fab } : null;
+  const fabRoom = space ? { paddingBottom: space } : null;
   return (
+    <FabRoomContext.Provider value={fabSpace ? report : null}>
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
       {scroll ? (
         <ScrollView
           // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
-          {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
+          {...(space ? { style: { scrollPaddingBottom: space } as ViewStyle } : null)}
           contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
@@ -751,6 +759,7 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
         <View style={[styles.footer, { backgroundColor: c.bg, borderTopColor: c.line, paddingBottom: SPACE.md + under }]}>{footer}</View>
       ) : null}
     </SafeAreaView>
+    </FabRoomContext.Provider>
   );
 }
 
