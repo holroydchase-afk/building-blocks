@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Chase Holroyd
+// QA-R17 (filed by the decisions run, docs/runs/2026-12-15-qa-tdd-a11y-decisions.md): Screen's `fabSpace` room is estimated
+// from theme sizes, so a FAB whose word wraps to two lines (a long label at a large text size, a narrow window) is taller
+// than the room and still covers the last row or a focused control (WCAG 2.2 2.4.11). Written first (red) by qa-tdd,
+// 2026-12-16. When the FAB is drawn inside the Screen, it reports its laid-out layer height (its onLayout) to the Screen
+// through a small context, and the Screen uses that measured height for the room; the estimate stays as the fallback
+// before the first layout and when the FAB is somewhere else. Still opt-in: without fabSpace nothing changes, measured
+// or not. The public API is unchanged. The platform comes from the ThemeProvider `os` prop; this file runs on the web,
+// where fabSpace has its room on main.
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FAB, Screen, SPACE, ThemeProvider } from '..';
+
+type Style = Record<string, unknown>;
+const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
+const flat = (s: unknown): Style => (StyleSheet.flatten(s as never) ?? {}) as Style;
+const ADD = { sf: 'plus', md: 'add' };
+const noop = () => {};
+const scroll = () => screen.UNSAFE_getByType(ScrollView).props as Record<string, unknown>;
+const padding = () => Number(flat(scroll().style).scrollPaddingBottom ?? 0);
+const content = () => Number(flat(scroll().contentContainerStyle).paddingBottom ?? 0);
+/** The FAB's layer reports this height, as react-native would after layout. */
+const layout = (height: number, id = 'f-layer') =>
+  fireEvent(screen.getByTestId(id), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height } } });
+const inside = (props: Record<string, unknown> = {}) =>
+  render(<P os="web"><Screen fabSpace {...props}><Text>Row</Text><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></P>);
+/** The estimate main uses for this theme (no FAB measured). */
+const estimate = () => { const t = render(<P os="web"><Screen fabSpace><Text>Row</Text></Screen></P>); const v = padding(); t.unmount(); return v; };
+
+describe('QA-R17 Screen fabSpace (web): a FAB inside the Screen is measured, not estimated', () => {
+  it('QA-R17 web: a FAB inside the Screen that lays out taller than the estimate (a word on two lines) gets its measured room', () => {
+    const est = estimate();
+    inside();
+    layout(est + 40);
+    expect(padding()).toBe(est + 40);
+    expect(content()).toBe(est + 40);
+  });
+  it('QA-R17 web: a measured FAB shorter than the estimate (no caption line) gets its measured room, not the estimate', () => {
+    const est = estimate();
+    inside();
+    layout(est - 20);
+    expect(padding()).toBe(est - 20);
+    expect(content()).toBe(est - 20);
+  });
+  it('QA-R17 web: a new layout (the text size changed) replaces the old measure', () => {
+    inside();
+    layout(120);
+    layout(150);
+    expect(padding()).toBe(150);
+  });
+});
+
+describe('QA-R17 guards: the estimate stays the fallback, and the opt-in stays', () => {
+  it('QA-R17 web: before the FAB has laid out, the room is the estimate', () => {
+    const est = estimate();
+    inside();
+    expect(padding()).toBe(est);
+    expect(content()).toBe(est);
+  });
+  it('QA-R17 web: a FAB drawn outside the Screen is not measured; the room stays the estimate', () => {
+    const est = estimate();
+    render(<P os="web"><View><Screen fabSpace><Text>Row</Text></Screen><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></View></P>);
+    layout(est + 40);
+    expect(padding()).toBe(est);
+  });
+  it('QA-R17 web: without fabSpace a measured FAB inside the Screen adds no room', () => {
+    render(<P os="web"><Screen><Text>Row</Text><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></P>);
+    layout(140);
+    expect(flat(scroll().style)).not.toHaveProperty('scrollPaddingBottom');
+    expect(content()).toBe(SPACE.xxl);
+  });
+});
