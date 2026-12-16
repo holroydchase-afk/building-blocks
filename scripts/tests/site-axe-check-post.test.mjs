@@ -149,3 +149,20 @@ test("A11Y-AXE-42 BUG-1 an empty preview (no text, no image, control or named el
   const icon = await sweep({ Icon: { preview: `<svg role="img" aria-label="Star" width="16" height="16"></svg>` } }, "icon", ["light"]);
   assert.deepEqual(icon.lines, ["ok icon light default"]);
 });
+
+// A11Y-AXE-43 (found on the first CI run, PR 187): a FAIL line names only the rule and a generated selector such as
+// `.r-1loqt21`, which says nothing about which element failed or why. Each FAIL line is followed by one indented detail
+// line with the first node's HTML (cut at 200) and axe's reason (first line of the failure summary, cut at 200).
+test("A11Y-AXE-43 formatDetail gives the first node's HTML and axe's reason on one indented line, or nothing", async () => {
+  const { formatDetail, summarize } = await mod();
+  assert.equal(
+    formatDetail({ id: "x", nodes: [{ target: ["#a"], html: '<div aria-label="Go">\n  Next</div>', failureSummary: "Fix any of the following:\n  Text inside the element is not in the name" }] }),
+    '  html: <div aria-label="Go"> Next</div> | why: Fix any of the following: Text inside the element is not in the name');
+  const long = formatDetail({ id: "x", nodes: [{ html: "<b>" + "y".repeat(400), failureSummary: "z".repeat(400) }] });
+  assert.equal(long.split(" | why: ")[0].length, "  html: ".length + 200);
+  assert.equal(long.split(" | why: ")[1].length, 200);
+  assert.equal(formatDetail({ id: "x", nodes: [{ target: ["#a"] }] }), null);
+  assert.equal(formatDetail({ id: "x", nodes: [] }), null);
+  const s = summarize(["FAIL a light default x (1 node): #a", "  html: <i> | why: r", "ok a dark default"]);
+  assert.deepEqual([s.pages, s.checks, s.fails], [1, 2, 1]);
+});
