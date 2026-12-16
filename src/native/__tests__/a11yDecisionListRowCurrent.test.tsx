@@ -54,3 +54,27 @@ describe('QA-R14 guards: what must not change', () => {
     expect(titleProps().accessibilityState).toEqual({ selected: true });
   });
 });
+
+describe('QA-R14 post: aria-current follows the row', () => {
+  it('QA-R14 post web: aria-current goes away when the row stops being selected (no stale state)', () => {
+    const view = (selected: boolean) => <P os="web"><ListRow title="Red" selected={selected} testID="row" /></P>;
+    const t = render(view(true));
+    expect(domOf(rowProps())['aria-current']).toBe(true);
+    t.rerender(view(false));
+    expect(domOf(rowProps())).not.toHaveProperty('aria-current');
+  });
+  it('QA-R14 post web: a pressable selected row keeps aria-pressed on its button and gets no aria-current', () => {
+    render(<P os="web"><ListRow title="Red" onPress={() => {}} selected testID="row" /></P>);
+    const btn = screen.UNSAFE_getAllByProps({ testID: 'row' }).find((n) => (n.props as Props).accessibilityRole === 'button')!.props as Props;
+    expect(btn['aria-pressed']).toBe(true);
+    expect(btn).not.toHaveProperty('aria-current');
+  });
+  it('QA-R14 post web: disabled means nothing without onPress, so a selected static row still says aria-current', () => {
+    render(<P os="web"><ListRow title="Red" selected disabled testID="row" /></P>);
+    expect(domOf(rowProps())['aria-current']).toBe(true);
+  });
+  it.each([{ dark: true }, { easyView: true }, { highContrast: true }])('QA-R14 post web: the state does not depend on the look (%o)', (look) => {
+    render(<P os="web" {...look}><ListRow title="Red" selected testID="row" /></P>);
+    expect(domOf(rowProps())['aria-current']).toBe(true);
+  });
+});
