@@ -53,6 +53,18 @@ npm run build-storybook
 UPDATE_TOKENS=1 npx jest tokens   # regenerate docs/design after a token change
 ```
 
+### Accessibility checks in a browser
+
+`scripts/site-axe-check.mjs` opens the built docs site in headless Chromium and runs axe-core (WCAG 2.0, 2.1 and 2.2, levels A and AA) on the live preview of each component the accessibility fixes touched, plus any menu, popover, modal or toast it opens, in light, dark and high contrast (forced colors). When a preview has a closed control (`aria-expanded="false"`), it clicks it and checks the open state too. The site's own header, menu and page text are not checked. One line per page, mode and state; any violation fails.
+
+```
+npm run build-site
+npm i --no-save playwright@1.63.0 && npx playwright install chromium   # once
+npm run check-site-a11y            # other pages: add -- --slugs button,menu, or -- --all
+```
+
+CI runs it on every pull request (the `a11y-browser` job, three runs in a row, so a flaky page fails too).
+
 ## Releases
 
 A tagged release goes out every morning when `main` is green (`docs/RELEASING.md`). Pin a tag, not a commit.

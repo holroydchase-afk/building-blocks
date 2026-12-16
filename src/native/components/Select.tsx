@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Chase Holroyd
 // CG-1 Select: a field-looking button that shows the current choice and opens a list. A BottomSheet on phones, an anchored
 // list on the web and on tablets. Single choice, closes on pick, Close always visible.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 type ViewNode = React.ComponentRef<typeof View>;
 import { BottomSheet, Field, Txt, pressedStyle, useErrorLink, useWebFocusRing } from '../kit';
@@ -53,6 +53,7 @@ export function Select({
   const anchored = useAnchored();
   const web = os === 'web';
   const [isOpen, setOpen] = useState(false);
+  const listId = `${useId()}-list`;
   const [query, setQuery] = useState('');
   const [rect, setRect] = useState<Rect | null>(null);
   const [focused, setFocused] = useState(false);
@@ -164,6 +165,8 @@ export function Select({
         accessibilityState={{ expanded: isOpen, disabled }}
         // QA-R8-3: react-native-web drops accessibilityState, so the web combobox gets aria-expanded itself. Phones keep accessibilityState.
         {...(web ? { 'aria-expanded': isOpen } : null)}
+        // A11Y-AXE-55: an open combobox names the listbox it controls (WAI-ARIA 1.2 combobox: aria-controls is required while expanded).
+        {...(web && isOpen && anchored ? { 'aria-controls': listId } : null)}
         {...link.input}
         disabled={disabled || undefined}
         onPress={show}
@@ -185,7 +188,7 @@ export function Select({
         <BottomSheet testID={`${testID}-sheet`} label={label} onClose={close} closeLabel={closeLabel}>{list}</BottomSheet>
       ) : null}
       {isOpen && anchored ? (
-        <AnchoredLayer id={testID} anchor={rect} role="listbox" onClose={close} onKeyDown={onKeyDown} closeLabel={closeLabel}>
+        <AnchoredLayer id={testID} anchor={rect} role="listbox" name={label} listId={listId} onClose={close} onKeyDown={onKeyDown} closeLabel={closeLabel}>
           <View ref={layer}>{list}</View>
         </AnchoredLayer>
       ) : null}

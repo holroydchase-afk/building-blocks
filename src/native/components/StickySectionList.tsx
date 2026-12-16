@@ -32,6 +32,8 @@ export function StickySectionList<T>({ sections, renderItem, keyExtractor, stick
     <SectionList<T, StickySection<T>>
       testID={testID}
       accessibilityRole="list"
+      // A11Y-AXE-56: on the web the list scrolls on its own, so it is a Tab stop and the arrow keys can scroll it (WCAG 2.1.1).
+      {...(os === 'web' ? { focusable: true } : null)}
       sections={shown as StickySection<T>[]}
       keyExtractor={keyExtractor}
       renderItem={({ item: row, index, section }) => item(undefined, renderItem({ item: row, index, section }))}
