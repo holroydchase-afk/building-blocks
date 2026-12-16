@@ -25,6 +25,8 @@ function webDom(value: string | undefined) {
   for (const k of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Element', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) put(k, w[k]);
   put('IS_REACT_ACT_ENVIRONMENT', true);
   let unmount = () => {};
+  let act: (f: () => void) => void = (f) => f();
+  let settle: () => Promise<void> = async () => {};
   const onChange = jest.fn();
   jest.isolateModules(() => {
     jest.doMock('react-native', () => jest.requireActual('react-native-web'));
@@ -42,23 +44,25 @@ function webDom(value: string | undefined) {
     const root = createRoot(host);
     R.act(() => { root.render(R.createElement(TP, { os: 'web' }, R.createElement(S, { label: 'Impact', steps: STEPS, value, readOnly: true, onChange, testID: 's' }))); });
     unmount = () => R.act(() => root.unmount());
+    act = (f) => R.act(f);
+    settle = () => R.act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   });
   const doc = dom.window.document;
   const row = (k: string) => doc.querySelector(`[data-testid="s-row-${k}"]`) as unknown as { focus: () => void; getAttribute: (a: string) => string | null; dispatchEvent: (e: unknown) => boolean };
   const key = (k: string, keyName: string) => {
-    const R = require('react') as typeof React;
     const e = new dom.window.KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true });
-    R.act(() => { row(k).dispatchEvent(e); });
+    act(() => { row(k).dispatchEvent(e); });
     return e;
   };
+  const focus = (k: string) => act(() => row(k).focus());
   // Focus moves make jsdom queue a selectionchange event (setTimeout 0) that react-dom's document listener answers with
-  // window.getSelection, so wait for it before the test globals go back.
+  // window.getSelection, so wait for it (inside act, as the focus handlers set state) before the test globals go back.
   const cleanup = async () => {
-    await new Promise((r) => setTimeout(r, 0));
+    await settle();
     unmount();
     for (const [k, d] of saved) { if (d) Object.defineProperty(g, k, d); else delete g[k]; }
   };
-  return { doc, row, key, cleanup, onChange };
+  return { doc, row, key, focus, cleanup, onChange };
 }
 
 describe('QA-R18 post: a read-only StepScale in a real DOM', () => {
@@ -66,7 +70,7 @@ describe('QA-R18 post: a read-only StepScale in a real DOM', () => {
     const t = webDom('b');
     try {
       expect(KEYS.map((k) => t.row(k).getAttribute('tabindex'))).toEqual(['-1', '0', '-1', '-1']);
-      t.row('b').focus();
+      t.focus('b');
       expect(t.doc.activeElement).toBe(t.row('b'));
       expect(t.key('b', 'ArrowDown').defaultPrevented).toBe(true);
       expect(t.doc.activeElement).toBe(t.row('c'));
