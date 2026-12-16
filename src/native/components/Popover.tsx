@@ -78,7 +78,8 @@ export function Popover({ trigger, children, title, label, closeLabel = 'Close',
         accessibilityRole="button"
         accessibilityLabel={triggerName}
         accessibilityState={{ expanded: isOpen, disabled }}
-        {...(web ? { 'aria-haspopup': 'dialog' as const } : null)}
+        // QA-R8-4: react-native-web drops accessibilityState, so the web gets aria-expanded itself. Phones keep accessibilityState.
+        {...(web ? { 'aria-haspopup': 'dialog' as const, 'aria-expanded': isOpen } : null)}
         disabled={disabled || undefined}
         onPress={show}
         onFocus={() => setFocused(true)}

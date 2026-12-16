@@ -180,6 +180,8 @@ export function DatePicker({
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${spoken}`}
         accessibilityState={{ expanded: isOpen, disabled }}
+        // QA-R8-5: react-native-web drops accessibilityState, so the web gets aria-expanded itself. Phones keep accessibilityState.
+        {...(os === 'web' ? { 'aria-expanded': isOpen } : null)}
         {...link.input}
         disabled={disabled || undefined}
         onPress={open}
