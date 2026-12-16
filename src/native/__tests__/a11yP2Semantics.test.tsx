@@ -147,13 +147,14 @@ describe('A11Y-P2-3 StepScale readOnly: radio semantics with a checked state, st
       expect((p.accessibilityState as Props | undefined)?.checked ?? p['aria-checked']).toBe(k === 'b');
     }
   });
-  it('A11Y-P2-3 web: the read-only rows reach the DOM as role radio with aria-checked, and are not Tab stops', () => {
+  // [contract QA-R18]: was "and are not Tab stops"; the checked read-only radio is now the group's one Tab stop.
+  it('A11Y-P2-3 web: the read-only rows reach the DOM as role radio with aria-checked, and only the checked one is a Tab stop (QA-R18)', () => {
     ro('web');
     for (const k of ['a', 'b', 'c']) {
       const dom = domOf(screen.getByTestId(`s-row-${k}`).props);
       expect(dom.role).toBe('radio');
       expect(dom['aria-checked']).toBe(k === 'b');
-      expect(String(dom.tabIndex ?? '-1')).toBe('-1');
+      expect(String(dom.tabIndex ?? '-1')).toBe(k === 'b' ? '0' : '-1');
     }
   });
 });

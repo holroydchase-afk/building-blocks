@@ -322,7 +322,9 @@ describe('A11Y-FIX-8 post: the StepScale outline has room and the read-only scal
     const gap = Number(flat(screen.getByTestId('s').props.style).gap ?? 0);
     expect(gap).toBeGreaterThanOrEqual(Number(row.outlineWidth) + Number(row.outlineOffset));
   });
-  it('A11Y-FIX-8 post a read-only scale on the web draws no outline (rows are not focusable)', () => {
+  // [contract QA-R18]: read-only rows are focusable now (one Tab stop, arrows move focus), so this checks the rest look only;
+  // the focused read-only row's outline is in a11yStepScaleReadOnlyFocus.test.tsx.
+  it('A11Y-FIX-8 post a read-only scale on the web draws no outline at rest', () => {
     render(<P os="web"><StepScale label="Level" steps={STEPS} value="a" readOnly testID="s" /></P>);
     for (const k of ['a', 'b']) expect(flat(screen.getByTestId(`s-row-${k}`).props.style).outlineWidth).toBeUndefined();
   });
