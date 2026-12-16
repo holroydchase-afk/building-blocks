@@ -157,6 +157,9 @@ blockers: []
 ## v0.2.0 tagged (Dec 1, Chase, at c94ac59; tag not visible from the cloud session, confirmed by Chase)
 - Tag `v0.2.0` covers all 30 new components, the optional DatePicker native subpath and create-app's npx entry, export:web, web deps and check-expo-go.sh (#72). New apps pin it; other projects may now pin `#v0.2.0`.
 
+## Accessibility follow-up QA-R18, read-only StepScale keeps a Tab stop (Dec 16, Duet thread, branch duet/a11y-r18)
+- On the web a read-only StepScale stays a read-only radio group with one Tab stop: the checked row, or the first when none is checked. Arrows, Home and End move focus without changing the value, with a focus ring (APG radio group). The PP-3.5 and A11Y-P2-3 assertions that every read-only row has tabIndex -1 changed in a [contract QA-R18] commit. jest 14483/0 3x.
+
 ## v0.2.0 prepared (Dec 1, branch claude/release-v0.2.0)
 - Version 0.2.0 (manifest, lockfile, getting-started pin), notes in docs/RELEASE-0.2.0.md. `npm pack --dry-run` lists 760 files incl. the `datepicker-native` subpath; create-app tests (77) pass at 0.2.0. NOT tagged or published: waits for Chase. After merge, tag `v0.2.0` on the merge commit.
 
