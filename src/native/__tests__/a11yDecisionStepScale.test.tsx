@@ -5,7 +5,8 @@
 // accessibilityState, which react-native-web drops), so on the web the group is an invalid radiogroup and the chosen row
 // is never spoken. The standard read-only shape (WAI-ARIA 1.2 radiogroup, which supports aria-readonly; radio with
 // aria-checked) is: the group says aria-readonly="true", each row is a radio with aria-checked, true only on the chosen
-// row. Rows stay out of the tab order and are not pressable (PP-3.5 keeps that part). Web only: phones keep today's rows.
+// row. Rows are not pressable (PP-3.5 keeps that part); QA-R18 later made the checked radio the group's one Tab stop.
+// Web only: phones keep today's rows.
 // The platform comes from the ThemeProvider `os` prop; "what reaches the DOM" is react-native-web's createDOMProps.
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
@@ -51,13 +52,15 @@ describe('A11Y-P2-3 StepScale readOnly on the web: a read-only radio group (aria
     }
     expect(domOf(rowOf('b'))['aria-label']).toBe('2, Medium, Some effect');
   });
-  it('A11Y-P2-3 web: read-only radios are not Tab stops (react-native-web would make a radio one by default) and a press changes nothing', () => {
+  // [contract QA-R18]: was "read-only radios are not Tab stops". APG keeps a read-only radio group focusable: the checked
+  // radio is the one Tab stop (react-native-web would make every radio one by default, so the others say -1).
+  it('A11Y-P2-3 web: only the checked read-only radio is a Tab stop (QA-R18), and a press changes nothing', () => {
     const onChange = jest.fn();
     scale('web', { onChange });
     for (const k of ['a', 'b', 'c']) {
       const dom = domOf(rowOf(k));
       expect(dom.role).toBe('radio');
-      expect(String(dom.tabIndex ?? '-1')).toBe('-1');
+      expect(String(dom.tabIndex ?? '-1')).toBe(k === 'b' ? '0' : '-1');
       expect(rowOf(k).onPress).toBeUndefined();
       fireEvent.press(screen.getByTestId(`s-row-${k}`));
     }
@@ -114,9 +117,18 @@ describe('A11Y-P2-3 post: the read-only web state follows the props', () => {
     expect(['a', 'b', 'c'].map((k) => live(k).tabIndex)).toEqual([-1, 0, -1]);
     expect(['a', 'b', 'c'].map((k) => live(k)['aria-checked'])).toEqual([false, true, false]);
   });
-  it('A11Y-P2-3 post web: a read-only row takes no keys (no onKeyDown), so arrows cannot change it', () => {
-    scale('web');
-    for (const k of ['a', 'b', 'c']) expect(rowOf(k).onKeyDown).toBeUndefined();
+  // [contract QA-R18]: was "takes no keys (no onKeyDown)". The arrows now move focus (APG read-only radio group); the value
+  // still cannot change from the keyboard.
+  it('A11Y-P2-3 post web: arrows on a read-only row move focus only; the value cannot change from the keyboard (QA-R18)', () => {
+    const onChange = jest.fn();
+    scale('web', { onChange });
+    for (const k of ['a', 'b', 'c']) {
+      for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End', ' ', 'Enter']) {
+        fireEvent(screen.getByTestId(`s-row-${k}`), 'keyDown', { key, nativeEvent: { key }, preventDefault: () => {} });
+      }
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    expect(['a', 'b', 'c'].map((k) => domOf(rowOf(k))['aria-checked'])).toEqual([false, true, false]);
   });
   it('A11Y-P2-3 post web: an empty read-only scale still names its group and says aria-readonly', () => {
     render(<In os="web"><StepScale label="Impact" steps={[]} readOnly testID="s" /></In>);

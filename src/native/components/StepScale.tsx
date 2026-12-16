@@ -74,11 +74,15 @@ function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProp
   const name = stepName(n, step.label, step.description);
   if (mode === 'readOnly') {
     // A11Y-P2-3: react-native-web drops accessibilityState, and a radiogroup must own radios, so on the web a read-only row is a
-    // radio with aria-checked (the group says aria-readonly). tabIndex -1 keeps it out of the tab order (react-native-web makes
-    // a radio a Tab stop by default) and it has no press. Phones keep a plain row that says selected.
-    const web = os === 'web' ? { accessibilityRole: 'radio' as const, 'aria-checked': selected, tabIndex: -1 as const } : null;
+    // radio with aria-checked (the group says aria-readonly). It has no press. QA-R18: the APG read-only radio group stays
+    // focusable, so the checked row (else the first) is the one Tab stop and the others -1 (react-native-web makes every
+    // radio a Tab stop by default); the arrows, Home and End move focus only (onKey), and a focused row draws the web
+    // focus outline. Phones keep a plain row that says selected.
+    const web = os === 'web'
+      ? { accessibilityRole: 'radio' as const, 'aria-checked': selected, tabIndex: tab, ref: setRef as never, onKeyDown: onKey, onFocus: () => setFocused(true), onBlur: () => setFocused(false) }
+      : null;
     return (
-      <View testID={sub(`row-${step.key}`)} accessible accessibilityLabel={name} accessibilityState={{ selected }} {...web} style={[styles.row, look]}>
+      <View testID={sub(`row-${step.key}`)} accessible accessibilityLabel={name} accessibilityState={{ selected }} {...web} style={[styles.row, look, ring]}>
         {body}
       </View>
     );
@@ -134,7 +138,8 @@ export function StepScale({ label, steps, value, onChange, readOnly = false, dis
             const target = stepNavTarget(e.key ?? e.nativeEvent?.key ?? '', i, steps.length);
             if (target === null) return;
             e.preventDefault?.();
-            choose(target);
+            // QA-R18: read-only moves focus only; the value never changes from the keyboard.
+            if (mode !== 'readOnly') choose(target);
             focusInto(nodes.current[target]);
           }}
         />
