@@ -699,16 +699,34 @@ export function GroupedSection({ children, style, testID }: { children?: ReactNo
 
 /** A screen on the page color, inside the safe area. `footer` is the screen's one main action, fixed under the
  *  scrolling words and above any tab bar, so it is on screen without scrolling (a form's Save). */
-export function Screen({ children, scroll = true, testID, footer }: { children?: ReactNode; scroll?: boolean; testID?: string; footer?: ReactNode }) {
-  const { c } = useTheme();
+export function Screen({ children, scroll = true, testID, footer, fabSpace = false }: {
+  children?: ReactNode; scroll?: boolean; testID?: string; footer?: ReactNode;
+  /** Web: the screen shows a FAB, so keep the FAB's room clear at the bottom (scroll padding and content padding), and a
+   *  control that gets focus scrolls above the FAB instead of under it (WCAG 2.4.11). Off by default; no effect on phones. */
+  fabSpace?: boolean;
+}) {
+  const { c, os, minTarget, fontScale, text } = useTheme();
   const under = useTabBarSpace(); // room under a floating tab bar
   const room = under && !footer ? { paddingBottom: SPACE.xxl + under } : null;
+  // A11Y-P2-17: the FAB's whole layer, as FAB draws it: its bottom gap and the tab bar under it, its button (minTarget, or
+  // the word's line at this text size) and a compact FAB's caption line with its gap. Web only.
+  const fab = fabSpace && os === 'web'
+    ? SPACE.lg + under + Math.max(minTarget, (text('body').lineHeight ?? 0) * fontScale) + SPACE.xs + (text('footnote').lineHeight ?? 0) * fontScale
+    : 0;
+  // The FAB's room is always more than the content's own bottom padding (and the tab bar's room, which it includes).
+  const fabRoom = fab ? { paddingBottom: fab } : null;
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.screen, room]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>{children}</ScrollView>
+        <ScrollView
+          // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
+          {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
+          contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >{children}</ScrollView>
       ) : (
-        <View style={[styles.screen, styles.fill, room]}>{children}</View>
+        <View style={fabRoom ? [styles.screen, styles.fill, room, fabRoom] : [styles.screen, styles.fill, room]}>{children}</View>
       )}
       {footer ? (
         <View style={[styles.footer, { backgroundColor: c.bg, borderTopColor: c.line, paddingBottom: SPACE.md + under }]}>{footer}</View>
