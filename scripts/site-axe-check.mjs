@@ -104,6 +104,15 @@ export function formatViolation(slug, mode, state, violation) {
   return `FAIL ${slug} ${mode} ${state} ${violation?.id ?? "unknown-rule"} (${n} ${n === 1 ? "node" : "nodes"}): ${first}`;
 }
 
+const oneLine = (t) => String(t ?? "").replace(/\s+/g, " ").trim();
+
+/** The indented detail line under a FAIL line: the first node's HTML and axe's reason, or null when axe gave neither. */
+export function formatDetail(violation) {
+  const node = Array.isArray(violation?.nodes) ? violation.nodes[0] : undefined;
+  if (!node || (node.html === undefined && node.failureSummary === undefined)) return null;
+  return `  html: ${oneLine(node.html).slice(0, 200)} | why: ${oneLine(node.failureSummary).slice(0, 200)}`;
+}
+
 export const formatMissing = (slug) => `FAIL ${slug} - - missing page (no components/${slug}/index.html)`;
 export const formatPageError = (slug, mode, state, message) => `FAIL ${slug} ${mode} ${state} page-error: ${firstLine(message) || "unknown error"}`;
 
@@ -145,7 +154,7 @@ export async function scanInPage({ attr, tags }) {
   if (scope.length === 0) return { scoped: 0, violations: [] };
   for (const el of scope) el.setAttribute(attr, "");
   const result = await axe.run({ include: [`[${attr}]`] }, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] });
-  return { scoped: scope.length, violations: result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => ({ target: n.target })) })) };
+  return { scoped: scope.length, violations: result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => ({ target: n.target, html: n.html, failureSummary: n.failureSummary })) })) };
 }
 
 /** Runs INSIDE the page: marks the first visible aria-expanded="false" control in the preview with `attr`. */
@@ -183,7 +192,8 @@ async function scanState(page, slug, mode, state) {
   if (!(await page.evaluate(() => typeof globalThis.axe === "object"))) await page.addScriptTag({ path: AXE_SOURCE });
   const { scoped, violations } = await page.evaluate(scanInPage, { attr: SCOPE_ATTR, tags: [...AXE_TAGS] });
   if (scoped === 0) return [formatPageError(slug, mode, state, "nothing to scan: no preview box")];
-  return violations.length ? violations.map((v) => formatViolation(slug, mode, state, v)) : [formatLine(slug, mode, state)];
+  if (!violations.length) return [formatLine(slug, mode, state)];
+  return violations.flatMap((v) => { const detail = formatDetail(v); return detail ? [formatViolation(slug, mode, state, v), detail] : [formatViolation(slug, mode, state, v)]; });
 }
 
 /** Every line for one page in one mode. Never throws: a scan that cannot run is a page-error line. */
