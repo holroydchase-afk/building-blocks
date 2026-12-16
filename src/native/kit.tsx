@@ -3,12 +3,12 @@
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
 // 44 pt minimum target (48 pt with the roomy preset), from theme.minTarget.
-import React, { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { announce } from './components/_internal/announce';
 import { ArcTrack } from './components/_internal/ArcTrack';
@@ -720,17 +720,21 @@ export function GroupedSection({ children, style, testID }: { children?: ReactNo
  *  scrolling words and above any tab bar, so it is on screen without scrolling (a form's Save). */
 export function Screen({ children, scroll = true, testID, footer, fabSpace = false }: {
   children?: ReactNode; scroll?: boolean; testID?: string; footer?: ReactNode;
-  /** Web: the screen shows a FAB, so keep the FAB's room clear at the bottom (scroll padding and content padding), and a
-   *  control that gets focus scrolls above the FAB instead of under it (WCAG 2.4.11). Off by default; no effect on phones. */
+  /** The screen shows a FAB, so keep the FAB's room clear at the bottom of the content, so the last rows and a focused
+   *  control can sit above it (WCAG 2.4.11). On the web the scroll container also gets the same scroll padding, so the
+   *  browser scrolls any focused control above the FAB. Off by default. */
   fabSpace?: boolean;
 }) {
   const { c, os, minTarget, fontScale, text } = useTheme();
   const under = useTabBarSpace(); // room under a floating tab bar
+  // The bottom safe area: FAB's layer sits above it (its SafeAreaView keeps the bottom edge). 0 with no SafeAreaProvider.
+  const inset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const room = under && !footer ? { paddingBottom: SPACE.xxl + under } : null;
-  // A11Y-P2-17: the FAB's whole layer, as FAB draws it: its bottom gap and the tab bar under it, its button (minTarget, or
-  // the word's line at this text size) and a compact FAB's caption line with its gap. Web only.
-  const fab = fabSpace && os === 'web'
-    ? SPACE.lg + under + Math.max(minTarget, (text('body').lineHeight ?? 0) * fontScale) + SPACE.xs + (text('footnote').lineHeight ?? 0) * fontScale
+  // A11Y-P2-17, QA-R16: the FAB's whole layer, as FAB draws it: its bottom gap, the tab bar and the bottom safe area under it,
+  // its button (minTarget, or the word's line at this text size) and a compact FAB's caption line with its gap. Every
+  // platform; scroll-padding (below) is the web's alone.
+  const fab = fabSpace
+    ? SPACE.lg + under + inset + Math.max(minTarget, (text('body').lineHeight ?? 0) * fontScale) + SPACE.xs + (text('footnote').lineHeight ?? 0) * fontScale
     : 0;
   // The FAB's room is always more than the content's own bottom padding (and the tab bar's room, which it includes).
   const fabRoom = fab ? { paddingBottom: fab } : null;
@@ -739,7 +743,7 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
       {scroll ? (
         <ScrollView
           // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
-          {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
+          {...(fab && os === 'web' ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
           contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
