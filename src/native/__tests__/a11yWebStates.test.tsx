@@ -19,9 +19,14 @@ const roleOf = (p: Props): unknown => p.role ?? p.accessibilityRole;
 const PHONES = ['ios', 'android'] as const;
 const noop = () => {};
 
-/** The props a component handed to its Pressable: the outermost element with this testID that carries a role. */
+/** The props a component handed to its Pressable: the outermost element with this testID that carries a role and a name
+ *  (QA-R15: a kit Button's own `role` prop made the Button element itself match first, so a link Button was read from the
+ *  Button's props, not its Pressable's). */
 const outer = (testID: string): Props =>
-  screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
+  screen.UNSAFE_getAllByProps({ testID }).find((n) => {
+    const p = n.props as Props;
+    return roleOf(p) !== undefined && (p.accessibilityLabel !== undefined || p['aria-label'] !== undefined);
+  })!.props as Props;
 
 
 
