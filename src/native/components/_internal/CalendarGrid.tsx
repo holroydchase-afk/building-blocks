@@ -107,7 +107,8 @@ export function CalendarGrid({ testID, active, selected, today, min, max, onActi
                   key={iso}
                   ref={(n) => { cells.current[iso] = n; }}
                   testID={`${testID}-day-${iso}`}
-                  {...(web ? { ...GRIDCELL, ...(isSelected ? { 'aria-selected': true } : null) } : { accessibilityRole: 'button' as const })}
+                  accessibilityRole={web ? undefined : 'button'}
+                  {...(web ? { ...GRIDCELL, ...(isSelected ? { 'aria-selected': true } : null) } : null)}
                   accessibilityLabel={spoken}
                   accessibilityState={{ selected: isSelected, disabled: off }}
                   disabled={off || undefined}
