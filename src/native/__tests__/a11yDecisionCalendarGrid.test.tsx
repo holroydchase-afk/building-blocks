@@ -80,3 +80,77 @@ describe('QA-R9 guards: phones unchanged', () => {
     expect(hostsWithRole(grid(), 'row')).toHaveLength(0);
   });
 });
+
+describe('QA-R9 post: the web grid follows keys, months and the edges of the month', () => {
+  const key = (k: string, extra: object = {}) => {
+    const preventDefault = jest.fn();
+    fireEvent(screen.getByTestId('d-grid'), 'keyDown', { key: k, preventDefault, ...extra });
+    return preventDefault;
+  };
+  /** Day cells whose props (as handed to their Pressable) say aria-selected true: one element per day. */
+  const selectedDays = () => screen.UNSAFE_queryAllByProps({ 'aria-selected': true })
+    .filter((n) => String((n.props as Props).testID ?? '').startsWith('d-day-') && roleOf(n.props as Props) !== undefined)
+    .map((n) => (n.props as Props).testID)
+    .filter((id, i, all) => all.indexOf(id) === i);
+  it('QA-R9 post web: Space on the grid picks the active day (a gridcell is not a button to react-native-web), with no stale aria-selected', () => {
+    mount('web');
+    key('ArrowRight');
+    const pd = key(' ');
+    expect(pd).toHaveBeenCalled();
+    expect(pressableDom(day('2026-03-11'))['aria-selected']).toBe(true);
+    expect(pressableDom(day('2026-03-10'))).not.toHaveProperty('aria-selected');
+    expect(selectedDays()).toHaveLength(1);
+  });
+  it('QA-R9 post web: pressing a day (Enter or a click) still picks it', () => {
+    mount('web');
+    fireEvent.press(screen.getByTestId('d-day-2026-03-20'));
+    expect(pressableDom(day('2026-03-20'))['aria-selected']).toBe(true);
+  });
+  it.each(PHONES)('QA-R9 post %s: Space on the grid does nothing on phones (the key handler is unchanged there)', (os) => {
+    mount(os);
+    key('ArrowRight');
+    const pd = key(' ');
+    expect(pd).not.toHaveBeenCalled();
+    expect(day('2026-03-10').accessibilityState).toEqual({ selected: true, disabled: false });
+  });
+  it('QA-R9 post web: the next month renames the grid, and with the chosen day not in it no cell says aria-selected', () => {
+    mount('web');
+    key('PageDown');
+    expect(domOf(grid().props)['aria-label']).toBe('April 2026');
+    expect(selectedDays()).toHaveLength(0);
+  });
+  it('QA-R9 post web: first and last day of a month with blanks at both ends (April 2026: Wednesday 1st, Thursday 30th) sit in the right column', () => {
+    mount('web');
+    key('PageDown');
+    const rows = hostsWithRole(grid(), 'row');
+    expect(rows).toHaveLength(5);
+    const cells = (r: N) => hostsWithRole(r, 'gridcell');
+    const first = cells(rows[0]!);
+    const last = cells(rows[4]!);
+    expect(first.slice(0, 3).map((n) => n.props.testID)).toEqual([undefined, undefined, undefined]);
+    expect(first[3]!.props.testID).toBe('d-day-2026-04-01');
+    expect(last[4]!.props.testID).toBe('d-day-2026-04-30');
+    expect(last.slice(5).map((n) => n.props.testID)).toEqual([undefined, undefined]);
+    for (const blank of [...first.slice(0, 3), ...last.slice(5)]) {
+      expect(blank.props).not.toHaveProperty('aria-hidden');
+      expect(blank.props).not.toHaveProperty('aria-label');
+    }
+  });
+  it('QA-R9 post web: a six-week month (May 2026) has six rows of seven gridcells', () => {
+    mount('web');
+    key('PageDown');
+    key('PageDown');
+    expect(domOf(grid().props)['aria-label']).toBe('May 2026');
+    const rows = hostsWithRole(grid(), 'row');
+    expect(rows).toHaveLength(6);
+    for (const r of rows) expect(hostsWithRole(r, 'gridcell')).toHaveLength(7);
+  });
+  it('QA-R9 post web: today keeps ", today" in its gridcell name, the active day keeps the one tab stop, and Escape still cancels', () => {
+    mount('web', { min: null });
+    expect(pressableDom(day('2026-03-03'))['aria-label']).toBe('Tuesday 3 March 2026, today');
+    expect(String(pressableDom(day('2026-03-10')).tabIndex)).toBe('0');
+    expect(String(pressableDom(day('2026-03-11')).tabIndex)).toBe('-1');
+    key('Escape');
+    expect(screen.queryByTestId('d-grid')).toBeNull();
+  });
+});
