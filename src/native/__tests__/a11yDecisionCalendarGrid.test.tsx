@@ -7,7 +7,8 @@
 // each week is role=row, each day is role=gridcell with aria-selected="true" on the chosen day only (APG puts it on the
 // selected date alone), disabled days keep aria-disabled, and the blank cells before the 1st and after the last day are
 // empty gridcells (as APG's empty td), so every row has seven cells and a column means the same weekday in every row. The
-// weekday initials stay hidden (each day's name already says its weekday). Phones keep buttons that say selected.
+// weekday initials stayed hidden here (each day's name says its weekday); QA-R20 later made them the grid's columnheader
+// row on the web (a11yCalendarGridHeaders.test.tsx). Phones keep buttons that say selected.
 // The platform comes from the ThemeProvider `os` prop; "what reaches the DOM" is react-native-web's createDOMProps, with its
 // Pressable's aria-disabled step copied in.
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -42,6 +43,9 @@ const day = (iso: string): Props =>
 const grid = (): N => screen.getByTestId('d-grid') as unknown as N;
 /** Host Views under the grid that carry this role, outermost first. */
 const hostsWithRole = (root: N, role: string): N[] => root.findAll((n) => typeof n.type === 'string' && roleOf(n.props) === role);
+/** [contract QA-R20] The week rows: the grid's rows that hold gridcells. QA-R20 added a header row of columnheaders as the
+ *  grid's first row, so "every row" (the QA-R9 counts) became "every week row". */
+const weekRows = (): N[] => hostsWithRole(grid(), 'row').filter((r) => hostsWithRole(r, 'gridcell').length > 0);
 
 describe('QA-R9 CalendarGrid on the web: the APG date grid (grid, rows, gridcells, aria-selected on the chosen day)', () => {
   it('QA-R9 web: the chosen day is a gridcell with aria-selected true, and it reaches the DOM with its name', () => {
@@ -55,7 +59,7 @@ describe('QA-R9 CalendarGrid on the web: the APG date grid (grid, rows, gridcell
   it('QA-R9 web: the grid is role grid named by the month, and each week is a row of seven gridcells (blank days included)', () => {
     mount('web');
     expect(domOf(grid().props)).toMatchObject({ role: 'grid', 'aria-label': 'March 2026' });
-    const rows = hostsWithRole(grid(), 'row');
+    const rows = weekRows();
     expect(rows).toHaveLength(5);
     for (const r of rows) expect(hostsWithRole(r, 'gridcell')).toHaveLength(7);
   });
@@ -123,7 +127,7 @@ describe('QA-R9 post: the web grid follows keys, months and the edges of the mon
   it('QA-R9 post web: first and last day of a month with blanks at both ends (April 2026: Wednesday 1st, Thursday 30th) sit in the right column', () => {
     mount('web');
     key('PageDown');
-    const rows = hostsWithRole(grid(), 'row');
+    const rows = weekRows();
     expect(rows).toHaveLength(5);
     const cells = (r: N) => hostsWithRole(r, 'gridcell');
     const first = cells(rows[0]!);
@@ -142,7 +146,7 @@ describe('QA-R9 post: the web grid follows keys, months and the edges of the mon
     key('PageDown');
     key('PageDown');
     expect(domOf(grid().props)['aria-label']).toBe('May 2026');
-    const rows = hostsWithRole(grid(), 'row');
+    const rows = weekRows();
     expect(rows).toHaveLength(6);
     for (const r of rows) expect(hostsWithRole(r, 'gridcell')).toHaveLength(7);
   });
@@ -211,7 +215,9 @@ describe('QA-R9 post (real DOM): what the browser gets, and the keys that pick a
       t.act(() => at('d').click());
       const grid = at('d-grid');
       expect([grid.getAttribute('role'), grid.getAttribute('aria-label')]).toEqual(['grid', 'March 2026']);
-      expect(t.doc.querySelectorAll('[data-testid="d-grid"] > [role="row"]')).toHaveLength(5);
+      // [contract QA-R20]: five week rows plus the header row of seven columnheaders (was: five rows).
+      expect(t.doc.querySelectorAll('[data-testid="d-grid"] > [role="row"]')).toHaveLength(6);
+      expect(t.doc.querySelectorAll('[role="row"] > [role="columnheader"]')).toHaveLength(7);
       expect(t.doc.querySelectorAll('[role="row"] > [role="gridcell"]')).toHaveLength(35);
       expect(t.doc.querySelectorAll('[data-testid="d-grid"] button')).toHaveLength(0);
       expect(chosen()).toEqual(['d-day-2026-03-10']);
