@@ -306,7 +306,9 @@ describe('QA-R1 PasswordField: the web gets current-password; phones keep passwo
   });
 });
 
-// ---------- A11Y-P2-17 FAB covering a focused control (WCAG 2.4.11), SKIPPED: needs an API decision ----------
+// ---------- A11Y-P2-17 FAB covering a focused control (WCAG 2.4.11) ----------
+// Decided on duet/a11y-decisions: option (a) in its smallest form, a boolean `fabSpace` on Screen (default off), so the test
+// runs with the setup line changed and the assertion kept. The history below is kept as it was.
 // Confirmed red on 2026-12-15 by running this body unskipped: Screen's web ScrollView has no scrollPaddingBottom and no
 // bottom room for a FAB, so the browser scrolls a focused control to the very bottom edge, where an end-aligned FAB can
 // cover a small control (an icon button at the row's end) completely. Bottom padding alone only helps the last rows; a
@@ -316,9 +318,9 @@ describe('QA-R1 PasswordField: the web gets current-password; phones keep passwo
 // TabBarSpaceContext; (c) ThemeProvider hosts a registry the FAB joins on mount. This body is written for the no-wiring
 // case (c); change the setup line, not the assertions, if (a) or (b) is chosen.
 describe('A11Y-P2-17 FAB (web): a control focused under the FAB is never fully covered (WCAG 2.4.11)', () => {
-  it.skip('A11Y-P2-17 with a FAB shown, the Screen scroll area keeps the FAB\'s height clear at the bottom when it scrolls focus into view', () => {
+  it('A11Y-P2-17 with a FAB shown, the Screen scroll area keeps the FAB\'s height clear at the bottom when it scrolls focus into view', () => {
     render(<P os="web"><View style={StyleSheet.absoluteFill}>
-      <Screen testID="s"><Button label="Small" onPress={noop} /></Screen>
+      <Screen testID="s" fabSpace><Button label="Small" onPress={noop} /></Screen>
       <FAB label="Add item" icon={{ sf: 'plus', md: 'add' }} onPress={noop} testID="f" />
     </View></P>);
     const scroll = flat(screen.UNSAFE_getByType(ScrollView).props.style);
