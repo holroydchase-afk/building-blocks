@@ -225,6 +225,9 @@ export function MenuRow({ text, icon, count, value, onPress, testID, disabled, b
       accessibilityRole="button"
       accessibilityLabel={extra ? `${text}, ${extra}` : text}
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      // QA-R11: react-native-web drops accessibilityState, so on the web busy is said with aria-busy (only while busy).
+      // Phones keep accessibilityState.
+      {...(os === 'web' && busy ? { 'aria-busy': true } : null)}
       disabled={off || undefined}
       onPress={onPress}
       testID={testID}
@@ -574,6 +577,8 @@ export function Choice({ label, title, detail, checked, onPress, kind, disabled,
       accessibilityState={{ checked, ...(disabled ? { disabled: true } : {}), ...(busy ? { busy: true } : {}) }}
       accessibilityHint={kind === 'switch' ? detail : undefined}
       aria-checked={checked} // the web build reads aria-checked, not accessibilityState
+      // QA-R11: the same for busy: on the web aria-busy, only while busy. Phones keep accessibilityState.
+      {...(os === 'web' && busy ? { 'aria-busy': true } : null)}
       disabled={off || undefined}
       onPress={onPress}
       android_ripple={{ color: c.line }}
