@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 // CG-15 FAB: one floating main action above the tab bar space. It steps aside while a text field is focused.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Icon } from '../IconProvider';
+import { useFabRoomReport } from '../fabRoom';
 import { pressedStyle, SystemIcon, Txt } from '../kit';
 import { useTabBarSpace } from '../tabBarSpace';
 import { useTheme } from '../theme';
@@ -39,6 +40,11 @@ export function FAB({ label, icon, onPress, extended = true, position = 'end', t
   const off = !!disabled || !!busy;
   const fill = disabled ? extras.disabledFill : c.accent;
   const ink = disabled ? c.muted : c.accentInk;
+  // QA-R17: inside a Screen with fabSpace, tell it the layer's laid-out height (its room); 0 once hidden or gone, so the
+  // Screen falls back to its estimate.
+  const report = useFabRoomReport();
+  useEffect(() => { if (typing) report?.(0); }, [typing, report]);
+  useEffect(() => () => report?.(0), [report]);
   if (typing) return null;
   const sub = (s: string) => (testID ? `${testID}-${s}` : undefined);
   const ring = os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? extras.focusRingOnAccent : 'transparent' } : null;
@@ -47,6 +53,7 @@ export function FAB({ label, icon, onPress, extended = true, position = 'end', t
       edges={['bottom']}
       testID={sub('layer')}
       pointerEvents="box-none"
+      {...(report ? { onLayout: (e: { nativeEvent: { layout: { height: number } } }) => report(e.nativeEvent.layout.height) } : null)}
       style={[styles.layer, position === 'center' ? styles.center : styles.end, { paddingBottom: space + SPACE.lg }]}
     >
       <Pressable
