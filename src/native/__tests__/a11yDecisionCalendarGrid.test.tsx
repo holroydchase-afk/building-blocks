@@ -11,6 +11,7 @@
 // The platform comes from the ThemeProvider `os` prop; "what reaches the DOM" is react-native-web's createDOMProps, with its
 // Pressable's aria-disabled step copied in.
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { JSDOM } from 'jsdom';
 import React from 'react';
 import { ThemeProvider } from '..';
 import { DatePicker } from '../components/DatePicker';
@@ -152,5 +153,76 @@ describe('QA-R9 post: the web grid follows keys, months and the edges of the mon
     expect(String(pressableDom(day('2026-03-11')).tabIndex)).toBe('-1');
     key('Escape');
     expect(screen.queryByTestId('d-grid')).toBeNull();
+  });
+});
+
+// ---------- real DOM: react-native-web and react-dom in jsdom ----------
+/** Renders the DatePicker on the web for real: react-native-web and react-dom in a jsdom document (react-native swapped
+ *  for react-native-web in an isolated module registry). Returns the document, act, and a cleanup that puts the globals back. */
+function webDom(first: Props) {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true, url: 'http://localhost/' });
+  const g = globalThis as unknown as Record<string, unknown>;
+  const w = dom.window as unknown as Record<string, unknown>;
+  const saved = new Map<string, PropertyDescriptor | undefined>();
+  const put = (k: string, v: unknown) => {
+    if (!saved.has(k)) saved.set(k, Object.getOwnPropertyDescriptor(g, k));
+    Object.defineProperty(g, k, { value: v, configurable: true, writable: true });
+  };
+  for (const k of Object.getOwnPropertyNames(w)) if (!(k in g) && !k.startsWith('_')) put(k, w[k]);
+  for (const k of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Element', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) put(k, w[k]);
+  put('IS_REACT_ACT_ENVIRONMENT', true);
+  let draw: (p: Props) => void = () => {};
+  let unmount = () => {};
+  let act: (f: () => void) => void = (f) => f();
+  jest.isolateModules(() => {
+    jest.doMock('react-native', () => jest.requireActual('react-native-web'));
+    jest.doMock('expo-symbols', () => ({ SymbolView: () => null }));
+    jest.doMock('react-native-safe-area-context', () => {
+      const RNW = jest.requireActual('react-native-web');
+      return { SafeAreaView: RNW.View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaProvider: ({ children }: { children: unknown }) => children };
+    });
+    const R = require('react') as typeof React;
+    const { createRoot } = require('react-dom/client') as { createRoot: (el: unknown) => { render: (n: unknown) => void; unmount: () => void } };
+    const { DatePicker: DP } = require('../components/DatePicker') as { DatePicker: React.ComponentType<Props> };
+    const { ThemeProvider: TP } = require('../ThemeProvider') as { ThemeProvider: React.ComponentType<Props & { children?: React.ReactNode }> };
+    const host = dom.window.document.createElement('div');
+    dom.window.document.body.appendChild(host);
+    const root = createRoot(host);
+    draw = (p) => R.act(() => { root.render(R.createElement(TP, { os: 'web' }, R.createElement(DP, p))); });
+    unmount = () => R.act(() => root.unmount());
+    act = (f) => R.act(f);
+  });
+  draw(first);
+  const cleanup = () => {
+    unmount();
+    for (const [k, d] of saved) { if (d) Object.defineProperty(g, k, d); else delete g[k]; }
+  };
+  return { doc: dom.window.document, window: dom.window, cleanup, act: (f: () => void) => act(f) };
+}
+
+describe('QA-R9 post (real DOM): what the browser gets, and the keys that pick a day', () => {
+  it('QA-R9 post web (real DOM): grid, rows and gridcells with aria-selected on the chosen day; Space and Enter on a gridcell pick the active day', () => {
+    const t = webDom({ label: 'Due date', value: new Date(2026, 2, 10, 12, 0), onChange: () => {}, now: NOW, min: new Date(2026, 2, 5), testID: 'd' });
+    try {
+      const at = (id: string) => t.doc.querySelector(`[data-testid="${id}"]`) as unknown as { click: () => void; dispatchEvent: (e: unknown) => boolean; getAttribute: (k: string) => string | null };
+      const W = t.window as unknown as { KeyboardEvent: new (type: string, init: object) => unknown };
+      const key = (id: string, type: string, k: string) => t.act(() => { at(id).dispatchEvent(new W.KeyboardEvent(type, { key: k, bubbles: true, cancelable: true })); });
+      const chosen = () => Array.from(t.doc.querySelectorAll('[aria-selected="true"]')).map((n) => (n as unknown as { getAttribute: (k: string) => string }).getAttribute('data-testid'));
+      t.act(() => at('d').click());
+      const grid = at('d-grid');
+      expect([grid.getAttribute('role'), grid.getAttribute('aria-label')]).toEqual(['grid', 'March 2026']);
+      expect(t.doc.querySelectorAll('[data-testid="d-grid"] > [role="row"]')).toHaveLength(5);
+      expect(t.doc.querySelectorAll('[role="row"] > [role="gridcell"]')).toHaveLength(35);
+      expect(t.doc.querySelectorAll('[data-testid="d-grid"] button')).toHaveLength(0);
+      expect(chosen()).toEqual(['d-day-2026-03-10']);
+      expect(at('d-day-2026-03-02').getAttribute('aria-disabled')).toBe('true');
+      key('d-day-2026-03-10', 'keydown', 'ArrowRight');
+      key('d-day-2026-03-11', 'keydown', ' ');
+      expect(chosen()).toEqual(['d-day-2026-03-11']);
+      key('d-day-2026-03-11', 'keydown', 'ArrowRight');
+      key('d-day-2026-03-12', 'keydown', 'Enter');
+      key('d-day-2026-03-12', 'keyup', 'Enter');
+      expect(chosen()).toEqual(['d-day-2026-03-12']);
+    } finally { t.cleanup(); }
   });
 });
