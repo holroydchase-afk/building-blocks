@@ -41,6 +41,9 @@ export function Spinner({ label, size = 'md', inline, showLabel, testID }: Spinn
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: true }}
+      // QA-R11: react-native-web drops accessibilityState, so on the web busy is said with aria-busy (a Spinner is busy while
+      // it is shown). Phones keep accessibilityState.
+      {...(os === 'web' ? { 'aria-busy': true } : null)}
       accessibilityLiveRegion="polite"
       style={inline ? styles.inline : styles.block}
     >

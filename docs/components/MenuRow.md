@@ -25,7 +25,7 @@ import { MenuRow } from '@holroyd/building-blocks/native';
 - Don't leave out the words and rely on the icon.
 
 ## Accessibility
-Role `button`. The accessible name is the words, then the count and value ("Messages, 2 new"). The row is at least `theme.minTarget` + 12 tall: 56 pt, or 60 pt in Easy view.
+Role `button`. The accessible name is the words, then the count and value ("Messages, 2 new"). While `busy` the row reports the busy state and ignores presses; on the web that is `aria-busy` (set only while busy) next to `aria-disabled`, because react-native-web does not pass the phone's busy state to the page. The row is at least `theme.minTarget` + 12 tall: 56 pt, or 60 pt in Easy view.
 
 Standards:
 - WCAG 2.2: 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value

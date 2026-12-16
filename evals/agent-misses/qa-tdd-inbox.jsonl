@@ -12,3 +12,4 @@
 {"pattern":"outer-props-not-the-pressable","text":"A test read accessibility props off an outer wrapper instead of the pressable host node; query the node that carries the role."}
 {"pattern":"docs-overclaim-rnw-maps-state","text":"Accordion's docs and a test said react-native-web turns accessibilityState.expanded into aria-expanded; it does not. A docs claim about what reaches the DOM needs a createDOMProps check."}
 {"pattern":"createDOMProps-misses-pressable-disabled","text":"createDOMProps alone does not show aria-disabled for a Pressable (its Pressable sets it from disabled and overwrites a passed aria-disabled); copy that step in before asserting disabled states."}
+{"pattern":"red-commit-count-mismatch","text":"A [qa:red] commit message gave a different failing count than the run it recorded (8 vs 6); copy counts from the run output."}

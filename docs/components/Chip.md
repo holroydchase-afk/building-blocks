@@ -24,7 +24,7 @@ import { Chip } from '@holroyd/building-blocks/native';
 - Don't rely on the stronger style alone to mean chosen; screen readers hear it as selected. The stronger weight is the visual cue for set; `selected` is the spoken one.
 
 ## Accessibility
-A button named by its label, with `selected` reported from `set`. At least 44 pt tall and wide (48 in Easy view), with no fixed height, so large text grows the pill. Text scales and stays 17 or more in Easy view. The fill is the quiet accent tint, never the solid accent, and the words read at 4.5:1 in every theme and high contrast.
+A button named by its label, with `selected` reported from `set`; on the web that state is `aria-pressed` (true or false), because react-native-web does not pass the phone's selected state to the page. At least 44 pt tall and wide (48 in Easy view), with no fixed height, so large text grows the pill. Text scales and stays 17 or more in Easy view. The fill is the quiet accent tint, never the solid accent, and the words read at 4.5:1 in every theme and high contrast.
 
 Standards:
 - WCAG 2.2: 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value

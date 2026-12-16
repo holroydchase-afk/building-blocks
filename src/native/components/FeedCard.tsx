@@ -63,7 +63,9 @@ export function FeedCard({
             const n = r.count ?? 0;
             const name = n > 0 ? `${r.label}, ${n}` : r.label;
             return (
-              <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ selected: on }} onPress={() => reactions.onPress(r.id)}
+              <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={name} accessibilityState={{ selected: on }}
+                // QA-R10: react-native-web drops accessibilityState, so on the web mine is said with aria-pressed. Phones keep accessibilityState.
+                {...(os === 'web' ? { 'aria-pressed': on } : null)} onPress={() => reactions.onPress(r.id)}
                 style={({ pressed }) => [styles.react, { minHeight: minTarget, minWidth: minTarget, backgroundColor: on ? c.accentSoft : 'transparent' }, pressedStyle(os, pressed)]}>
                 <Text style={styles.glyph}>{r.glyph}</Text>
                 {n > 0 ? <Txt variant="subheadline" tone="muted">{String(n)}</Txt> : null}
