@@ -167,3 +167,41 @@ test("A11Y-AXE-43 formatDetail gives the first node's HTML and axe's reason on o
   const s = summarize(["FAIL a light default x (1 node): #a", "  html: <i> | why: r", "ok a dark default"]);
   assert.deepEqual([s.pages, s.checks, s.fails], [1, 2, 1]);
 });
+
+// A11Y-AXE-44..46: the first CI sweep (Dec 16) failed label-content-name-mismatch on 13 pages, Tabs "Inbox, 3" among them.
+// axe 4.14 reads an element's visible text by joining its text nodes with no space ("Inbox" + "3" -> "inbox3") and counts
+// aria-hidden icon glyphs, so any row drawn from several pieces fails whatever its name. The sweep turns that one rule off
+// and runs its own label-in-name check (WCAG 2.5.3): the control's visible label, its first visible text outside
+// aria-hidden, must appear word for word in its accessible name, or be the initials of the name (an avatar's "AT").
+// Written first (red), by hand, 2026-12-16.
+test("A11Y-AXE-44 labelInName: the label's words appear in order in the name, or the label is the name's initials", async () => {
+  const { labelInName } = await mod();
+  assert.equal(labelInName("Inbox", "Inbox, 3"), true);
+  assert.equal(labelInName("What is included", "What is included"), true);
+  assert.equal(labelInName("Choose", "Sort by, Choose"), true);
+  assert.equal(labelInName("Messages", "Messages, From today, 2, 2 unread"), true);
+  assert.equal(labelInName("What is this?", "What is this?"), true);
+  assert.equal(labelInName("AT", "Alan Turing"), true);
+  assert.equal(labelInName("", "Anything"), true);
+  assert.equal(labelInName("Pick a day", "Saturday"), false);
+  assert.equal(labelInName("Save", "Send"), false);
+  assert.equal(labelInName("included What", "What is included"), false);
+  assert.equal(labelInName("AB", "Alan Turing"), false);
+});
+
+test("A11Y-AXE-45 scanMode: a control whose visible label is missing from its name FAILs label-in-name; a badge or icon beside the label does not", { skip: NO_JSDOM }, async () => {
+  const good = `<button type="button" aria-label="Inbox, 3"><span>Inbox</span><span aria-hidden="true">3</span></button>`
+    + `<button type="button" aria-label="Pick a day"><span aria-hidden="true">E</span><span>Pick a day</span></button>`
+    + `<button type="button" aria-label="Alan Turing"><span>AT</span></button>`;
+  const ok = await sweep({ Good: { preview: good } }, "good", ["light"]);
+  assert.deepEqual(ok.lines, ["ok good light default"]);
+  const bad = await sweep({ Bad: { preview: `<button type="button" id="b" aria-label="Send"><span>Pick a day</span></button>` } }, "bad", ["light"]);
+  assert.equal(bad.lines.length, 1, bad.lines.join("\n"));
+  assert.match(bad.lines[0], /^FAIL bad light default label-in-name \(1 node\): #b$/);
+  assert.match(bad.raw[1], /^ {2}html: <button .*\| why: visible label "Pick a day" is not in the name "Send"$/);
+});
+
+test("A11Y-AXE-46 axe's own label-content-name-mismatch is the one rule turned off, so the two checks never both report", async () => {
+  const { AXE_RULES_OFF } = await mod();
+  assert.deepEqual([...AXE_RULES_OFF], ["label-content-name-mismatch"]);
+});

@@ -352,3 +352,19 @@ test("A11Y-AXE-24 BUG-1 a page whose preview rendered nothing FAILs page-error '
     assert.doesNotMatch(r.stdout, /^ok hollow /m);
   });
 });
+
+// A11Y-AXE-25: proves on real Chromium why axe's label-content-name-mismatch is off (A11Y-AXE-44..46): a tab drawn as
+// "Inbox" and a badge "3" in two flex boxes, named "Inbox, 3", is fine; a button whose visible words are not in its name
+// still FAILs, under the sweep's own label-in-name rule. Written first (red), by hand, 2026-12-16.
+test("A11Y-AXE-25 a row drawn from two boxes passes; a name that leaves out the visible label FAILs label-in-name", { skip: NO_PW, timeout: 240000 }, () => {
+  withSite("axe-label", {
+    Rowok: { preview: `<div role="tablist"><div role="tab" aria-selected="true" tabindex="0" aria-label="Inbox, 3" style="display:flex"><div>Inbox</div><div>3</div></div></div>` },
+    Rowbad: { preview: `<button type="button" id="b" aria-label="Send"><div>Pick a day</div></button>` },
+  }, (dir) => {
+    const r = run(dir, "--slugs", "rowok,rowbad");
+    const out = lines(r.stdout);
+    assert.ok(out.includes("ok rowok light default"), r.stdout);
+    assert.ok(out.some((l) => /^FAIL rowbad light default label-in-name \(1 node\): #b$/.test(l)), r.stdout);
+    assert.ok(!out.some((l) => / label-content-name-mismatch /.test(l)), r.stdout);
+  });
+});
