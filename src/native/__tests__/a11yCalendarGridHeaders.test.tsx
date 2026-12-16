@@ -8,6 +8,7 @@
 // qa-tdd, 2026-12-16. The day cells keep their names ("Tuesday 10 March 2026"). Phones keep the hidden initials row. The
 // platform comes from the ThemeProvider `os` prop; "what reaches the DOM" is react-native-web's createDOMProps.
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { JSDOM } from 'jsdom';
 import React from 'react';
 import { ThemeProvider } from '..';
 import { DatePicker } from '../components/DatePicker';
@@ -86,5 +87,131 @@ describe('QA-R20 guards: day cells and phones unchanged', () => {
       return false;
     };
     expect(cells.every(hiddenAbove)).toBe(true);
+  });
+});
+
+// ---------- QA-R20 post (qa-tdd, 2026-12-16): other months, columns, tab stops and the real DOM ----------
+describe('QA-R20 post: the header row in other months, lined up with its columns, and never a tab stop', () => {
+  const key = (k: string) => fireEvent(screen.getByTestId('d-grid'), 'keyDown', { key: k, preventDefault: () => {} });
+  const heads = (): N[] => hostsWithRole(hostsWithRole(grid(), 'row')[0]!, 'columnheader');
+  const weeks = (): N[] => hostsWithRole(grid(), 'row').filter((r) => hostsWithRole(r, 'gridcell').length > 0);
+  it.each([
+    ['February 2026 (PageUp)', ['PageUp'], 4],
+    ['April 2026 (blanks at both ends)', ['PageDown'], 5],
+    ['May 2026 (six weeks)', ['PageDown', 'PageDown'], 6],
+  ])('QA-R20 post web: in %s the header row stays first, with the same seven names', (_m, keys, n) => {
+    mount('web');
+    for (const k of keys) key(k);
+    expect(heads().map((h) => domOf(h.props)['aria-label'])).toEqual(DAYS);
+    expect(weeks()).toHaveLength(n);
+    expect(hostsWithRole(grid(), 'columnheader')).toHaveLength(7);
+  });
+  it.each([['March', []], ['April', ['PageDown']], ['May', ['PageDown', 'PageDown']]] as const)(
+    'QA-R20 post web: in %s every day sits under the header that names its weekday', (_m, keys) => {
+      mount('web');
+      for (const k of keys) key(k);
+      const names = heads().map((h) => String(domOf(h.props)['aria-label']));
+      let days = 0;
+      for (const w of weeks()) {
+        hostsWithRole(w, 'gridcell').forEach((cell, i) => {
+          const label = cell.props.accessibilityLabel;
+          if (typeof label === 'string') { days += 1; expect(label.split(' ')[0]).toBe(names[i]); }
+        });
+      }
+      expect(days).toBeGreaterThanOrEqual(28);
+    });
+  it('QA-R20 post web: a columnheader is no tab stop and takes no press, and the active day keeps the one tab stop', () => {
+    mount('web');
+    for (const h of hostsWithRole(grid(), 'columnheader')) {
+      const d = domOf(h.props);
+      expect(d).not.toHaveProperty('tabIndex');
+      expect(d).not.toHaveProperty('aria-selected');
+      expect(Object.keys(h.props).filter((k) => /^on[A-Z]/.test(k))).toEqual([]);
+    }
+    const stops = grid().findAll((n) => typeof n.type === 'string' && String(n.props.tabIndex) === '0');
+    expect(stops.map((n) => n.props.testID)).toEqual(['d-day-2026-03-10']);
+  });
+  it('QA-R20 post web: ArrowUp from the first week goes to the previous month\'s day, not to the header row', () => {
+    mount('web');
+    key('ArrowUp'); key('ArrowUp'); // 10 March -> 3 March -> 24 February
+    expect(domOf(grid().props)['aria-label']).toBe('February 2026');
+    const stops = grid().findAll((n) => typeof n.type === 'string' && String(n.props.tabIndex) === '0');
+    expect(stops.map((n) => n.props.testID)).toEqual(['d-day-2026-02-24']);
+    expect(heads().map((h) => domOf(h.props)['aria-label'])).toEqual(DAYS);
+  });
+});
+
+/** The DatePicker on the web for real (react-native-web and react-dom in jsdom), as in a11yDecisionCalendarGrid.test.tsx. */
+function webDom(first: Props) {
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true, url: 'http://localhost/' });
+  const g = globalThis as unknown as Record<string, unknown>;
+  const w = dom.window as unknown as Record<string, unknown>;
+  const saved = new Map<string, PropertyDescriptor | undefined>();
+  const put = (k: string, v: unknown) => {
+    if (!saved.has(k)) saved.set(k, Object.getOwnPropertyDescriptor(g, k));
+    Object.defineProperty(g, k, { value: v, configurable: true, writable: true });
+  };
+  for (const k of Object.getOwnPropertyNames(w)) if (!(k in g) && !k.startsWith('_')) put(k, w[k]);
+  for (const k of ['window', 'document', 'navigator', 'HTMLElement', 'Node', 'Element', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) put(k, w[k]);
+  put('IS_REACT_ACT_ENVIRONMENT', true);
+  let draw: (p: Props) => void = () => {};
+  let unmount = () => {};
+  let act: (f: () => void) => void = (f) => f();
+  let settle: () => Promise<void> = async () => {};
+  jest.isolateModules(() => {
+    jest.doMock('react-native', () => jest.requireActual('react-native-web'));
+    jest.doMock('expo-symbols', () => ({ SymbolView: () => null }));
+    jest.doMock('react-native-safe-area-context', () => {
+      const RNW = jest.requireActual('react-native-web');
+      return { SafeAreaView: RNW.View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), SafeAreaProvider: ({ children }: { children: unknown }) => children };
+    });
+    const R = require('react') as typeof React;
+    const { createRoot } = require('react-dom/client') as { createRoot: (el: unknown) => { render: (n: unknown) => void; unmount: () => void } };
+    const { DatePicker: DP } = require('../components/DatePicker') as { DatePicker: React.ComponentType<Props> };
+    const { ThemeProvider: TP } = require('../ThemeProvider') as { ThemeProvider: React.ComponentType<Props & { children?: React.ReactNode }> };
+    const host = dom.window.document.createElement('div');
+    dom.window.document.body.appendChild(host);
+    const root = createRoot(host);
+    draw = (p) => R.act(() => { root.render(R.createElement(TP, { os: 'web' }, R.createElement(DP, p))); });
+    unmount = () => R.act(() => root.unmount());
+    act = (f) => R.act(f);
+    settle = () => R.act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  });
+  draw(first);
+  const cleanup = async () => {
+    await settle(); // let jsdom's selectionchange (after a focus move) and the theme's async reads run, inside act, while the globals are in place
+    unmount();
+    for (const [k, d] of saved) { if (d) Object.defineProperty(g, k, d); else delete g[k]; }
+  };
+  return { doc: dom.window.document, window: dom.window, cleanup, act: (f: () => void) => act(f) };
+}
+
+describe('QA-R20 post (real DOM): the header row the browser gets', () => {
+  type El = { getAttribute: (k: string) => string | null; textContent: string | null; click: () => void; dispatchEvent: (e: unknown) => boolean };
+  it('QA-R20 post web (real DOM): the grid\'s first row is seven columnheaders named Sunday to Saturday, showing the initials, with no tabindex', async () => {
+    const t = webDom({ label: 'Due date', value: new Date(2026, 2, 10, 12, 0), onChange: () => {}, now: NOW, testID: 'd' });
+    try {
+      const at = (sel: string) => t.doc.querySelector(sel) as unknown as El;
+      const all = (sel: string) => Array.from(t.doc.querySelectorAll(sel)) as unknown as El[];
+      t.act(() => at('[data-testid="d"]').click());
+      const firstRow = all('[data-testid="d-grid"] > [role="row"]')[0]!;
+      const heads = all('[data-testid="d-grid"] > [role="row"]:first-child > [role="columnheader"]');
+      expect(heads).toHaveLength(7);
+      expect(heads.map((h) => h.getAttribute('aria-label'))).toEqual(DAYS);
+      expect(heads.map((h) => (h.textContent ?? '').trim())).toEqual(INITIALS);
+      expect(heads.map((h) => h.getAttribute('tabindex'))).toEqual(Array(7).fill(null));
+      expect(heads.map((h) => h.getAttribute('aria-hidden'))).toEqual(Array(7).fill(null));
+      expect(firstRow.getAttribute('aria-hidden')).toBeNull();
+      // Nothing outside the grid draws the initials again on the web.
+      expect(all('[aria-hidden="true"]').filter((n) => /^SMTWTFS$/.test((n.textContent ?? '').replace(/\s/g, '')))).toHaveLength(0);
+      // ArrowUp twice from 10 March reaches 24 February; the header row is still the first row, renamed months or not.
+      const W = t.window as unknown as { KeyboardEvent: new (type: string, init: object) => unknown };
+      const key = (id: string, k: string) => t.act(() => { at(`[data-testid="${id}"]`).dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
+      key('d-day-2026-03-10', 'ArrowUp');
+      key('d-day-2026-03-03', 'ArrowUp');
+      expect(at('[data-testid="d-grid"]').getAttribute('aria-label')).toBe('February 2026');
+      expect(all('[data-testid="d-grid"] > [role="row"]:first-child > [role="columnheader"]').map((h) => h.getAttribute('aria-label'))).toEqual(DAYS);
+      expect(at('[data-testid="d-day-2026-02-24"]').getAttribute('tabindex')).toBe('0');
+    } finally { await t.cleanup(); }
   });
 });
