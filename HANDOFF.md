@@ -133,6 +133,10 @@ blockers: []
 - Already fine: DemoBar toggle, Menu item disabled, Select option selected (tests added as evidence).
 - Open for Chase (docs/runs/2026-12-15-qa-tdd-a11y-web-states.md): QA-R13 Select's name ends in collapsed or expanded, so a web screen reader may now say it twice (wording call). Same root cause, filed not fixed: QA-R9 CalendarGrid chosen day (needs a role choice), QA-R10 Chip, ListRow and FeedCard selected, QA-R11 MenuRow, Choice and Spinner busy, QA-R12 Button softDisabled.
 
+## Accessibility follow-ups, web selected and busy states (Dec 15, Duet thread, branch duet/a11y-web-states-2, stacked on duet/a11y-web-states)
+- Fixed test-first (qa-tdd, jest 14109/0 3x, QA-R10 and QA-R11): on the web Chip (set), a pressable ListRow given selected and FeedCard reactions (mine) pass aria-pressed; busy MenuRow and Choice, and Spinner, pass aria-busy. Phones unchanged.
+- Open for Chase (docs/runs/2026-12-15-qa-tdd-a11y-web-states-2.md): QA-R14 a ListRow without onPress keeps selected only on its title, which has no web role, so it needs a role change to reach the page.
+
 ## npx peer-range fix (Dec 1, MV-5)
 - `npx github:holroydchase-afk/building-blocks#v0.2.0` failed with ERESOLVE: exact peers (`react` 19.3.0, `react-dom` 19.3.0, `react-native` 0.88.0) clashed with the newer patch npm picked for other peers. Peers are now `^19.3.0`, `^19.3.0`, `~0.88.0` (dev pins unchanged). The fix ships in the next tag; v0.2.0 itself still needs `npm_config_legacy_peer_deps=true` for npx (with it, create-app generated the app).
 - Proved by a real run: `npx github:...#claude/npx-peer-ranges` generated an app with no flag. qa-tdd green 3x (7478 tests); QA-R1 (caret React peer) matches React Native 0.88.1's own `react ^19.3.0` peer; QA-R2 closed by that run.
