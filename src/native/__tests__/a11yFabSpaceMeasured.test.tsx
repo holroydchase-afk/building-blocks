@@ -11,7 +11,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FAB, Screen, SPACE, ThemeProvider } from '..';
+import { FAB, Screen, SPACE, ThemeProvider, useTypingField } from '..';
 
 type Style = Record<string, unknown>;
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -70,5 +70,83 @@ describe('QA-R17 guards: the estimate stays the fallback, and the opt-in stays',
     layout(140);
     expect(flat(scroll().style)).not.toHaveProperty('scrollPaddingBottom');
     expect(content()).toBe(SPACE.xxl);
+  });
+});
+
+/** A text field that has focus while it is drawn (the FAB steps aside while any field has focus). */
+function Typing() {
+  const { onFocus } = useTypingField();
+  React.useEffect(() => { onFocus(); }, [onFocus]);
+  return null;
+}
+
+describe('QA-R17 post: the measure follows the FAB, and bad measures fall back to the estimate', () => {
+  it('QA-R17 post web: while a text field has focus the FAB steps aside and the room goes back to the estimate', () => {
+    const est = estimate();
+    const view = (typing: boolean) => (
+      <P os="web"><Screen fabSpace><Text>Row</Text>{typing ? <Typing /> : null}<FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></P>
+    );
+    const t = render(view(false));
+    layout(est + 40);
+    expect(padding()).toBe(est + 40);
+    t.rerender(view(true));
+    expect(screen.queryByTestId('f-layer')).toBeNull();
+    expect(padding()).toBe(est);
+    t.unmount();
+  });
+  it('QA-R17 post web: once the FAB is gone the room goes back to the estimate', () => {
+    const est = estimate();
+    const view = (fab: boolean) => (
+      <P os="web"><Screen fabSpace><Text>Row</Text>{fab ? <FAB label="Add item" icon={ADD} onPress={noop} testID="f" /> : null}</Screen></P>
+    );
+    const t = render(view(true));
+    layout(est + 40);
+    t.rerender(view(false));
+    expect(padding()).toBe(est);
+    expect(content()).toBe(est);
+  });
+  it.each([[0], [-10], [Number.NaN], [Number.POSITIVE_INFINITY]])('QA-R17 post web: a layout height of %p is not a measure; the room stays the estimate', (h) => {
+    const est = estimate();
+    inside();
+    layout(h);
+    expect(padding()).toBe(est);
+    expect(content()).toBe(est);
+  });
+  it('QA-R17 post web: a bad measure after a good one drops back to the estimate, not the old measure', () => {
+    const est = estimate();
+    inside();
+    layout(est + 40);
+    layout(0);
+    expect(padding()).toBe(est);
+  });
+  it('QA-R17 post web: a screen that does not scroll pads its bottom by the measured room', () => {
+    render(<P os="web"><Screen fabSpace scroll={false}><Text>Row</Text><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></P>);
+    layout(133);
+    const pads = screen.UNSAFE_getAllByType(View).map((v) => Number(flat(v.props.style).paddingBottom ?? 0));
+    expect(Math.max(...pads)).toBe(133);
+  });
+  it('QA-R17 post web: turning fabSpace off after a measure removes the room, measured or not', () => {
+    const view = (on: boolean) => (
+      <P os="web"><Screen fabSpace={on}><Text>Row</Text><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></P>
+    );
+    const t = render(view(true));
+    layout(140);
+    t.rerender(view(false));
+    expect(flat(scroll().style)).not.toHaveProperty('scrollPaddingBottom');
+    expect(content()).toBe(SPACE.xxl);
+  });
+  it('QA-R17 post web: a FAB in a nested Screen reports to the nearest one only', () => {
+    const est = estimate();
+    render(<P os="web"><Screen fabSpace testID="outer"><Text>Row</Text><Screen fabSpace scroll={false} testID="inner"><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></Screen></Screen></P>);
+    layout(est + 40);
+    expect(padding()).toBe(est);
+  });
+  it('QA-R17 post web: the FAB itself draws the same with or without a Screen to report to (same layer style)', () => {
+    const layerStyle = () => flat(screen.getByTestId('f-layer').props.style);
+    const a = render(<P os="web"><View><FAB label="Add item" icon={ADD} onPress={noop} testID="f" /></View></P>);
+    const before = layerStyle();
+    a.unmount();
+    inside();
+    expect(layerStyle()).toEqual(before);
   });
 });
