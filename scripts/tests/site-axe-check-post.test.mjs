@@ -30,7 +30,8 @@ async function sweep(pages, slug, modeNames, opts) {
     const browser = fakeBrowser(dir, opts);
     const lines = [];
     for (const name of modeNames) lines.push(...await scanMode(browser, FAKE_BASE, slug, MODES.find((m) => m.name === name)));
-    return { lines, browser };
+    // Result lines only (ok and FAIL): the indented detail line under a FAIL (A11Y-AXE-43) is not a result.
+    return { lines: lines.filter((l) => /^(ok|FAIL) /.test(l)), raw: lines, browser };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
