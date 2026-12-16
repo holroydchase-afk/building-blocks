@@ -16,6 +16,8 @@ import { focusNode } from './anchor';
 const RING_SELECTED = 3;
 const RING_TODAY = 1;
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
+/** React Native's Role type has no gridcell; react-native-web passes it to the DOM as is. */
+const GRIDCELL = { role: 'gridcell' } as object;
 
 export interface CalendarGridProps {
   testID: string;
@@ -37,7 +39,10 @@ export interface CalendarGridProps {
 type KeyEvent = { key?: string; shiftKey?: boolean; preventDefault?: () => void };
 
 export function CalendarGrid({ testID, active, selected, today, min, max, onActive, onSelect, onEscape, previousMonthLabel, nextMonthLabel }: CalendarGridProps) {
-  const { c, extras, minTarget } = useTheme();
+  const { c, extras, minTarget, os } = useTheme();
+  // QA-R9: on the web the grid follows the APG date picker grid (grid, rows, gridcells, aria-selected on the chosen day);
+  // phones keep day buttons that say selected.
+  const web = os === 'web';
   const cells = useRef<Record<string, unknown>>({});
   const first = useRef(true);
   const p = parseIso(active) ?? { year: 1970, month0: 0, day: 1 };
@@ -57,6 +62,12 @@ export function CalendarGrid({ testID, active, selected, today, min, max, onActi
 
   const onKeyDown = (e: KeyEvent) => {
     if (e.key === 'Escape') { e.preventDefault?.(); onEscape(); return; }
+    // A gridcell is not a button to react-native-web, so Space would not press it: the grid picks the active day itself.
+    if (web && (e.key === ' ' || e.key === 'Spacebar')) {
+      e.preventDefault?.();
+      if (!isDayDisabled(active, min, max)) onSelect(active);
+      return;
+    }
     const next = moveDay(active, e.key ?? '', !!e.shiftKey, minIso, maxIso);
     if (next) { e.preventDefault?.(); onActive(next); }
   };
@@ -79,11 +90,12 @@ export function CalendarGrid({ testID, active, selected, today, min, max, onActi
           <View key={i} style={styles.cell}><Txt variant="footnote" tone="muted">{w}</Txt></View>
         ))}
       </View>
-      <View testID={`${testID}-grid`} {...({ onKeyDown } as object)}>
+      <View testID={`${testID}-grid`} {...({ onKeyDown } as object)} {...(web ? { role: 'grid' as const, 'aria-label': monthTitle(p.year, p.month0) } : null)}>
         {monthGrid(p.year, p.month0).map((week, wi) => (
-          <View key={wi} style={styles.week}>
+          <View key={wi} style={styles.week} {...(web ? { role: 'row' as const } : null)}>
             {week.map((day, di) => {
-              if (day === null) return <View key={di} style={styles.cell} {...hidden} />;
+              // A blank before the 1st or after the last day: an empty gridcell on the web (every row keeps seven columns).
+              if (day === null) return <View key={di} style={styles.cell} {...(web ? GRIDCELL : hidden)} />;
               const iso = isoDay(p.year, p.month0, day);
               const isSelected = iso === selected;
               const isToday = iso === today;
@@ -95,7 +107,7 @@ export function CalendarGrid({ testID, active, selected, today, min, max, onActi
                   key={iso}
                   ref={(n) => { cells.current[iso] = n; }}
                   testID={`${testID}-day-${iso}`}
-                  accessibilityRole="button"
+                  {...(web ? { ...GRIDCELL, ...(isSelected ? { 'aria-selected': true } : null) } : { accessibilityRole: 'button' as const })}
                   accessibilityLabel={spoken}
                   accessibilityState={{ selected: isSelected, disabled: off }}
                   disabled={off || undefined}
