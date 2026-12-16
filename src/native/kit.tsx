@@ -346,6 +346,9 @@ export function ListRow({ title, subtitle, leading, value, badge, chevron, onPre
       accessibilityRole="button"
       accessibilityLabel={name}
       accessibilityState={off ? { ...(selected === undefined ? {} : { selected }), disabled: true } : selected === undefined ? undefined : { selected }}
+      // QA-R10: react-native-web drops accessibilityState (on the row and on the title), so on the web a `selected` that was
+      // given is said on the row's button with aria-pressed (aria-selected is not allowed on a button). Phones keep accessibilityState.
+      {...(os === 'web' && selected !== undefined ? { 'aria-pressed': selected } : null)}
       disabled={off || undefined}
       focusable={off ? false : undefined}
       {...ring.handlers}
@@ -792,6 +795,9 @@ export function Chip({ icon, label, set, onPress, testID, disabled }: {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={disabled ? { selected: set, disabled: true } : { selected: set }}
+      // QA-R10: react-native-web drops accessibilityState, so on the web `set` is said with aria-pressed (a toggle button;
+      // aria-selected is not allowed on a button). Phones keep accessibilityState.
+      {...(os === 'web' ? { 'aria-pressed': set } : null)}
       disabled={disabled || undefined}
       onPress={onPress}
       android_ripple={{ color: c.line }}
