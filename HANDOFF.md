@@ -128,6 +128,11 @@ blockers: []
 - A11Y-P2-17 FAB covering a focused control: NOT fixed, needs Chase's call on the API (Screen fab prop, FAB-space context, or a ThemeProvider registry); test committed skipped. Same root as the P3 floating tab bar line.
 - Open (docs/runs/2026-12-15-qa-tdd-a11y-p2-motion.md): no real browser autofill or screen reader check; right-to-left pan row; resize while panned.
 
+## Accessibility follow-ups, web open and busy states (Dec 15, Duet thread, branch duet/a11y-web-states, stacked on duet/a11y-p2-motion)
+- Fixed test-first (qa-tdd, jest 14064/0 3x, QA-R8): on the web react-native-web drops accessibilityState, so Accordion, Menu, Select, Popover and DatePicker triggers now pass aria-expanded, and busy Button, IconButton and FAB pass aria-busy (only while busy). A Button given `selected` gets aria-pressed on the web. Phones unchanged.
+- Already fine: DemoBar toggle, Menu item disabled, Select option selected (tests added as evidence).
+- Open for Chase (docs/runs/2026-12-15-qa-tdd-a11y-web-states.md): QA-R13 Select's name ends in collapsed or expanded, so a web screen reader may now say it twice (wording call). Same root cause, filed not fixed: QA-R9 CalendarGrid chosen day (needs a role choice), QA-R10 Chip, ListRow and FeedCard selected, QA-R11 MenuRow, Choice and Spinner busy, QA-R12 Button softDisabled.
+
 ## npx peer-range fix (Dec 1, MV-5)
 - `npx github:holroydchase-afk/building-blocks#v0.2.0` failed with ERESOLVE: exact peers (`react` 19.3.0, `react-dom` 19.3.0, `react-native` 0.88.0) clashed with the newer patch npm picked for other peers. Peers are now `^19.3.0`, `^19.3.0`, `~0.88.0` (dev pins unchanged). The fix ships in the next tag; v0.2.0 itself still needs `npm_config_legacy_peer_deps=true` for npx (with it, create-app generated the app).
 - Proved by a real run: `npx github:...#claude/npx-peer-ranges` generated an app with no flag. qa-tdd green 3x (7478 tests); QA-R1 (caret React peer) matches React Native 0.88.1's own `react ^19.3.0` peer; QA-R2 closed by that run.
