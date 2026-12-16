@@ -3,6 +3,7 @@
 // PRV-7 SensitiveField: a Field with a quiet keyboard (MASVS-STORAGE-2, MASVS-PRIVACY-1). The component itself never logs and never echoes the value.
 import React, { type ComponentProps } from 'react';
 import { Field } from '../kit';
+import { useTheme } from '../theme';
 
 export type SensitiveKind = 'password' | 'code' | 'private';
 export type SensitiveFieldProps = Omit<ComponentProps<typeof Field>, 'autoCorrect' | 'spellCheck'> & {
@@ -22,6 +23,8 @@ export function SensitiveField({ kind, autoCorrect: _ac, spellCheck: _sc, ...res
   // Caller props cannot turn autocorrect, spellcheck or (for credentials) capitalisation back on, nor turn autofill off for a
   // password or code. An unknown kind falls to the masked password behaviour.
   const quiet = { autoCorrect: false, spellCheck: false } as const;
+  // A11Y-P2-15: "password" is not an HTML autocomplete token; the web's sign-in token is current-password.
+  const { os } = useTheme();
   if (kind === 'private') {
     return <Field edge {...rest} {...quiet} autoComplete="off" importantForAutofill="no" textContentType="none" secureTextEntry={false} />;
   }
@@ -43,7 +46,7 @@ export function SensitiveField({ kind, autoCorrect: _ac, spellCheck: _sc, ...res
       edge
       {...rest}
       {...quiet}
-      autoComplete={hint(rest.autoComplete, 'password')}
+      autoComplete={hint(rest.autoComplete, os === 'web' ? 'current-password' : 'password')}
       textContentType={hint(rest.textContentType, 'password')}
       importantForAutofill={hint(rest.importantForAutofill, 'yes')}
       autoCapitalize="none"

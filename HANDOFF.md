@@ -125,6 +125,12 @@ blockers: []
 - Generated apps ship `DEPS.md`, one `name | reason` line per dependency (all four groups), so MVP-o-matic's privacy-deps gate passes (proved by running `mvp-gates` on a fresh app). `tests/create-app/depsMd.test.ts` fails when the template gains a dependency without a line or keeps a stale one. QA-R1 (the test has its own parser, not the studio gate) is open as P2.
 - Lands before the v0.2.1 tag.
 
+## Accessibility follow-ups, P2 motion, autofill and focus (Dec 15, Duet thread, branch duet/a11y-p2-motion, stacked on duet/a11y-p2-names)
+- Fixed test-first (qa-tdd, jest 13883/0 3x): ImageViewer shows Pan left/right/up/down buttons while zoomed (label props, a quarter screen per press; A11Y-P2-13); web autofill defaults OtpInput one-time-code, SensitiveField and PasswordField current-password (A11Y-P2-14, 15, QA-R1); InputGroup with an error draws a focus outline outside the danger border on the web (A11Y-P2-16).
+- Not bugs: Modal and ImageViewer fades under Reduce Motion are kept on purpose by the motion rule (MOTION-1, AX-3).
+- A11Y-P2-17 FAB covering a focused control: NOT fixed, needs Chase's call on the API (Screen fab prop, FAB-space context, or a ThemeProvider registry); test committed skipped. Same root as the P3 floating tab bar line.
+- Open (docs/runs/2026-12-15-qa-tdd-a11y-p2-motion.md): no real browser autofill or screen reader check; right-to-left pan row; resize while panned.
+
 ## npx peer-range fix (Dec 1, MV-5)
 - `npx github:holroydchase-afk/building-blocks#v0.2.0` failed with ERESOLVE: exact peers (`react` 19.3.0, `react-dom` 19.3.0, `react-native` 0.88.0) clashed with the newer patch npm picked for other peers. Peers are now `^19.3.0`, `^19.3.0`, `~0.88.0` (dev pins unchanged). The fix ships in the next tag; v0.2.0 itself still needs `npm_config_legacy_peer_deps=true` for npx (with it, create-app generated the app).
 - Proved by a real run: `npx github:...#claude/npx-peer-ranges` generated an app with no flag. qa-tdd green 3x (7478 tests); QA-R1 (caret React peer) matches React Native 0.88.1's own `react ^19.3.0` peer; QA-R2 closed by that run.

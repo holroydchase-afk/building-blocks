@@ -10,6 +10,7 @@ import { noWebOutline, pressedStyle, SystemIcon, Txt, useErrorLink } from '../ki
 import { useTheme } from '../theme';
 import { useTypingField } from '../typing';
 import { RADIUS, SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 
 export type InputGroupAddon =
   | { kind: 'text'; text: string }
@@ -34,7 +35,7 @@ const DIVIDER = 1;
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 export function InputGroup({ label, value, onChangeText, start, end, error, testID = 'input-group', style, onFocus, onBlur, ...rest }: InputGroupProps) {
-  const { c, os, text: type, minTarget } = useTheme();
+  const { c, os, extras, text: type, minTarget } = useTheme();
   const typing = useTypingField();
   const [inputFocused, setInputFocused] = useState(false);
   const [addonFocused, setAddonFocused] = useState<'start' | 'end' | null>(null);
@@ -51,6 +52,11 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
     : { borderWidth: web ? 2 : 1, borderColor: c.line, backgroundColor: c.fill, borderRadius: RADIUS.medium };
   const ring: ViewStyle | null = web && inputFocused ? { borderWidth: 2, borderColor: c.accent } : null;
   const bad: ViewStyle | null = error ? { borderWidth: 2, borderColor: c.dangerText } : null;
+  // A11Y-P2-16: with an error the danger border takes the ring's place, so a focused field also draws an outline
+  // FOCUS.offset outside the box in the focus-ring colour (3:1 on the page). The border keeps its width: no size change.
+  const errorFocus = web && inputFocused && error
+    ? ({ outlineStyle: 'solid', outlineWidth: FOCUS.width, outlineOffset: FOCUS.offset, outlineColor: extras.focusRing } as ViewStyle)
+    : null;
 
   const addon = (a: InputGroupAddon | undefined, side: 'start' | 'end') => {
     if (!a) return null;
@@ -98,7 +104,7 @@ export function InputGroup({ label, value, onChangeText, start, end, error, test
   return (
     <View style={styles.wrap}>
       <Txt variant="headline">{label}</Txt>
-      <View testID={`${testID}-box`} style={[styles.box, { minHeight: minTarget + 12 }, base, ring, bad]}>
+      <View testID={`${testID}-box`} style={[styles.box, { minHeight: minTarget + 12 }, base, ring, bad, errorFocus]}>
         {addon(start, 'start')}
         {start ? divider('start') : null}
         <TextInput
