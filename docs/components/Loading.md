@@ -19,10 +19,10 @@ import { Loading } from '@holroyd/building-blocks/native';
 - Don't leave it on screen forever; follow it with a result or an error.
 
 ## Accessibility
-The spinner and its words sit in a view marked as a polite live region. That does not make a screen reader announce the words when the spinner appears: VoiceOver ignores live regions, and the web reads a live region only when its text changes. A screen reader reads the words when it reaches them. The words are drawn in the theme's muted colour, 4.5:1 or better on the page and on fills in every theme and mode.
+The words are announced when Loading appears, and again when they change (not when it redraws with the same words). On iPhone that is an explicit announcement, because VoiceOver ignores live regions. On Android the spinner and its words sit in a polite live region, which TalkBack reads. On the web the words are written into one shared, visually hidden status region (role status, polite) a moment after it exists, so a browser screen reader reads them; Loading itself is not a live region there, so the words are read once. The words are drawn in the theme's muted colour, 4.5:1 or better on the page and on fills in every theme and mode.
 
 Standards:
-- WCAG 2.2: 1.4.3 Contrast (Minimum)
+- WCAG 2.2: 1.4.3 Contrast (Minimum); 4.1.3 Status Messages
 - Apple HIG: Progress indicators; Loading
 - Material 3: Progress indicators
 
