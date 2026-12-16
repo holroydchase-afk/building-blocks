@@ -226,3 +226,18 @@ describe('QA-R9 post (real DOM): what the browser gets, and the keys that pick a
     } finally { t.cleanup(); }
   });
 });
+
+// ---------- BUG-1, found by the full run after the QA-R9 fix ----------
+// The QA-R9 fix moved the day cell's role into a spread, so the source scan AX-5 (systemAccessibilityScan.test.ts: "every
+// Pressable has accessibilityRole (or role)") no longer sees a role on that Pressable tag. This test reads the same thing.
+describe('BUG-1 (QA-R9 fix) the day cell names its role on its Pressable tag, where the AX-5 source scan reads it', () => {
+  it('BUG-1 CalendarGrid: the day Pressable tag says accessibilityRole= or role= in the source', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const text = fs.readFileSync(path.join(__dirname, '..', 'components', '_internal', 'CalendarGrid.tsx'), 'utf8');
+    const at = text.indexOf('<Pressable');
+    const tag = text.slice(at, text.indexOf('\n                >', at));
+    expect(tag).toContain('testID={`${testID}-day-${iso}`}');
+    expect(/accessibilityRole\s*=|\brole\s*=/.test(tag)).toBe(true);
+  });
+});
