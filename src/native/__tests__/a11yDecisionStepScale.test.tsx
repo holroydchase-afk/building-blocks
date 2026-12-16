@@ -10,6 +10,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StepScale, ThemeProvider } from '..';
+import { domOf } from './rnwDom';
 
 type OS = 'ios' | 'android' | 'web';
 type Props = Record<string, unknown>;
@@ -20,13 +21,6 @@ const ariaKeys = (p: Props): string[] => Object.keys(p).filter((k) => k.startsWi
 const PHONES = ['ios', 'android'] as const;
 const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'Medium', description: 'Some effect' }, { key: 'c', label: 'High' }];
 
-/** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
-function domOf(props: Props): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps('div', plain);
-}
 const scale = (os: OS, props: Props = {}) =>
   render(<In os={os}><StepScale label="Impact" steps={STEPS} value="b" readOnly testID="s" {...props} /></In>);
 const rowOf = (k: string): Props => screen.getByTestId(`s-row-${k}`).props as Props;

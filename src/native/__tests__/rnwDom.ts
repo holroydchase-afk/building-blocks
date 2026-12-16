@@ -38,12 +38,18 @@ export function pressableElement(props: Props): DomElement {
   return viewElement({ ...rest, 'aria-disabled': disabled, tabIndex: tabIndex !== undefined ? tabIndex : disabled ? -1 : 0 });
 }
 
+/** Props handed to a Pressable (a press handler, a `disabled` or a style function), not to a plain View. */
+export const looksPressable = (p: Props): boolean => typeof p.onPress === 'function' || typeof p.style === 'function' || 'disabled' in p;
+/** The element for these props: the Pressable model when they were handed to a Pressable, else the View model. */
+export const elementOf = (props: Props): DomElement => (looksPressable(props) ? pressableElement(props) : viewElement(props));
+
 /** The attributes only (the shape the a11y web tests read). */
-export const domOf = (props: Props): Record<string, unknown> => viewElement(props).attrs;
+export const domOf = (props: Props): Record<string, unknown> => elementOf(props).attrs;
 export const pressableDom = (props: Props): Record<string, unknown> => pressableElement(props).attrs;
 
 /** The kit as the web gets it: the /native entry loaded with react-native swapped for react-native-web. */
-export type WebKit = Record<string, React.ComponentType<Props & { children?: React.ReactNode }>>;
+type Piece = React.ComponentType<Props & { children?: React.ReactNode }>;
+export type WebKit = Record<'Button' | 'Chip' | 'DatePicker' | 'FAB' | 'IconButton' | 'ListRow' | 'Screen' | 'Select' | 'StepScale' | 'ThemeProvider', Piece>;
 
 /** Renders kit pieces on the web for real: react-native-web and react-dom in a jsdom document (react-native is swapped for
  *  react-native-web inside an isolated module registry). `build` gets the isolated kit and React and returns what to draw
@@ -76,7 +82,7 @@ export function renderWeb(build: (kit: WebKit, R: typeof React) => React.ReactNo
     const host = dom.window.document.createElement('div');
     dom.window.document.body.appendChild(host);
     const root = createRoot(host);
-    draw = (b) => R.act(() => { root.render(R.createElement(kit.ThemeProvider!, { os: 'web' }, b(kit, R))); });
+    draw = (b) => R.act(() => { root.render(R.createElement(kit.ThemeProvider, { os: 'web' }, b(kit, R))); });
     unmount = () => R.act(() => root.unmount());
   });
   draw(build);

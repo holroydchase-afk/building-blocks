@@ -10,7 +10,7 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Button, Chip, IconButton, ListRow, StepScale, ThemeProvider } from '..';
-import { pressableElement, renderWeb, viewElement, type DomElement } from './rnwDom';
+import { elementOf, pressableElement, renderWeb, type DomElement, type WebKit } from './rnwDom';
 
 type Props = Record<string, unknown>;
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -22,9 +22,6 @@ const STEPS = [{ key: 'a', label: 'Low' }, { key: 'b', label: 'High' }];
 /** The props a component handed its Pressable or View: the outermost element with this testID that carries a role. */
 const outer = (testID: string): Props =>
   screen.UNSAFE_getAllByProps({ testID }).find((n) => roleOf(n.props as Props) !== undefined)!.props as Props;
-/** A Pressable's props carry a press handler or a `disabled`; a View's do not. */
-const isPressable = (p: Props): boolean => typeof p.onPress === 'function' || 'disabled' in p || typeof p.style === 'function';
-const model = (p: Props): DomElement => (isPressable(p) ? pressableElement(p) : viewElement(p));
 
 interface Seen { tag: string; disabled: boolean; tabindex: string | null; role: string | null; aria: Record<string, string> }
 const fromModel = (m: DomElement): Seen => {
@@ -43,7 +40,7 @@ const fromDom = (el: El): Seen => {
 };
 
 /** Each case: what to draw (with testID `x`), the same in both renderers. */
-const CASES: [string, (k: Record<string, React.ComponentType<Props>>) => React.ReactElement][] = [
+const CASES: [string, (k: WebKit) => React.ReactElement][] = [
   ['a plain Button', (k) => <k.Button label="Send" onPress={noop} testID="x" />],
   ['a hard-disabled Button', (k) => <k.Button label="Send" disabled onPress={noop} testID="x" />],
   ['a busy Button', (k) => <k.Button label="Send" busy onPress={noop} testID="x" />],
@@ -54,14 +51,14 @@ const CASES: [string, (k: Record<string, React.ComponentType<Props>>) => React.R
   ['a live StepScale row', (k) => <k.StepScale label="Level" steps={STEPS} value="b" onChange={noop} testID="s" />],
   ['a read-only StepScale row', (k) => <k.StepScale label="Level" steps={STEPS} value="b" readOnly testID="s" />],
 ];
-const KIT = { Button, Chip, IconButton, ListRow, StepScale } as unknown as Record<string, React.ComponentType<Props>>;
+const KIT = { Button, Chip, IconButton, ListRow, StepScale } as unknown as WebKit;
 const idOf = (name: string) => (name.includes('StepScale') ? 's-row-b' : 'x');
 
 describe('QA-R15 the shared DOM model agrees with what react-native-web really renders', () => {
   it.each(CASES)('QA-R15 web: %s: tag, native disabled, tab index, role and aria-* match the real DOM', (name, draw) => {
     render(<P os="web">{draw(KIT)}</P>);
-    const modelled = fromModel(model(outer(idOf(name))));
-    const t = renderWeb((kit) => draw(kit as unknown as Record<string, React.ComponentType<Props>>));
+    const modelled = fromModel(elementOf(outer(idOf(name))));
+    const t = renderWeb((kit) => draw(kit));
     try {
       expect(modelled).toEqual(fromDom(t.byTestId(idOf(name)) as unknown as El));
     } finally { t.cleanup(); }

@@ -10,6 +10,7 @@ import { AccessibilityInfo, Text } from 'react-native';
 import { BottomSheet, Rating, Select, StatusAction, Stepper, StepScale, StickySectionList, SwipeableRow, Switch, ThemeProvider } from '..';
 import { buildTheme } from '../theme';
 import { focusInto } from '../components/_internal/focus';
+import { domOf } from './rnwDom';
 
 jest.mock('../components/_internal/focus', () => ({ ...jest.requireActual('../components/_internal/focus'), focusInto: jest.fn() }));
 
@@ -499,10 +500,3 @@ describe('BUG-1 StickySectionList on the web: a row the app draws as nothing lea
   });
 });
 
-/** react-native-web's createDOMProps on these props: the attributes its View would put on the DOM element. */
-function domOf(props: Props, element = 'div'): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries(props)) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps(element, plain);
-}

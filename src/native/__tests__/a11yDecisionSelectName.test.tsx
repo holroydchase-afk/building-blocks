@@ -10,6 +10,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React, { useState } from 'react';
 import { Select, ThemeProvider } from '..';
+import { domOf } from './rnwDom';
 
 type OS = 'ios' | 'android' | 'web';
 type Props = Record<string, unknown>;
@@ -25,12 +26,6 @@ const mount = (os: OS, props: Props = {}) => render(<P os={os}><Host {...props} 
 /** The props the Select handed its Pressable (the outermost element with the testID that carries a role). */
 const trigger = (): Props =>
   screen.UNSAFE_getAllByProps({ testID: 'sel' }).find((n) => (n.props as Props).accessibilityRole !== undefined)!.props as Props;
-function domOf(props: Props): Record<string, unknown> {
-  const createDOMProps = require('react-native-web/dist/cjs/modules/createDOMProps') as (e: string, p: Props) => Record<string, unknown>;
-  const plain: Props = {};
-  for (const [k, v] of Object.entries({ ...props, 'aria-disabled': props.disabled })) if (k !== 'style' && k !== 'children' && typeof v !== 'function') plain[k] = v;
-  return createDOMProps('div', plain);
-}
 const open = () => fireEvent.press(screen.getByTestId('sel'));
 
 describe('QA-R13 Select on the web: the open state is in aria-expanded only, not in the name', () => {
