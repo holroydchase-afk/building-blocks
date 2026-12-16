@@ -59,3 +59,48 @@ describe('QA-R16 guards: opt-in only, and no web-only style on phones', () => {
     expect(flat(scroll().style)).not.toHaveProperty('scrollPaddingBottom');
   });
 });
+
+describe('QA-R16 post: the phone room follows the text size, the preset, the footer and the safe area', () => {
+  it.each(PHONES)('QA-R16 post %s: a larger text size grows the room (1, 2, 3.1), never shrinks it', (os) => {
+    const at = (fontScale: number) => { const t = page(os, { fabSpace: true }, { fontScale }); const v = contentPad(); t.unmount(); return v; };
+    const [one, two, three] = [at(1), at(2), at(3.1)];
+    expect(two).toBeGreaterThan(one);
+    expect(three).toBeGreaterThan(two);
+  });
+  it.each(PHONES)('QA-R16 post %s: Easy view (48 pt targets) grows the room with the FAB', (os) => {
+    page(os, { fabSpace: true }, { easyView: true });
+    expect(contentPad()).toBeGreaterThanOrEqual(least({ easyView: true }));
+  });
+  it.each(PHONES)('QA-R16 post %s: fabSpace false is the same as leaving it out', (os) => {
+    page(os, { fabSpace: false });
+    expect(contentPad()).toBe(SPACE.xxl);
+  });
+  it.each(PHONES)('QA-R16 post %s: with a footer the content still keeps the room', (os) => {
+    render(<P os={os}><Screen fabSpace footer={<Text>Save</Text>}><Text>Row</Text></Screen></P>);
+    expect(contentPad()).toBeGreaterThanOrEqual(least());
+  });
+  it.each(PHONES)('QA-R16 post %s: a zero safe area adds nothing; a tall one (a 50 pt home area) is all added', (os) => {
+    const at = (bottom: number) => {
+      const t = render(<P os={os}><SafeAreaInsetsContext.Provider value={{ ...INSETS, bottom }}><Screen fabSpace><Text>Row</Text></Screen></SafeAreaInsetsContext.Provider></P>);
+      const v = contentPad(); t.unmount(); return v;
+    };
+    const none = at(0);
+    expect(none).toBe((() => { const t = page(os, { fabSpace: true }); const v = contentPad(); t.unmount(); return v; })());
+    expect(at(50) - none).toBe(50);
+  });
+  it.each(PHONES)('QA-R16 post %s: the room is the same number the web uses for its content padding (one formula)', (os) => {
+    const t = page('web', { fabSpace: true });
+    const web = contentPad();
+    t.unmount();
+    page(os, { fabSpace: true });
+    expect(contentPad()).toBe(web);
+  });
+  it('QA-R16 post web: the bottom safe area grows the web room too (the FAB layer keeps the bottom edge there as well)', () => {
+    const t = page('web', { fabSpace: true });
+    const plain = Number(flat(scroll().style).scrollPaddingBottom);
+    t.unmount();
+    render(<P os="web"><SafeAreaInsetsContext.Provider value={INSETS}><Screen fabSpace><Text>Row</Text></Screen></SafeAreaInsetsContext.Provider></P>);
+    expect(Number(flat(scroll().style).scrollPaddingBottom)).toBe(plain + INSETS.bottom);
+    expect(contentPad()).toBe(plain + INSETS.bottom);
+  });
+});
