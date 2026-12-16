@@ -154,6 +154,10 @@ blockers: []
 - Decision to review: the npx form only works from a tag that carries the `bin` entry; v0.2.0 does not, so the next release (v0.2.1 or v0.3.0) is needed before the docs line is true for a tag. Not tagged or published.
 - Web export proof (Dec 1, re-verified by the thread): `scripts/smoke-create-app.sh` generates an app, installs, passes typecheck/lint/format/test, runs `npm run export:web` (415 modules, 862KB bundle) and renders the first screen. create-app tests 90/90 green 3x; typecheck and lint clean. check-expo-go proved with saved fixtures only (api.expo.dev is not reachable from the cloud sandbox).
 
+## Accessibility follow-up QA-R16, FAB room on phones (Dec 16, Duet thread, branch duet/a11y-r16)
+- Screen `fabSpace` now pads the end of the content by the FAB's room on iOS and Android too (it was web only), bottom safe area included. scroll-padding stays web only. Nothing changes on a screen that doesn't opt in. On the web the room now also counts the bottom safe area when a SafeAreaProvider is present. jest 14492/0 3x.
+- PR duet/a11y-r17 (measured FAB height) is stacked on this branch. Open: QA-R26 (phones have no scroll-padding, so a control focused mid-list isn't scrolled clear of the FAB).
+
 ## v0.2.0 tagged (Dec 1, Chase, at c94ac59; tag not visible from the cloud session, confirmed by Chase)
 - Tag `v0.2.0` covers all 30 new components, the optional DatePicker native subpath and create-app's npx entry, export:web, web deps and check-expo-go.sh (#72). New apps pin it; other projects may now pin `#v0.2.0`.
 
