@@ -102,3 +102,52 @@ describe('QA-R12 guards: what must not change', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('QA-R12 post: the web state follows the props in a real DOM', () => {
+  it('QA-R12 post web: soft, then disabled, then soft again, then plain: aria-disabled and the native attribute are right at each step', () => {
+    const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {} }]);
+    try {
+      const b = () => t.buttons()[0]!;
+      const state = () => [b().getAttribute('aria-disabled'), b().hasAttribute('disabled')];
+      expect(state()).toEqual(['true', false]);
+      t.draw([{ label: 'Send', softDisabled: true, disabled: true, onPress: () => {} }]);
+      expect(state()).toEqual(['true', true]);
+      t.draw([{ label: 'Send', softDisabled: true, onPress: () => {} }]);
+      expect(state()).toEqual(['true', false]);
+      t.draw([{ label: 'Send', onPress: () => {} }]);
+      expect(state()).toEqual([null, false]);
+    } finally { t.cleanup(); }
+  });
+  it('QA-R12 post web: busy wins over softDisabled (aria-busy, aria-disabled, native disabled), and dropping busy leaves the soft state', () => {
+    const t = webDom([{ label: 'Send', softDisabled: true, busy: true, onPress: () => {} }]);
+    try {
+      const b = () => t.buttons()[0]!;
+      expect([b().getAttribute('aria-busy'), b().getAttribute('aria-disabled'), b().hasAttribute('disabled')]).toEqual(['true', 'true', true]);
+      t.draw([{ label: 'Send', softDisabled: true, onPress: () => {} }]);
+      expect([b().getAttribute('aria-busy'), b().getAttribute('aria-disabled'), b().hasAttribute('disabled')]).toEqual([null, 'true', false]);
+    } finally { t.cleanup(); }
+  });
+  it('QA-R12 post web: a softDisabled toggle keeps aria-pressed beside aria-disabled, and only the soft button of three is marked', () => {
+    const t = webDom([
+      { label: 'Bold', softDisabled: true, selected: true, onPress: () => {} },
+      { label: 'Plain', onPress: () => {} },
+      { label: 'Italic', selected: false, onPress: () => {} },
+    ]);
+    try {
+      const [bold, plain, italic] = t.buttons();
+      expect([bold!.getAttribute('aria-pressed'), bold!.getAttribute('aria-disabled')]).toEqual(['true', 'true']);
+      expect(plain!.hasAttribute('aria-disabled')).toBe(false);
+      expect(italic!.hasAttribute('aria-disabled')).toBe(false);
+    } finally { t.cleanup(); }
+  });
+  it('QA-R12 post web: a softDisabled link says aria-disabled too and still takes the click', () => {
+    const onPress = jest.fn();
+    const t = webDom([{ label: 'Terms', role: 'link', softDisabled: true, onPress }]);
+    try {
+      const a = t.window.document.querySelector('[role="link"], a') as unknown as { getAttribute: (k: string) => string | null; click: () => void };
+      expect(a.getAttribute('aria-disabled')).toBe('true');
+      a.click();
+      expect(onPress).toHaveBeenCalledTimes(1);
+    } finally { t.cleanup(); }
+  });
+});
