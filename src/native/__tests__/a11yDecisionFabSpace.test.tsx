@@ -6,8 +6,9 @@
 // scroll area: scroll-padding-bottom on the scroll container (so the browser scrolls a focused control above the FAB, for
 // any row, not only the last) and the same bottom padding on the content (so the last row can scroll clear of it). The room
 // is the FAB's whole layer: its bottom gap (SPACE.lg) plus the tab bar under it, its button (at least minTarget, or the
-// word's line at the current text size) and a compact FAB's caption line with its gap. Phones and screens without the prop
-// are unchanged. The platform comes from the ThemeProvider `os` prop.
+// word's line at the current text size) and a compact FAB's caption line with its gap. Screens without the prop are
+// unchanged. Phones got the content padding later (QA-R16, a11yFabSpacePhones.test.tsx); scroll-padding stays web only.
+// The platform comes from the ThemeProvider `os` prop.
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -41,20 +42,25 @@ describe('A11Y-P2-17 Screen fabSpace (web): the FAB\'s room stays clear when foc
   });
 });
 
-describe('A11Y-P2-17 guards: default off, phones unchanged', () => {
+describe('A11Y-P2-17 guards: default off, phones keep their scroll style', () => {
   it('A11Y-P2-17 web: without fabSpace the scroll container gets no scroll padding and the content keeps its own bottom padding', () => {
     page('web');
     expect(scrollStyle()).not.toHaveProperty('scrollPaddingBottom');
     expect(contentStyle().paddingBottom).toBe(SPACE.xxl);
   });
-  it.each(PHONES)('A11Y-P2-17 %s: fabSpace changes nothing (no scroll padding, same content padding, same scroll style)', (os) => {
+  // [contract QA-R16]: phones now get the FAB's room as content padding (was: fabSpace changed nothing on a phone). The scroll
+  // style stays as it was (scroll-padding is CSS, web only); everything else in the content style is kept.
+  it.each(PHONES)('A11Y-P2-17 %s: fabSpace adds no scroll padding and keeps the scroll style; only the content padding grows (QA-R16)', (os) => {
     const a = page(os);
     const before = { style: scroll().style, content: contentStyle() };
     a.unmount();
     page(os, { fabSpace: true });
     expect(scrollStyle()).not.toHaveProperty('scrollPaddingBottom');
     expect(scroll().style).toEqual(before.style);
-    expect(contentStyle()).toEqual(before.content);
+    const { paddingBottom, ...rest } = contentStyle();
+    const { paddingBottom: was, ...restBefore } = before.content;
+    expect(rest).toEqual(restBefore);
+    expect(Number(paddingBottom)).toBeGreaterThanOrEqual(Math.max(least(), Number(was)));
   });
 });
 
