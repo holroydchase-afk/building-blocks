@@ -205,3 +205,9 @@ test("A11Y-AXE-46 axe's own label-content-name-mismatch is the one rule turned o
   const { AXE_RULES_OFF } = await mod();
   assert.deepEqual([...AXE_RULES_OFF], ["label-content-name-mismatch"]);
 });
+
+test("A11Y-AXE-47 a label-in-name target for a control with no id quotes its name with quotes and backslashes escaped", { skip: NO_JSDOM }, async () => {
+  const bad = await sweep({ Esc: { preview: `<button type="button" aria-label='Say "hi" \\ now'><span>Other</span></button>` } }, "esc", ["light"]);
+  assert.equal(bad.lines.length, 1, bad.lines.join("\n"));
+  assert.equal(bad.lines[0], 'FAIL esc light default label-in-name (1 node): button[aria-label="Say \\"hi\\" \\\\ now"]');
+});
