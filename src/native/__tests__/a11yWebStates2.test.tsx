@@ -6,7 +6,7 @@
 // proven two ways: the props a component hands its Pressable or View, and react-native-web's own createDOMProps run on them
 // (with its Pressable's aria-disabled step copied in). Conventions: web only; aria-busy only while busy (absent otherwise);
 // selected on a role button is aria-pressed (aria-selected is not allowed on a button); phones unchanged.
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import { Chip, Choice, FeedCard, ListRow, MenuRow, Spinner, ThemeProvider } from '..';
@@ -176,5 +176,122 @@ describe('QA-R11 Spinner: aria-busy on the web', () => {
     render(<In os={os}><Spinner label="Loading messages" testID="sp" /></In>);
     expect(ariaKeys(outer('sp'))).toEqual([]);
     expect(outer('sp').accessibilityState).toEqual({ busy: true });
+  });
+});
+
+// ---------- post-build: what the QA-R10 and QA-R11 fixes revealed ----------
+describe('QA-R10 post: the web selected state follows the component', () => {
+  it('QA-R10 post web: aria-pressed on a Chip flips with set, with no stale value', () => {
+    const t = render(<In os="web"><Chip icon={ICON} label="Unread" set onPress={noop} testID="chip" /></In>);
+    t.rerender(<In os="web"><Chip icon={ICON} label="Unread" set={false} onPress={noop} testID="chip" /></In>);
+    expect(pressableDom(outer('chip'))['aria-pressed']).toBe(false);
+    t.rerender(<In os="web"><Chip icon={ICON} label="Unread" set onPress={noop} testID="chip" /></In>);
+    expect(pressableDom(outer('chip'))['aria-pressed']).toBe(true);
+  });
+  it('QA-R10 post web: dark, Easy view and high contrast keep aria-pressed on a Chip (the state does not depend on the look)', () => {
+    render(<P os="web" dark easyView highContrast><Chip icon={ICON} label="Unread" set onPress={noop} testID="chip" /></P>);
+    expect(pressableDom(outer('chip'))['aria-pressed']).toBe(true);
+  });
+  it('QA-R10 post web: a pressable ListRow with no selected stays a plain button (no aria-pressed, no aria-selected)', () => {
+    render(<In os="web"><ListRow title="Red" onPress={noop} testID="row" /></In>);
+    expect(outer('row')).not.toHaveProperty('aria-pressed');
+    const dom = pressableDom(outer('row'));
+    expect(dom).not.toHaveProperty('aria-pressed');
+    expect(dom).not.toHaveProperty('aria-selected');
+    expect(dom.role).toBe('button');
+  });
+  it('QA-R10 post web: a disabled selected ListRow says aria-pressed and aria-disabled, and ignores presses', () => {
+    const onPress = jest.fn();
+    render(<In os="web"><ListRow title="Red" onPress={onPress} selected disabled testID="row" /></In>);
+    const dom = pressableDom(outer('row'));
+    expect(dom['aria-pressed']).toBe(true);
+    expect(dom['aria-disabled']).toBe(true);
+    fireEvent.press(screen.getByTestId('row'));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+  it('QA-R10 post web: a ListRow selected flips from true to false with no stale aria-pressed', () => {
+    const t = render(<In os="web"><ListRow title="Red" onPress={noop} selected testID="row" /></In>);
+    t.rerender(<In os="web"><ListRow title="Red" onPress={noop} selected={false} testID="row" /></In>);
+    expect(pressableDom(outer('row'))['aria-pressed']).toBe(false);
+  });
+  it('QA-R10 post web (not fixed, QA-R14): a static ListRow title has no role, so no selected attribute is valid there and none is set', () => {
+    render(<In os="web"><ListRow title="Red" selected testID="row" /></In>);
+    const title = screen.UNSAFE_getAllByProps({ children: 'Red' }).find((n) => (n.props as Props).accessibilityState !== undefined)!.props as Props;
+    expect(roleOf(title)).toBeUndefined();
+    const dom = domOf(title);
+    expect(dom).not.toHaveProperty('role');
+    expect(dom).not.toHaveProperty('aria-selected');
+    expect(dom).not.toHaveProperty('aria-pressed');
+  });
+  it('QA-R10 post web: FeedCard with no reaction of mine says aria-pressed false on every reaction, and the More button gets none', () => {
+    render(<In os="web"><FeedCard author="Sam Lee" when="Today" media={<Text>Media</Text>} onMore={noop}
+      reactions={{ items: [{ id: 'up', glyph: '+', label: 'Like' }, { id: 'ok', glyph: '*', label: 'Agree' }], mine: null, onPress: noop }} /></In>);
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Like' }))['aria-pressed']).toBe(false);
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Agree' }))['aria-pressed']).toBe(false);
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Post options' }))).not.toHaveProperty('aria-pressed');
+  });
+  it('QA-R10 post web: pressing a reaction still calls onPress with its id, and aria-pressed follows mine when the app changes it', () => {
+    const onPress = jest.fn();
+    const items = [{ id: 'up', glyph: '+', label: 'Like' }, { id: 'ok', glyph: '*', label: 'Agree' }];
+    const view = (mine: string | null) => <In os="web"><FeedCard author="Sam Lee" when="Today" media={<Text>Media</Text>} reactions={{ items, mine, onPress }} /></In>;
+    const t = render(view('up'));
+    fireEvent.press(screen.getByLabelText('Agree'));
+    expect(onPress).toHaveBeenCalledWith('ok');
+    t.rerender(view('ok'));
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Like' }))['aria-pressed']).toBe(false);
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Agree' }))['aria-pressed']).toBe(true);
+  });
+});
+
+describe('QA-R11 post: the web busy state follows the component', () => {
+  it('QA-R11 post web: aria-busy goes away when a MenuRow stops being busy, and presses are ignored while busy', () => {
+    const onPress = jest.fn();
+    const t = render(<In os="web"><MenuRow text="Messages" icon={ICON} onPress={onPress} busy testID="mr" /></In>);
+    fireEvent.press(screen.getByTestId('mr'));
+    expect(onPress).not.toHaveBeenCalled();
+    t.rerender(<In os="web"><MenuRow text="Messages" icon={ICON} onPress={onPress} testID="mr" /></In>);
+    expect(outer('mr')).not.toHaveProperty('aria-busy');
+    expect(pressableDom(outer('mr'))).not.toHaveProperty('aria-busy');
+    expect(pressableDom(outer('mr'))['aria-disabled']).toBeUndefined();
+  });
+  it('QA-R11 post web: a disabled MenuRow that is not busy has aria-disabled and no aria-busy', () => {
+    render(<In os="web"><MenuRow text="Messages" icon={ICON} onPress={noop} disabled testID="mr" /></In>);
+    const dom = pressableDom(outer('mr'));
+    expect(dom['aria-disabled']).toBe(true);
+    expect(dom).not.toHaveProperty('aria-busy');
+  });
+  it('QA-R11 post web: an unchecked busy Choice keeps aria-checked false next to aria-busy, and ignores presses', () => {
+    const onPress = jest.fn();
+    render(<In os="web"><Choice label="Alerts" title="Alerts" checked={false} kind="checkbox" onPress={onPress} busy /></In>);
+    const dom = pressableDom(outerBy({ accessibilityLabel: 'Alerts' }));
+    expect(dom['aria-checked']).toBe(false);
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom['aria-disabled']).toBe(true);
+    fireEvent.press(screen.getByLabelText('Alerts'));
+    expect(onPress).not.toHaveBeenCalled();
+  });
+  it('QA-R11 post web: aria-busy goes away when a Choice stops being busy, and a disabled Choice has none', () => {
+    const t = render(<In os="web"><Choice label="Alerts" title="Alerts" checked kind="switch" onPress={noop} busy /></In>);
+    t.rerender(<In os="web"><Choice label="Alerts" title="Alerts" checked kind="switch" onPress={noop} /></In>);
+    expect(pressableDom(outerBy({ accessibilityLabel: 'Alerts' }))).not.toHaveProperty('aria-busy');
+    t.rerender(<In os="web"><Choice label="Alerts" title="Alerts" checked kind="switch" onPress={noop} disabled /></In>);
+    const dom = pressableDom(outerBy({ accessibilityLabel: 'Alerts' }));
+    expect(dom).not.toHaveProperty('aria-busy');
+    expect(dom['aria-disabled']).toBe(true);
+  });
+  it.each(['sm', 'md', 'lg'] as const)('QA-R11 post web: a %s Spinner, inline and with its label shown, keeps aria-busy and its name', (size) => {
+    render(<In os="web"><Spinner label="Loading messages" size={size} inline showLabel testID="sp" /></In>);
+    const dom = domOf(outer('sp'));
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom['aria-label']).toBe('Loading messages');
+  });
+  it('QA-R11 post web: a Spinner under Reduce Motion keeps aria-busy', () => {
+    render(<P os="web" reduceMotion><Spinner label="Loading messages" testID="sp" /></P>);
+    expect(domOf(outer('sp'))['aria-busy']).toBe(true);
+  });
+  it.each(PHONES)('QA-R11 post %s: a disabled, not busy MenuRow and Choice add no aria-* prop', (os) => {
+    render(<In os={os}><MenuRow text="Messages" icon={ICON} onPress={noop} disabled testID="mr" /><Choice label="Alerts" title="Alerts" checked={false} kind="radio" onPress={noop} disabled /></In>);
+    expect(ariaKeys(outer('mr'))).toEqual([]);
+    expect(ariaKeys(outerBy({ accessibilityLabel: 'Alerts' }))).toEqual(['aria-checked']);
   });
 });
