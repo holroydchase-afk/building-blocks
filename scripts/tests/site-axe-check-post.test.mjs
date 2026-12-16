@@ -138,3 +138,14 @@ test("A11Y-AXE-41 formatPageError keeps the first line only, cut at 160, and nev
   assert.equal(formatPageError("a", "dark", "open", "x".repeat(400) + "\nstack"), `FAIL a dark open page-error: ${"x".repeat(160)}`);
   assert.equal(formatPageError("a", "dark", "open", ""), "FAIL a dark open page-error: unknown error");
 });
+
+// BUG-1 (found post-build): a preview that rendered nothing (only its empty wrappers) was scanned and reported ok, so a
+// component that failed to draw passed the accessibility sweep. A scan of nothing must fail, never pass.
+test("A11Y-AXE-42 BUG-1 an empty preview (no text, no image, control or named element) is a page-error, not ok; an icon-only preview is still scanned", { skip: NO_JSDOM }, async () => {
+  const empty = await sweep({ Hollow: { preview: `<div><div style="width:10px"></div></div>` } }, "hollow", ["light", "contrast"]);
+  assert.equal(empty.lines.length, 2, empty.lines.join("\n"));
+  assert.match(empty.lines[0], /^FAIL hollow light default page-error: empty preview/);
+  assert.match(empty.lines[1], /^FAIL hollow contrast default page-error: empty preview/);
+  const icon = await sweep({ Icon: { preview: `<svg role="img" aria-label="Star" width="16" height="16"></svg>` } }, "icon", ["light"]);
+  assert.deepEqual(icon.lines, ["ok icon light default"]);
+});

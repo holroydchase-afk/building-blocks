@@ -342,3 +342,13 @@ test("A11Y-AXE-23 README documents 'Accessibility checks in a browser': what, ho
   assert.match(section, /dark/i);
   assert.match(section, /contrast/i);
 });
+
+// BUG-1 (found post-build, qa-tdd 2026-12-16): an empty preview was reported ok.
+test("A11Y-AXE-24 BUG-1 a page whose preview rendered nothing FAILs page-error 'empty preview' in every mode", { skip: NO_PW, timeout: 240000 }, () => {
+  withSite("axe-hollow", { Hollow: { preview: `<div><div style="width:10px;height:10px"></div></div>` } }, (dir) => {
+    const r = run(dir, "--all");
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    for (const mode of ["light", "dark", "contrast"]) assert.match(r.stdout, new RegExp(`^FAIL hollow ${mode} default page-error: empty preview`, "m"));
+    assert.doesNotMatch(r.stdout, /^ok hollow /m);
+  });
+});
