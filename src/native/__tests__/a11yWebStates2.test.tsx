@@ -9,7 +9,7 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
-import { Chip, FeedCard, ListRow, ThemeProvider } from '..';
+import { Chip, Choice, FeedCard, ListRow, MenuRow, Spinner, ThemeProvider } from '..';
 
 type OS = 'ios' | 'android' | 'web';
 const P = ThemeProvider as unknown as React.ComponentType<Record<string, unknown> & { children?: React.ReactNode }>;
@@ -111,5 +111,70 @@ describe('QA-R10 FeedCard reaction: mine reaches the DOM as aria-pressed on the 
     expect(ariaKeys(like)).toEqual([]);
     expect(like.accessibilityState).toEqual({ selected: true });
     expect(outerBy({ accessibilityLabel: 'Agree' }).accessibilityState).toEqual({ selected: false });
+  });
+});
+
+// ---------- QA-R11 busy: MenuRow, Choice, Spinner ----------
+describe('QA-R11 MenuRow busy: aria-busy on the web', () => {
+  const mr = (os: OS, busy: boolean) => render(<In os={os}><MenuRow text="Messages" icon={ICON} onPress={noop} busy={busy} testID="mr" /></In>);
+  it('QA-R11 web: a busy MenuRow says aria-busy true, and it reaches the DOM next to aria-disabled', () => {
+    mr('web', true);
+    expect(outer('mr')['aria-busy']).toBe(true);
+    const dom = pressableDom(outer('mr'));
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom['aria-disabled']).toBe(true);
+  });
+  it('QA-R11 web: a MenuRow that is not busy has no aria-busy at all', () => {
+    mr('web', false);
+    expect(outer('mr')).not.toHaveProperty('aria-busy');
+    expect(pressableDom(outer('mr'))).not.toHaveProperty('aria-busy');
+  });
+  it.each(PHONES)('QA-R11 %s: unchanged, busy stays in accessibilityState and no aria-* prop is added', (os) => {
+    mr(os, true);
+    expect(ariaKeys(outer('mr'))).toEqual([]);
+    expect(outer('mr').accessibilityState).toEqual({ disabled: false, busy: true });
+  });
+});
+
+describe('QA-R11 Choice busy: aria-busy on the web', () => {
+  const KINDS = ['checkbox', 'radio', 'switch'] as const;
+  const ch = (os: OS, kind: (typeof KINDS)[number], busy: boolean) =>
+    render(<In os={os}><Choice label="Alerts" title="Alerts" checked kind={kind} onPress={noop} busy={busy} /></In>);
+  it.each(KINDS)('QA-R11 web %s: a busy Choice says aria-busy true next to aria-checked, and both reach the DOM', (kind) => {
+    ch('web', kind, true);
+    const p = outerBy({ accessibilityLabel: 'Alerts' });
+    expect(p['aria-busy']).toBe(true);
+    const dom = pressableDom(p);
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom['aria-checked']).toBe(true);
+    expect(dom.role).toBe(kind);
+  });
+  it.each(KINDS)('QA-R11 web %s: a Choice that is not busy has no aria-busy at all', (kind) => {
+    ch('web', kind, false);
+    const p = outerBy({ accessibilityLabel: 'Alerts' });
+    expect(p).not.toHaveProperty('aria-busy');
+    expect(pressableDom(p)).not.toHaveProperty('aria-busy');
+  });
+  it.each(PHONES)('QA-R11 %s: unchanged, busy stays in accessibilityState and only the existing aria-checked is passed', (os) => {
+    ch(os, 'checkbox', true);
+    const p = outerBy({ accessibilityLabel: 'Alerts' });
+    expect(ariaKeys(p)).toEqual(['aria-checked']);
+    expect(p['aria-checked']).toBe(true);
+    expect(p.accessibilityState).toEqual({ checked: true, busy: true });
+  });
+});
+
+describe('QA-R11 Spinner: aria-busy on the web', () => {
+  it('QA-R11 web: a Spinner says aria-busy true on its progressbar, and it reaches the DOM', () => {
+    render(<In os="web"><Spinner label="Loading messages" testID="sp" /></In>);
+    expect(outer('sp')['aria-busy']).toBe(true);
+    const dom = domOf(outer('sp'));
+    expect(dom['aria-busy']).toBe(true);
+    expect(dom.role).toBe('progressbar');
+  });
+  it.each(PHONES)('QA-R11 %s: unchanged, busy stays in accessibilityState and no aria-* prop is added', (os) => {
+    render(<In os={os}><Spinner label="Loading messages" testID="sp" /></In>);
+    expect(ariaKeys(outer('sp'))).toEqual([]);
+    expect(outer('sp').accessibilityState).toEqual({ busy: true });
   });
 });
