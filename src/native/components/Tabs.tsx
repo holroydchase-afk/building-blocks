@@ -113,7 +113,9 @@ export function Tabs({ tabs, value, onChange, variant = 'underline', renderPanel
               segmented
                 ? { backgroundColor: off ? (on ? extras.disabledFill : CLEAR) : on ? c.accent : CLEAR, borderRadius: RADIUS.pill }
                 : { borderBottomWidth: MARK, borderBottomColor: on ? c.accent : CLEAR },
-              web && focused === t.key ? ring(extras.focusRing) : null,
+              // A11Y-FIX-7: the active segmented tab is filled with the accent, where the usual ring would vanish, so its
+              // outline is the accent's own text colour (focusRingOnAccent, 3:1 or more on the accent).
+              web && focused === t.key ? ring(segmented && on && !off ? extras.focusRingOnAccent : extras.focusRing) : null,
             ]}
           >
             {t.icon ? <SystemIcon icon={t.icon} color={ink} size={20} /> : null}

@@ -10,11 +10,22 @@ import { pressedStyle, Txt, useWebFocusRing } from '../kit';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
+/** Sizes a preset might raise, in one place: the web track and thumb (drawn with plain views, see below). */
+const TRACK_WIDTH = 40;
+const THUMB = 20;
+const TRACK_PAD = 2;
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md },
   grow: { flex: 1 },
   spinBox: { alignItems: 'center', justifyContent: 'center' },
+  track: { flexDirection: 'row', alignItems: 'center', width: TRACK_WIDTH, height: THUMB + TRACK_PAD * 2, padding: TRACK_PAD, borderRadius: (THUMB + TRACK_PAD * 2) / 2 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2 },
+  trackOn: { justifyContent: 'flex-end' },
+  trackOff: { justifyContent: 'flex-start' },
 });
+
+type KeyEvent = { key?: string; repeat?: boolean; nativeEvent?: { key?: string; repeat?: boolean }; preventDefault?: () => void };
 
 export interface SwitchProps {
   /** What the switch controls. Visible, and the accessible name. */
@@ -38,6 +49,25 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
   const ring = useWebFocusRing(focused);
   const tone = disabled ? 'muted' : 'ink';
   const inert = !!(disabled || busy);
+  const web = os === 'web';
+  const sub = (name: string) => (testID ? `${testID}-${name}` : undefined);
+  // A11Y-FIX-6: react-native-web presses a Pressable on Space only for the button and menuitem roles, so the switch role
+  // needs its own Space key. Enter is left to the Pressable, which already presses on it. Space never scrolls the page,
+  // a held key does not toggle again, and disabled or busy ignore it.
+  const onKeyDown = (e: KeyEvent) => {
+    const k = e.nativeEvent?.key ?? e.key;
+    if (k !== ' ' && k !== 'Spacebar') return;
+    e.preventDefault?.();
+    if (inert || e.nativeEvent?.repeat || e.repeat) return;
+    onValueChange(!value);
+  };
+  // On the web the native Switch renders a checkbox input that stays in the tab order (a second Tab stop), so the track
+  // and thumb are drawn with plain views in the same switchColors. iPhone and Android keep the native Switch.
+  const control = web ? (
+    <View testID={sub('track')} style={[styles.track, value ? styles.trackOn : styles.trackOff, { backgroundColor: value ? sw.on : sw.off }]}>
+      <View testID={sub('thumb')} style={[styles.thumb, { backgroundColor: sw.thumb }]} />
+    </View>
+  ) : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />;
   return (
     <Pressable
       testID={testID}
@@ -49,12 +79,13 @@ export function Switch({ label, value, onValueChange, disabled, busy, showWord =
       onPress={() => { if (!inert) onValueChange(!value); }}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      {...(web ? { onKeyDown } : null)}
       style={({ pressed }) => [styles.row, { minHeight: minTarget }, pressedStyle(os, pressed, { disabled, busy }), ring]}
     >
       <View style={styles.grow}><Txt tone={tone}>{label}</Txt></View>
       {showWord ? <Txt variant="headline" tone={tone}>{value ? 'On' : 'Off'}</Txt> : null}
-      <View pointerEvents="none" {...hidden} style={busy ? [styles.spinBox, { minHeight: minTarget, minWidth: minTarget }] : undefined}>
-        {busy ? <ActivityIndicator color={c.ink} /> : <NativeSwitch value={value} disabled={disabled} accessibilityLabel={label} style={{ minHeight: minTarget, minWidth: minTarget }} trackColor={{ true: sw.on, false: sw.off }} thumbColor={sw.thumb} />}
+      <View pointerEvents="none" {...hidden} style={busy || web ? [styles.spinBox, { minHeight: minTarget, minWidth: minTarget }] : undefined}>
+        {busy ? <ActivityIndicator color={c.ink} /> : control}
       </View>
     </Pressable>
   );

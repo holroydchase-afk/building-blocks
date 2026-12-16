@@ -7,6 +7,7 @@ import { AccessibilityInfo, Animated, I18nManager, PanResponder, Pressable, Styl
 import { Txt, useWebFocusRing } from '../kit';
 import { useTheme } from '../theme';
 import { SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 
 /** Sizes a preset might raise, in one place. Each revealed button is this wide (and theme.minTarget tall). */
 const ACTION_WIDTH = 88;
@@ -33,10 +34,15 @@ export interface SwipeableRowProps {
 }
 
 function ActionButton({ action, onPress, testID }: { action: SwipeAction; onPress: () => void; testID?: string }) {
-  const { c, minTarget } = useTheme();
+  const { c, os, minTarget } = useTheme();
   const [focused, setFocused] = useState(false);
-  const ring = useWebFocusRing(focused);
   const danger = action.tone === 'danger';
+  const fill = danger ? c.danger : c.accent;
+  const ink = danger ? c.onDanger : c.accentInk;
+  // A11Y-FIX-5: the button is filled with the accent or danger colour, so the usual focus ring (derived from the accent)
+  // would vanish on it. On the web the ring is the button's own text colour, which already reads 4.5:1 on that fill.
+  // Clear but the same width at rest, so focusing never shifts the words. Phones keep their own focus look.
+  const ring = os === 'web' ? { borderWidth: FOCUS.width, borderColor: focused ? ink : 'transparent' } : null;
   return (
     <Pressable
       testID={testID}
@@ -45,9 +51,9 @@ function ActionButton({ action, onPress, testID }: { action: SwipeAction; onPres
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={[styles.action, { minHeight: minTarget, backgroundColor: danger ? c.danger : c.accent }, ring]}
+      style={[styles.action, { minHeight: minTarget, backgroundColor: fill }, ring]}
     >
-      <Txt variant="headline" style={{ color: danger ? c.onDanger : c.accentInk }}>{action.label}</Txt>
+      <Txt variant="headline" style={{ color: ink }}>{action.label}</Txt>
     </Pressable>
   );
 }

@@ -2,10 +2,11 @@
 // Copyright (C) 2026 Chase Holroyd
 // PP-3 StepScale: an ordered ladder of numbered, described levels where one is picked (or just shown, when read-only).
 import React, { useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { pressedStyle, Txt, useWebFocusRing } from '../kit';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { pressedStyle, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { RADIUS, SPACE } from '../tokens';
+import { FOCUS } from '../tokensExtra';
 import { focusInto } from './_internal/focus';
 import { selectedIndex, stepName, stepNavTarget, tabStop } from './_internal/stepMath';
 
@@ -43,7 +44,12 @@ interface RowProps {
 function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProps) {
   const { c, extras, minTarget, os } = useTheme();
   const [focused, setFocused] = useState(false);
-  const ring = useWebFocusRing(focused);
+  // A11Y-FIX-8: the selected row's edge is already the accent, often the same colour as the focus ring, so a focused row
+  // also draws an outline FOCUS.offset outside its edge in the focus-ring colour (3:1 on the page and surface). The edge
+  // keeps its own width, so focusing never changes the row's size. Web only; phones keep their own focus look.
+  const ring = os === 'web' && focused
+    ? ({ borderColor: extras.focusRing, outlineStyle: 'solid', outlineWidth: FOCUS.width, outlineOffset: FOCUS.offset, outlineColor: extras.focusRing } as ViewStyle)
+    : null;
   const off = mode === 'disabled';
   const ink = off ? extras.disabledInk : c.ink;
   const muted = off ? extras.disabledInk : c.muted;
@@ -87,7 +93,7 @@ function Row({ step, n, selected, mode, tab, pick, onKey, setRef, sub }: RowProp
       onBlur={() => setFocused(false)}
       {...(os === 'web' ? { tabIndex: tab, onKeyDown: off ? undefined : onKey } : null)}
       android_ripple={{ color: c.tabLine }}
-      style={({ pressed }) => [styles.row, look, pressedStyle(os, pressed, { disabled: off }), focused ? ring : null]}
+      style={({ pressed }) => [styles.row, look, pressedStyle(os, pressed, { disabled: off }), ring]}
     >
       {body}
     </Pressable>
