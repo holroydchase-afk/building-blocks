@@ -32,7 +32,8 @@ export const SAGE_CSS_HEADER = [
   '/* Sage look: every semantic colour role, type, space, radius, target and focus token as CSS variables. Generated from',
   '   src/native/palettes.ts in holroydchase-afk/building-blocks (UPDATE_TOKENS=1 npx jest sageTokens). Do not edit by hand.',
   '   Light by default; the device\'s dark setting gives dark unless <html data-mode="light">; data-mode="dark" forces dark;',
-  '   data-contrast="more" gives the high-contrast set. Use var(--bb-primary) with var(--bb-primary-foreground). */',
+  '   data-contrast="more" gives the high-contrast set, and so does the device\'s increased-contrast setting',
+  '   (prefers-contrast: more) unless data-contrast="standard". Use var(--bb-primary) with var(--bb-primary-foreground). */',
 ].join('\n');
 
 export interface PaletteCssOptions {
@@ -45,6 +46,10 @@ export interface PaletteCssOptions {
   fontFamily?: string;
   /** A comment block put first, as text. */
   header?: string;
+  /** `true` also maps the device's increased-contrast setting (`@media (prefers-contrast: more)`) to the high-contrast set,
+   *  light and dark, unless the element has data-contrast="standard". The blocks are added after the others, so with it off
+   *  (the default, or anything but `true`) the sheet is exactly what it was without the option. */
+  followDeviceContrast?: boolean;
 }
 
 const kebab = (k: string) => k.replace(/[A-Z0-9]+/g, (m) => `-${m.toLowerCase()}`);
@@ -66,7 +71,8 @@ function rolesFor(p: ColorPalette, dark: boolean, high: boolean): Record<RoleNam
 }
 
 /** One stylesheet for any custom palette: every semantic role for light on the selector, dark under the device's dark
- *  setting (unless data-mode="light"), data-mode="dark" to force dark, data-contrast="more" for the high-contrast set, and the
+ *  setting (unless data-mode="light"), data-mode="dark" to force dark, data-contrast="more" for the high-contrast set (and,
+ *  with `followDeviceContrast`, the device's increased-contrast setting unless data-contrast="standard"), and the
  *  type, space, radius, target and focus tokens once. Throws when the palette does not resolve (see `resolvePalette`). */
 export function paletteCss(palette: ColorPalette, o: PaletteCssOptions = {}): string {
   const p = resolvePalette(palette);
@@ -99,5 +105,15 @@ export function paletteCss(palette: ColorPalette, o: PaletteCssOptions = {}): st
     `@media (prefers-color-scheme: dark) {\n  ${s}[data-contrast="more"]:not([data-mode="light"]) {\n${colours(true, true, '    ')}\n  }\n}`,
     `${s}[data-contrast="more"][data-mode="dark"] {\n${colours(true, true, '  ')}\n}`,
   ];
+  if (o.followDeviceContrast === true) {
+    // Each dark block carries one more attribute test than the light one, so it outranks it whatever the source order,
+    // just as the data-mode blocks above outrank :root. Colour-scheme is left to the blocks above.
+    const more = `${s}:not([data-contrast="standard"])`;
+    out.push(
+      `@media (prefers-contrast: more) {\n  ${more} {\n${colours(false, true, '    ')}\n  }\n}`,
+      `@media (prefers-contrast: more) and (prefers-color-scheme: dark) {\n  ${more}:not([data-mode="light"]) {\n${colours(true, true, '    ')}\n  }\n}`,
+      `@media (prefers-contrast: more) {\n  ${more}[data-mode="dark"] {\n${colours(true, true, '    ')}\n  }\n}`,
+    );
+  }
   return (typeof o.header === 'string' && o.header ? `${o.header}\n\n` : '') + out.join('\n\n') + '\n';
 }
