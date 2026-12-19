@@ -142,6 +142,26 @@ describe('QA-R21-2 Button softDisabled on the web, in a real DOM: the rendered e
   });
 });
 
+/** Hydrates server HTML in a jsdom document with the same tree, the way a static export comes to life in a browser. */
+function hydrated(list: Props[]) {
+  const html = serverHtml(list);
+  const t = webDom([]);
+  const host = t.window.document.createElement('div');
+  host.innerHTML = html;
+  t.window.document.body.appendChild(host);
+  let unmount = () => {};
+  withWebKit(({ R, Button, TP }) => {
+    const { hydrateRoot } = require('react-dom/client') as { hydrateRoot: (el: unknown, n: unknown, o?: unknown) => { unmount: () => void } };
+    R.act(() => {
+      const root = hydrateRoot(host, R.createElement(TP, { os: 'web' }, list.map((p, i) => R.createElement(Button, { key: i, ...p }))), {
+        onRecoverableError: (e: unknown) => { throw e; },
+      });
+      unmount = () => R.act(() => root.unmount());
+    });
+  });
+  return { host, cleanup: () => { unmount(); t.cleanup(); }, window: t.window };
+}
+
 describe('QA-R21 post: what the new element must keep', () => {
   it('QA-R21 post server HTML: the soft button carries no role attribute of its own, a softDisabled link keeps role="link", a soft toggle keeps aria-pressed', () => {
     const [soft, link, toggle] = buttonsIn(serverHtml([
@@ -179,5 +199,33 @@ describe('QA-R21 post: what the new element must keep', () => {
       expect(ring(1)).toEqual([true, true]);
       expect(ring(0)).toEqual([true, true]);
     } finally { t.cleanup(); }
+  });
+  it('QA-R21 post hydration: server HTML of soft, hard, busy and plain Buttons hydrates with no mismatch, keeps each state, and the soft click works', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const onPress = jest.fn();
+    const list = [
+      { label: 'Send', softDisabled: true, onPress },
+      { label: 'Off', disabled: true, onPress: () => {} },
+      { label: 'Wait', busy: true, onPress: () => {} },
+      { label: 'Plain', onPress: () => {} },
+    ];
+    const before = buttonsIn(serverHtml(list)).map((b) => b.outerHTML);
+    const t = hydrated(list);
+    try {
+      const after = Array.from(t.host.querySelectorAll('button'));
+      expect(after.map((b) => [b.getAttribute('aria-disabled'), b.hasAttribute('disabled')])).toEqual([['true', false], ['true', true], ['true', true], [null, false]]);
+      expect(after[0]!.outerHTML).toBe(before[0]);
+      after[0]!.click();
+      expect(onPress).toHaveBeenCalledTimes(1);
+      expect(errors.mock.calls.map((c) => String(c[0]))).toEqual([]);
+    } finally { t.cleanup(); errors.mockRestore(); }
+  });
+  it('QA-R21 post web (real DOM): rendering soft buttons logs no React or style warnings', () => {
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const warns = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Terms', role: 'link', softDisabled: true, onPress: () => {} }]);
+    try {
+      expect([...errors.mock.calls, ...warns.mock.calls].map((c) => String(c[0]))).toEqual([]);
+    } finally { t.cleanup(); errors.mockRestore(); warns.mockRestore(); }
   });
 });
