@@ -725,7 +725,9 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
   fabSpace?: boolean;
 }) {
   const { c, os, minTarget, fontScale, text } = useTheme();
-  const under = useTabBarSpace(); // room under a floating tab bar
+  const space = useTabBarSpace(); // room under a floating tab bar
+  // BUG-1: the context is public, so a negative, infinite or not-a-number room is no room (never invalid CSS lengths).
+  const under = Number.isFinite(space) && space > 0 ? space : 0;
   const room = under && !footer ? { paddingBottom: SPACE.xxl + under } : null;
   // A11Y-P2-17: the FAB's whole layer, as FAB draws it: its bottom gap and the tab bar under it, its button (minTarget, or
   // the word's line at this text size) and a compact FAB's caption line with its gap. Web only.
