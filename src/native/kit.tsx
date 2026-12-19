@@ -206,7 +206,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       testID,
       onClick: () => onPress(),
       ...ring.handlers,
-      style: [webStyles.softButton, look(false)],
+      style: [webStyles.view$raw, webStyles.active, look(false)],
       children: content,
     });
   }
@@ -1120,15 +1120,16 @@ export function Mosaic({ items, renderItem, labelFor, onOpen, onError, testID }:
 const CHIP_BG = '#1C1C1E';
 const CHIP_INK = '#FFFFFF';
 const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
-/** QA-R21: the base look of WebSoftButton, copied from react-native-web's View reset (view$raw) and Pressable's active
- *  style, so a softDisabled web Button gets the same classes as the Pressable it stands in for. Web-only keys, hence
- *  the cast. */
+/** QA-R21: the base look of WebSoftButton, the same two styles react-native-web gives a Pressable: View's reset, with
+ *  the same key and declarations so it compiles to the very same reset class (lowest precedence, so the Button's own
+ *  styles always win), and Pressable's active style (pointer cursor, touch action). Web-only keys, hence the casts. */
 const webStyles = StyleSheet.create({
-  softButton: {
-    alignContent: 'flex-start', alignItems: 'stretch', backgroundColor: CLEAR, border: '0 solid black', boxSizing: 'border-box',
-    display: 'flex', flexBasis: 'auto', flexDirection: 'column', flexShrink: 0, listStyle: 'none', margin: 0, minHeight: 0, minWidth: 0,
-    padding: 0, position: 'relative', zIndex: 0, cursor: 'pointer', touchAction: 'manipulation',
+  view$raw: {
+    alignContent: 'flex-start', alignItems: 'stretch', backgroundColor: CLEAR, border: '0 solid black', boxSizing: 'border-box', display: 'flex',
+    flexBasis: 'auto', flexDirection: 'column', flexShrink: 0, listStyle: 'none', margin: 0, minHeight: 0, minWidth: 0, padding: 0,
+    position: 'relative', textDecoration: 'none', zIndex: 0,
   } as ViewStyle,
+  active: { cursor: 'pointer', touchAction: 'manipulation' } as ViewStyle,
 });
 
 const styles = StyleSheet.create({
