@@ -97,7 +97,7 @@ export const WCAG22 = new Map([
 /** Apple Human Interface Guidelines page names a doc may cite (components and the patterns they follow). */
 export const HIG_PAGES = [
   "Accessibility", "Alerts", "Buttons", "Collections", "Color", "Combo boxes", "Context menus", "Dark Mode",
-  "Disclosure controls", "Drag and drop", "Entering data", "Feedback", "Gestures", "Image views", "Images", "Labels",
+  "Disclosure controls", "Drag and drop", "Entering data", "Feedback", "Gauges", "Gestures", "Image views", "Images", "Labels",
   "Layout", "Lists and tables", "Loading", "Managing accounts", "Menus", "Modality", "Motion", "Navigation bars",
   "Page controls", "Pickers", "Playing video", "Popovers", "Progress indicators", "Pull-down buttons", "Rating indicators",
   "Scroll views", "Search fields", "Segmented controls", "Sheets", "Sliders", "Steppers", "Tab bars", "Text fields",

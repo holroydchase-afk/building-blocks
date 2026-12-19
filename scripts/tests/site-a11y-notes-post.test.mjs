@@ -85,12 +85,14 @@ test("A11Y-3 post: any doc with a Standards list (pending docs too) passes check
 
 // A cited criterion should be backed by words the page shows (Accessibility prose, or the API/Props rows). Only the
 // criteria below are checked; a criterion not in this table is not judged here (a human reviews it per batch).
+// The patterns take the wordings the ten batches use for the same fact ("never the only cue", "Underlined", "the arrow
+// keys", "in the tab order", "200 percent text", "7:1 against white"), so a doc is judged on what it says, not on one phrasing.
 const SUPPORT = new Map([
-  ["1.3.1", /header|heading|region|tablist|modal|role/i],
-  ["1.4.1", /colou?r alone|not colou?r/i],
-  ["1.4.3", /4\.5:1|contrast/i],
-  ["1.4.4", /text size|grows|large text|scales/i],
-  ["2.1.1", /keyboard|Enter|Space|Arrow/],
+  ["1.3.1", /header|heading|region|tablist|modal|role|radio|list item/i],
+  ["1.4.1", /colou?r alone|not colou?r|only (cue|signal)|rests? on colou?r|as well as colou?r|underlined/i],
+  ["1.4.3", /\b(4\.5|[5-9]|1\d|2[01]):1|contrast/i], // a text ratio (4.5:1 up to 21:1), not a 3:1 edge
+  ["1.4.4", /text size|grows|large text|scales|scalable|200 percent/i],
+  ["2.1.1", /keyboard|Enter|Space|Arrow|arrow keys|Escape|Backspace|Home and End|tab order/],
   ["2.2.1", /durationMs|times? out|until dismissed|pauses/i],
   ["2.3.3", /Reduce Motion/],
   ["2.4.7", /focus ring|useWebFocusRing|focus/i],
