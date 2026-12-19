@@ -3,7 +3,7 @@
 // Accessible building blocks in each phone's own style: Apple's on iPhone and the web, Material 3 on Android. Every
 // tappable thing is a Button, IconButton, MenuRow or Choice: it always has an accessibility label, a visible word and a
 // 44 pt minimum target (48 pt with the roomy preset), from theme.minTarget.
-import React, { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -34,6 +34,10 @@ const webCreateElement = (ReactNative as unknown as { unstable_createElement?: W
  *  is the element's own. */
 function WebSoftButton({ role, ...rest }: Record<string, unknown>) {
   return React.createElement('button', { ...rest, ...(role != null && role !== 'button' ? { role } : null), type: 'button' });
+}
+/** Hands its props (ref included) to react-native-web's createElement with WebSoftButton. Only rendered when it exists. */
+function WebSoftHost(props: Record<string, unknown>) {
+  return webCreateElement ? webCreateElement(WebSoftButton, props) : null;
 }
 
 /** The pressed look (CS-1..3): iPhone and the web dim to STATE.pressedOpacity while pressed; Android shows its ripple
@@ -172,6 +176,26 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
     if (softOnly) el.setAttribute('aria-disabled', 'true');
     else if (!hard) el.removeAttribute?.('aria-disabled');
   }, [os, softOnly, hard]);
+  // QA-R21: on the web a softDisabled Button is its own element (below), so turning softDisabled off or on replaces the
+  // node. If the button had keyboard focus, put it back on the new node, so focus never drops to the page.
+  const softRoute = softOnly && !!webCreateElement;
+  const hasFocus = useRef(false);
+  const lastRoute = useRef(softRoute);
+  const focusHandlers = {
+    onFocus: () => { hasFocus.current = true; ring.handlers.onFocus(); },
+    onBlur: (e?: { target?: unknown }) => {
+      // A focused node that React is removing may report a blur on its way out; that is not the person leaving.
+      if ((e?.target as { isConnected?: boolean } | undefined)?.isConnected === false) return;
+      hasFocus.current = false;
+      ring.handlers.onBlur();
+    },
+  };
+  useLayoutEffect(() => {
+    if (lastRoute.current === softRoute) return;
+    lastRoute.current = softRoute;
+    const el = node.current as { focus?: () => void; ownerDocument?: { activeElement?: unknown } } | null;
+    if (hasFocus.current && el?.focus && el.ownerDocument?.activeElement !== el) el.focus();
+  }, [softRoute]);
   const look = (pressed: boolean): StyleProp<ViewStyle> => [
     styles.btn,
     { minHeight: minTarget, minWidth: minTarget },
@@ -196,19 +220,23 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
   // renders WebSoftButton, so aria-disabled is in the element React renders, server HTML and static exports included,
   // not added by the effect above after commit. Same look as the Pressable (View's reset, the pointer cursor, then the
   // Button's own styles; a waiting button never shows the pressed look). Hard disabled and busy keep the Pressable.
-  if (softOnly && webCreateElement) {
-    return webCreateElement(WebSoftButton, {
-      'aria-label': name,
-      'aria-disabled': true,
-      ...(role === 'link' ? { role } : null),
-      ...(role === 'button' && selected !== undefined ? { 'aria-pressed': selected } : null),
-      tabIndex: 0,
-      testID,
-      onClick: () => onPress(),
-      ...ring.handlers,
-      style: [webStyles.view$raw, webStyles.active, look(false)],
-      children: content,
-    });
+  if (softRoute) {
+    return (
+      <WebSoftHost
+        ref={node as never}
+        aria-label={name}
+        aria-disabled
+        {...(role === 'link' ? { role } : null)}
+        {...(role === 'button' && selected !== undefined ? { 'aria-pressed': selected } : null)}
+        tabIndex={0}
+        testID={testID}
+        onClick={() => onPress()}
+        {...focusHandlers}
+        style={[webStyles.view$raw, webStyles.active, look(false)]}
+      >
+        {content}
+      </WebSoftHost>
+    );
   }
   return (
     <Pressable
@@ -225,7 +253,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: c.line }}
-      {...ring.handlers}
+      {...focusHandlers}
       style={({ pressed }) => look(pressed)}
     >
       {content}
