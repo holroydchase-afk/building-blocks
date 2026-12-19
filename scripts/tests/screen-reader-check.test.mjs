@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// SR-1..SR-7: docs/product/SCREEN-READER-CHECK.md, the manual VoiceOver, TalkBack and browser screen reader script for
+// SRC-1..SRC-7: docs/product/SCREEN-READER-CHECK.md, the manual VoiceOver, TalkBack and browser screen reader script for
 // every accessibility fix marked Fixed in docs/product/A11Y-CODE-FOLLOWUPS.md (queue issue abundance-town#382).
 // Written first (red), 2026-12-19. Contract:
 //   - A "Fixed line" is a bullet in A11Y-CODE-FOLLOWUPS.md starting "- Fixed (" or "- <Word> fixed (" (e.g. "Pan fixed").
@@ -114,10 +114,10 @@ function exportedComponents() {
   return names;
 }
 
-describe("screen reader check page (SR)", () => {
+describe("screen reader check page (SRC)", () => {
   const fixed = fixedComponents(read(FOLLOWUPS));
 
-  test("SR-0 the Fixed-line reader finds the known fixes and only real components", () => {
+  test("SRC-0 the Fixed-line reader finds the known fixes and only real components", () => {
     for (const known of ["Loading", "Spinner", "UploadStatus", "VideoPlayer", "Switch", "StatusAction", "ImageViewer", "Tabs"]) {
       assert.ok(fixed.has(known), `${known} should be read from a Fixed line`);
     }
@@ -128,17 +128,30 @@ describe("screen reader check page (SR)", () => {
     assert.deepEqual(fake, [], `names read from Fixed lines that are not exported from src/: ${fake.join(", ")}`);
   });
 
-  test("SR-1 docs/product/SCREEN-READER-CHECK.md exists", () => {
+  test("SRC-0 post: lines of other shapes (a script path, a note, a parenthesis with a colon) read as expected", () => {
+    const md = [
+      "- Fixed (duet/x, web scroll padding; the content already ended with the bar's room): Screen with a floating tab bar: no scroll padding.",
+      "- Fixed (duet/y): scripts/a11y-standards.mjs: Apple's Gauges page is missing from HIG_PAGES; RangeBar would cite it.",
+      "- Pan fixed (duet/z: Pan buttons while zoomed); fade not a bug (MOTION-1): ImageViewer: panning is drag only.",
+      "- A11Y-SR-1 Accordion (iPhone, Android): not fixed yet.",
+      "- Spinner (Android): relies on the live region alone.",
+    ].join("\n");
+    const got = fixedComponents(md);
+    assert.deepEqual([...got.keys()], ["Screen", "ImageViewer"]);
+    assert.deepEqual([...got.get("Screen")], [""]);
+  });
+
+  test("SRC-1 docs/product/SCREEN-READER-CHECK.md exists", () => {
     assert.ok(exists, "docs/product/SCREEN-READER-CHECK.md is missing");
   });
 
-  test("SR-2 every component named on a Fixed line has a row", () => {
+  test("SRC-2 every component named on a Fixed line has a row", () => {
     const rows = checkRows(checkMd());
     const missing = [...fixed.keys()].filter((n) => rowsFor(rows, n).length === 0);
     assert.deepEqual(missing, [], `no check row for: ${missing.join(", ")}`);
   });
 
-  test("SR-3 each platform a Fixed line names has a row on that screen reader", () => {
+  test("SRC-3 each platform a Fixed line names has a row on that screen reader", () => {
     const rows = checkRows(checkMd());
     const gaps = [];
     for (const [name, platforms] of fixed) {
@@ -150,7 +163,7 @@ describe("screen reader check page (SR)", () => {
     assert.deepEqual(gaps, [], `missing device rows: ${gaps.join(", ")}`);
   });
 
-  test("SR-4 every row has a device, expected words, and empty Pass/Fail and Notes cells to fill in", () => {
+  test("SRC-4 every row has a device, expected words, and empty Pass/Fail and Notes cells to fill in", () => {
     const rows = checkRows(checkMd());
     assert.ok(rows.length > 0, "no check table found");
     for (const r of rows) {
@@ -165,7 +178,7 @@ describe("screen reader check page (SR)", () => {
     }
   });
 
-  test("SR-5 every QA-R finding on a component in the announcement run log is cited", () => {
+  test("SRC-5 every QA-R finding on a component in the announcement run log is cited", () => {
     const md = checkMd();
     const ids = [...read(RUN_LOG).matchAll(/^(QA-R\d+) \| P\d \| src\/native\/components\//gm)].map((m) => m[1]);
     assert.ok(ids.length >= 4, "expected the run log's component findings (QA-R1..R4)");
@@ -173,11 +186,11 @@ describe("screen reader check page (SR)", () => {
     assert.deepEqual(uncited, [], `not cited on the check page: ${uncited.join(", ")}`);
   });
 
-  test("SR-6 the follow-ups doc links the check page", () => {
+  test("SRC-6 the follow-ups doc links the check page", () => {
     assert.match(read(FOLLOWUPS), /\]\(SCREEN-READER-CHECK\.md\)/);
   });
 
-  test("SR-7 the page has a results template", () => {
+  test("SRC-7 the page has a results template", () => {
     const md = checkMd();
     assert.match(md, /^## Results template/m);
     for (const field of ["Date", "Tester", "Device and OS", "Screen reader and version", "Build"]) {
