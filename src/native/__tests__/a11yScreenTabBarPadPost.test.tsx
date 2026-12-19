@@ -106,3 +106,15 @@ describe('A11Y-P3-1 post: the FAB path that existed before', () => {
     expect(contentStyle().paddingBottom).toBe(SPACE.xxl);
   });
 });
+
+describe('A11Y-P3-1 post: a room that is not a usable size (BUG-1)', () => {
+  // TabBarSpaceContext is public, so an app can put any number in it. A negative or infinite room is no room: a negative
+  // scroll-padding is invalid CSS (the browser drops it) and an infinite one is not a length.
+  for (const [name, under] of [['negative', -20], ['Infinity', Infinity], ['-Infinity', -Infinity]] as const) {
+    it(`A11Y-P3-1 web BUG-1: a ${name} room gives no scroll padding and the usual content padding`, () => {
+      render(page('web', under));
+      expect(scrollStyle()).not.toHaveProperty('scrollPaddingBottom');
+      expect(contentStyle().paddingBottom).toBe(SPACE.xxl);
+    });
+  }
+});
