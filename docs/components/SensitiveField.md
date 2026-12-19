@@ -11,7 +11,18 @@ import { SensitiveField } from '@holroyd/building-blocks/native';
 Every `Field` prop (label, error, value, onChangeText, any `TextInput` prop), plus:
 - `kind`: `password` (masked, password autofill hints), `code` (one-time-code autofill hints, not masked) or `private` (not a credential: autofill off, not masked).
 
-`autoCorrect` and `spellCheck` are always off; a caller cannot turn them back on. For `password` and `code` a caller cannot turn autofill off either (`autoComplete`, `textContentType` and `importantForAutofill` values that switch it off are replaced by the defaults). An unknown `kind` at run time falls to the masked `password` behaviour. For a sign-up form pass `autoComplete="new-password"` and `textContentType="newPassword"` with `kind="password"`. The box has a 1 pt edge by default (`edge`, as in `Field`); pass `edge={false}` to remove it.
+`autoCorrect` and `spellCheck` are always off; a caller cannot turn them back on. For `password` and `code` a caller cannot turn autofill off either (`autoComplete`, `textContentType` and `importantForAutofill` values that switch it off, in any spelling such as `"OFF"` or `" no "`, and blank or `null` values, are replaced by the defaults). An unknown `kind` at run time falls to the masked `password` behaviour. For a sign-up form pass `autoComplete="new-password"` and `textContentType="newPassword"` with `kind="password"`. The box has a 1 pt edge by default (`edge`, as in `Field`); pass `edge={false}` to remove it.
+
+## What it promises
+Seeded generated-props tests (`src/native/__tests__/sensitiveFieldFuzz.test.tsx`) check these for every kind, on iPhone, Android and the web, against mixed caller props:
+- Autocorrect and spellcheck are never on, in the props and in the attributes react-native-web writes on the web (`autocorrect="off"`, `spellcheck="false"`).
+- Kind `private` never leaves autofill on: `autoComplete` is `off`, `importantForAutofill` is `no` and `textContentType` is `none`, whatever the caller passes.
+- Kinds `password` and `code` keep autofill on, so password managers and one-time-code fill keep working; `password` and any unknown kind stay masked.
+
+## What it does not promise
+- That the keyboard learns nothing for `code` and `private`: they are not masked, and some keyboards learn what is typed anyway.
+- That the operating system or a keyboard honours the hints: they are requests to the platform, and third-party keyboards may ignore them.
+- Anything about values you pass through other props (see Your responsibility below).
 
 ## Do and don't
 **Do**
