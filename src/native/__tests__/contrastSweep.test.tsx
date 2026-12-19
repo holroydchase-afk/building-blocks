@@ -159,6 +159,9 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
     let opacity = opacityOf(flat(n.props.style).opacity);
     let bg = c.bg ?? '#FFFFFF';
     for (let p: N | null = n.parent; p; p = p.parent) {
+      // Host views only: the render tree also holds each composite (View, Pressable...) with the same style, which would paint
+      // every translucent fill and opacity in twice (QA-R1).
+      if (typeof p.type !== 'string') continue;
       const s = flat(p.props.style);
       const f = parseColor(s.backgroundColor);
       if (f && f.a >= 1) { bg = f.rgb; break; }
@@ -229,6 +232,20 @@ describe('CON-0 post-build: checker boundaries', () => {
   it('reads rgb() without alpha as opaque and rgba() with alpha 0 as the fill itself (1:1)', () => {
     const { pairs } = sweepUi(<View><Text style={{ color: 'rgb(0, 0, 0)' }}>black</Text><Text style={{ color: 'rgba(0,0,0,0)' }}>gone</Text></View>);
     expect(pairs.map((p) => Number(p.ratio.toFixed(2)))).toEqual([Number(contrast('#000000', colorsFor(light).bg as string).toFixed(2)), 1]);
+  });
+  it('QA-R1 paints one translucent layer once (a 40% black layer over the page, not 64%)', () => {
+    const { pairs } = sweepUi(<View style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}><Text style={{ color: '#FFFFFF' }}>w</Text></View>);
+    expect(pairs.map((p) => p.bg)).toEqual([mix(colorsFor(light).bg as string, '#000000', 0.4).toUpperCase()]);
+  });
+  it('QA-R1 paints two translucent layers in order, each once (two 40% black layers over the page)', () => {
+    const { pairs } = sweepUi(<View style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}><View style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}><Text style={{ color: '#FFFFFF' }}>w</Text></View></View>);
+    const expected = mix(mix(colorsFor(light).bg as string, '#000000', 0.4), '#000000', 0.4);
+    expect(pairs.map((p) => p.bg)).toEqual([expected.toUpperCase()]);
+  });
+  it('QA-R1 paints an opacity between the words and their fill in once (ink at 50% measures as ink half over the page)', () => {
+    const c = colorsFor(light);
+    const { pairs } = sweepUi(<View style={{ opacity: 0.5 }}><Text style={{ color: c.ink }}>half</Text></View>);
+    expect(pairs.map((p) => p.color)).toEqual([mix(c.bg as string, c.ink as string, 0.5).toUpperCase()]);
   });
   it('stops at the nearest opaque fill: a translucent layer above it does not change the words\' background', () => {
     const { pairs } = sweepUi(<View style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}><View style={{ backgroundColor: '#FFFFFF' }}><Text style={{ color: '#000000' }}>b</Text></View></View>);
