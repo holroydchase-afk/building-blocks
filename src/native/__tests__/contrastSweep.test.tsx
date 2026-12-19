@@ -17,7 +17,7 @@ import { render, type RenderResult } from '@testing-library/react-native';
 import fs from 'fs';
 import path from 'path';
 import React, { type ComponentType, type ReactElement, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Native from '..';
 import { buildTheme } from '../theme';
@@ -215,6 +215,44 @@ describe('CON-0 the checker itself (so a green sweep means something)', () => {
   it('counts words inside a control marked inactive as exempt (WCAG 1.4.3) instead of checking them', () => {
     const r = sweepUi(<View accessibilityState={{ disabled: true }}><Text style={{ color: '#CCCCCC' }}>off</Text></View>);
     expect({ pairs: r.pairs.length, inactive: r.inactive }).toEqual({ pairs: 0, inactive: 1 });
+  });
+});
+
+// Post-build (qa-tdd, PR 200): the checker's boundaries, both directions of each rule.
+describe('CON-0 post-build: checker boundaries', () => {
+  const light = MODES[0] as Mode;
+  const sweepUi = (ui: ReactElement) => { const t = render(<Canvas mode={light}>{ui}</Canvas>); try { return sweepText(t, colorsFor(light)); } finally { t.unmount(); } };
+  it('reads an 8-digit hex colour with its alpha painted in (white at 50% on the light page fails; ink at 100% passes)', () => {
+    const { pairs } = sweepUi(<View><Text style={{ color: '#FFFFFF80' }}>half white</Text><Text style={{ color: `${colorsFor(light).ink}FF` }}>ink</Text></View>);
+    expect(pairs.map((p) => p.ratio >= 4.5)).toEqual([false, true]);
+  });
+  it('reads rgb() without alpha as opaque and rgba() with alpha 0 as the fill itself (1:1)', () => {
+    const { pairs } = sweepUi(<View><Text style={{ color: 'rgb(0, 0, 0)' }}>black</Text><Text style={{ color: 'rgba(0,0,0,0)' }}>gone</Text></View>);
+    expect(pairs.map((p) => Number(p.ratio.toFixed(2)))).toEqual([Number(contrast('#000000', colorsFor(light).bg as string).toFixed(2)), 1]);
+  });
+  it('stops at the nearest opaque fill: a translucent layer above it does not change the words\' background', () => {
+    const { pairs } = sweepUi(<View style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}><View style={{ backgroundColor: '#FFFFFF' }}><Text style={{ color: '#000000' }}>b</Text></View></View>);
+    expect(pairs.map((p) => p.bg)).toEqual(['#FFFFFF']);
+  });
+  it('checks a placeholder colour on its own (a pale placeholder fails even when the typed words pass)', () => {
+    const { pairs } = sweepUi(<TextInput value="" placeholder="Search" placeholderTextColor="#CCCCCC" style={{ color: colorsFor(light).ink }} />);
+    expect(pairs.map((p) => [p.what.startsWith('placeholder'), p.ratio >= 4.5])).toEqual([[false, true], [true, false]]);
+  });
+  it('exempts only words inside the inactive control: a pale word next to it, outside, is still checked and fails', () => {
+    const r = sweepUi(<View><View accessibilityState={{ disabled: true }}><Text style={{ color: '#CCCCCC' }}>off</Text></View><Text style={{ color: '#CCCCCC' }}>on</Text></View>);
+    expect({ fails: r.pairs.filter((p) => p.ratio < 4.5).map((p) => p.what), inactive: r.inactive }).toEqual({ fails: ['Text "on"'], inactive: 1 });
+  });
+  it('treats aria-disabled like accessibilityState.disabled, and disabled: false as active', () => {
+    const r = sweepUi(<View><View aria-disabled><Text style={{ color: '#CCCCCC' }}>a</Text></View><View accessibilityState={{ disabled: false }}><Text style={{ color: '#CCCCCC' }}>b</Text></View></View>);
+    expect({ checked: r.pairs.map((p) => p.what), inactive: r.inactive }).toEqual({ checked: ['Text "b"'], inactive: 1 });
+  });
+  it('marks accent words and words on the accent fill as accent texts, and page ink as not', () => {
+    const c = colorsFor(light);
+    const { pairs } = sweepUi(<View><Text style={{ color: c.accent }}>a</Text><View style={{ backgroundColor: c.accent }}><Text style={{ color: c.onAccent ?? '#FFFFFF' }}>b</Text></View><Text style={{ color: c.ink }}>c</Text></View>);
+    expect(pairs.map((p) => p.accent)).toEqual([true, true, false]);
+  });
+  it('the story runner refuses a named story that does not exist (so a STORY_FOR typo fails CON-3, not silently sweeps another story)', () => {
+    expect(() => defaultStory('Toast', 'NoSuchStory')).toThrow(/no story NoSuchStory/);
   });
 });
 
