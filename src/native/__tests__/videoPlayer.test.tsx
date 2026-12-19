@@ -169,3 +169,78 @@ describe('QA-R1 a new video after a surface error', () => {
     expect(screen.getByText('surface:file://b.mp4:playing:sound')).toBeTruthy();
   });
 });
+
+// VP-8 (queue issue 377, A11Y-CODE-FOLLOWUPS P3): the player asks React Native's Modal for portrait and landscape with
+// `supportedOrientations`, which only iPhone and iPad read; Android's Modal ignores it and follows the app's own orientation setting.
+// The smaller honest fix (no orientation dependency): keep the iOS option, say what Android does in the doc, and in a development
+// build on Android warn once per app session (not per mount or render), never on iOS or the web, never in a production build.
+describe('VP-8 orientation on Android: documented, and a one-time development warning', () => {
+  const g = globalThis as unknown as { __DEV__: boolean };
+  const realDev = g.__DEV__;
+  let warn: jest.SpyInstance;
+  beforeEach(() => { warn = jest.spyOn(console, 'warn').mockImplementation(() => {}); });
+  afterEach(() => { warn.mockRestore(); g.__DEV__ = realDev; jest.restoreAllMocks(); });
+
+  /** A fresh copy of the library, so the once-per-session flag starts clean, rendered `times` times (mount, change file, unmount).
+   *  The fresh copy brings its own React and React Native, so everything it renders (the surface too) comes from that copy. */
+  const mountFresh = (os: 'ios' | 'android' | 'web', times = 1) => {
+    const skip = process.env.RNTL_SKIP_AUTO_CLEANUP;
+    process.env.RNTL_SKIP_AUTO_CLEANUP = 'true'; // the fresh testing library must not add hooks inside a test; each render is unmounted here
+    try {
+      jest.isolateModules(() => {
+        const R = require('react') as typeof import('react');
+        const RN = require('react-native') as typeof import('react-native');
+        jest.replaceProperty(RN.Platform, 'OS', os);
+        const lib = require('..') as typeof import('..');
+        const rtl = require('@testing-library/react-native') as typeof import('@testing-library/react-native');
+        const FreshSurface = (p: VideoSurfaceProps) => R.createElement(RN.Text, null, `surface:${p.uri}`);
+        const player = (uri: string) => R.createElement(lib.ThemeProvider, null,
+          R.createElement(lib.VideoPlayer, { uri, onRetry: () => {}, onClose: () => {}, surface: FreshSurface }));
+        for (let i = 0; i < times; i++) {
+          const r = rtl.render(player('file://v.mp4'));
+          r.rerender(player('file://w.mp4'));
+          r.unmount();
+        }
+      });
+    } finally {
+      if (skip === undefined) delete process.env.RNTL_SKIP_AUTO_CLEANUP; else process.env.RNTL_SKIP_AUTO_CLEANUP = skip;
+    }
+  };
+  const orientationWarnings = () => warn.mock.calls.filter((c) => /VideoPlayer/.test(String(c[0])) && /orientation/i.test(String(c[0])));
+
+  it('in a development build on Android it warns once per session, however many players open', () => {
+    g.__DEV__ = true;
+    mountFresh('android', 3);
+    expect(orientationWarnings()).toHaveLength(1);
+    const words = String(orientationWarnings()[0]![0]);
+    expect(words).toMatch(/Android/);
+    expect(words).toMatch(/supportedOrientations/);
+    expect(words).toMatch(/app's own orientation/i);
+  });
+  it('never warns on iOS or the web, where there is nothing to say', () => {
+    g.__DEV__ = true;
+    mountFresh('ios', 2);
+    mountFresh('web', 2);
+    expect(orientationWarnings()).toHaveLength(0);
+  });
+  it('never warns in a production build on Android', () => {
+    g.__DEV__ = false;
+    mountFresh('android', 2);
+    expect(orientationWarnings()).toHaveLength(0);
+  });
+  it('still asks the Modal for portrait and landscape, which iPhone and iPad honour', () => {
+    wrap();
+    const modal = screen.UNSAFE_root.findAll((n) => (n.type as unknown as { displayName?: string; name?: string })?.displayName === 'Modal' || (n.type as unknown as { name?: string })?.name === 'Modal');
+    expect(modal[0]!.props.supportedOrientations).toEqual(['portrait', 'landscape']);
+  });
+  it('the doc says what Android does and that it warns once in development, so behaviour and docs agree', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const doc = fs.readFileSync(path.join(__dirname, '../../../docs/components/VideoPlayer.md'), 'utf8');
+    const androidLine = doc.split('\n').find((l) => /Android/.test(l) && /orientation/i.test(l));
+    expect(androidLine).toBeDefined();
+    expect(androidLine).toMatch(/ignores/);
+    expect(androidLine).toMatch(/app's own orientation/i);
+    expect(androidLine).toMatch(/warns once/i);
+  });
+});
