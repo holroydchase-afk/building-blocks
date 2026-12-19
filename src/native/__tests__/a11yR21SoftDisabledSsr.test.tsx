@@ -245,4 +245,22 @@ describe('QA-R21 post: what the new element must keep', () => {
       } finally { t.cleanup(); }
     }
   });
+  it('QA-R21 post web (real DOM): keyboard focus stays on the button when softDisabled turns off or on (soft and plain render different elements)', () => {
+    const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
+    try {
+      const doc = t.window.document;
+      t.act(() => { t.buttons()[0]!.focus(); });
+      expect(doc.activeElement).toBe(t.buttons()[0]);
+      t.draw([{ label: 'Send', onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
+      expect([doc.activeElement === t.buttons()[0], t.buttons()[0]!.hasAttribute('aria-disabled')]).toEqual([true, false]);
+      t.draw([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
+      expect([doc.activeElement === t.buttons()[0], t.buttons()[0]!.getAttribute('aria-disabled')]).toEqual([true, 'true']);
+      // A button that did not have focus never takes it.
+      t.act(() => { t.buttons()[1]!.focus(); });
+      t.draw([{ label: 'Send', onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
+      expect(doc.activeElement).toBe(t.buttons()[1]);
+      t.draw([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
+      expect(doc.activeElement).toBe(t.buttons()[1]);
+    } finally { t.cleanup(); }
+  });
 });
