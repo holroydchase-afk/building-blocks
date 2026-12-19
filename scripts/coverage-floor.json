@@ -1,11 +1,11 @@
 {
   "note": "Coverage floor (scripts/check-coverage.mjs). Measured with npm run test:coverage. It only goes up: raise it with `node scripts/check-coverage.mjs --raise` after adding tests; never lower it or exclude files.",
-  "measured": "2026-12-19 on main 6e7d6ed (before the ten-file tests)",
+  "measured": "2026-12-19, raised after the ten-file tests (main 6e7d6ed + this PR); first floor taken on main 6e7d6ed was lines 97.79, statements 95.55, functions 94.86, branches 92.47",
   "total": {
-    "lines": 97.79,
-    "statements": 95.55,
-    "functions": 94.86,
-    "branches": 92.47
+    "lines": 98.52,
+    "statements": 96.83,
+    "functions": 96.71,
+    "branches": 93.47
   },
   "folders": {
     "src/app-kit": {
@@ -21,10 +21,10 @@
       "branches": 87.27
     },
     "src/chat": {
-      "lines": 99.07,
-      "statements": 93.99,
-      "functions": 91.78,
-      "branches": 90.4
+      "lines": 99.44,
+      "statements": 95.11,
+      "functions": 95.2,
+      "branches": 91.94
     },
     "src/create-app": {
       "lines": 100,
@@ -45,10 +45,10 @@
       "branches": 100
     },
     "src/media": {
-      "lines": 98.53,
-      "statements": 95.83,
-      "functions": 99.01,
-      "branches": 88.52
+      "lines": 98.75,
+      "statements": 96.46,
+      "functions": 99.5,
+      "branches": 90.05
     },
     "src/media-cache": {
       "lines": 99.4,
@@ -57,22 +57,22 @@
       "branches": 93.81
     },
     "src/messenger": {
-      "lines": 94.08,
-      "statements": 92.13,
-      "functions": 96.15,
-      "branches": 82.6
+      "lines": 95.56,
+      "statements": 94.1,
+      "functions": 97.11,
+      "branches": 84.78
     },
     "src/native": {
       "lines": 98.57,
-      "statements": 97.95,
+      "statements": 98.08,
       "functions": 96.86,
-      "branches": 95.25
+      "branches": 95.37
     },
     "src/platform": {
-      "lines": 93.46,
-      "statements": 89.56,
-      "functions": 81.67,
-      "branches": 87.78
+      "lines": 98.56,
+      "statements": 97.43,
+      "functions": 94.27,
+      "branches": 95.92
     },
     "src/tuning": {
       "lines": 98.52,
