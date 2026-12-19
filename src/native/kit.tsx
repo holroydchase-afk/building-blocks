@@ -30,10 +30,10 @@ const webCreateElement = (ReactNative as unknown as { unstable_createElement?: W
 /** The element a softDisabled web Button renders (QA-R21): a native <button type="button">, so the browser gives it
  *  focus and Enter/Space for free. react-native-web's createElement gets it as a function, not the string 'button', so
  *  it keeps aria-disabled="true" without adding the native `disabled` attribute (which would drop focus and the click),
- *  still resolves styles to classes and testID to data-testid. A role other than button (a link) is kept; role button
- *  is the element's own. */
-function WebSoftButton({ role, ...rest }: Record<string, unknown>) {
-  return React.createElement('button', { ...rest, ...(role != null && role !== 'button' ? { role } : null), type: 'button' });
+ *  still resolves styles to classes and testID to data-testid. Its role attribute (button, or link) is kept, as
+ *  react-native-web writes it on every Pressable-rendered kit button, so soft and plain buttons read the same. */
+function WebSoftButton(props: Record<string, unknown>) {
+  return React.createElement('button', { ...props, type: 'button' });
 }
 /** Hands its props (ref included) to react-native-web's createElement with WebSoftButton. Only rendered when it exists. */
 function WebSoftHost(props: Record<string, unknown>) {
@@ -226,7 +226,7 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
         ref={node as never}
         aria-label={name}
         aria-disabled
-        {...(role === 'link' ? { role } : null)}
+        role={role}
         {...(role === 'button' && selected !== undefined ? { 'aria-pressed': selected } : null)}
         tabIndex={0}
         testID={testID}
