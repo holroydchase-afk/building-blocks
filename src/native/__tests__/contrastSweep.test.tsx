@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
-// CON-1..CON-4 (abundance-town queue issue 379): the 4.5:1 baseline as a test, not a promise. Written first, red.
+// CON-0..CON-4 and CON-P2 (Duet queue issue 379): the 4.5:1 baseline as a test, not a promise. CON-1..CON-4 written first, red.
+//   CON-0 the checker flags a failing pair, paints translucent fills and opacity in, and counts inactive controls as exempt.
 //   CON-1 every exported component of the /native entry has contrast coverage: a story whose default state this sweep renders, or a
 //         stated reason it draws nothing.
-//   CON-2 each component's default story state, rendered in light, dark, Sage light and Sage dark, keeps every text colour and every
-//         accent text colour (accent words, words on the accent) at 4.5:1 against the nearest opaque fill behind it, else the page.
-//   CON-3 the coverage table names only real exports and real stories (no stale rows).
+//   CON-2 each component's default story state (its first story), rendered in light, dark, Sage light and Sage dark, keeps every text
+//         colour and every accent text colour (accent words, words on the accent) at 4.5:1 against what is behind it.
+//   CON-3 the coverage and KNOWN tables name only real exports and real stories (no stale rows).
 //   CON-4 a summary table (component x mode: texts checked, accent texts, lowest ratio) is printed after the sweep.
-// The text check is the QA-R3 helper from cycleRound2.test.tsx (nearest opaque backgroundColor up the tree, else the page),
-// copied here because that file does not export it; this copy also records each pair for the table.
+//   CON-P2 known failures, each with an id, a reason and where it is tracked, kept as skipped tests; never a lower threshold.
+// The text check grows the QA-R3 helper in cycleRound2.test.tsx (nearest opaque backgroundColor up the tree, else the page), copied
+// here because that file does not export it. This copy also paints translucent fills (rgba) and opacity in, so a word on a dark
+// see-through backing is measured on that backing, and skips words inside a control marked disabled: WCAG 1.4.3 exempts inactive
+// controls (docs/references/ux/contrast.md). Those are counted in the table, not hidden.
 import { render, type RenderResult } from '@testing-library/react-native';
 import fs from 'fs';
 import path from 'path';
 import React, { type ComponentType, type ReactElement, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Native from '..';
 import { buildTheme } from '../theme';
@@ -28,26 +32,44 @@ const EXPORTED = Object.entries(Native).filter(([k, v]) => isComponentExport(k, 
 const STORY_DIR = path.join(__dirname, '../stories');
 const STORY_FILES = new Set(fs.readdirSync(STORY_DIR).filter((f) => f.endsWith('.stories.tsx')).map((f) => f.replace(/\.stories\.tsx$/, '')));
 
-/** A component whose story file has another name. */
-const STORY_FOR: Record<string, string> = {};
-/** Exports that draw nothing of their own (no text, no colour), with the reason. */
-const DRAWS_NOTHING: Record<string, string> = {};
-
-const storyOf = (name: string): string | null => {
-  const file = STORY_FOR[name] ?? name;
-  return STORY_FILES.has(file) ? file : null;
+/** A component whose story file has another name, as `File` or `File:Story` (a named story instead of the first one). */
+const STORY_FOR: Record<string, string> = {
+  // The provider draws nothing until a message shows; the Open story has one on screen from mount (its first story is only a trigger).
+  ToastProvider: 'Toast:Open',
 };
+/** Exports that draw nothing of their own (no text, no colour), with the reason. */
+const DRAWS_NOTHING: Record<string, string> = {
+  IconProvider: 'a context provider: hands its icon renderer to the components inside it and renders only its children',
+  TabBarSpaceContext: 'a React context object holding a number (the floating tab bar height); it renders nothing',
+  ThemeProvider: 'a context provider: sets the theme for the components inside it and renders only its children',
+};
+
+const storyOf = (name: string): { file: string; story?: string } | null => {
+  const [file = name, story] = (STORY_FOR[name] ?? name).split(':');
+  return STORY_FILES.has(file) ? { file, story } : null;
+};
+
+/** Known failing pairs, filed as P2 with an id. Each is left out of CON-2 and kept as a skipped test (CON-P2) that says why and
+ *  where it is tracked; CON-2 fails if a row stops matching, so a fixed pair cannot hide here. Never a lower threshold. */
+interface Known { id: string; component: string; what: RegExp; reason: string; link: string }
+const KNOWN: readonly Known[] = [
+  {
+    id: 'CON-P2-1', component: 'StatusAction', what: /^Text "[▶■]"/,
+    reason: 'its story draws the decorative icon glyphs in the page ink, on the start (green) and stop (ink) fills; StatusAction does not recolour a caller\'s icon, so the fix is in the story or a new icon-colour option',
+    link: 'HANDOFF.md, "Contrast sweep", CON-P2-1 (queue issue 379)',
+  },
+];
 
 // ---------- a minimal story runner (CSF: meta args, decorators and render; the first named export is the default state) ----------
 type Decorator = (Story: ComponentType) => ReactNode;
 type Story = { render?: (args: Record<string, unknown>) => ReactNode; args?: Record<string, unknown>; decorators?: Decorator[] };
 type Meta = Story & { component?: ComponentType<Record<string, unknown>> };
 
-function defaultStory(file: string): { exportName: string; element: () => ReactElement } {
+function defaultStory(file: string, story?: string): { exportName: string; element: () => ReactElement } {
   const mod = require(`../stories/${file}.stories`) as Record<string, unknown> & { default: Meta };
   const meta = mod.default;
-  const entry = Object.entries(mod).find(([k, v]) => k !== 'default' && k !== '__esModule' && typeof v === 'object' && v !== null);
-  if (!entry) throw new Error(`${file}.stories has no named story`);
+  const entry = Object.entries(mod).find(([k, v]) => (story ? k === story : k !== 'default' && k !== '__esModule') && typeof v === 'object' && v !== null);
+  if (!entry) throw new Error(`${file}.stories has no story ${story ?? '(none named)'}`);
   const [exportName, raw] = entry as [string, Story];
   const args = { ...meta.args, ...raw.args };
   const draw = raw.render ?? meta.render ?? ((a: Record<string, unknown>) => (meta.component ? React.createElement(meta.component, a) : null));
@@ -172,6 +194,33 @@ afterAll(() => {
 });
 
 // ---------- the tests ----------
+/* eslint-disable react-native/no-color-literals, react-native/no-inline-styles -- CON-0 fixtures are literal colours on purpose */
+describe('CON-0 the checker itself (so a green sweep means something)', () => {
+  const light = MODES[0] as Mode;
+  const sweepUi = (ui: ReactElement) => { const t = render(<Canvas mode={light}>{ui}</Canvas>); try { return sweepText(t, colorsFor(light)); } finally { t.unmount(); } };
+  it('flags grey words on the page and passes ink', () => {
+    const { pairs } = sweepUi(<View><Text style={{ color: '#999999' }}>grey</Text><Text style={{ color: colorsFor(light).ink }}>ink</Text></View>);
+    expect(pairs.map((p) => p.ratio >= 4.5)).toEqual([false, true]);
+  });
+  it('paints a translucent backing over the fill behind it (white on 72% black over the page passes; on 10% black fails)', () => {
+    const { pairs } = sweepUi(<View>
+      <View style={{ backgroundColor: 'rgba(0,0,0,0.72)' }}><Text style={{ color: '#FFFFFF' }}>dark backing</Text></View>
+      <View style={{ backgroundColor: 'rgba(0,0,0,0.1)' }}><Text style={{ color: '#FFFFFF' }}>light backing</Text></View>
+    </View>);
+    expect(pairs.map((p) => p.ratio >= 4.5)).toEqual([true, false]);
+  });
+  it('paints opacity between the words and their fill into the words', () => {
+    const { pairs } = sweepUi(<View style={{ opacity: 0.3 }}><Text style={{ color: colorsFor(light).ink }}>faded</Text></View>);
+    expect(pairs.map((p) => p.ratio >= 4.5)).toEqual([false]);
+  });
+  it('counts words inside a control marked inactive as exempt (WCAG 1.4.3) instead of checking them', () => {
+    const r = sweepUi(<View accessibilityState={{ disabled: true }}><Text style={{ color: '#CCCCCC' }}>off</Text></View>);
+    expect({ pairs: r.pairs.length, inactive: r.inactive }).toEqual({ pairs: 0, inactive: 1 });
+  });
+});
+
+/* eslint-enable react-native/no-color-literals, react-native/no-inline-styles */
+
 describe('CON-1 every exported component has contrast coverage', () => {
   it('finds the components (sanity: the entry exports dozens)', () => { expect(EXPORTED.length).toBeGreaterThan(40); });
   it.each(EXPORTED)('%s is swept from a story or says why it draws nothing', (name) => {
@@ -180,28 +229,52 @@ describe('CON-1 every exported component has contrast coverage', () => {
 });
 
 describe('CON-3 the coverage table has no stale rows', () => {
-  it('every STORY_FOR and DRAWS_NOTHING key is an export, every STORY_FOR value a story file, and no reason is blank', () => {
+  it('every STORY_FOR and DRAWS_NOTHING key is an export, every STORY_FOR value a real story, no reason is blank, and every KNOWN row names a swept component, an id and a link', () => {
     const stale = [...Object.keys(STORY_FOR), ...Object.keys(DRAWS_NOTHING)].filter((k) => !EXPORTED.includes(k));
-    const missing = Object.values(STORY_FOR).filter((f) => !STORY_FILES.has(f));
+    const missing = Object.entries(STORY_FOR).filter(([name]) => {
+      const at = storyOf(name);
+      if (!at) return true;
+      try { defaultStory(at.file, at.story); return false; } catch { return true; }
+    }).map(([name]) => name);
     const blank = Object.entries(DRAWS_NOTHING).filter(([, why]) => why.trim().length < 10).map(([k]) => k);
-    expect({ stale, missing, blank }).toEqual({ stale: [], missing: [], blank: [] });
+    const knownStale = KNOWN.filter((k) => storyOf(k.component) === null || !/^CON-P2-\d+$/.test(k.id) || k.reason.length < 20 || !k.link.startsWith('HANDOFF.md')).map((k) => k.id);
+    expect({ stale, missing, blank, knownStale }).toEqual({ stale: [], missing: [], blank: [], knownStale: [] });
   });
 });
 
 const SWEPT = EXPORTED.filter((n) => storyOf(n) !== null);
+const fmt = (p: Pair) => `${p.accent ? 'accent ' : ''}${p.what} ${p.color} on ${p.bg} is ${p.ratio.toFixed(2)}:1`;
+const sweepOne = (name: string, mode: Mode): Sweep => {
+  const at = storyOf(name) as { file: string; story?: string };
+  const { element } = defaultStory(at.file, at.story);
+  const tree = render(<Canvas mode={mode}>{element()}</Canvas>);
+  try { return sweepText(tree, colorsFor(mode)); } finally { tree.unmount(); }
+};
+
 describe('CON-2 default story state: text and accent text 4.5:1 in light, dark, Sage light and Sage dark', () => {
   for (const name of SWEPT) {
     describe(name, () => {
       it.each(MODES.map((m) => [m.label, m] as const))('%s', (_label, mode) => {
-        const { element } = defaultStory(storyOf(name) as string);
-        const tree = render(<Canvas mode={mode}>{element()}</Canvas>);
-        try {
-          const { pairs, inactive: off, unparsed } = sweepText(tree, colorsFor(mode));
-          const bad = pairs.filter((p) => p.ratio < 4.5);
-          ROWS.push({ component: name, mode: mode.label, texts: pairs.length, accents: pairs.filter((p) => p.accent).length, inactive: off, unparsed, low: pairs.length ? Math.min(...pairs.map((p) => p.ratio)) : null, fails: bad.length, known: [] });
-          expect(bad.map((p) => `${p.accent ? 'accent ' : ''}${p.what} ${p.color} on ${p.bg} is ${p.ratio.toFixed(2)}:1`)).toEqual([]);
-        } finally { tree.unmount(); }
+        const { pairs, inactive: off, unparsed } = sweepOne(name, mode);
+        const known = KNOWN.filter((k) => k.component === name);
+        const isKnown = (p: Pair) => known.some((k) => k.what.test(p.what));
+        const bad = pairs.filter((p) => p.ratio < 4.5);
+        const unknownBad = bad.filter((p) => !isKnown(p));
+        const knownHit = known.filter((k) => bad.some((p) => k.what.test(p.what))).map((k) => k.id);
+        ROWS.push({ component: name, mode: mode.label, texts: pairs.length, accents: pairs.filter((p) => p.accent).length, inactive: off, unparsed, low: pairs.filter((p) => !isKnown(p)).reduce<number | null>((m, p) => (m === null ? p.ratio : Math.min(m, p.ratio)), null), fails: unknownBad.length, known: knownHit });
+        // A KNOWN row that no longer fails must be removed (and its CON-P2 test unskipped), so a fixed pair cannot hide here.
+        expect({ failing: unknownBad.map(fmt), knownStillFailing: knownHit }).toEqual({ failing: [], knownStillFailing: known.map((k) => k.id) });
       });
+    });
+  }
+});
+
+describe('CON-P2 known failures, filed and skipped with their reason (never a lower threshold)', () => {
+  for (const k of KNOWN) {
+    // Skipped on purpose: see `reason` and `link`. Unskip once fixed; CON-2 goes red when this row stops matching.
+    it.skip(`${k.id} ${k.component}: ${k.reason} (tracked in ${k.link})`, () => {
+      const bad = MODES.flatMap((m) => sweepOne(k.component, m).pairs.filter((p) => k.what.test(p.what) && p.ratio < 4.5).map((p) => `${m.label}: ${fmt(p)}`));
+      expect(bad).toEqual([]);
     });
   }
 });
