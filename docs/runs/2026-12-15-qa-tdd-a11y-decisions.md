@@ -48,7 +48,7 @@ QA-R17 | P2 | src/native/kit.tsx Screen fabSpace room | estimated from theme siz
 QA-R18 | P2 | src/native/components/StepScale.tsx readOnly, web | read-only radios are not Tab stops (kept from PP-3.5), so a sighted keyboard user cannot focus them; spec silent | none
 QA-R19 | P2 | src/native/kit.tsx ListRow static selected, web | aria-current on a plain element: screen reader support varies, needs NVDA, JAWS and VoiceOver checks | none
 QA-R20 | P2 | src/native/components/_internal/CalendarGrid.tsx, web | no columnheader row as in the APG grid; cells name their weekday instead, so column headers are not announced | none
-QA-R21 | P2 | src/native/kit.tsx Button softDisabled, web | aria-disabled is written on the DOM node after React's commit, so server-rendered or static-exported HTML lacks it until hydration | none
+QA-R21 | P2 | src/native/kit.tsx Button softDisabled, web | aria-disabled is written on the DOM node after React's commit, so server-rendered or static-exported HTML lacks it until hydration | none (fixed 2026-12-19, branch duet/a11y-r21: src/native/__tests__/a11yR21SoftDisabledSsr.test.tsx; run log docs/runs/2026-12-19-qa-tdd.md)
 QA-R22 | P2 | src/native/components/_internal/CalendarGrid.tsx | BUG-1, fixed: the QA-R9 fix moved the day role into a spread and the AX-5 source scan failed | src/native/__tests__/a11yDecisionCalendarGrid.test.tsx
 
 ## qa-cycle ideas
