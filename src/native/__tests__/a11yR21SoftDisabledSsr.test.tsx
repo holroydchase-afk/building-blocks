@@ -162,6 +162,11 @@ function hydrated(list: Props[]) {
   return { host, cleanup: () => { unmount(); t.cleanup(); }, window: t.window };
 }
 
+const classes = (el: { className: string }) => el.className.split(/\s+/).filter(Boolean).sort();
+/** react-native-web's atomic classes name their property (r-<prop>-<hash>); the cursor, touch and pointer-events
+ *  classes are the only ones a hard-disabled Pressable and an active one differ by. */
+const interaction = /^r-(cursor|touchAction|pointerEvents)-/;
+
 describe('QA-R21 post: what the new element must keep', () => {
   it('QA-R21 post server HTML: the soft button carries no role attribute of its own, a softDisabled link keeps role="link", a soft toggle keeps aria-pressed', () => {
     const [soft, link, toggle] = buttonsIn(serverHtml([
@@ -227,5 +232,17 @@ describe('QA-R21 post: what the new element must keep', () => {
     try {
       expect([...errors.mock.calls, ...warns.mock.calls].map((c) => String(c[0]))).toEqual([]);
     } finally { t.cleanup(); errors.mockRestore(); warns.mockRestore(); }
+  });
+  it('QA-R21 post web (real DOM): the soft button has the hard-disabled Pressable\'s classes, plus only the pointer cursor and touch action', () => {
+    for (const extra of [{}, { variant: 'tinted' }, { variant: 'quiet' }, { variant: 'secondary', selected: true }, { icon: 'plus' }]) {
+      const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {}, ...extra }, { label: 'Send', disabled: true, onPress: () => {}, ...extra }]);
+      try {
+        const [soft, hard] = t.buttons();
+        expect(classes(soft!).filter((k) => !interaction.test(k))).toEqual(classes(hard!).filter((k) => !interaction.test(k)));
+        expect(classes(soft!).filter((k) => interaction.test(k)).map((k) => k.replace(/-[^-]+$/, ''))).toEqual(['r-cursor', 'r-touchAction']);
+        expect(soft!.getAttribute('style')).toBe(hard!.getAttribute('style'));
+        expect(soft!.innerHTML).toBe(hard!.innerHTML);
+      } finally { t.cleanup(); }
+    }
   });
 });
