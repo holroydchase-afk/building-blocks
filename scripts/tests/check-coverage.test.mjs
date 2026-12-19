@@ -147,7 +147,12 @@ test("COV-FLOOR-10 --raise rewrites the floor file upward only and keeps its oth
 
 test("COV-FLOOR-11 the recorded floor file holds the total and every src folder, each metric a number from 0 to 100", () => {
   const floor = JSON.parse(fs.readFileSync(FLOOR, "utf8"));
-  const srcFolders = fs.readdirSync(path.join(ROOT, "src"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `src/${d.name}`);
+  // Folders holding library source (src/docs holds only Markdown, so it has nothing to measure).
+  const hasSource = (dir) => fs.readdirSync(dir, { withFileTypes: true }).some((d) =>
+    d.isDirectory() ? !["__tests__", "stories"].includes(d.name) && hasSource(path.join(dir, d.name)) : /\.tsx?$/.test(d.name) && !/\.(stories|d)\.tsx?$/.test(d.name));
+  const srcFolders = fs.readdirSync(path.join(ROOT, "src"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && hasSource(path.join(ROOT, "src", d.name))).map((d) => `src/${d.name}`);
+  assert.ok(srcFolders.length >= 10, "found the src folders");
   for (const f of srcFolders) assert.ok(floor.folders[f], `${f} has a floor`);
   for (const [name, row] of [["total", floor.total], ...Object.entries(floor.folders)]) {
     for (const k of METRICS) assert.ok(typeof row[k] === "number" && row[k] >= 0 && row[k] <= 100, `${name} ${k} is a number 0..100`);
