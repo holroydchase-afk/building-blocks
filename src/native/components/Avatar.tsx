@@ -120,5 +120,5 @@ export function Avatar({ name, src, size = 'md', status, onPress, decorative, te
 const styles = StyleSheet.create({
   disc: { borderRadius: RADIUS.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   hit: { alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.pill },
-  dot: { position: 'absolute', right: 0, bottom: 0, borderRadius: RADIUS.pill, borderWidth: DOT_EDGE },
+  dot: { position: 'absolute', end: 0, bottom: 0, borderRadius: RADIUS.pill, borderWidth: DOT_EDGE },
 });
