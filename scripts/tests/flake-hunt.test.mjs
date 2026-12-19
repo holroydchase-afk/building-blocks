@@ -78,6 +78,16 @@ test("FLAKE-4 renderReport writes a markdown table with escaped pipes and a per-
   assert.match(md, /Runs with a failure: 1 of 2/);
 });
 
+test("FLAKE-4b a backslash in a test name or message is escaped too, so it cannot undo a pipe escape", () => {
+  const runs = [
+    { index: 1, ok: true, passed: 0, failed: 1, total: 1, seconds: 1, load: [0, 0, 0], failures: [{ file: "c.test.ts", name: "ends with \\", message: "path C:\\x|y" }] },
+  ];
+  const md = renderReport(runs, {});
+  const row = md.split("\n").find((l) => l.startsWith("| c.test.ts"));
+  assert.equal(row, "| c.test.ts | ends with \\\\ | 1 of 1 | 1 | path C:\\\\x\\|y |");
+  assert.equal(row.split(/(?<!\\)\|/).length - 2, 5, "row still has exactly five cells");
+});
+
 test("FLAKE-5 renderReport says none found when every run passed", () => {
   const md = renderReport([{ index: 1, ok: true, passed: 3, failed: 0, total: 3, seconds: 1, load: [0, 0, 0], failures: [] }], {});
   assert.match(md, /No failing tests in 1 run\./);
