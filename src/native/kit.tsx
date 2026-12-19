@@ -1127,7 +1127,7 @@ const webStyles = StyleSheet.create({
   softButton: {
     alignContent: 'flex-start', alignItems: 'stretch', backgroundColor: CLEAR, border: '0 solid black', boxSizing: 'border-box',
     display: 'flex', flexBasis: 'auto', flexDirection: 'column', flexShrink: 0, listStyle: 'none', margin: 0, minHeight: 0, minWidth: 0,
-    padding: 0, position: 'relative', textDecoration: 'none', zIndex: 0, cursor: 'pointer', touchAction: 'manipulation',
+    padding: 0, position: 'relative', zIndex: 0, cursor: 'pointer', touchAction: 'manipulation',
   } as ViewStyle,
 });
 
