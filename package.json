@@ -119,7 +119,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "jest --ci && npm run test:scripts",
+    "test": "jest --ci --coverage --coverageReporters=json-summary --coverageReporters=text-summary && node scripts/check-coverage.mjs && npm run test:scripts",
     "build:figma": "node scripts/build-figma.mjs",
     "test:scripts": "node --test scripts/tests/*.test.mjs",
     "test:coverage": "jest --ci --coverage --coverageReporters=json-summary --coverageReporters=text-summary && node scripts/check-coverage.mjs",
