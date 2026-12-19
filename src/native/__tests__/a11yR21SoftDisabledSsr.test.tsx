@@ -234,7 +234,7 @@ describe('QA-R21 post: what the new element must keep', () => {
     } finally { t.cleanup(); errors.mockRestore(); warns.mockRestore(); }
   });
   it('QA-R21 post web (real DOM): the soft button has the hard-disabled Pressable\'s classes, plus only the pointer cursor and touch action', () => {
-    for (const extra of [{}, { variant: 'tinted' }, { variant: 'quiet' }, { variant: 'secondary', selected: true }, { icon: 'plus' }]) {
+    for (const extra of [{}, { variant: 'tinted' }, { variant: 'quiet' }, { variant: 'secondary', selected: true }, { icon: { sf: 'plus', md: 'add' } }]) {
       const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {}, ...extra }, { label: 'Send', disabled: true, onPress: () => {}, ...extra }]);
       try {
         const [soft, hard] = t.buttons();
