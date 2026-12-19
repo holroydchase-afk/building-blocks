@@ -183,15 +183,14 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
 // ---------- the table ----------
 interface Row { component: string; mode: string; texts: number; accents: number; inactive: number; unparsed: number; low: number | null; fails: number; known: string[] }
 const ROWS: Row[] = [];
-afterAll(() => {
-  if (ROWS.length === 0) return;
+/** CON-4: one line per render, after the sweep. Printed by the last test (console output from afterAll is lost when Jest runs many files). */
+function summaryTable(): string {
   const pad = (s: string, w: number) => s.padEnd(w);
   const head = `${pad('component', 22)}${pad('mode', 11)}${pad('texts', 7)}${pad('accent', 8)}${pad('lowest', 8)}result`;
   const lines = ROWS.map((r) => `${pad(r.component, 22)}${pad(r.mode, 11)}${pad(String(r.texts), 7)}${pad(String(r.accents), 8)}${pad(r.low === null ? '-' : r.low.toFixed(2), 8)}${r.fails ? `FAIL ${r.fails}` : 'ok'}${r.known.length ? ` (known: ${r.known.join(', ')})` : ''}${r.inactive ? ` (${r.inactive} inactive, exempt)` : ''}${r.unparsed ? ` (${r.unparsed} colour not readable)` : ''}`);
   const fails = ROWS.filter((r) => r.fails).length;
-  // CON-4: the summary table is part of the test output.
-  console.log(`Contrast sweep (4.5:1, text and accent text): ${ROWS.length} renders, ${fails} with a failing pair\n${head}\n${lines.join('\n')}`);
-});
+  return `Contrast sweep (4.5:1, text and accent text): ${ROWS.length} renders, ${fails} with a failing pair\n${head}\n${lines.join('\n')}`;
+}
 
 // ---------- the tests ----------
 /* eslint-disable react-native/no-color-literals, react-native/no-inline-styles -- CON-0 fixtures are literal colours on purpose */
@@ -277,4 +276,13 @@ describe('CON-P2 known failures, filed and skipped with their reason (never a lo
       expect(bad).toEqual([]);
     });
   }
+});
+
+describe('CON-4 summary table', () => {
+  it('prints one line per component and mode after the sweep (every render, when the whole file runs)', () => {
+    const table = summaryTable();
+    process.stdout.write(`\n${table}\n`); // the table is part of the test output (console.log is hidden in multi-file runs)
+    expect([0, SWEPT.length * MODES.length]).toContain(ROWS.length);
+    expect(table.split('\n')).toHaveLength(ROWS.length + 2);
+  });
 });
