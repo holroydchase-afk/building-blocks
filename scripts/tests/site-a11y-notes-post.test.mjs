@@ -89,10 +89,12 @@ test("A11Y-3 post: any doc with a Standards list (pending docs too) passes check
 // keys", "in the tab order", "200 percent text", "7:1 against white"), so a doc is judged on what it says, not on one phrasing.
 const SUPPORT = new Map([
   ["1.3.1", /header|heading|region|tablist|modal|role|radio|list item/i],
-  ["1.4.1", /colou?r alone|not colou?r|only (cue|signal)|rests? on colou?r|as well as colou?r|underlined/i],
-  ["1.4.3", /\b(4\.5|[5-9]|1\d|2[01]):1|contrast/i], // a text ratio (4.5:1 up to 21:1), not a 3:1 edge
+  // "the only cue" and "rests on colour" count only after "not" or "never" (QA-R2, PR #195 post-build).
+  ["1.4.1", /colou?r alone|not colou?r|(not|never) the only (cue|signal)|(not|never) rests? on colou?r|as well as colou?r|underlined/i],
+  // A text ratio from 4.5:1 up to 21:1, not a 3:1 edge and not the tail of a smaller decimal like 3.5:1 (QA-R1).
+  ["1.4.3", /(?<![\d.])(4\.[5-9]\d*|[5-9](\.\d+)?|1\d(\.\d+)?|2[01]):1|contrast/i],
   ["1.4.4", /text size|grows|large text|scales|scalable|200 percent/i],
-  ["2.1.1", /keyboard|Enter|Space|Arrow|arrow keys|Escape|Backspace|Home and End|tab order/],
+  ["2.1.1", /keyboard|Enter|Space|Arrow|arrow keys|Escape|Backspace|Home and End|(?<!(not|never) )in the tab order/], // QA-R2
   ["2.2.1", /durationMs|times? out|until dismissed|pauses/i],
   ["2.3.3", /Reduce Motion/],
   ["2.4.7", /focus ring|useWebFocusRing|focus/i],
@@ -128,3 +130,23 @@ for (const name of ["RangeBar", "FactorMeter"]) {
     assert.ok(hig.includes("Gauges"), `${name} Apple HIG line: ${hig.join("; ")}`);
   });
 }
+
+// ---------- Post-build, qa-tdd on PR #195 (abundance-town#376), 2026-12-19 ----------
+// The build widened the SUPPORT patterns so every batch's wording counts. Each widened pattern is checked both ways
+// here: the wordings the docs really use still back the criterion, and a sentence that says the opposite, or a ratio
+// under the text minimum, does not.
+const backs = (crit, text) => SUPPORT.get(crit).test(text);
+test("A11Y-4 post QA-R1: 1.4.3 is backed by a text ratio of 4.5:1 or more, never by a smaller decimal ratio", () => {
+  for (const ok of ["4.5:1", "4.6:1", "7:1", "about 9:1", "12.5:1", "21:1"]) assert.ok(backs("1.4.3", `The words are ${ok} on the page.`), `${ok} should back 1.4.3`);
+  for (const no of ["3:1", "3.5:1", "2.5:1", "1.5:1", "4.4:1", "0.5:1"]) assert.ok(!backs("1.4.3", `The edge is ${no} on the page.`), `${no} must not back 1.4.3`);
+});
+test("A11Y-4 post QA-R2: the new 1.4.1 wordings back it, and the same words saying the opposite do not", () => {
+  for (const ok of ["so the dot is never the only cue", "so colour is not the only cue", "so colour is never the only signal",
+    "so the count does not rest on colour", "a bold label as well as colour", "Underlined, and accent text is 4.5:1"]) assert.ok(backs("1.4.1", ok), ok);
+  for (const no of ["Colour is the only cue for the picked state.", "The picked state is the only signal, shown in accent.",
+    "The state rests on colour."]) assert.ok(!backs("1.4.1", no), no);
+});
+test("A11Y-4 post QA-R2: 2.1.1 is backed by buttons in the tab order, not by a part that is not in it", () => {
+  assert.ok(backs("2.1.1", "On the web the revealed buttons are in the tab order."));
+  for (const no of ["The picture is not in the tab order.", "The badge is never in the tab order."]) assert.ok(!backs("2.1.1", no), no);
+});
