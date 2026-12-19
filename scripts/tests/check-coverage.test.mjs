@@ -170,3 +170,9 @@ test("COV-FLOOR-13 npm has a script that runs coverage and then the floor check"
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   assert.match(pkg.scripts["test:coverage"] ?? "", /jest .*--coverage.*json-summary.*&& node scripts\/check-coverage\.mjs/);
 });
+
+test("COV-FLOOR-14 npm test enforces the floor: jest runs with coverage and the check runs before the script tests", () => {
+  // Measured Dec 19 on this shared machine: plain jest 191 s, jest with coverage 193 to 256 s, so the floor rides in npm test.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  assert.match(pkg.scripts.test ?? "", /^jest --ci --coverage .*json-summary.* && node scripts\/check-coverage\.mjs && npm run test:scripts$/);
+});
