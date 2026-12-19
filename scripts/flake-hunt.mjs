@@ -71,8 +71,9 @@ export function aggregate(runs) {
   return [...rows.values()].sort((a, b) => b.count - a.count || a.file.localeCompare(b.file) || a.name.localeCompare(b.name));
 }
 
+// Backslashes first, so an escaped pipe cannot be undone by a backslash before it.
 function cell(text) {
-  return String(text).replace(/\|/g, "\\|").replace(/\s+/g, " ").slice(0, 160);
+  return String(text).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ").slice(0, 160);
 }
 
 /** The markdown report: per-test table (or "none found"), then one line per run. */
