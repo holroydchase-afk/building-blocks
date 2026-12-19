@@ -170,13 +170,16 @@ const classes = (el: { className: string }) => el.className.split(/\s+/).filter(
 const interaction = /^r-(cursor|touchAction|pointerEvents)-/;
 
 describe('QA-R21 post: what the new element must keep', () => {
-  it('QA-R21 post server HTML: the soft button carries no role attribute of its own, a softDisabled link keeps role="link", a soft toggle keeps aria-pressed', () => {
+  // Contract (Dec 19): the soft button carries role="button", the same attribute react-native-web writes on every
+  // Pressable-rendered kit button, so the soft and plain buttons read the same in the DOM (and PR 188's shared DOM model,
+  // which compares the two, needs no special case for it).
+  it('QA-R21 post server HTML: the soft button carries role="button" like every other kit button, a softDisabled link keeps role="link", a soft toggle keeps aria-pressed', () => {
     const [soft, link, toggle] = buttonsIn(serverHtml([
       { label: 'Send', softDisabled: true, onPress: () => {} },
       { label: 'Terms', role: 'link', softDisabled: true, onPress: () => {} },
       { label: 'Bold', softDisabled: true, selected: false, onPress: () => {} },
     ]));
-    expect(soft!.hasAttribute('role')).toBe(false);
+    expect(soft!.getAttribute('role')).toBe('button');
     expect([link!.getAttribute('role'), link!.getAttribute('aria-disabled'), link!.hasAttribute('aria-pressed')]).toEqual(['link', 'true', false]);
     expect([toggle!.getAttribute('aria-pressed'), toggle!.getAttribute('aria-disabled')]).toEqual(['false', 'true']);
   });
