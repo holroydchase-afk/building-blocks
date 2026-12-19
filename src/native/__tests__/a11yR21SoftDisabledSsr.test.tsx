@@ -63,7 +63,9 @@ function webDom(first: Props[]) {
   put('IS_REACT_ACT_ENVIRONMENT', true);
   let draw: (list: Props[]) => void = () => {};
   let unmount = () => {};
+  let act: (fn: () => void) => void = (fn) => fn();
   withWebKit(({ R, Button, TP }) => {
+    act = (fn) => R.act(fn);
     const { createRoot } = require('react-dom/client') as { createRoot: (el: unknown) => { render: (n: unknown) => void; unmount: () => void } };
     const host = dom.window.document.createElement('div');
     dom.window.document.body.appendChild(host);
@@ -75,9 +77,11 @@ function webDom(first: Props[]) {
   const buttons = () => Array.from(dom.window.document.querySelectorAll('button'));
   const cleanup = () => {
     unmount();
+    // Close the window so a pending jsdom selectionchange (from focus()) can't fire after the globals are put back.
+    dom.window.close();
     for (const [k, d] of saved) { if (d) Object.defineProperty(g, k, d); else delete g[k]; }
   };
-  return { buttons, draw, cleanup, window: dom.window };
+  return { buttons, draw, act, cleanup, window: dom.window };
 }
 
 describe('QA-R21 Button softDisabled on the web: aria-disabled is in the HTML a server or static export sends', () => {
@@ -134,6 +138,46 @@ describe('QA-R21-2 Button softDisabled on the web, in a real DOM: the rendered e
       expect(state()).toEqual(['true', false]);
       t.draw([{ label: 'Send', onPress: () => {} }]);
       expect(state()).toEqual([null, false]);
+    } finally { t.cleanup(); }
+  });
+});
+
+describe('QA-R21 post: what the new element must keep', () => {
+  it('QA-R21 post server HTML: the soft button carries no role attribute of its own, a softDisabled link keeps role="link", a soft toggle keeps aria-pressed', () => {
+    const [soft, link, toggle] = buttonsIn(serverHtml([
+      { label: 'Send', softDisabled: true, onPress: () => {} },
+      { label: 'Terms', role: 'link', softDisabled: true, onPress: () => {} },
+      { label: 'Bold', softDisabled: true, selected: false, onPress: () => {} },
+    ]));
+    expect(soft!.hasAttribute('role')).toBe(false);
+    expect([link!.getAttribute('role'), link!.getAttribute('aria-disabled'), link!.hasAttribute('aria-pressed')]).toEqual(['link', 'true', false]);
+    expect([toggle!.getAttribute('aria-pressed'), toggle!.getAttribute('aria-disabled')]).toEqual(['false', 'true']);
+  });
+  it('QA-R21 post server HTML: a softDisabled Button with a long, non-Latin or empty-looking label still names itself with the label', () => {
+    const long = 'Send this message to everyone on the list right now please';
+    const [a, b, c] = buttonsIn(serverHtml([
+      { label: long, softDisabled: true, onPress: () => {} },
+      { label: 'إرسال', softDisabled: true, onPress: () => {} },
+      { label: 'Send message', text: 'Send', softDisabled: true, onPress: () => {} },
+    ]));
+    expect(a!.getAttribute('aria-label')).toBe(long);
+    expect(b!.getAttribute('aria-label')).toBe('إرسال');
+    expect(c!.getAttribute('aria-label')).toBe('Send message');
+    expect(c!.textContent).toBe('Send');
+  });
+  it('QA-R21 post web (real DOM): the focus ring (an inline border colour) still shows on focus and clears on blur, like a plain button\'s', () => {
+    const t = webDom([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Plain', onPress: () => {} }]);
+    try {
+      const ring = (i: number) => {
+        const b = () => t.buttons()[i]!;
+        const rest = b().getAttribute('style');
+        t.act(() => { b().focus(); });
+        const focused = b().getAttribute('style');
+        t.act(() => { b().blur(); });
+        return [focused !== rest, b().getAttribute('style') === rest];
+      };
+      expect(ring(1)).toEqual([true, true]);
+      expect(ring(0)).toEqual([true, true]);
     } finally { t.cleanup(); }
   });
 });
