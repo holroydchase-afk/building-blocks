@@ -8,6 +8,7 @@ import {
   ActivityIndicator, Animated, Modal, PanResponder, Pressable, type PanResponderCallbacks, ScrollView, StyleSheet, Switch, Text, TextInput, View, Platform,
   useWindowDimensions, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
+import * as ReactNative from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { defaultIconRender, useIconRender, type Icon } from './IconProvider';
 import { announce } from './components/_internal/announce';
@@ -20,6 +21,20 @@ import { clampAspect, mosaicShape, mosaicTiles } from './mosaic';
 import { useTypingField } from './typing';
 
 const CLEAR = 'transparent';
+
+/** QA-R21: react-native-web's `unstable_createElement`, read at runtime. It exists only when 'react-native' is
+ *  react-native-web (web builds); phones and the plain test renderer have none, so the Button keeps its Pressable there. */
+type WebCreateElement = (component: React.ComponentType<Record<string, unknown>>, props: Record<string, unknown>) => React.ReactElement;
+const webCreateElement = (ReactNative as unknown as { unstable_createElement?: WebCreateElement }).unstable_createElement;
+
+/** The element a softDisabled web Button renders (QA-R21): a native <button type="button">, so the browser gives it
+ *  focus and Enter/Space for free. react-native-web's createElement gets it as a function, not the string 'button', so
+ *  it keeps aria-disabled="true" without adding the native `disabled` attribute (which would drop focus and the click),
+ *  still resolves styles to classes and testID to data-testid. A role other than button (a link) is kept; role button
+ *  is the element's own. */
+function WebSoftButton({ role, ...rest }: Record<string, unknown>) {
+  return React.createElement('button', { ...rest, ...(role != null && role !== 'button' ? { role } : null), type: 'button' });
+}
 
 /** The pressed look (CS-1..3): iPhone and the web dim to STATE.pressedOpacity while pressed; Android shows its ripple
  *  only (opacity stays 1). Nothing shows while the control is disabled, busy or waiting. */
@@ -157,6 +172,44 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
     if (softOnly) el.setAttribute('aria-disabled', 'true');
     else if (!hard) el.removeAttribute?.('aria-disabled');
   }, [os, softOnly, hard]);
+  const look = (pressed: boolean): StyleProp<ViewStyle> => [
+    styles.btn,
+    { minHeight: minTarget, minWidth: minTarget },
+    variant === 'tinted' ? styles.capsule : null,
+    { backgroundColor: bg, borderColor: border, ...pressedStyle(os, pressed, { waiting: waiting || !!busy }) },
+    selected ? { borderColor: c.accent, borderWidth: 2, backgroundColor: c.accentSoft } : null,
+    ring.style,
+    style,
+  ];
+  const content = (
+    <>
+      {busy ? <ActivityIndicator color={fg} /> : null}
+      {icon && !busy ? <SystemIcon icon={icon} color={selected ? c.accent : fg} /> : null}
+      {typeof words === 'string' ? (
+        <Text style={[type('headline'), styles.center, { color: selected ? c.ink : fg }]}>{words}</Text>
+      ) : (
+        words
+      )}
+    </>
+  );
+  // QA-R21 (Chase, Dec 19: "use a different element, don't patch react-native-web"): on the web a softDisabled Button
+  // renders WebSoftButton, so aria-disabled is in the element React renders, server HTML and static exports included,
+  // not added by the effect above after commit. Same look as the Pressable (View's reset, the pointer cursor, then the
+  // Button's own styles; a waiting button never shows the pressed look). Hard disabled and busy keep the Pressable.
+  if (softOnly && webCreateElement) {
+    return webCreateElement(WebSoftButton, {
+      'aria-label': name,
+      'aria-disabled': true,
+      ...(role === 'link' ? { role } : null),
+      ...(role === 'button' && selected !== undefined ? { 'aria-pressed': selected } : null),
+      tabIndex: 0,
+      testID,
+      onClick: () => onPress(),
+      ...ring.handlers,
+      style: [webStyles.softButton, look(false)],
+      children: content,
+    });
+  }
   return (
     <Pressable
       {...(os === 'web' ? { ref: node as never } : null)}
@@ -173,23 +226,9 @@ export function Button({ label, text, onPress, variant = 'primary', disabled, so
       testID={testID}
       android_ripple={{ color: c.line }}
       {...ring.handlers}
-      style={({ pressed }) => [
-        styles.btn,
-        { minHeight: minTarget, minWidth: minTarget },
-        variant === 'tinted' ? styles.capsule : null,
-        { backgroundColor: bg, borderColor: border, ...pressedStyle(os, pressed, { waiting: waiting || !!busy }) },
-        selected ? { borderColor: c.accent, borderWidth: 2, backgroundColor: c.accentSoft } : null,
-        ring.style,
-        style,
-      ]}
+      style={({ pressed }) => look(pressed)}
     >
-      {busy ? <ActivityIndicator color={fg} /> : null}
-      {icon && !busy ? <SystemIcon icon={icon} color={selected ? c.accent : fg} /> : null}
-      {typeof words === 'string' ? (
-        <Text style={[type('headline'), styles.center, { color: selected ? c.ink : fg }]}>{words}</Text>
-      ) : (
-        words
-      )}
+      {content}
     </Pressable>
   );
 }
@@ -1081,6 +1120,17 @@ export function Mosaic({ items, renderItem, labelFor, onOpen, onError, testID }:
 const CHIP_BG = '#1C1C1E';
 const CHIP_INK = '#FFFFFF';
 const CHIP_EDGE = 'rgba(255, 255, 255, 0.35)'; // a light hairline so the chip reads on dark images
+/** QA-R21: the base look of WebSoftButton, copied from react-native-web's View reset (view$raw) and Pressable's active
+ *  style, so a softDisabled web Button gets the same classes as the Pressable it stands in for. Web-only keys, hence
+ *  the cast. */
+const webStyles = StyleSheet.create({
+  softButton: {
+    alignContent: 'flex-start', alignItems: 'stretch', backgroundColor: CLEAR, border: '0 solid black', boxSizing: 'border-box',
+    display: 'flex', flexBasis: 'auto', flexDirection: 'column', flexShrink: 0, listStyle: 'none', margin: 0, minHeight: 0, minWidth: 0,
+    padding: 0, position: 'relative', textDecoration: 'none', zIndex: 0, cursor: 'pointer', touchAction: 'manipulation',
+  } as ViewStyle,
+});
+
 const styles = StyleSheet.create({
   spinBox: { alignItems: 'center', justifyContent: 'center' },
   imageShadow: { flex: 1, borderRadius: RADIUS.photo },
