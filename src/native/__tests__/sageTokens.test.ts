@@ -485,4 +485,70 @@ describe('SAGE-10 the device increased-contrast setting (prefers-contrast: more)
     expect(lib.SAGE_CSS_HEADER).toContain('prefers-contrast: more');
     expect(lib.SAGE_CSS_HEADER).toContain('data-contrast="standard"');
   });
+
+  // Post-build (qa-tdd, Dec 19): what the diff revealed. The cascade above is Sage only; the option is for any palette.
+  // The test parser above reads one rule per @media block, so a block with two rules would be misread: pin that shape.
+  // Unsafe prefix and selector values must fall back in the new blocks too, not only in the old ones.
+  const custom: ColorPalette = {
+    light: { ...SAGE_PALETTE.light, accent: '#1F4E8C', ink: '#14213D', tabLine: '#3A6EA5' },
+    dark: { ...SAGE_PALETTE.dark, accent: '#9EC5FF', ink: '#EEF3FF', tabLine: '#6F94C4' },
+  };
+  for (const [name, pal] of [['Mono', lib.MONO_PALETTE], ['a custom blue palette', custom]] as const) {
+    it(`SAGE-10 post: ${name} with the option on resolves the right look for every device, data-mode and data-contrast mix`, () => {
+      const text = paletteCss(pal, { ...ON, selector: '.app' });
+      for (const st of STATES) {
+        const w = want(st);
+        expect([label(st), roleValues(resolve(text, '.app', st))]).toEqual([label(st), rolesOf(pal, w.dark, w.high)]);
+      }
+    });
+  }
+
+  it('SAGE-10 post: every @media block holds exactly one rule, braces balance, and the new blocks carry every role once', () => {
+    for (const o of [ON, { ...ON, prefix: 'mml', selector: '#shell' }, { ...ON, selector: 'main' }]) {
+      const text = paletteCss(SAGE_PALETTE, o);
+      expect(text.split('{').length).toBe(text.split('}').length);
+      const media = [...text.matchAll(/@media [^{]+\{([^{}]*\{[^{}]*\}\s*)\}/g)];
+      expect(media.length).toBe((text.match(/@media /g) ?? []).length);
+      const prefix = 'prefix' in o ? o.prefix : 'bb';
+      const blocks = media.filter((m) => m[0].includes('prefers-contrast'));
+      expect(blocks.length).toBe(3);
+      for (const b of blocks) {
+        for (const r of ROLE_NAMES) expect([r, b[1]!.split(`--${prefix}-${r}:`).length - 1]).toEqual([r, 1]);
+        expect(b[1]).not.toContain('color-scheme');
+      }
+      expect(rulesOf(text).length).toBe((text.match(/\{/g) ?? []).length - media.length);
+    }
+  });
+
+  it('SAGE-10 post: an unsafe prefix or selector falls back in the device-contrast blocks too, with nothing injected', () => {
+    const safe = paletteCss(SAGE_PALETTE, ON);
+    for (const o of [
+      { selector: 'body > p' }, { selector: 'a, b' }, { selector: ':root { } x' }, { selector: '.app:hover' }, { selector: '' },
+      { prefix: 'BB' }, { prefix: 'x;}' }, { prefix: '' },
+    ]) {
+      expect([o, paletteCss(SAGE_PALETTE, { ...o, ...ON })]).toEqual([o, safe]);
+    }
+  });
+
+  it('SAGE-10 post: a header still comes first with the option on, and the call changes neither its options nor the palette', () => {
+    const o = { ...ON, header: '/* x */', selector: '.app' };
+    const copy = JSON.stringify(o);
+    const text = paletteCss(SAGE_PALETTE, o);
+    expect(text.startsWith('/* x */\n\n.app {')).toBe(true);
+    expect(text).toBe(paletteCss(SAGE_PALETTE, o));
+    expect(text.slice('/* x */\n\n'.length)).toBe(paletteCss(SAGE_PALETTE, { ...ON, selector: '.app' }));
+    expect(JSON.stringify(o)).toBe(copy);
+    expect(resolvePalette(SAGE_PALETTE)).toEqual(SAGE_PALETTE);
+  });
+
+  it('SAGE-10 post: under more contrast the device blocks change only colours, never the type, space or focus tokens', () => {
+    const text = paletteCss(SAGE_PALETTE, ON);
+    const base = resolve(text, ':root', { deviceDark: false, deviceMore: false });
+    for (const st of STATES) {
+      const got = resolve(text, ':root', st);
+      for (const k of Object.keys(base).filter((k) => !ROLE_NAMES.some((r) => k === `--bb-${r}`) && k !== 'color-scheme')) {
+        expect([label(st), k, got[k]]).toEqual([label(st), k, base[k]]);
+      }
+    }
+  });
 });
