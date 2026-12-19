@@ -33,7 +33,7 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 - Spinner (Android): relies on the live region alone; check on a device whether TalkBack reads it when it appears.
 
 ## P3 and product calls
-- Screen with a floating tab bar: no scroll padding, so a focused control at the bottom can sit behind the bar.
+- Fixed (duet/i375-screen-tabbar-padding, web scroll padding; the content already ended with the bar's room on every platform): Screen with a floating tab bar: no scroll padding, so a focused control at the bottom can sit behind the bar. iOS and Android have no scroll padding, so there only the end of the content clears the bar.
 - VideoPlayer (Android): supportedOrientations works only on iOS.
 - scripts/a11y-standards.mjs: Apple's Gauges page is missing from HIG_PAGES; RangeBar and FactorMeter would cite it.
 - scripts/tests/site-a11y-notes-post.test.mjs: the citation-backing checks cover batch 1 only.

@@ -738,6 +738,10 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
       {scroll ? (
         <ScrollView
+          // A11Y-P3-1: on the web, under a floating tab bar with no footer, keep the bar's room clear when the browser scrolls a
+          // focused control into view (WCAG 2.4.11). fabSpace's room below includes the bar, so it replaces this when set.
+          {...(os === 'web' && under && !footer ? { style: { scrollPaddingBottom: under } as ViewStyle } : null)}
+
           // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
           {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
           contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
