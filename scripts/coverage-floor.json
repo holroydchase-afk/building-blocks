@@ -3,9 +3,9 @@
   "measured": "2026-12-19, raised after the ten-file tests (main 6e7d6ed + this PR); first floor taken on main 6e7d6ed was lines 97.79, statements 95.55, functions 94.86, branches 92.47",
   "total": {
     "lines": 98.52,
-    "statements": 96.83,
+    "statements": 96.84,
     "functions": 96.71,
-    "branches": 93.47
+    "branches": 93.48
   },
   "folders": {
     "src/app-kit": {
@@ -70,9 +70,9 @@
     },
     "src/platform": {
       "lines": 98.56,
-      "statements": 97.43,
+      "statements": 97.53,
       "functions": 94.27,
-      "branches": 95.92
+      "branches": 96.15
     },
     "src/tuning": {
       "lines": 98.52,

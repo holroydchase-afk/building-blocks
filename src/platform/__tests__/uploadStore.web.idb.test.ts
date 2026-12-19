@@ -126,14 +126,14 @@ describe('COV-UP-1 indexedDbUploadDb over IndexedDB', () => {
 });
 
 /** A Map database with optional hooks, for the store's own paths. */
-function mapDb(h: { get?: (k: string) => void; put?: () => void | Promise<void> } = {}): UploadDb & { m: Map<string, UploadRecord> } {
+function mapDb(h: { get?: (k: string) => void; put?: () => void | Promise<void>; keys?: () => void } = {}): UploadDb & { m: Map<string, UploadRecord> } {
   const m = new Map<string, UploadRecord>();
   return {
     m,
     get: async (k) => { h.get?.(k); return m.get(k); },
     put: async (k, r) => { await h.put?.(); m.set(k, r); },
     delete: async (k) => { m.delete(k); },
-    keys: async () => [...m.keys()],
+    keys: async () => { const ks = [...m.keys()]; h.keys?.(); return ks; },
     wipe: async () => { m.clear(); },
   };
 }
@@ -179,6 +179,15 @@ describe('COV-UP-8 the store\'s remaining paths', () => {
     const store = (ref.store = make(db));
     await expect(store.stage([{ uri: 'blob:1' }], prep)).rejects.toThrow('signed out');
     expect([...db.m.keys()]).toEqual([]);
+  });
+
+  it('COV-UP-11 a sign-out while the saved records are being listed keeps nothing and says signed out', async () => {
+    const ref: { store?: ReturnType<typeof make> } = {};
+    const db = mapDb({ keys: () => { void ref.store!.wipe(); } });
+    db.m.set('old/0', rec(1));
+    const store = (ref.store = make(db));
+    await expect(store.stage([{ uri: 'blob:1' }], prep)).rejects.toThrow('signed out');
+    expect(db.m.size).toBe(0);
   });
 
   it('COV-UP-12 a sign-out while a record is being written deletes it again and says signed out', async () => {
