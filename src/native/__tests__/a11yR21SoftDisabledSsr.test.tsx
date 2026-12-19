@@ -7,8 +7,10 @@
 // don't patch react-native-web." So the soft state must be in the element React renders, not added afterwards.
 // These tests render the kit Button through react-native-web (react-native swapped for it in an isolated module
 // registry): to a string with react-dom/server, and into a jsdom document with react-dom, and read what the browser gets.
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { JSDOM } from 'jsdom';
 import React from 'react';
+import { Button, ThemeProvider } from '..';
 
 type Props = Record<string, unknown>;
 
@@ -262,5 +264,15 @@ describe('QA-R21 post: what the new element must keep', () => {
       t.draw([{ label: 'Send', softDisabled: true, onPress: () => {} }, { label: 'Other', onPress: () => {} }]);
       expect(doc.activeElement).toBe(t.buttons()[1]);
     } finally { t.cleanup(); }
+  });
+  it('QA-R21 post plain renderer (no react-native-web): os web softDisabled keeps the Pressable, its accessibilityState and the tap', () => {
+    const P = ThemeProvider as unknown as React.ComponentType<Props & { children?: React.ReactNode }>;
+    const onPress = jest.fn();
+    render(<P os="web"><Button label="Send" softDisabled onPress={onPress} testID="b" /></P>);
+    const host = screen.UNSAFE_getAllByProps({ testID: 'b' }).find((n) => (n.props as Props).accessibilityRole !== undefined)!.props as Props;
+    expect([host.accessibilityRole, host.accessibilityLabel]).toEqual(['button', 'Send']);
+    expect(host.accessibilityState).toEqual({ disabled: true, selected: false, busy: false });
+    fireEvent.press(screen.getByTestId('b'));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
