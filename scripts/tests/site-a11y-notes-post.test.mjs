@@ -98,12 +98,31 @@ const SUPPORT = new Map([
   ["4.1.2", /role|named|label/i],
   ["4.1.3", /live region|announced/i],
 ]);
-for (const name of BATCH_1) {
+// Every batch (1 to 10) has landed, so the backing check runs over every page doc that has a Standards list, not
+// batch 1 only (follow-up in docs/product/A11Y-CODE-FOLLOWUPS.md). Docs are deduplicated: two pages can share one doc.
+const CITING_DOCS = [...new Set(PAGES.map((n) => sp.pageData(n).doc))].filter((d) => sp.standardsOf(docMd(d)).length > 0).sort();
+test("A11Y-4 post: the backing check covers every batch (batch 1 plus more than 60 other docs with a Standards list)", () => {
+  for (const name of BATCH_1) assert.ok(CITING_DOCS.includes(name), `${name} is not in the backing check`);
+  assert.ok(CITING_DOCS.length > 60, `only ${CITING_DOCS.length} docs are checked`);
+});
+for (const name of CITING_DOCS) {
   test(`A11Y-4 post: every checked WCAG criterion ${name} cites is backed by words on its page`, () => {
     const md = docMd(name);
     const shown = `${sp.accessibilityOf(md)}\n${sp.propsOf(md).map((r) => JSON.stringify(r)).join("\n")}`;
     const wcag = sp.standardsOf(md).find((g) => g.name === "WCAG 2.2")?.items ?? [];
     const unbacked = wcag.filter((i) => SUPPORT.has(i.split(" ")[0]) && !SUPPORT.get(i.split(" ")[0]).test(shown));
     assert.deepEqual(unbacked, []);
+  });
+}
+
+// A read-only measurement (a range with a best estimate, a score out of 100) is Apple's Gauges page, not the general
+// Accessibility page (QA-R10 in docs/runs/2026-12-15-qa-tdd-a11y-batch-7.md, QA-R6 in the batch 4 run).
+test("A11Y-3 post: Gauges is an allowed Apple HIG page", () => {
+  assert.deepEqual(checkStandards([{ name: "Apple HIG", items: ["Gauges"] }]), []);
+});
+for (const name of ["RangeBar", "FactorMeter"]) {
+  test(`A11Y-3 post: ${name} cites Apple HIG Gauges`, () => {
+    const hig = sp.standardsOf(docMd(name)).find((g) => g.name === "Apple HIG")?.items ?? [];
+    assert.ok(hig.includes("Gauges"), `${name} Apple HIG line: ${hig.join("; ")}`);
   });
 }
