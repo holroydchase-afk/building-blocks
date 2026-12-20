@@ -84,11 +84,13 @@ export function renderReport(runs, { title = "Flake hunt", note = "" } = {}) {
   const rows = aggregate(runs.filter((r) => r.ok));
   const failedRuns = runs.filter((r) => r.ok && r.failures.length > 0).length;
   lines.push(`Runs: ${runs.length}. Runs with a failure: ${failedRuns} of ${runs.length}. Runs that wrote no results: ${errored.length}.`, "");
+  const empty = runs.filter((r) => r.ok && r.total === 0);
   for (const r of errored) lines.push(`- Run ${r.index} wrote no results (exit ${r.exitCode}).`);
-  if (errored.length) lines.push("");
+  for (const r of empty) lines.push(`- Run ${r.index} ran no tests (check the jest arguments).`);
+  if (errored.length || empty.length) lines.push("");
   if (runs.length === 0) {
     lines.push("No runs found, so nothing was checked.", "");
-  } else if (rows.length === 0 && errored.length === 0) {
+  } else if (rows.length === 0 && errored.length === 0 && empty.length === 0) {
     lines.push(`No failing tests in ${runs.length} run${runs.length === 1 ? "" : "s"}.`, "");
   } else if (rows.length > 0) {
     lines.push("| File | Test | Failed in | Runs | First message |", "|---|---|---|---|---|");
@@ -220,7 +222,7 @@ async function main() {
   const md = renderReport(runs, { note: opts.note });
   if (opts.report) fs.writeFileSync(opts.report, md);
   else process.stdout.write(md);
-  const bad = runs.length === 0 || runs.some((r) => !r.ok || r.failures.length > 0);
+  const bad = runs.length === 0 || runs.some((r) => !r.ok || r.total === 0 || r.failures.length > 0);
   process.exit(bad ? 1 : 0);
 }
 
