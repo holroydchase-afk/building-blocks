@@ -117,6 +117,8 @@ const same = (a: string, b: string | undefined) => b !== undefined && a.toUpperC
 function parseColor(v: unknown): { rgb: string; a: number } | null {
   if (typeof v !== 'string') return null;
   if (hex(v)) return { rgb: v.toUpperCase(), a: 1 };
+  const h3 = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])?$/.exec(v); // #RGB and #RGBA (QA-R3)
+  if (h3) return { rgb: `#${[h3[1], h3[2], h3[3]].map((d) => `${d}${d}`).join('')}`.toUpperCase(), a: h3[4] === undefined ? 1 : parseInt(`${h3[4]}${h3[4]}`, 16) / 255 };
   const h8 = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})$/.exec(v);
   if (h8) return { rgb: `#${(h8[1] as string).toUpperCase()}`, a: parseInt(h8[2] as string, 16) / 255 };
   const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(v);
@@ -142,7 +144,7 @@ const inactive = (n: N): boolean => {
 };
 
 interface Pair { what: string; color: string; bg: string; ratio: number; accent: boolean }
-interface Sweep { pairs: Pair[]; inactive: number; unparsed: number; emoji: number }
+interface Sweep { pairs: Pair[]; inactive: number; unparsed: number; emoji: number; unreadable: string[] }
 
 /** Words that are only emoji: colour emoji are drawn in their own colours, whatever `color` says. */
 const EMOJI_ONLY = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|\p{Emoji_Modifier}|\u200D|\uFE0F|\s)+$/u;
@@ -163,10 +165,11 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
   let off = 0;
   let unparsed = 0;
   let emoji = 0;
+  const unreadable: string[] = []; // colours the checker cannot read, other than 'transparent': CON-2 fails on any (QA-R3)
   const check = (n: N, color: unknown, what: string, platformDefault = false) => {
     if (color === undefined || color === null) return;
     const fg = parseColor(color);
-    if (!fg) { unparsed += 1; return; }
+    if (!fg) { unparsed += 1; if (color !== 'transparent') unreadable.push(`${what} ${String(color)}`); return; }
     if (inactive(n)) { off += 1; return; }
     const layers: { rgb: string; a: number }[] = [];
     let opacity = opacityOf(flat(n.props.style).opacity);
@@ -198,7 +201,7 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
     else check(n as unknown as N, PLATFORM_DEFAULT_INK, `${label} (no colour: default black)`, true);
     if (String(n.type) === 'TextInput') check(n as unknown as N, n.props.placeholderTextColor, `placeholder ${label}`);
   }
-  return { pairs, inactive: off, unparsed, emoji };
+  return { pairs, inactive: off, unparsed, emoji, unreadable };
 }
 
 // ---------- the table ----------
@@ -300,6 +303,14 @@ describe('CON-0 post-build: checker boundaries', () => {
     const r = sweepDark(<View><Text>{'❤️'}</Text><Text>{'👍🏽'}</Text><Text style={{ color: '#000000' }}>{'■'}</Text></View>);
     expect({ emoji: r.emoji, checked: r.pairs.map((p) => p.what) }).toEqual({ emoji: 2, checked: ['Text "■"'] });
   });
+  it('QA-R3 reads a short hex colour (#999 grey words on the light page are measured and fail, not skipped)', () => {
+    const r = sweepUi(<View><Text style={{ color: '#999' }}>grey</Text><Text style={{ color: '#000F' }}>black</Text></View>);
+    expect({ ok: r.pairs.map((p) => p.ratio >= 4.5), unreadable: r.unreadable }).toEqual({ ok: [false, true], unreadable: [] });
+  });
+  it('QA-R3 names a colour it cannot read (a CSS name like white) instead of passing it; transparent words are drawn nowhere and stay a count', () => {
+    const r = sweepUi(<View><Text style={{ color: 'white' }}>w</Text><Text style={{ color: 'transparent' }}>t</Text></View>);
+    expect({ pairs: r.pairs.length, unreadable: r.unreadable, unparsed: r.unparsed }).toEqual({ pairs: 0, unreadable: ['Text "w" white'], unparsed: 2 });
+  });
   it('the story runner refuses a named story that does not exist (so a STORY_FOR typo fails CON-3, not silently sweeps another story)', () => {
     expect(() => defaultStory('Toast', 'NoSuchStory')).toThrow(/no story NoSuchStory/);
   });
@@ -341,7 +352,7 @@ describe('CON-2 default story state: text and accent text 4.5:1 in light, dark, 
   for (const name of SWEPT) {
     describe(name, () => {
       it.each(MODES.map((m) => [m.label, m] as const))('%s', (_label, mode) => {
-        const { pairs, inactive: off, unparsed, emoji } = sweepOne(name, mode);
+        const { pairs, inactive: off, unparsed, emoji, unreadable } = sweepOne(name, mode);
         const known = KNOWN.filter((k) => k.component === name);
         const isKnown = (p: Pair) => known.some((k) => k.what.test(p.what));
         const bad = pairs.filter((p) => p.ratio < 4.5);
@@ -349,7 +360,7 @@ describe('CON-2 default story state: text and accent text 4.5:1 in light, dark, 
         const knownHit = known.filter((k) => bad.some((p) => k.what.test(p.what))).map((k) => k.id);
         ROWS.push({ component: name, mode: mode.label, texts: pairs.length, accents: pairs.filter((p) => p.accent).length, inactive: off, unparsed, emoji, low: pairs.filter((p) => !isKnown(p)).reduce<number | null>((m, p) => (m === null ? p.ratio : Math.min(m, p.ratio)), null), fails: unknownBad.length, known: knownHit });
         // A KNOWN row that no longer fails must be removed (and its CON-P2 test unskipped), so a fixed pair cannot hide here.
-        expect({ failing: unknownBad.map(fmt), knownStillFailing: knownHit }).toEqual({ failing: [], knownStillFailing: known.map((k) => k.id) });
+        expect({ failing: unknownBad.map(fmt), knownStillFailing: knownHit, unreadable }).toEqual({ failing: [], knownStillFailing: known.map((k) => k.id), unreadable: [] });
       });
     });
   }
