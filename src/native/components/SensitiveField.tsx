@@ -15,9 +15,13 @@ export type SensitiveFieldProps = Omit<ComponentProps<typeof Field>, 'autoCorrec
   spellCheck?: boolean;
 };
 
-const AUTOFILL_OFF = new Set<unknown>(['off', 'none', 'no', 'noExcludeDescendants']);
-// Keep a caller's autofill hint unless it turns autofill off; then use the default.
-const hint = <T,>(given: T | undefined, fallback: T): T => (given === undefined || AUTOFILL_OFF.has(given) ? fallback : given);
+const AUTOFILL_OFF = new Set<unknown>(['off', 'none', 'no', 'noexcludedescendants']);
+// Keep a caller's autofill hint unless it turns autofill off in any spelling ("OFF", " no ", "noExcludeDescendants"), is blank
+// (the web then falls back to "on" or to a stray autoCompleteType) or is not a string at all (null, false, 0); then use the
+// default.
+const offOrBlank = (given: unknown) =>
+  typeof given !== 'string' || given.trim() === '' || AUTOFILL_OFF.has(given.trim().toLowerCase());
+const hint = <T,>(given: T | null | undefined, fallback: T): T => (offOrBlank(given) ? fallback : (given as T));
 
 export function SensitiveField({ kind, autoCorrect: _ac, spellCheck: _sc, ...rest }: SensitiveFieldProps) {
   // Caller props cannot turn autocorrect, spellcheck or (for credentials) capitalisation back on, nor turn autofill off for a

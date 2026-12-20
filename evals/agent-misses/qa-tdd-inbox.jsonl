@@ -18,3 +18,7 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"ascii-only-separators","text":"Pre-build fuzz for scrubForLog covered digits in many scripts but only ASCII separators; en dashes, U+2010 hyphens and minus sign split a card number past DIGIT_RUN (BUG-1)"}
+{"pattern":"tag-based-dispatch","text":"scrubForLog picked boxed-primitive and binary paths from Object.prototype.toString, which Symbol.toStringTag can change; fuzz never set a tag (BUG-3)"}
+{"pattern":"ledger-misses-each-and-failing","text":"Red commits for BUG-4 and BUG-5 used only it.each, so qa-cycle verify said they add no test; rewrote the local commits with plain it()"}
+{"pattern":"partial-isolation","text":"scrubForLog isolated throwing object getters but not throwing array index getters; the doc promise covered both (BUG-2)"}
