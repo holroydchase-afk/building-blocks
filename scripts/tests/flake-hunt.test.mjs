@@ -215,3 +215,16 @@ test("FLAKE-P7 a file outside the root keeps its absolute path instead of a ../ 
   const json = { testResults: [{ name: "/elsewhere/f.test.ts", status: "failed", message: "", assertionResults: [{ fullName: "f", status: "failed", failureMessages: ["Error: f"] }] }] };
   assert.equal(parseJestJson(json, ROOT).failures[0].file, "/elsewhere/f.test.ts");
 });
+
+test("FLAKE-P8 BUG-1 a crashed run in a reused --out folder is not reported from the last hunt's stale JSON", async () => {
+  const dir = tmpDir();
+  try {
+    fs.writeFileSync(path.join(dir, "run-01.json"), JSON.stringify(jestJson({})));
+    const runner = async () => ({ exitCode: 137 });
+    const runs = await hunt({ runs: 1, outDir: dir, rootDir: ROOT, runner, now: () => 0, loadavg: () => [0, 0, 0] });
+    assert.equal(runs[0].ok, false, "jest wrote nothing this run, so the run has no results");
+    assert.doesNotMatch(renderReport(runs, {}), /No failing tests/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
