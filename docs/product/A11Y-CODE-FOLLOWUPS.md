@@ -2,6 +2,8 @@
 
 The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against the code. Where the code fell short, the docs were corrected to say only what the code does, and the component gap was listed here. Each needs a failing test first; lines marked Fixed name the branch that fixed them. P1 means a core user gets a wrong result.
 
+Fixed lines still need a real screen reader: [SCREEN-READER-CHECK.md](SCREEN-READER-CHECK.md) is the 15-minute VoiceOver, TalkBack and browser script, one row per component on a Fixed line (a script test enforces it, so a new Fixed line adds its row).
+
 ## P1
 - Fixed (duet/a11y-announce): Loading (iPhone, web): the words are never announced; it sets only a polite live region. Call announceForAccessibility as Spinner does.
 - Fixed (duet/a11y-announce): Spinner (web): announceForAccessibility is a no-op in react-native-web and the live region mounts already filled, so nothing is announced.
