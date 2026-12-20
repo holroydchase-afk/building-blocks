@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BASELINE_DIR, baselineName, compareImages, skipReason, storyFor, updateMode } from './visual-lib.mjs';
+import { BASELINE_DIR, baselineName, compareImages, shotPlan, skipReason, storyFor, updateMode } from './visual-lib.mjs';
 import { MAX_HEIGHT, MODES, VIEWPORT, VISUAL_COMPONENTS } from './components.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -85,14 +85,15 @@ if (reason) {
         assert.ok(id, `no Native/${name} ${mode === 'dark' ? 'Dark' : 'Light'} story in the build`);
         const shot = await shoot(id, mode);
         const size = `${(shot.length / 1024).toFixed(1)} KB`;
-        if (UPDATE) {
+        const basePath = path.join(BASELINES, file);
+        const plan = shotPlan({ update: UPDATE, exists: fs.existsSync(basePath) });
+        if (plan === 'write') {
           fs.writeFileSync(path.join(BASELINES, file), shot);
           write('baselines', file, shot);
           rows.push({ file, size, result: 'written' });
           return;
         }
-        const basePath = path.join(BASELINES, file);
-        if (!fs.existsSync(basePath)) {
+        if (plan === 'missing') {
           write('actual', file, shot);
           rows.push({ file, size, result: 'no baseline' });
           assert.fail(`no baseline ${path.relative(ROOT, basePath)}: make it on purpose with node tests/visual/update-baselines.mjs on the Mac (docs/eng/VISUAL-BASELINES.md)`);

@@ -20,6 +20,9 @@ export function missingBaselines(names, modes, dir = BASELINE_DIR) {
   return names.flatMap((n) => modes.map((m) => baselineName(n, m))).filter((f) => !fs.existsSync(path.join(dir, f)));
 }
 
+/** VB-2 (BUG-1): what one shot does. Update mode writes; otherwise a missing baseline fails, an existing one is compared. */
+export const shotPlan = ({ update, exists }) => (update ? 'write' : exists ? 'compare' : 'missing');
+
 /** VB-6: baselines are written only when VISUAL_UPDATE is exactly "1" (set by tests/visual/update-baselines.mjs). */
 export const updateMode = (env) => env.VISUAL_UPDATE === '1';
 
