@@ -111,7 +111,12 @@ const pad = (n) => String(n).padStart(2, "0");
 function readRun(dir, index, rootDir) {
   const file = path.join(dir, `run-${pad(index)}.json`);
   const metaFile = path.join(dir, `run-${pad(index)}.meta.json`);
-  const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, "utf8")) : {};
+  let meta = {};
+  try {
+    if (fs.existsSync(metaFile)) meta = JSON.parse(fs.readFileSync(metaFile, "utf8"));
+  } catch {
+    meta = {}; // a cut-short meta file loses its timing, not the run
+  }
   const base = { index, exitCode: meta.exitCode ?? null, seconds: meta.seconds ?? 0, load: meta.load ?? [0, 0, 0] };
   if (!fs.existsSync(file)) return { ...base, ok: false, passed: 0, failed: 0, total: 0, failures: [] };
   try {
