@@ -18,3 +18,4 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"untagged-pre-build-commit","text":"PR 194: the red test commit and the build commit carried no [qa:pre] or [qa:fix] tag, so the ledger counted 0 pre-build tests and gate flags the build commit as untagged product code; red-first had to be proven by rerunning the tests on the pre-build source"}
