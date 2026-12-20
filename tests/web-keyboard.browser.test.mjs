@@ -67,8 +67,12 @@ if (reason) {
     await page.evaluate(() => { document.activeElement?.blur?.(); });
   }
 
-  /** What has focus now, or null at the page body. */
+  /**
+   * What has focus now, or null at the page body. "Inside the story" means inside #storybook-root or in a layer the
+   * story drew outside it (react-native-web's Modal portals to the body), i.e. anywhere but Storybook's own parts.
+   */
   const describeActive = () => {
+    const STORYBOOK_CHROME = '#storybook-docs, .sb-errordisplay, .sb-nopreview, .sb-preparing-story, .sb-preparing-docs';
     const el = document.activeElement;
     if (!el || el === document.body || el === document.documentElement) return null;
     const keyOf = (n) => { const parts = []; for (let e = n; e && e !== document.body; e = e.parentElement) parts.unshift(`${e.tagName}:${e.parentElement ? [...e.parentElement.children].indexOf(e) : 0}`); return parts.join('/'); };
@@ -79,7 +83,7 @@ if (reason) {
     const byIds = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
     const label = el.getAttribute('aria-label') || byIds || [...(el.labels ?? [])].map((l) => l.textContent).join(' ') || (el.innerText || '').trim() || el.getAttribute('placeholder') || el.getAttribute('title') || '';
     const r = el.getBoundingClientRect();
-    return { key: keyOf(el), tag, role: el.getAttribute('role') || implicit, label: label.trim().slice(0, 120), inRoot: !!document.querySelector('#storybook-root')?.contains(el),
+    return { key: keyOf(el), tag, role: el.getAttribute('role') || implicit, label: label.trim().slice(0, 120), inRoot: !!document.querySelector('#storybook-root')?.contains(el) || !el.closest(STORYBOOK_CHROME),
       rect: { x: r.x, y: r.y, width: r.width, height: r.height }, width: r.width, height: r.height };
   };
 
