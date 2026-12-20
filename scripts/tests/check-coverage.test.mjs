@@ -176,3 +176,43 @@ test("COV-FLOOR-14 npm test enforces the floor: jest runs with coverage and the 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   assert.match(pkg.scripts.test ?? "", /^jest --ci --coverage .*json-summary.* && node scripts\/check-coverage\.mjs && npm run test:scripts$/);
 });
+
+// Post-build (qa-tdd, Dec 20): boundaries the build left untested.
+test("COV-FLOOR-15 a figure exactly at the floor passes and one hundredth below fails, on every metric", () => {
+  const actual = summarize(summaryFixture(), "/repo");
+  for (const k of METRICS) {
+    const at = floorFrom(actual);
+    assert.deepEqual(checkFloor(actual, at), [], `${k} at the floor passes`);
+    const above = floorFrom(actual);
+    above.total[k] = Math.round((actual.total[k] + 0.01) * 100) / 100;
+    assert.equal(checkFloor(actual, above).length, 1, `${k} one hundredth below the floor fails`);
+  }
+});
+
+test("COV-FLOOR-16 percentages round down for every fraction, so a floor taken from a run never sits above it", () => {
+  for (let total = 1; total <= 300; total += 1) {
+    for (const covered of [1, Math.floor(total / 3), Math.floor((2 * total) / 3), total - 1]) {
+      if (covered < 0 || covered > total) continue;
+      const s = summarize({ "/repo/src/x/a.ts": file([covered, total], [covered, total], [covered, total], [covered, total]) }, "/repo");
+      const exact = (covered / total) * 100;
+      assert.ok(s.total.lines <= exact + 1e-9 && s.total.lines > exact - 0.01, `${covered}/${total} -> ${s.total.lines}`);
+    }
+  }
+});
+
+test("COV-FLOOR-17 floors of 0 and 100 behave: 0 always passes, 100 passes only full coverage", () => {
+  const actual = summarize(summaryFixture(), "/repo");
+  const zero = { total: { lines: 0, statements: 0, functions: 0, branches: 0 }, folders: {} };
+  assert.deepEqual(checkFloor(actual, zero), []);
+  const full = { total: { lines: 0, statements: 0, functions: 0, branches: 0 }, folders: { "src/media": { lines: 0, statements: 0, functions: 0, branches: 100 } } };
+  assert.deepEqual(checkFloor(actual, full), [], "src/media has no branches, so 100% branches");
+  full.folders["src/native"] = { lines: 100, statements: 0, functions: 0, branches: 0 };
+  assert.match(checkFloor(actual, full).join("\n"), /src\/native lines 90% is below the floor 100%/);
+});
+
+test("COV-FLOOR-18 Windows-style relative paths group like posix ones; paths outside the root or in a look-alike folder do not count", () => {
+  assert.equal(folderOf("src\\media\\expo\\y.ts", "/repo"), "src/media");
+  assert.equal(folderOf("/elsewhere/src/native/a.ts", "/repo"), null);
+  assert.equal(folderOf("/repo/srcx/a.ts", "/repo"), null);
+  assert.equal(folderOf("/repo/src", "/repo"), null);
+});
