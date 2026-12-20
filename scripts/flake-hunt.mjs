@@ -149,6 +149,9 @@ export async function hunt({ runs, start = 1, outDir, rootDir = REPO, runner, no
   const results = [];
   for (let index = start; index < start + runs; index += 1) {
     const outputFile = path.join(outDir, `run-${pad(index)}.json`);
+    // A reused --out folder may hold this run number from an earlier hunt: clear it, so a jest
+    // crash that writes nothing is a run error, not the old run's results.
+    fs.rmSync(outputFile, { force: true });
     const load = loadavg();
     const t0 = now();
     const { exitCode } = await runner({ index, outputFile });
