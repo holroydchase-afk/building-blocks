@@ -198,3 +198,182 @@ describe("screen reader check page (SRC)", () => {
     }
   });
 });
+
+// SRC-P1..SRC-P10: post-build tests (qa-tdd, 2026-12-20), written from what the check page and its test revealed:
+// a row can point at a story, a test id, a link or an npm script that does not exist; a table without the five headers
+// escapes SRC-2..SRC-4; a malformed Fixed line is skipped silently, so SRC-2 would pass with no row for it.
+const PKG = path.join(ROOT, "package.json");
+const STORIES = path.join(ROOT, "src", "native", "stories");
+const PASS_DEVICE = { V: /^VoiceOver \(iPhone\)$/, T: /^TalkBack \(Android\)$/, B: /^Browser\b/ };
+const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+function storyIds() {
+  const ids = new Set();
+  for (const f of fs.readdirSync(STORIES).filter((n) => n.endsWith(".stories.tsx"))) {
+    const src = read(path.join(STORIES, f));
+    const title = src.match(/export default\s*\{[^}]*?title:\s*['"]([^'"]+)['"]/s)?.[1] ?? src.match(/title:\s*['"](Native\/[^'"]+)['"]/)?.[1];
+    if (!title) continue;
+    for (const m of src.matchAll(/^export const ([A-Z][A-Za-z0-9]*)/gm)) ids.add(`${title.toLowerCase().replace(/\//g, "-")}--${kebab(m[1])}`);
+  }
+  return ids;
+}
+
+function testTitlesText() {
+  let all = "";
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.test\.(tsx?|mjs)$/.test(e.name)) all += `${read(p)}\n`;
+    }
+  };
+  walk(path.join(ROOT, "src"));
+  if (fs.existsSync(path.join(ROOT, "tests"))) walk(path.join(ROOT, "tests"));
+  return all;
+}
+
+// Rows with their # cell and Story cell too (checkRows keeps only what SRC-2..SRC-4 need).
+function fullRows(md) {
+  const out = [];
+  const lines = md.split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const head = lines[i].trim().startsWith("|") ? cells(lines[i]) : [];
+    if (!head.includes("Component") || !head.includes("#")) continue;
+    let j = i + 2;
+    for (; j < lines.length && lines[j].trim().startsWith("|"); j += 1) {
+      const c = cells(lines[j]);
+      out.push(Object.fromEntries(head.map((h, k) => [h, c[k] ?? ""])));
+    }
+    i = j;
+  }
+  return out;
+}
+
+describe("screen reader check page, post-build (SRC-P)", () => {
+  const md = checkMd();
+  const rows = fullRows(md);
+
+  test("SRC-P1 row ids are unique, numbered from 1 in each pass, and each pass uses only its own screen reader", () => {
+    assert.ok(rows.length >= 30, `expected about 32 rows, found ${rows.length}`);
+    const ids = rows.map((r) => r["#"]);
+    assert.deepEqual(ids.filter((id, k) => ids.indexOf(id) !== k), [], "duplicate row ids");
+    for (const pass of Object.keys(PASS_DEVICE)) {
+      const mine = rows.filter((r) => r["#"].startsWith(pass));
+      assert.ok(mine.length > 0, `no ${pass} rows`);
+      assert.deepEqual(mine.map((r) => r["#"]), mine.map((_, k) => `${pass}${k + 1}`), `${pass} rows are not numbered 1..${mine.length} in order`);
+      for (const r of mine) assert.match(r.Device, PASS_DEVICE[pass], `row ${r["#"]}: device ${r.Device} does not match its pass`);
+    }
+    assert.deepEqual(ids.filter((id) => !/^[VTB]\d+$/.test(id)), [], "row ids must be V<n>, T<n> or B<n>");
+  });
+
+  test("SRC-P2 every row's Component names a component exported from src/", () => {
+    const real = exportedComponents();
+    const bad = rows.filter((r) => !real.has(r.Component.match(/^[A-Z][A-Za-z0-9]+/)?.[0] ?? "")).map((r) => `${r["#"]} ${r.Component}`);
+    assert.deepEqual(bad, [], `rows naming no exported component: ${bad.join(", ")}`);
+  });
+
+  test("SRC-P3 every story a row opens exists (phone rows by title and story name, browser rows by Storybook id)", () => {
+    const ids = storyIds();
+    const missing = [];
+    for (const r of rows) {
+      const story = r.Story;
+      if (r["#"].startsWith("B")) {
+        if (!ids.has(story)) missing.push(`${r["#"]} ${story}`);
+        continue;
+      }
+      const m = story.match(/^(Native\/[A-Za-z]+), (.+)$/);
+      if (!m) {
+        missing.push(`${r["#"]} unreadable story cell "${story}"`);
+        continue;
+      }
+      for (const name of m[2].split(/, then | and /)) {
+        const id = `${m[1].toLowerCase().replace(/\//g, "-")}--${kebab(name.replace(/\s+/g, ""))}`;
+        if (!ids.has(id)) missing.push(`${r["#"]} ${m[1]}, ${name}`);
+      }
+    }
+    assert.deepEqual(missing, [], `stories that do not exist: ${missing.join("; ")}`);
+  });
+
+  test("SRC-P4 every A11Y-FIX / A11Y-P2 test id in a Source cell is a real test id in the repo", () => {
+    const text = testTitlesText();
+    const cited = [...new Set(rows.flatMap((r) => [...r.Source.matchAll(/A11Y-(?:FIX|P2)-\d+/g)].map((m) => m[0])))];
+    assert.ok(cited.length >= 20, `expected the Source cells to cite the fix test ids, found ${cited.length}`);
+    const unknown = cited.filter((id) => !new RegExp(`${id}(?!\\d)`).test(text));
+    assert.deepEqual(unknown, [], `cited but no test carries the id: ${unknown.join(", ")}`);
+  });
+
+  test("SRC-P5 every relative link on the page resolves (files exist, in-page anchors match a heading)", () => {
+    const headings = new Set([...md.matchAll(/^#+ (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/ /g, "-")));
+    const broken = [];
+    for (const m of md.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const target = m[1];
+      if (/^[a-z]+:/.test(target)) continue;
+      if (target.startsWith("#")) {
+        if (!headings.has(target.slice(1))) broken.push(target);
+      } else if (!fs.existsSync(path.resolve(path.dirname(CHECK), target.split("#")[0]))) broken.push(target);
+    }
+    assert.deepEqual(broken, [], `broken links: ${broken.join(", ")}`);
+  });
+
+  test("SRC-P6 every npm script the page tells the tester to run exists in package.json", () => {
+    const scripts = JSON.parse(read(PKG)).scripts ?? {};
+    const named = [...md.matchAll(/`npm run ([\w:-]+)`/g)].map((m) => m[1]);
+    assert.ok(named.length >= 2, "expected the storybook and storybook:device commands");
+    assert.deepEqual(named.filter((n) => !(n in scripts)), [], "npm scripts named on the page but missing");
+  });
+
+  test("SRC-P7 every table with a Component column is a full check table, so no row escapes SRC-2..SRC-4", () => {
+    const lines = md.split("\n");
+    const partial = [];
+    for (const line of lines) {
+      if (!line.trim().startsWith("|")) continue;
+      const head = cells(line);
+      if (!head.includes("Component")) continue;
+      const need = ["Component", "Device", "Expect to hear", "Pass/Fail", "Notes"];
+      const lack = need.filter((h) => !head.includes(h));
+      if (lack.length) partial.push(`table missing ${lack.join(", ")}`);
+    }
+    assert.deepEqual(partial, []);
+    assert.equal(checkRows(md).length, rows.length, "checkRows and the full row read disagree on the row count");
+  });
+
+  test("SRC-P8 every Fixed line in the follow-ups doc yields at least one component (a malformed line fails, not skipped)", () => {
+    const silent = read(FOLLOWUPS).split("\n").filter((l) => /^- (?:Fixed|\w+ fixed) \(/.test(l)).filter((l) => fixedComponents(l).size === 0);
+    assert.deepEqual(silent, [], `Fixed lines the reader cannot parse: ${silent.join(" / ")}`);
+  });
+
+  test("SRC-P9 an open P1/P2 line that asks for a device check has a row on that screen reader", () => {
+    const followups = read(FOLLOWUPS);
+    const p1p2 = followups.split(/^## P3/m)[0];
+    const asks = p1p2.split("\n").filter((l) => /^- [A-Z]/.test(l) && !/^- (?:Fixed|\w+ fixed|Not a bug) /.test(l) && /check on a device/i.test(l));
+    assert.ok(asks.length >= 1, "expected the open Spinner (Android) line");
+    const gaps = [];
+    for (const line of asks) {
+      const m = line.match(/^- ([A-Z][A-Za-z0-9]+) \(([^)]+)\)/);
+      if (!m) {
+        gaps.push(`unreadable: ${line}`);
+        continue;
+      }
+      for (const word of m[2].split(/[,\s]+/)) {
+        const re = DEVICE_FOR[word.toLowerCase()];
+        if (re && !rowsFor(checkRows(md), m[1]).some((r) => re.test(r.device))) gaps.push(`${m[1]} on ${word}`);
+      }
+    }
+    assert.deepEqual(gaps, [], `device checks asked for with no row: ${gaps.join(", ")}`);
+  });
+
+  test("SRC-P10 boundaries of the readers: empty input, CRLF line endings, a header with no rows", () => {
+    assert.equal(fixedComponents("").size, 0);
+    assert.equal(checkRows("").length, 0);
+    const lf = "- Fixed (duet/a): Loading (iPhone, web): words.\n- Fixed (duet/b): Switch (web): words.";
+    const crlf = lf.replace(/\n/g, "\r\n");
+    const asObj = (m) => Object.fromEntries([...m].map(([k, v]) => [k, [...v].sort()]));
+    assert.deepEqual(asObj(fixedComponents(crlf)), asObj(fixedComponents(lf)));
+    const table = "| # | Component | Device | Expect to hear | Pass/Fail | Notes |\n|---|---|---|---|---|---|\n| V1 | Loading | VoiceOver (iPhone) | \"x\" | | |";
+    const a = checkRows(table);
+    const b = checkRows(table.replace(/\n/g, "\r\n"));
+    assert.deepEqual(b, a, "CRLF changes what the row reader sees");
+    assert.equal(a[0].passFail, "");
+    assert.equal(checkRows("| # | Component | Device | Expect to hear | Pass/Fail | Notes |\n|---|---|---|---|---|---|\n").length, 0);
+  });
+});
