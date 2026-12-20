@@ -1,7 +1,8 @@
 /* Sage look: every semantic colour role, type, space, radius, target and focus token as CSS variables. Generated from
    src/native/palettes.ts in holroydchase-afk/building-blocks (UPDATE_TOKENS=1 npx jest sageTokens). Do not edit by hand.
    Light by default; the device's dark setting gives dark unless <html data-mode="light">; data-mode="dark" forces dark;
-   data-contrast="more" gives the high-contrast set. Use var(--bb-primary) with var(--bb-primary-foreground). */
+   data-contrast="more" gives the high-contrast set, and so does the device's increased-contrast setting
+   (prefers-contrast: more) unless data-contrast="standard". Use var(--bb-primary) with var(--bb-primary-foreground). */
 
 :root {
   color-scheme: light;
@@ -320,4 +321,148 @@
   --bb-placeholder: #B8C9BE;
   --bb-overlay: rgba(0,0,0,0.45);
   --bb-raised: #1F2924;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="standard"]) {
+    --bb-background: #FFFFFF;
+    --bb-foreground: #20392D;
+    --bb-card: #FFFFFF;
+    --bb-card-foreground: #20392D;
+    --bb-popover: #FFFFFF;
+    --bb-popover-foreground: #20392D;
+    --bb-primary: #2F4E3B;
+    --bb-primary-foreground: #FFFFFF;
+    --bb-secondary: #F2F7F3;
+    --bb-secondary-foreground: #20392D;
+    --bb-muted: #F2F7F3;
+    --bb-muted-foreground: #3E5146;
+    --bb-accent: #F0F3F1;
+    --bb-accent-foreground: #20392D;
+    --bb-destructive: #9B2C2C;
+    --bb-destructive-foreground: #FFFFFF;
+    --bb-inverse: #20392D;
+    --bb-inverse-foreground: #FFFFFF;
+    --bb-destructive-soft: #F8F0F0;
+    --bb-destructive-text: #9B2C2C;
+    --bb-success: #1C6E31;
+    --bb-success-foreground: #FFFFFF;
+    --bb-success-soft: #EFF5F1;
+    --bb-success-text: #1C6E31;
+    --bb-warning: #8A5300;
+    --bb-warning-foreground: #FFFFFF;
+    --bb-warning-soft: #F7F3ED;
+    --bb-warning-text: #8A5300;
+    --bb-info: #0B5CAD;
+    --bb-info-foreground: #FFFFFF;
+    --bb-info-soft: #EEF4F9;
+    --bb-info-text: #0B5CAD;
+    --bb-border: #64786D;
+    --bb-border-strong: #64786D;
+    --bb-input: #64786D;
+    --bb-ring: #2F4E3B;
+    --bb-track: #64786D;
+    --bb-track-on: #2F4E3B;
+    --bb-disabled: #F9FBF9;
+    --bb-disabled-foreground: #86948D;
+    --bb-placeholder: #3E5146;
+    --bb-overlay: rgba(0,0,0,0.45);
+    --bb-raised: #FFFFFF;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-contrast="standard"]):not([data-mode="light"]) {
+    --bb-background: #101814;
+    --bb-foreground: #E6F0E9;
+    --bb-card: #17211C;
+    --bb-card-foreground: #E6F0E9;
+    --bb-popover: #28322C;
+    --bb-popover-foreground: #E6F0E9;
+    --bb-primary: #B2D6C0;
+    --bb-primary-foreground: #0B1A12;
+    --bb-secondary: #1E2A24;
+    --bb-secondary-foreground: #E6F0E9;
+    --bb-muted: #1E2A24;
+    --bb-muted-foreground: #B8C9BE;
+    --bb-accent: #1B2520;
+    --bb-accent-foreground: #E6F0E9;
+    --bb-destructive: #E8605A;
+    --bb-destructive-foreground: #000000;
+    --bb-inverse: #E6F0E9;
+    --bb-inverse-foreground: #101814;
+    --bb-destructive-soft: #3B2D27;
+    --bb-destructive-text: #FF8A80;
+    --bb-success: #7DD394;
+    --bb-success-foreground: #000000;
+    --bb-success-soft: #243A2B;
+    --bb-success-text: #7DD394;
+    --bb-warning: #FFB454;
+    --bb-warning-foreground: #000000;
+    --bb-warning-soft: #3B3420;
+    --bb-warning-text: #FFB454;
+    --bb-info: #8CC4FF;
+    --bb-info-foreground: #000000;
+    --bb-info-soft: #26373E;
+    --bb-info-text: #8CC4FF;
+    --bb-border: #818E86;
+    --bb-border-strong: #818E86;
+    --bb-input: #818E86;
+    --bb-ring: #B2D6C0;
+    --bb-track: #818E86;
+    --bb-track-on: #B2D6C0;
+    --bb-disabled: #17211C;
+    --bb-disabled-foreground: #626B66;
+    --bb-placeholder: #B8C9BE;
+    --bb-overlay: rgba(0,0,0,0.45);
+    --bb-raised: #1F2924;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="standard"])[data-mode="dark"] {
+    --bb-background: #101814;
+    --bb-foreground: #E6F0E9;
+    --bb-card: #17211C;
+    --bb-card-foreground: #E6F0E9;
+    --bb-popover: #28322C;
+    --bb-popover-foreground: #E6F0E9;
+    --bb-primary: #B2D6C0;
+    --bb-primary-foreground: #0B1A12;
+    --bb-secondary: #1E2A24;
+    --bb-secondary-foreground: #E6F0E9;
+    --bb-muted: #1E2A24;
+    --bb-muted-foreground: #B8C9BE;
+    --bb-accent: #1B2520;
+    --bb-accent-foreground: #E6F0E9;
+    --bb-destructive: #E8605A;
+    --bb-destructive-foreground: #000000;
+    --bb-inverse: #E6F0E9;
+    --bb-inverse-foreground: #101814;
+    --bb-destructive-soft: #3B2D27;
+    --bb-destructive-text: #FF8A80;
+    --bb-success: #7DD394;
+    --bb-success-foreground: #000000;
+    --bb-success-soft: #243A2B;
+    --bb-success-text: #7DD394;
+    --bb-warning: #FFB454;
+    --bb-warning-foreground: #000000;
+    --bb-warning-soft: #3B3420;
+    --bb-warning-text: #FFB454;
+    --bb-info: #8CC4FF;
+    --bb-info-foreground: #000000;
+    --bb-info-soft: #26373E;
+    --bb-info-text: #8CC4FF;
+    --bb-border: #818E86;
+    --bb-border-strong: #818E86;
+    --bb-input: #818E86;
+    --bb-ring: #B2D6C0;
+    --bb-track: #818E86;
+    --bb-track-on: #B2D6C0;
+    --bb-disabled: #17211C;
+    --bb-disabled-foreground: #626B66;
+    --bb-placeholder: #B8C9BE;
+    --bb-overlay: rgba(0,0,0,0.45);
+    --bb-raised: #1F2924;
+  }
 }
