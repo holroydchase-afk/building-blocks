@@ -130,7 +130,12 @@ const sensitive = (key: string) => {
   if (!/[0134578$@]/.test(plain)) return false;
   // Digit-for-letter swaps (p4ssw0rd, 70ken, cred3ntia1): read 1 as i, then as l.
   const leet = (one: string) => plain.replace(LEET_CHAR, (c) => (c === '1' ? one : LEET[c] ?? c));
-  return sensitiveForm(leet('i')) || sensitiveForm(leet('l'));
+  if (sensitiveForm(leet('i')) || sensitiveForm(leet('l'))) return true;
+  if (!plain.includes('1')) return false;
+  // A 1 can stand for i and l in the same name (cr3d3nt1a1): fold i, l and 1 together and compare the long words again.
+  const fold = (x: string) => x.replace(/[il1]/g, '1');
+  const flat = fold(leet('1').toLowerCase().replace(/[^a-z0-9]/g, ''));
+  return SENSITIVE_SUBSTRINGS.some((w) => flat.includes(fold(w)));
 };
 
 type Ctx = { seen: Set<unknown>; nodes: number };
