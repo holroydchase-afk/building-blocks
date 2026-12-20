@@ -137,6 +137,9 @@ if (reason) {
       window.addEventListener('keydown', () => { w.__kb.bubbled = true; }, false);
       new MutationObserver(() => { w.__kb.dom = true; }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
     });
+    // BUG-1: watch a quiet moment first; a page that changes with no key pressed can't prove the key did anything.
+    await page.waitForTimeout(300);
+    const domNoisy = await page.evaluate(() => { const n = window.__kb.dom; window.__kb.dom = false; return n; });
     const url = page.url();
     await page.keyboard.press(key === ' ' ? 'Space' : key);
     await page.waitForTimeout(300);
@@ -146,7 +149,7 @@ if (reason) {
     } catch {
       obs = { keyCaptured: true, keyBubbled: false, defaultPrevented: false, domChanged: true, focusMoved: page.url() !== url, stateChanged: false };
     }
-    return judgeActivation({ role: stop.role, tag: stop.tag, key, ...obs });
+    return judgeActivation({ role: stop.role, tag: stop.tag, key, domNoisy, ...obs });
   }
 
   for (const name of NAMES) {

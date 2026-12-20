@@ -113,8 +113,9 @@ const TYPING_ROLES = new Set(['textbox', 'searchbox', 'combobox', 'spinbutton'])
 
 /**
  * KB-5: did pressing the key do something? { role, tag, key, keyCaptured, keyBubbled, defaultPrevented, stateChanged,
- * domChanged, focusMoved }. react-native-web's Pressable stops the key it handles, so a key that never bubbles back to
- * the window was handled.
+ * domChanged, domNoisy, focusMoved }. react-native-web's Pressable stops the key it handles, so a key that never bubbles
+ * back to the window was handled. domNoisy means the page changed in the quiet moment before the key (a spinner, a
+ * timer), so a page change after it proves nothing (BUG-1).
  */
 export function judgeActivation(o) {
   if (TYPING_ROLES.has(o.role) || (o.tag === 'input' && !['checkbox', 'radio', 'button', 'submit', 'range'].includes(o.role))) return { ok: true, how: 'typing field' };
@@ -124,8 +125,8 @@ export function judgeActivation(o) {
   if (o.focusMoved) return { ok: true, how: `${key} moved focus` };
   if (o.defaultPrevented) return { ok: true, how: `${key} was handled (default prevented)` };
   if (o.keyCaptured && !o.keyBubbled) return { ok: true, how: `${key} was handled (stopped)` };
-  if (o.domChanged) return { ok: true, how: `${key} changed the page` };
-  return { ok: false, how: `nothing handled ${key}` };
+  if (o.domChanged && !o.domNoisy) return { ok: true, how: `${key} changed the page` };
+  return { ok: false, how: `nothing handled ${key}${o.domChanged && o.domNoisy ? ' (the page changes on its own, so its changes were not counted)' : ''}` };
 }
 
 /** KB-6: why the browser sweep can't run here, or null when it can. Checks Playwright, then Chromium, then the build. */
