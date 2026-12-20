@@ -18,3 +18,6 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"test-helper-tree-walk","text":"contrast checker walked composite and host nodes, so every translucent fill and opacity counted twice (QA-R1, contrastSweep.test.tsx)"}
+{"pattern":"checker-skips-default-value","text":"contrast checker skipped words with no colour and unreadable colours instead of measuring the platform default or failing (QA-R2, QA-R3)"}
+{"pattern":"red-first-vacuous","text":"CON-3 table check passed vacuously and CON-4 had no assertion in the red commit, so they were never red first (QA-R5)"}
