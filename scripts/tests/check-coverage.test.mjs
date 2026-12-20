@@ -216,3 +216,20 @@ test("COV-FLOOR-18 Windows-style relative paths group like posix ones; paths out
   assert.equal(folderOf("/repo/srcx/a.ts", "/repo"), null);
   assert.equal(folderOf("/repo/src", "/repo"), null);
 });
+
+test("COV-FLOOR-19 BUG-1 a coverage row that is not a count (not a number, negative, covered above total) is refused, not passed", () => {
+  const floor = { total: { lines: 99, statements: 0, functions: 0, branches: 0 }, folders: {} };
+  const rows = [
+    { lines: { covered: "abc", total: 10 } },
+    { lines: { covered: -5, total: 10 } },
+    { lines: { covered: 20, total: 10 } },
+    { lines: { covered: 5, total: Number.NaN } },
+  ];
+  for (const bad of rows) {
+    const summary = { "/repo/src/native/a.ts": { ...file([1, 10], [1, 10], [1, 10], [1, 10]), ...bad } };
+    let drops;
+    assert.throws(() => { drops = checkFloor(summarize(summary, "/repo"), floor); }, /src\/native\/a\.ts.*lines/, `refused: ${JSON.stringify(bad)} (got drops ${JSON.stringify(drops)})`);
+  }
+  const r = runCli(["--summary", "{dir}/s.json", "--floor", "{dir}/f.json"], { "s.json": { "/repo/src/native/a.ts": { ...file([1, 10], [1, 10], [1, 10], [1, 10]), lines: { covered: "abc", total: 10 } } }, "f.json": floor });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+});
