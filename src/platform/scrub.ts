@@ -155,10 +155,14 @@ function entries(pairs: Iterable<[string, () => unknown]>, depth: number, ctx: C
   return `{${parts.join(',')}}`;
 }
 
+// Stands in for an item that threw while being read, so it costs only its own place in the list.
+const UNREADABLE_ITEM: object = Object.freeze({});
+
 function list(items: Iterable<unknown>, depth: number, ctx: Ctx): string {
   const parts: string[] = [];
   for (const x of items) {
     if (spent(ctx)) { parts.push(TRUNCATED); break; }
+    if (x === UNREADABLE_ITEM) { ctx.nodes++; parts.push('"[unreadable]"'); continue; }
     parts.push(node(x, depth + 1, ctx));
   }
   return `[${parts.join(',')}]`;
@@ -166,7 +170,11 @@ function list(items: Iterable<unknown>, depth: number, ctx: Ctx): string {
 
 // Reads items by index up to the length, so a sparse array 4 billion long costs only the budget. Holes read as undefined.
 function* items(a: ArrayLike<unknown>): Generator<unknown> {
-  for (let i = 0; i < a.length; i++) yield a[i];
+  for (let i = 0; i < a.length; i++) {
+    let x: unknown;
+    try { x = a[i]; } catch { x = UNREADABLE_ITEM; }
+    yield x;
+  }
 }
 
 function* ownEntries(o: Record<string, unknown>): Generator<[string, () => unknown]> {
