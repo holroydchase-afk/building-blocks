@@ -255,3 +255,20 @@ test("FLAKE-P10 BUG-3 one cut-short meta file does not stop --from reading every
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("FLAKE-P11 BUG-4 a run where jest found no tests (a mistyped path) is not a clean hunt", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const dir = tmpDir();
+  try {
+    fs.writeFileSync(path.join(dir, "run-01.json"), JSON.stringify({ numPassedTests: 0, numFailedTests: 0, numTotalTests: 0, testResults: [] }));
+    fs.writeFileSync(path.join(dir, "run-01.meta.json"), JSON.stringify({ exitCode: 0, seconds: 0.7, load: [0, 0, 0] }));
+    const md = renderReport(readRunDir(dir, ROOT), {});
+    assert.doesNotMatch(md, /No failing tests/);
+    assert.match(md, /Run 1 ran no tests/);
+    const script = new URL("../flake-hunt.mjs", import.meta.url).pathname;
+    const res = spawnSync(process.execPath, [script, "--from", dir], { encoding: "utf8" });
+    assert.notEqual(res.status, 0, "a hunt that ran no tests must not exit 0");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
