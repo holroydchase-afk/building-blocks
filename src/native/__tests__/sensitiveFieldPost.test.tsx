@@ -26,3 +26,26 @@ describe('FUZZ-SF-POST-1 both directions of the autofill rule, on every platform
     expect([pw.autoComplete, pw.textContentType, pw.secureTextEntry]).toEqual(['new-password', 'newPassword', true]);
   });
 });
+
+describe('BUG-5 a non-string autofill hint cannot switch autofill off for a password or code', () => {
+  // A JavaScript caller (or a loose type) can pass autoComplete={false} or 0. The build keeps it, so on the web the attribute
+  // falls to a stray autoCompleteType "off" and password managers and one-time-code fill stop working.
+  it('web: autoComplete false or 0 with autoCompleteType "off" keeps the password and code defaults', () => {
+    const rows: Array<[string, unknown, string]> = [
+      ['password', false, 'current-password'],
+      ['password', 0, 'current-password'],
+      ['code', false, 'one-time-code'],
+      ['code', 0, 'one-time-code'],
+    ];
+    for (const [kind, given, want] of rows) {
+      const p = rendered('web', kind, { autoComplete: given, autoCompleteType: 'off' });
+      expect([kind, given, p.autoComplete, webAutocomplete(p)]).toEqual([kind, given, want, want]);
+    }
+  });
+  it('iOS and Android: textContentType=false and importantForAutofill=0 fall back to the defaults', () => {
+    for (const os of ['ios', 'android']) {
+      const p = rendered(os, 'password', { textContentType: false, importantForAutofill: 0 });
+      expect([os, p.textContentType, p.importantForAutofill]).toEqual([os, 'password', 'yes']);
+    }
+  });
+});
