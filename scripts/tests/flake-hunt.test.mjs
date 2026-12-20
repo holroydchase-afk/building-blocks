@@ -228,3 +228,17 @@ test("FLAKE-P8 BUG-1 a crashed run in a reused --out folder is not reported from
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("FLAKE-P9 BUG-2 --from a folder with no runs (wrong or empty folder) is not a clean hunt", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const dir = tmpDir();
+  try {
+    const script = new URL("../flake-hunt.mjs", import.meta.url).pathname;
+    const res = spawnSync(process.execPath, [script, "--from", dir], { encoding: "utf8" });
+    assert.notEqual(res.status, 0, "zero runs must not exit 0");
+    assert.doesNotMatch(res.stdout, /No failing tests/);
+    assert.doesNotMatch(renderReport([], {}), /No failing tests/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
