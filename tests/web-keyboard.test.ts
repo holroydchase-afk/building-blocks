@@ -29,8 +29,8 @@ describe('KB-1/KB-2 every Native story is classified, and anything with a handle
   });
 
   it('KB-1 each Native story title is in exactly one list (INTERACTIVE or STATIC) and every listed name has a story', () => {
-    const c = run<{ missing: string[]; both: string[]; unknown: string[]; staticWithoutReason: string[] }>('return L.classify(process.cwd(), D);');
-    expect(c).toEqual({ missing: [], both: [], unknown: [], staticWithoutReason: [] });
+    const { missing, both, unknown, staticWithoutReason } = run<Record<string, string[]>>('return L.classify(process.cwd(), D);');
+    expect({ missing, both, unknown, staticWithoutReason }).toEqual({ missing: [], both: [], unknown: [], staticWithoutReason: [] });
   });
 
   it('KB-2 a story that passes a handler, or a component file with Pressable, TextInput or a key handler, is INTERACTIVE', () => {
