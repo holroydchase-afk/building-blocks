@@ -1,0 +1,96 @@
+{
+  "note": "Coverage floor (scripts/check-coverage.mjs). Measured with npm run test:coverage. It only goes up: raise it with `node scripts/check-coverage.mjs --raise` after adding tests; never lower it or exclude files.",
+  "measured": "2026-12-19, raised after the ten-file tests (main 6e7d6ed + this PR); first floor taken on main 6e7d6ed was lines 97.79, statements 95.55, functions 94.86, branches 92.47; total statements/branches and src/upload statements/branches set from the lower of two reproducible full runs, because one statement and one branch in src/upload/queue.ts are hit or missed depending on timing under load (414 vs 415 of 468 statements, 251 vs 252 of 297 branches)",
+  "total": {
+    "lines": 98.52,
+    "statements": 96.83,
+    "functions": 96.71,
+    "branches": 93.47
+  },
+  "folders": {
+    "src/app-kit": {
+      "lines": 99.8,
+      "statements": 98.98,
+      "functions": 100,
+      "branches": 97.42
+    },
+    "src/blocks": {
+      "lines": 100,
+      "statements": 97.18,
+      "functions": 100,
+      "branches": 87.27
+    },
+    "src/chat": {
+      "lines": 99.44,
+      "statements": 95.11,
+      "functions": 95.2,
+      "branches": 91.94
+    },
+    "src/create-app": {
+      "lines": 100,
+      "statements": 100,
+      "functions": 100,
+      "branches": 95.74
+    },
+    "src/crypto": {
+      "lines": 100,
+      "statements": 97.39,
+      "functions": 100,
+      "branches": 91.17
+    },
+    "src/easy-view": {
+      "lines": 100,
+      "statements": 100,
+      "functions": 100,
+      "branches": 100
+    },
+    "src/media": {
+      "lines": 98.75,
+      "statements": 96.46,
+      "functions": 99.5,
+      "branches": 90.05
+    },
+    "src/media-cache": {
+      "lines": 99.4,
+      "statements": 96.58,
+      "functions": 87.93,
+      "branches": 93.81
+    },
+    "src/messenger": {
+      "lines": 95.56,
+      "statements": 94.1,
+      "functions": 97.11,
+      "branches": 84.78
+    },
+    "src/native": {
+      "lines": 98.57,
+      "statements": 98.08,
+      "functions": 96.86,
+      "branches": 95.37
+    },
+    "src/platform": {
+      "lines": 98.56,
+      "statements": 97.53,
+      "functions": 94.27,
+      "branches": 96.15
+    },
+    "src/tuning": {
+      "lines": 98.52,
+      "statements": 97.81,
+      "functions": 100,
+      "branches": 93.26
+    },
+    "src/upload": {
+      "lines": 96.28,
+      "statements": 90.89,
+      "functions": 93.87,
+      "branches": 86.29
+    },
+    "src/visibility": {
+      "lines": 100,
+      "statements": 100,
+      "functions": 100,
+      "branches": 100
+    }
+  }
+}
