@@ -52,10 +52,11 @@ export function summarize(summary, root) {
     add(sums.folders, folder, counts);
     add(sums, "total", counts);
   }
+  // No file under src/ means a wrong --root or a broken coverage scope; every figure would read 100%, so refuse it.
+  if (!sums.total) throw new Error(`no files under src/ were measured (is --root ${root} right, and does jest collect coverage from src/?)`);
   const pct = (b) => Object.fromEntries(METRICS.map((k) => [k, b[k].total === 0 ? 100 : down2((b[k].covered / b[k].total) * 100)]));
-  const empty = Object.fromEntries(METRICS.map((k) => [k, { covered: 0, total: 0 }]));
   return {
-    total: pct(sums.total ?? empty),
+    total: pct(sums.total),
     folders: Object.fromEntries(Object.keys(sums.folders).sort().map((f) => [f, pct(sums.folders[f])])),
   };
 }
