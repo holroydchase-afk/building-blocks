@@ -133,6 +133,6 @@ const styles = StyleSheet.create({
   // words only when the words would get less than TEXT_MIN (a toast under about 280 px, or very large text). UXR-R1.
   toast: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: TOAST_MAX, borderRadius: RADIUS.medium, padding: SPACE.lg, gap: SPACE.sm },
   text: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: TEXT_MIN },
-  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm, marginLeft: 'auto' },
+  buttons: { flexDirection: 'row', justifyContent: 'flex-end', flexWrap: 'wrap', gap: SPACE.sm, marginStart: 'auto' },
   button: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.md, borderRadius: RADIUS.small },
 });

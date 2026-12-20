@@ -66,6 +66,6 @@ export function VideoPoster({ image, onPlay, playLabel = 'Play video', playText 
 const styles = StyleSheet.create({
   box: { overflow: 'hidden', borderRadius: RADIUS.photo },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  corner: { position: 'absolute', left: SPACE.sm, bottom: SPACE.sm, justifyContent: 'center' },
+  corner: { position: 'absolute', start: SPACE.sm, bottom: SPACE.sm, justifyContent: 'center' },
   word: { flexDirection: 'row', alignItems: 'center', gap: SPACE.xs, paddingHorizontal: SPACE.md, borderRadius: RADIUS.pill },
 });

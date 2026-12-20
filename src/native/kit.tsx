@@ -909,7 +909,7 @@ function AlertButton({ label, color, weight, onPress, first }: { label: string; 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.line }} {...ring.handlers}
       {...({ autoFocus: first } as object)}
-      style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line } : null,
+      style={({ pressed }) => [styles.alertBtn, { minHeight: minTarget }, first ? { borderEndWidth: StyleSheet.hairlineWidth, borderEndColor: c.line } : null,
         pressedStyle(os, pressed), ring.style]}>
       <Text style={[type('body'), font(weight), styles.center, { color }]}>{label}</Text>
     </Pressable>
@@ -1120,18 +1120,18 @@ const styles = StyleSheet.create({
   menuLine: { height: StyleSheet.hairlineWidth },
   tile: { alignSelf: 'stretch', alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 6 },
   tileRing: { alignSelf: 'stretch', minHeight: 64, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  tileOverlap: { marginLeft: -10 },
+  tileOverlap: { marginStart: -10 },
   tileName: { alignSelf: 'stretch', textAlign: 'center' },
   centerText: { textAlign: 'center' },
   spotDisc: { alignItems: 'center', justifyContent: 'center' },
   tileStack: { flexDirection: 'row', justifyContent: 'center' },
   tileDot: { width: 36, height: 36, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  tileTick: { position: 'absolute', top: -6, right: -4, width: 28, height: 28, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  tileTick: { position: 'absolute', top: -6, end: -4, width: 28, height: 28, borderRadius: RADIUS.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   addTile: { minWidth: 64, minHeight: 64, borderRadius: RADIUS.medium, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   addCard: { alignSelf: 'stretch' },
   addCardBody: { padding: 12 },
   spot: { alignSelf: 'stretch', aspectRatio: 4 / 3, borderRadius: SPOT_CORNER, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 12 },
-  stamp: { position: 'absolute', top: 10, right: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
+  stamp: { position: 'absolute', top: 10, end: 10, minWidth: 44, minHeight: 52, paddingHorizontal: 4, transform: [{ rotate: '4deg' }], borderWidth: 2, borderStyle: 'dotted', borderRadius: RADIUS.small, alignItems: 'center', justifyContent: 'center' },
   stampMark: { textAlign: 'center' },
   input: { paddingHorizontal: 14, paddingVertical: SPACE.md },
   card: { padding: 14, gap: SPACE.md },

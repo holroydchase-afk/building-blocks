@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   tab: { flexShrink: 1, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.pill, paddingHorizontal: SPACE.md, paddingVertical: SPACE.xs },
   content: { alignItems: 'center', justifyContent: 'center', gap: SPACE.xs / 2 },
   ring: { borderWidth: 2 },
-  badge: { position: 'absolute', top: -SPACE.xs, right: -SPACE.md, minWidth: SPACE.xl - SPACE.xs, paddingHorizontal: SPACE.xs, borderRadius: RADIUS.pill, alignItems: 'center' },
+  badge: { position: 'absolute', top: -SPACE.xs, end: -SPACE.md, minWidth: SPACE.xl - SPACE.xs, paddingHorizontal: SPACE.xs, borderRadius: RADIUS.pill, alignItems: 'center' },
 });

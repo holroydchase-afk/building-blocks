@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   fullWrap: { flex: 1 },
   md: { width: '100%', maxWidth: MAX_WIDTH, maxHeight: MAX_HEIGHT, overflow: 'hidden', borderRadius: RADIUS.photo },
   full: { flex: 1, width: '100%' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingLeft: SPACE.lg, paddingRight: SPACE.sm, paddingTop: SPACE.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingStart: SPACE.lg, paddingEnd: SPACE.sm, paddingTop: SPACE.sm },
   title: { flex: 1 },
   body: { flexShrink: 1 },
   bodyContent: { padding: SPACE.lg, gap: SPACE.md },

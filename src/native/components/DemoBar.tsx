@@ -68,7 +68,7 @@ export function DemoBar({
       <View testID={`${testID}-row`} style={[styles.row, { minHeight: minTarget, maxHeight: minTarget }]}>
         {onBack ? (
           <Pressable role="link" aria-label={backLabel} onPress={onBack}
-            style={({ pressed }) => [styles.back, { minHeight: minTarget, borderRightColor: c.line }, pressedStyle(os, pressed)]}>
+            style={({ pressed }) => [styles.back, { minHeight: minTarget, borderEndColor: c.line }, pressedStyle(os, pressed)]}>
             <Txt>← {backLabel}</Txt>
           </Pressable>
         ) : null}
@@ -99,12 +99,12 @@ export function DemoBar({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  back: { justifyContent: 'center', paddingHorizontal: SPACE.md, borderRightWidth: StyleSheet.hairlineWidth },
-  toggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingLeft: SPACE.sm, paddingRight: SPACE.md },
+  back: { justifyContent: 'center', paddingHorizontal: SPACE.md, borderEndWidth: StyleSheet.hairlineWidth },
+  toggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, paddingStart: SPACE.sm, paddingEnd: SPACE.md },
   badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: SPACE.sm },
   badgeText: { letterSpacing: 0.8 },
   note: { flexShrink: 1 },
-  details: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
+  details: { marginStart: 'auto', flexDirection: 'row', alignItems: 'center', gap: SPACE.xs },
   open: { transform: [{ rotate: '180deg' }] },
   drawer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md, gap: SPACE.sm, maxWidth: 640 },
 });

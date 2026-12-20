@@ -18,3 +18,6 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"sweep-checks-only-controls","text":"A text-scale sweep that checks fixed heights only on Text and on controls misses a plain container with height or maxHeight that holds text (DemoBar row maxHeight 44, PinPad/StepScale/Stepper circles); check every host that holds text."}
+{"pattern":"rtl-claim-not-resolved-on-web","text":"A right-to-left fix that claims the web now mirrors must be checked with react-native-web's own StyleSheet resolver in both directions, not only by reading the native style keys."}
+{"pattern":"untagged-cycle-commits","text":"Pre-build and fix commits pushed without [qa:pre]/[qa:fix] tags leave the ledger empty; red-before-build had to be proven by re-running the test at the pre commit."}
