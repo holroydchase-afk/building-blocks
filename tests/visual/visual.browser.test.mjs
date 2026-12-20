@@ -60,7 +60,7 @@ if (reason) {
     console.log(report);
   });
 
-  /** One shot of the story root, from its top, the window's width wide, at most MAX_HEIGHT tall. */
+  /** One shot of the page from its top, the window's width wide, at least one window and at most MAX_HEIGHT tall. */
   async function shoot(id, mode) {
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, colorScheme: mode === 'dark' ? 'dark' : 'light', reducedMotion: 'reduce' });
     await context.route((u) => !/^https?:\/\/127\.0\.0\.1[:/]/.test(u.toString()), (r) => r.abort());
@@ -70,9 +70,10 @@ if (reason) {
       await page.addStyleTag({ content: QUIET });
       await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
-      const box = await page.evaluate(() => { const r = document.querySelector('#storybook-root')?.getBoundingClientRect(); return r ? { y: r.y + window.scrollY, height: r.height } : null; });
-      if (!box || !(box.height > 0)) throw new Error('the story root drew nothing');
-      const clip = { x: 0, y: Math.max(0, Math.floor(box.y)), width: VIEWPORT.width, height: Math.max(1, Math.min(MAX_HEIGHT, Math.ceil(box.height))) };
+      // From the top of the page, at least one window tall: a Modal or BottomSheet draws in a layer outside the story
+      // root, so the root's own box can be empty while the story shows plenty.
+      const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight));
+      const clip = { x: 0, y: 0, width: VIEWPORT.width, height: Math.max(1, Math.min(MAX_HEIGHT, Math.ceil(height))) };
       return await page.screenshot({ clip, fullPage: true, animations: 'disabled', caret: 'hide', type: 'png' });
     } finally { await context.close(); }
   }

@@ -10,7 +10,8 @@ accidental visual change goes red. Tests: `tests/visual/`.
   Light and a Dark story, leaving out tests and the component's own story, ties broken by name.
 - Each component's `Light` story (light) and `Dark` story (dark), from a built Storybook (`npm run build-storybook`),
   in headless Chromium: window 390 x 844, device scale 1, caret hidden, animations and transitions off, every request
-  other than the local static server aborted. The shot is the story root from its top, at most 1600 px tall.
+  other than the local static server aborted. The shot is the page from its top, at least one window (844 px) and at most 1600 px tall, so layers drawn outside
+  the story root (Modal, BottomSheet) are in it.
 - Baselines: `tests/visual/baselines/<Name>-<mode>.png`, for example `Button-dark.png`.
 
 ## How a difference is judged
