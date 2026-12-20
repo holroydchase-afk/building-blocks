@@ -242,3 +242,16 @@ test("FLAKE-P9 BUG-2 --from a folder with no runs (wrong or empty folder) is not
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("FLAKE-P10 BUG-3 one cut-short meta file does not stop --from reading every other run", () => {
+  const dir = tmpDir();
+  try {
+    fs.writeFileSync(path.join(dir, "run-01.json"), JSON.stringify(jestJson({})));
+    fs.writeFileSync(path.join(dir, "run-01.meta.json"), '{"exitCode": 0, "sec');
+    fs.writeFileSync(path.join(dir, "run-02.json"), JSON.stringify(jestJson({ failures: [{ file: "g.test.ts", name: "g" }] })));
+    const runs = readRunDir(dir, ROOT);
+    assert.deepEqual(runs.map((r) => [r.index, r.ok, r.failed]), [[1, true, 0], [2, true, 1]]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
