@@ -38,9 +38,10 @@ const AUTH_HEADER = /\bauthorization[ \t]{0,3}[:=][ \t]{0,3}(?:(?:basic|digest|b
 // A quoted value runs to its closing quote; an unclosed quote is skipped and the value runs to the next separator.
 const SECRET_PAIR = /(?:password|passwd|passcode|pwd|secret|token|apikey|api[_-]?key|credential|session[_-]?id|jwt)[\w-]{0,20}["']?[ \t]{0,3}[:=][ \t]{0,3}(?:"[^"]*"|'[^']*'|["']?[^\s&,;"']+)/gi;
 const SHORT_PAIR = /\b(?:code|otp|pin|key|auth|sig)[ \t]{0,3}=[ \t]{0,3}[^\s&,;"']+/gi;
-// Decimal digits of any script (ASCII, fullwidth, Arabic-Indic, Devanagari and the rest) joined by at most two spaces, dashes,
-// dots or brackets; a run totalling 9 or more digits is hidden.
-const DIGIT_RUN = /\p{Nd}(?:[ \-.()]{0,2}\p{Nd})*/gu;
+// Decimal digits of any script (ASCII, fullwidth, Arabic-Indic, Devanagari and the rest) joined by at most two spaces, dashes
+// (ASCII and the typographic hyphens, en and em dashes and minus sign, which NFKC leaves alone), dots or brackets; a run
+// totalling 9 or more digits is hidden.
+const DIGIT_RUN = /\p{Nd}(?:[ \-\u2010-\u2015\u2212.()]{0,2}\p{Nd})*/gu;
 const DIGIT = /\p{Nd}/gu;
 const AT_MARK = /@|＠|%40/gi;
 

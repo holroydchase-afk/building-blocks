@@ -14,7 +14,7 @@ const line = scrubForLog({ user: 'pat@example.org', token: 'abc', note: 'ref 123
 - Email addresses, including ones written with `%40`, a fullwidth or small at sign, or other compatibility forms.
 - Bearer tokens, `Authorization:` header values (Basic, Digest, Bearer), JWT-shaped tokens (two or three segments) and common provider keys (`sk-`, `ghp_`, AWS, Slack, Google).
 - The value in `password=...`, `secret: ...`, `access_token=...`, `code=...` style pairs inside text, URLs and messages, also when the quote around the value is never closed and when the key word is written in fullwidth letters.
-- Digit runs totalling 9 or more, in any script's decimal digits (ASCII, fullwidth, Arabic-Indic, Devanagari and the rest), including runs split by spaces, dashes, dots or brackets. Runs of 8 or fewer digits stay (an 8-digit date is unchanged).
+- Digit runs totalling 9 or more, in any script's decimal digits (ASCII, fullwidth, Arabic-Indic, Devanagari and the rest), including runs split by spaces, dashes (also en and em dashes, typographic hyphens and the minus sign), dots or brackets. Runs of 8 or fewer digits stay (an 8-digit date is unchanged).
 - In objects, Maps and Errors, the value of any key containing `password`, `passwd`, `token`, `secret`, `authorization`, `cookie`, `apikey`, `credential`, `session`, `refresh`, `jwt` or `private_key`, or having `pin`, `otp`, `code`, `ssn`, `lat`, `lng`, `gps` or `auth` as a word of the key (any case), at any depth and of any type.
 
 ## What it promises
