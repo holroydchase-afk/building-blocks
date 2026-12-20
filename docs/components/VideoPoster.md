@@ -24,7 +24,7 @@ import { VideoPoster } from '@holroyd/building-blocks/native';
 - Don't hide the Play word; an icon alone is not enough.
 
 ## Accessibility
-- The Play word sits on its own dark backing with white text, so it reads on any frame.
+- The Play word sits on its own dark backing (72 percent black) with white text, so it reads on any frame: about 9:1 even over a white frame, above the 4.5:1 minimum.
 - Both buttons are labelled and at least `theme.minTarget` tall.
 
 Standards:

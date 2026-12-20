@@ -35,5 +35,5 @@ The qa-tdd reviews of PRs #165 to #174 checked every Standards citation against 
 ## P3 and product calls
 - Screen with a floating tab bar: no scroll padding, so a focused control at the bottom can sit behind the bar.
 - VideoPlayer (Android): supportedOrientations works only on iOS.
-- scripts/a11y-standards.mjs: Apple's Gauges page is missing from HIG_PAGES; RangeBar and FactorMeter would cite it.
-- scripts/tests/site-a11y-notes-post.test.mjs: the citation-backing checks cover batch 1 only.
+- Fixed (duet/i376-a11y-gauges-citations): scripts/a11y-standards.mjs: Apple's Gauges page is missing from HIG_PAGES; RangeBar and FactorMeter would cite it. Gauges is now allowed, and RangeBar and FactorMeter cite it in place of the general Accessibility page.
+- Fixed (duet/i376-a11y-gauges-citations): scripts/tests/site-a11y-notes-post.test.mjs: the citation-backing checks cover batch 1 only. They now run over every doc with a Standards list (all ten batches). The patterns take the other wordings the batches use for the same fact; 7 docs that cited a criterion without saying it got one true sentence each, read from the code (AvatarTile, Badge, Banner, ButtonGroup, InputGroup, RangeBar, VideoPoster). No citation was dropped.

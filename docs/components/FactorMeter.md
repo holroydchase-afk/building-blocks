@@ -30,6 +30,6 @@ A list named by `label`; each row is a list item holding one progress bar named 
 
 Standards:
 - WCAG 2.2: 1.3.1 Info and Relationships; 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.11 Non-text Contrast; 4.1.2 Name, Role, Value
-- Apple HIG: Accessibility
+- Apple HIG: Gauges
 
 Stories: `src/native/stories/FactorMeter.stories.tsx` (Light, Dark).
