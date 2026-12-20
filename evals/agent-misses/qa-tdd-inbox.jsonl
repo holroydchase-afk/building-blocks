@@ -18,3 +18,6 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"empty-input-false-green","text":"flake-hunt: zero runs (--from empty dir) and a run where jest found no tests both reported 'No failing tests' with exit 0 (BUG-2, BUG-4)"}
+{"pattern":"stale-output-reuse","text":"flake-hunt: a reused --out folder let a crashed run read the previous hunt's run-NN.json as fresh results (BUG-1)"}
+{"pattern":"one-bad-file-aborts-batch","text":"flake-hunt: a cut-short run-NN.meta.json threw outside the try and stopped --from reading every run (BUG-3)"}
