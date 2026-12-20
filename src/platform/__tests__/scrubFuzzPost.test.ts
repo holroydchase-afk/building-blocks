@@ -165,3 +165,20 @@ describe('BUG-2 an array item that throws while read costs only its own place', 
     expect(scrubForLog(p)).toBe('["aloe-0","[unreadable]","aloe-2"]');
   });
 });
+
+describe('BUG-3 boxed primitives are recognised by what they are, not by their Symbol.toStringTag', () => {
+  // The build picks the boxed-primitive path from Object.prototype.toString, which a Symbol.toStringTag can change.
+  it('a boxed string with another tag still prints as its scrubbed value, never one key per character', () => {
+    const boxed = Object.assign(new String('pat@example.org'), { [Symbol.toStringTag]: 'Plain' });
+    const out = scrubForLog({ note: boxed });
+    expect(out).not.toMatch(/"0":/);
+    expect(out.replace(/[",{}:\d]/g, '')).not.toContain('pat@example.org');
+    expect(out).not.toContain('example');
+  });
+  it('a plain object that calls itself a String is printed as an object, not lost', () => {
+    expect(scrubForLog({ [Symbol.toStringTag]: 'String', note: 'aloe-kept' })).toBe('{"note":"aloe-kept"}');
+  });
+  it('a plain object that calls itself an ArrayBuffer is printed as an object', () => {
+    expect(scrubForLog({ [Symbol.toStringTag]: 'ArrayBuffer', note: 'aloe-kept' })).toBe('{"note":"aloe-kept"}');
+  });
+});
