@@ -182,3 +182,14 @@ describe('BUG-3 boxed primitives are recognised by what they are, not by their S
     expect(scrubForLog({ [Symbol.toStringTag]: 'ArrayBuffer', note: 'aloe-kept' })).toBe('{"note":"aloe-kept"}');
   });
 });
+
+describe('BUG-4 a 1 that stands for both i and l in one key name is still read as a swap', () => {
+  // The build reads every 1 as i, then every 1 as l; "credential" needs one of each.
+  it('cr3d3nt1a1, CR3D3NT1A1, userCred3nt1a1s and x-cr3dent1a1 hide their values', () => {
+    for (const k of ['cr3d3nt1a1', 'CR3D3NT1A1', 'userCred3nt1a1s', 'x-cr3dent1a1']) {
+      const out = scrubForLog({ [k]: 'qleetsecret', keep: 'aloe' });
+      expect([k, out.includes('qleetsecret')]).toEqual([k, false]);
+      expect(out).toContain('"aloe"');
+    }
+  });
+});
