@@ -20,3 +20,5 @@
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
 {"pattern":"untagged-pre-build-commit","text":"PR 194: the red test commit and the build commit carried no [qa:pre] or [qa:fix] tag, so the ledger counted 0 pre-build tests and gate flags the build commit as untagged product code; red-first had to be proven by rerunning the tests on the pre-build source"}
 {"pattern":"widened test regex","text":"A test pattern widened to admit new wordings got no both-ways tests; it admitted 3.5:1 and negated sentences (PR 195 QA-R1, QA-R2)"}
+{"pattern":"boundary-public-context-value","text":"A11Y-P3-1 pre-build tests covered room 0 but not a negative or infinite TabBarSpaceContext value; post-build found BUG-1 (invalid scroll-padding)"}
+{"pattern":"ledger-it-each-uncounted","text":"qa-cycle DECL regex counts only test( and it(, so a red commit written with it.each reads as 'adds no test'; rewrote the red test as plain it() calls"}

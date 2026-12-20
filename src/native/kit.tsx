@@ -725,7 +725,9 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
   fabSpace?: boolean;
 }) {
   const { c, os, minTarget, fontScale, text } = useTheme();
-  const under = useTabBarSpace(); // room under a floating tab bar
+  const space = useTabBarSpace(); // room under a floating tab bar
+  // BUG-1: the context is public, so a negative, infinite or not-a-number room is no room (never invalid CSS lengths).
+  const under = Number.isFinite(space) && space > 0 ? space : 0;
   const room = under && !footer ? { paddingBottom: SPACE.xxl + under } : null;
   // A11Y-P2-17: the FAB's whole layer, as FAB draws it: its bottom gap and the tab bar under it, its button (minTarget, or
   // the word's line at this text size) and a compact FAB's caption line with its gap. Web only.
@@ -738,6 +740,10 @@ export function Screen({ children, scroll = true, testID, footer, fabSpace = fal
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: c.bg }]} testID={testID}>
       {scroll ? (
         <ScrollView
+          // A11Y-P3-1: on the web, under a floating tab bar with no footer, keep the bar's room clear when the browser scrolls a
+          // focused control into view (WCAG 2.4.11). fabSpace's room below includes the bar, so it replaces this when set.
+          {...(os === 'web' && under && !footer ? { style: { scrollPaddingBottom: under } as ViewStyle } : null)}
+
           // The browser keeps scroll-padding clear when it scrolls a focused control into view, for every row, not only the last.
           {...(fab ? { style: { scrollPaddingBottom: fab } as ViewStyle } : null)}
           contentContainerStyle={fabRoom ? [styles.screen, room, fabRoom] : [styles.screen, room]}
