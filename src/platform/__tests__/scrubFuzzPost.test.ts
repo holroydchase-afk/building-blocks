@@ -112,7 +112,7 @@ describe('FUZZ-POST-4 empty and missing values', () => {
     ['empty Set', new Set(), '[]'],
     ['empty boxed string', new String(''), '""'],
     ['empty byte array', new Uint8Array(0), '"[binary 0 bytes]"'],
-    ['holes in a sparse array', [, 'a', ,], '[undefined,"a",undefined]'],
+    ['holes in a sparse array', Object.assign(new Array<unknown>(3), { 1: 'a' }), '[undefined,"a",undefined]'],
     ['an Error with no message', new Error(), '{"name":"Error","message":""}'],
   ])('%s', (_label, v, want) => {
     expect(scrubForLog(v)).toBe(want);
