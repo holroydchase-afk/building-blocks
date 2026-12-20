@@ -16,7 +16,7 @@ const PRESSABLE = /\bPressable\b|\bTextInput\b|\bonKeyDown\b/;
 /** Storybook's id for a title or story name: lower case, runs of anything else become one dash. */
 export const sanitize = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 /** A story export (SeveralOpenLight) as Storybook names it in the id (several-open-light). */
-export const exportToId = (name) => sanitize(String(name).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'));
+export const exportToId = (name) => sanitize(String(name).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([A-Za-z])([0-9])/g, '$1 $2'));
 
 /** Every src/native/stories/*.stories.tsx: { name, title, file, stories, handlers }. */
 export function readNativeStories(root) {

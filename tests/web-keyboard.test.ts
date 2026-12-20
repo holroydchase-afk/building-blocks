@@ -53,6 +53,13 @@ describe('KB-1/KB-2 every Native story is classified, and anything with a handle
   });
 });
 
+describe('KB-3 story ids built from the files match Storybook\'s (checked against a real build, Dec 20)', () => {
+  it('KB-3 exports become id parts the way Storybook names them, digits split off', () => {
+    const r = run<string[]>("return ['Light', 'SeveralOpenLight', 'LongWrapped320', 'IconOnlyLight', 'HighContrastDark'].map(L.exportToId);");
+    expect(r).toEqual(['light', 'several-open-light', 'long-wrapped-320', 'icon-only-light', 'high-contrast-dark']);
+  });
+});
+
 describe('KB-4 analyzeWalk turns a Tab walk into findings', () => {
   const stop = (key: string, extra: Record<string, unknown> = {}) => ({ key, inRoot: true, role: 'button', label: key, visible: true, width: 44, height: 44, ...extra });
 
