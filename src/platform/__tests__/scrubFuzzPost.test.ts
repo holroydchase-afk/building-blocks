@@ -131,3 +131,23 @@ describe('FUZZ-POST-6 the output is folded to its compatibility form (documented
     expect(scrubForLog('Saved 3 items, caf\u00e9')).toBe('Saved 3 items, caf\u00e9');
   });
 });
+
+describe('BUG-1 digit runs split by Unicode dashes are hidden like runs split by "-"', () => {
+  // The docs promise runs "split by spaces, dashes, dots or brackets". Text pasted from a word processor or a phone's
+  // contact card carries the typographic dashes, which NFKC does not fold to "-".
+  it.each([
+    ['hyphen U+2010', '\u2010'],
+    ['non-breaking hyphen U+2011', '\u2011'],
+    ['figure dash U+2012', '\u2012'],
+    ['en dash U+2013', '\u2013'],
+    ['em dash U+2014', '\u2014'],
+    ['minus sign U+2212', '\u2212'],
+  ])('a card number grouped with a %s', (_label, dash) => {
+    const card = ['4111', '1111', '1111', '1111'].join(dash);
+    const out = scrubForLog(`card ${card} ok`);
+    expect(out).toBe('card [redacted] ok');
+  });
+  it('a phone number with en dashes', () => {
+    expect(scrubForLog('call 555\u2013123\u20134567 now')).toBe('call [redacted] now');
+  });
+});
