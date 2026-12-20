@@ -233,3 +233,10 @@ test("COV-FLOOR-19 BUG-1 a coverage row that is not a count (not a number, negat
   const r = runCli(["--summary", "{dir}/s.json", "--floor", "{dir}/f.json"], { "s.json": { "/repo/src/native/a.ts": { ...file([1, 10], [1, 10], [1, 10], [1, 10]), lines: { covered: "abc", total: 10 } } }, "f.json": floor });
   assert.equal(r.status, 2, r.stdout + r.stderr);
 });
+
+test("COV-FLOOR-20 BUG-2 a summary with no files under src/ is refused (wrong --root or coverage scope), not passed at 100%", () => {
+  const floor = { total: { lines: 99, statements: 99, functions: 99, branches: 99 }, folders: {} };
+  for (const summary of [{}, { total: file([1, 100], [1, 100], [1, 100], [1, 100]) }, { "/elsewhere/src/native/a.ts": file([1, 100], [1, 100], [1, 100], [1, 100]) }]) {
+    assert.throws(() => checkFloor(summarize(summary, "/repo"), floor), /no files under src/, JSON.stringify(Object.keys(summary)));
+  }
+});
