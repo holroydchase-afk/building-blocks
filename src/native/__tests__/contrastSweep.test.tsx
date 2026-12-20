@@ -142,7 +142,19 @@ const inactive = (n: N): boolean => {
 };
 
 interface Pair { what: string; color: string; bg: string; ratio: number; accent: boolean }
-interface Sweep { pairs: Pair[]; inactive: number; unparsed: number }
+interface Sweep { pairs: Pair[]; inactive: number; unparsed: number; emoji: number }
+
+/** Words that are only emoji: colour emoji are drawn in their own colours, whatever `color` says. */
+const EMOJI_ONLY = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|\p{Emoji_Modifier}|\u200D|\uFE0F|\s)+$/u;
+/** What a word with no colour of its own is drawn in: the nearest host Text above it that has one (already checked there, so
+ *  'inherited'), else the platform default, black on iPhone, Android and react-native-web (QA-R2). */
+const PLATFORM_DEFAULT_INK = '#000000';
+const inheritedColor = (n: N): 'inherited' | null => {
+  for (let p: N | null = n.parent; p; p = p.parent) {
+    if (p.type === 'Text' && flat(p.props.style).color != null) return 'inherited';
+  }
+  return null;
+};
 
 /** Every text colour (and placeholder) against what is behind it: translucent fills are painted over the nearest opaque fill up
  *  the tree (else the page), and the text's own alpha and any opacity between it and that fill are painted in too. */
@@ -150,7 +162,8 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
   const pairs: Pair[] = [];
   let off = 0;
   let unparsed = 0;
-  const check = (n: N, color: unknown, what: string) => {
+  let emoji = 0;
+  const check = (n: N, color: unknown, what: string, platformDefault = false) => {
     if (color === undefined || color === null) return;
     const fg = parseColor(color);
     if (!fg) { unparsed += 1; return; }
@@ -170,27 +183,32 @@ function sweepText(tree: RenderResult, c: Record<string, string>): Sweep {
     }
     for (const l of layers.reverse()) bg = over(l.rgb, l.a, bg);
     const ink = over(fg.rgb, fg.a * opacity, bg);
-    const accent = same(fg.rgb, c.accent) || same(fg.rgb, c.accentInk) || same(bg, c.accent);
+    // The default black is not an accent colour, even where accentInk happens to be black.
+    const accent = (!platformDefault && (same(fg.rgb, c.accent) || same(fg.rgb, c.accentInk))) || same(bg, c.accent);
     pairs.push({ what, color: ink, bg, ratio: contrast(ink, bg), accent });
   };
   for (const n of tree.root.findAll((x) => ['Text', 'TextInput'].includes(String(x.type)))) {
     const s = flat(n.props.style);
     const words = n.props.children ?? n.props.value ?? n.props.placeholder ?? '';
-    const label = `${String(n.type)}${n.props.testID ? `#${String(n.props.testID)}` : ''} "${(Array.isArray(words) ? words.join('') : String(words)).slice(0, 24)}"`;
-    check(n as unknown as N, s.color, label);
+    const text = Array.isArray(words) ? words.join('') : String(words);
+    const label = `${String(n.type)}${n.props.testID ? `#${String(n.props.testID)}` : ''} "${text.slice(0, 24)}"`;
+    if (s.color != null) check(n as unknown as N, s.color, label);
+    else if (inheritedColor(n as unknown as N) === 'inherited') { /* drawn in its parent's colour, checked there */ }
+    else if (EMOJI_ONLY.test(text)) emoji += 1;
+    else check(n as unknown as N, PLATFORM_DEFAULT_INK, `${label} (no colour: default black)`, true);
     if (String(n.type) === 'TextInput') check(n as unknown as N, n.props.placeholderTextColor, `placeholder ${label}`);
   }
-  return { pairs, inactive: off, unparsed };
+  return { pairs, inactive: off, unparsed, emoji };
 }
 
 // ---------- the table ----------
-interface Row { component: string; mode: string; texts: number; accents: number; inactive: number; unparsed: number; low: number | null; fails: number; known: string[] }
+interface Row { component: string; mode: string; texts: number; accents: number; inactive: number; unparsed: number; emoji: number; low: number | null; fails: number; known: string[] }
 const ROWS: Row[] = [];
 /** CON-4: one line per render, after the sweep. Printed by the last test (console output from afterAll is lost when Jest runs many files). */
 function summaryTable(): string {
   const pad = (s: string, w: number) => s.padEnd(w);
   const head = `${pad('component', 22)}${pad('mode', 11)}${pad('texts', 7)}${pad('accent', 8)}${pad('lowest', 8)}result`;
-  const lines = ROWS.map((r) => `${pad(r.component, 22)}${pad(r.mode, 11)}${pad(String(r.texts), 7)}${pad(String(r.accents), 8)}${pad(r.low === null ? '-' : r.low.toFixed(2), 8)}${r.fails ? `FAIL ${r.fails}` : 'ok'}${r.known.length ? ` (known: ${r.known.join(', ')})` : ''}${r.inactive ? ` (${r.inactive} inactive, exempt)` : ''}${r.unparsed ? ` (${r.unparsed} colour not readable)` : ''}`);
+  const lines = ROWS.map((r) => `${pad(r.component, 22)}${pad(r.mode, 11)}${pad(String(r.texts), 7)}${pad(String(r.accents), 8)}${pad(r.low === null ? '-' : r.low.toFixed(2), 8)}${r.fails ? `FAIL ${r.fails}` : 'ok'}${r.known.length ? ` (known: ${r.known.join(', ')})` : ''}${r.inactive ? ` (${r.inactive} inactive, exempt)` : ''}${r.unparsed ? ` (${r.unparsed} colour not readable)` : ''}${r.emoji ? ` (${r.emoji} emoji, own colours)` : ''}`);
   const fails = ROWS.filter((r) => r.fails).length;
   return `Contrast sweep (4.5:1, text and accent text): ${ROWS.length} renders, ${fails} with a failing pair\n${head}\n${lines.join('\n')}`;
 }
@@ -268,6 +286,20 @@ describe('CON-0 post-build: checker boundaries', () => {
     const { pairs } = sweepUi(<View><Text style={{ color: c.accent }}>a</Text><View style={{ backgroundColor: c.accent }}><Text style={{ color: c.onAccent ?? '#FFFFFF' }}>b</Text></View><Text style={{ color: c.ink }}>c</Text></View>);
     expect(pairs.map((p) => p.accent)).toEqual([true, true, false]);
   });
+  const dark = MODES[1] as Mode;
+  const sweepDark = (ui: ReactElement) => { const t = render(<Canvas mode={dark}>{ui}</Canvas>); try { return sweepText(t, colorsFor(dark)); } finally { t.unmount(); } };
+  it('QA-R2 measures words with no colour of their own as the platform default black (they fail on the dark page; ink passes)', () => {
+    const { pairs } = sweepDark(<View><Text>plain</Text><Text style={{ color: colorsFor(dark).ink }}>ink</Text></View>);
+    expect(pairs.map((p) => [p.what, p.ratio >= 4.5, p.accent])).toEqual([['Text "plain" (no colour: default black)', false, false], ['Text "ink"', true, false]]);
+  });
+  it('QA-R2 a word with no colour inside a coloured Text takes that colour and is checked once, on the outer Text', () => {
+    const { pairs } = sweepDark(<Text style={{ color: colorsFor(dark).ink }}>outer <Text style={{ fontWeight: '700' }}>bold</Text></Text>);
+    expect(pairs.map((p) => p.ratio >= 4.5)).toEqual([true]);
+  });
+  it('QA-R2 an emoji with no colour is counted as drawn in its own colours, not measured; a coloured glyph is still measured', () => {
+    const r = sweepDark(<View><Text>{'❤️'}</Text><Text>{'👍🏽'}</Text><Text style={{ color: '#000000' }}>{'■'}</Text></View>);
+    expect({ emoji: r.emoji, checked: r.pairs.map((p) => p.what) }).toEqual({ emoji: 2, checked: ['Text "■"'] });
+  });
   it('the story runner refuses a named story that does not exist (so a STORY_FOR typo fails CON-3, not silently sweeps another story)', () => {
     expect(() => defaultStory('Toast', 'NoSuchStory')).toThrow(/no story NoSuchStory/);
   });
@@ -309,13 +341,13 @@ describe('CON-2 default story state: text and accent text 4.5:1 in light, dark, 
   for (const name of SWEPT) {
     describe(name, () => {
       it.each(MODES.map((m) => [m.label, m] as const))('%s', (_label, mode) => {
-        const { pairs, inactive: off, unparsed } = sweepOne(name, mode);
+        const { pairs, inactive: off, unparsed, emoji } = sweepOne(name, mode);
         const known = KNOWN.filter((k) => k.component === name);
         const isKnown = (p: Pair) => known.some((k) => k.what.test(p.what));
         const bad = pairs.filter((p) => p.ratio < 4.5);
         const unknownBad = bad.filter((p) => !isKnown(p));
         const knownHit = known.filter((k) => bad.some((p) => k.what.test(p.what))).map((k) => k.id);
-        ROWS.push({ component: name, mode: mode.label, texts: pairs.length, accents: pairs.filter((p) => p.accent).length, inactive: off, unparsed, low: pairs.filter((p) => !isKnown(p)).reduce<number | null>((m, p) => (m === null ? p.ratio : Math.min(m, p.ratio)), null), fails: unknownBad.length, known: knownHit });
+        ROWS.push({ component: name, mode: mode.label, texts: pairs.length, accents: pairs.filter((p) => p.accent).length, inactive: off, unparsed, emoji, low: pairs.filter((p) => !isKnown(p)).reduce<number | null>((m, p) => (m === null ? p.ratio : Math.min(m, p.ratio)), null), fails: unknownBad.length, known: knownHit });
         // A KNOWN row that no longer fails must be removed (and its CON-P2 test unskipped), so a fixed pair cannot hide here.
         expect({ failing: unknownBad.map(fmt), knownStillFailing: knownHit }).toEqual({ failing: [], knownStillFailing: known.map((k) => k.id) });
       });
