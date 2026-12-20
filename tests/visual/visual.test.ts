@@ -65,6 +65,13 @@ describe('VB-2 a missing baseline is named', () => {
     expect(r).toEqual(['Button-dark.png', 'Card-light.png', 'Card-dark.png']);
   });
 
+  it('VB-2 BUG-1 each shot\'s plan: update writes; otherwise a missing baseline fails before comparing, and one that exists is compared', () => {
+    const r = run<string[]>(`return [
+      L.shotPlan({ update: true, exists: false }), L.shotPlan({ update: true, exists: true }),
+      L.shotPlan({ update: false, exists: false }), L.shotPlan({ update: false, exists: true })];`);
+    expect(r).toEqual(['write', 'write', 'missing', 'compare']);
+  });
+
   it('VB-2 the committed folder holds only listed names and modes, each image under 150 KB', () => {
     const r = run<{ strays: string[]; big: string[] }>(`
       const dir = L.BASELINE_DIR;
