@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Chase Holroyd
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Mosaic } from '..';
+import { View } from 'react-native';
+import { Mosaic, Txt } from '..';
 import { DARK, LIGHT, noop } from './helpers';
 
 export default { title: 'Native/Mosaic', component: Mosaic };
 
 const items = (n: number) => Array.from({ length: n }, (_v: unknown, i: number) => ({ id: `item-${i}`, width: 400, height: 300 }));
-const draw = (item: { id: string }) => <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text>{item.id}</Text></View>; // eslint-disable-line react-native/no-inline-styles
+const draw = (item: { id: string }) => <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Txt>{item.id}</Txt></View>; // eslint-disable-line react-native/no-inline-styles
 const labelFor = (i: number, total: number, extra: number) => `Open image ${i + 1} of ${total}${extra ? `, and ${extra} more` : ''}`;
 const render = () => (
   <View style={{ gap: 16 }}>{/* eslint-disable-line react-native/no-inline-styles */}
