@@ -22,3 +22,6 @@
 {"pattern":"widened test regex","text":"A test pattern widened to admit new wordings got no both-ways tests; it admitted 3.5:1 and negated sentences (PR 195 QA-R1, QA-R2)"}
 {"pattern":"boundary-public-context-value","text":"A11Y-P3-1 pre-build tests covered room 0 but not a negative or infinite TabBarSpaceContext value; post-build found BUG-1 (invalid scroll-padding)"}
 {"pattern":"ledger-it-each-uncounted","text":"qa-cycle DECL regex counts only test( and it(, so a red commit written with it.each reads as 'adds no test'; rewrote the red test as plain it() calls"}
+{"pattern":"test-helper-tree-walk","text":"contrast checker walked composite and host nodes, so every translucent fill and opacity counted twice (QA-R1, contrastSweep.test.tsx)"}
+{"pattern":"checker-skips-default-value","text":"contrast checker skipped words with no colour and unreadable colours instead of measuring the platform default or failing (QA-R2, QA-R3)"}
+{"pattern":"red-first-vacuous","text":"CON-3 table check passed vacuously and CON-4 had no assertion in the red commit, so they were never red first (QA-R5)"}
