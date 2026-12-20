@@ -29,19 +29,28 @@ export function folderOf(file, root) {
 /** Percent per metric, per folder and overall, from a jest coverage-summary.json object. */
 export function summarize(summary, root) {
   const sums = { total: undefined, folders: {} };
-  const add = (bucket, key, row) => {
+  const add = (bucket, key, counts) => {
     const b = (bucket[key] ??= Object.fromEntries(METRICS.map((k) => [k, { covered: 0, total: 0 }])));
     for (const k of METRICS) {
-      b[k].covered += Number(row?.[k]?.covered ?? 0);
-      b[k].total += Number(row?.[k]?.total ?? 0);
+      b[k].covered += counts[k].covered;
+      b[k].total += counts[k].total;
     }
   };
   for (const [file, row] of Object.entries(summary)) {
     if (file === "total") continue;
     const folder = folderOf(file, root);
     if (!folder) continue;
-    add(sums.folders, folder, row);
-    add(sums, "total", row);
+    // A row that is not a count would sum to NaN (which compares false, so it would pass) or above 100%: refuse it.
+    const counts = Object.fromEntries(METRICS.map((k) => {
+      const covered = Number(row?.[k]?.covered ?? 0);
+      const total = Number(row?.[k]?.total ?? 0);
+      if (!Number.isFinite(covered) || !Number.isFinite(total) || covered < 0 || total < 0 || covered > total) {
+        throw new Error(`coverage row for ${file} has a bad ${k} count (covered ${row?.[k]?.covered}, total ${row?.[k]?.total})`);
+      }
+      return [k, { covered, total }];
+    }));
+    add(sums.folders, folder, counts);
+    add(sums, "total", counts);
   }
   const pct = (b) => Object.fromEntries(METRICS.map((k) => [k, b[k].total === 0 ? 100 : down2((b[k].covered / b[k].total) * 100)]));
   const empty = Object.fromEntries(METRICS.map((k) => [k, { covered: 0, total: 0 }]));
