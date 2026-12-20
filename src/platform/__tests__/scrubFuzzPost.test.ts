@@ -151,3 +151,17 @@ describe('BUG-1 digit runs split by Unicode dashes are hidden like runs split by
     expect(scrubForLog('call 555\u2013123\u20134567 now')).toBe('call [redacted] now');
   });
 });
+
+describe('BUG-2 an array item that throws while read costs only its own place', () => {
+  // Docs: "A part that throws while being read ... is replaced by "[unreadable]" and costs only its own place; the rest of
+  // the value is still printed." Object getters keep that promise; array index getters lost the whole array.
+  it('the items around a throwing index getter are still printed', () => {
+    const a: unknown[] = ['aloe-before', 'x', 'aloe-after'];
+    Object.defineProperty(a, 1, { get() { throw new Error('qboom'); }, enumerable: true });
+    expect(scrubForLog({ list: a })).toBe('{"list":["aloe-before","[unreadable]","aloe-after"]}');
+  });
+  it('an array proxy whose get throws for one index keeps the other items', () => {
+    const p = new Proxy(['aloe-0', 'aloe-1', 'aloe-2'], { get: (t, k, rcv) => { if (k === '1') throw new Error('qboom'); return Reflect.get(t, k, rcv); } });
+    expect(scrubForLog(p)).toBe('["aloe-0","[unreadable]","aloe-2"]');
+  });
+});
