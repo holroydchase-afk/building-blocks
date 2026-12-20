@@ -18,3 +18,6 @@
 {"pattern":"div-model-hides-native-button","text":"createDOMProps helpers model a div; react-native-web renders role=button as a native button with a disabled attribute, so prove focus and click claims in a real DOM."}
 {"pattern":"source-scan-after-spread","text":"Moving a prop into a spread hid it from the AX-5 source scan; run the full suite before calling an item done."}
 {"pattern":"guard-assumed-no-aria","text":"A phone guard assumed no aria-* keys though the component already had one; copy the current keys before writing a guard."}
+{"pattern":"nan-compares-false-fail-open","text":"check-coverage: a non-number coverage count summed to NaN and NaN < floor is false, so the gate passed (BUG-1, PR 202)"}
+{"pattern":"empty-input-passes","text":"check-coverage: no src files measured made every figure 100% and passed a floor with no folders (BUG-2, PR 202)"}
+{"pattern":"write-before-validate","text":"check-coverage --raise wrote the floor file before validating it, turning missing figures into null (BUG-3, PR 202)"}
