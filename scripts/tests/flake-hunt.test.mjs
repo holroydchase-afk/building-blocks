@@ -146,3 +146,72 @@ test("FLAKE-8 parseArgs reads --runs, --out, --report, --start, --from and passe
   assert.throws(() => parseArgs(["--runs", "0"]), /--runs/);
   assert.throws(() => parseArgs(["--bogus"]), /unknown/);
 });
+
+// Post-build tests (qa-tdd, Dec 20): boundaries, empty and error states the build revealed.
+
+test("FLAKE-P1 parseArgs refuses negative, fractional, not-a-number and missing counts for --runs and --start", () => {
+  for (const bad of [["--runs", "-1"], ["--runs", "2.5"], ["--runs", "ten"], ["--runs", ""], ["--start", "0"], ["--start", "-3"], ["--start", "NaN"]]) {
+    assert.throws(() => parseArgs(bad), new RegExp(bad[0]), `should refuse ${bad.join(" ")}`);
+  }
+  assert.throws(() => parseArgs(["--runs"]), /--runs needs a value/);
+  assert.throws(() => parseArgs(["--out"]), /--out needs a value/);
+  assert.equal(parseArgs(["--runs", "1"]).runs, 1);
+  assert.deepEqual(parseArgs(["--"]).jestArgs, []);
+});
+
+test("FLAKE-P2 a run whose JSON is cut short (jest killed mid-write) is a run error, not a clean run", () => {
+  const dir = tmpDir();
+  try {
+    fs.writeFileSync(path.join(dir, "run-01.json"), '{"numPassedTests": 3, "testResults": [');
+    fs.writeFileSync(path.join(dir, "run-01.meta.json"), JSON.stringify({ exitCode: 137, seconds: 2, load: [1, 1, 1] }));
+    const runs = readRunDir(dir, ROOT);
+    assert.equal(runs.length, 1);
+    assert.equal(runs[0].ok, false);
+    const md = renderReport(runs, {});
+    assert.match(md, /Run 1 wrote no results \(exit 137\)/);
+    assert.doesNotMatch(md, /No failing tests/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("FLAKE-P3 readRunDir orders runs numerically past 9 and ignores logs and other files", () => {
+  const dir = tmpDir();
+  try {
+    for (const i of [10, 2, 1]) fs.writeFileSync(path.join(dir, `run-${String(i).padStart(2, "0")}.json`), JSON.stringify(jestJson({})));
+    fs.writeFileSync(path.join(dir, "run-01.log"), "noise");
+    fs.writeFileSync(path.join(dir, "hunt-report.md"), "# old");
+    assert.deepEqual(readRunDir(dir, ROOT).map((r) => r.index), [1, 2, 10]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("FLAKE-P4 the same test failing twice in one run counts once for that run", () => {
+  const a = { file: "a.test.ts", name: "dup", message: "Error: x" };
+  const rows = aggregate([{ index: 1, failures: [a, a] }, { index: 2, failures: [a] }]);
+  assert.deepEqual(rows.map((r) => [r.count, r.runs]), [[2, [1, 2]]]);
+});
+
+test("FLAKE-P5 a multi-line or very long name stays on one table row, cut to 160 characters", () => {
+  const long = "x".repeat(400);
+  const runs = [{ index: 1, ok: true, passed: 0, failed: 1, total: 1, seconds: 1, load: [0, 0, 0], failures: [{ file: "d.test.ts", name: "line one\nline two\ttab", message: long }] }];
+  const md = renderReport(runs, {});
+  const row = md.split("\n").find((l) => l.startsWith("| d.test.ts"));
+  assert.ok(row, "row present");
+  assert.match(row, /\| line one line two tab \|/);
+  assert.match(row, new RegExp(`\\| ${"x".repeat(160)} \\|$`));
+});
+
+test("FLAKE-P6 a parsed failing assertion with no fullName falls back to its describe titles and title", () => {
+  const json = {
+    numPassedTests: 0, numFailedTests: 1, numTotalTests: 1,
+    testResults: [{ name: path.join(ROOT, "e.test.ts"), status: "failed", message: "", assertionResults: [{ ancestorTitles: ["Queue", "retry"], title: "gives up", status: "failed", failureMessages: [] }] }],
+  };
+  assert.deepEqual(parseJestJson(json, ROOT).failures, [{ file: "e.test.ts", name: "Queue retry gives up", message: "" }]);
+});
+
+test("FLAKE-P7 a file outside the root keeps its absolute path instead of a ../ path", () => {
+  const json = { testResults: [{ name: "/elsewhere/f.test.ts", status: "failed", message: "", assertionResults: [{ fullName: "f", status: "failed", failureMessages: ["Error: f"] }] }] };
+  assert.equal(parseJestJson(json, ROOT).failures[0].file, "/elsewhere/f.test.ts");
+});
