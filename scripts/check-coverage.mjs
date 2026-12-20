@@ -68,10 +68,14 @@ function assertRow(name, row) {
   }
 }
 
-/** Every drop below the floor, as a sentence. Throws on a malformed floor rather than passing it. */
-export function checkFloor(actual, floor) {
+function assertFloor(floor) {
   assertRow("total", floor?.total);
   for (const [f, row] of Object.entries(floor.folders ?? {})) assertRow(f, row);
+}
+
+/** Every drop below the floor, as a sentence. Throws on a malformed floor rather than passing it. */
+export function checkFloor(actual, floor) {
+  assertFloor(floor);
   const drops = [];
   const cmp = (name, got, want) => {
     for (const k of METRICS) if (got[k] < want[k]) drops.push(`${name} ${k} ${got[k]}% is below the floor ${want[k]}%`);
@@ -93,8 +97,10 @@ export function floorFrom(actual) {
   };
 }
 
-/** The higher of floor and run for every figure; new folders added, unmeasured ones kept. The input is not changed. */
+/** The higher of floor and run for every figure; new folders added, unmeasured ones kept. The input is not changed.
+ *  Throws on a malformed floor, so --raise never writes a missing figure back as null. */
 export function raiseFloor(actual, floor) {
+  assertFloor(floor);
   const up = (want, got) => Object.fromEntries(METRICS.map((k) => [k, got ? Math.max(want[k], got[k]) : want[k]]));
   const folders = {};
   for (const f of new Set([...Object.keys(floor.folders ?? {}), ...Object.keys(actual.folders)])) {
