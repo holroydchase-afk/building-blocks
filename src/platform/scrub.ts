@@ -196,17 +196,39 @@ function* errorEntries(e: Error): Generator<[string, () => unknown]> {
 
 const tagOf = (v: object) => Object.prototype.toString.call(v);
 
+// Boxed primitives and binary buffers are told apart by a brand check (the built-in method throws unless the value really is
+// one), never by Symbol.toStringTag alone, which any object can set: a boxed string tagged otherwise would print one key per
+// character, and a plain object tagged "String" would be lost.
+const NOT = Symbol('not');
+function attempt<T>(read: () => T): T | typeof NOT {
+  try { return read(); } catch { return NOT; }
+}
+const BOXED_TAGS = new Set(['[object String]', '[object Number]', '[object Boolean]', '[object BigInt]', '[object Symbol]']);
+const BUFFER_LENGTH = [globalThis.ArrayBuffer, (globalThis as unknown as { SharedArrayBuffer?: { prototype: object } }).SharedArrayBuffer]
+  .map((C) => (C ? Object.getOwnPropertyDescriptor(C.prototype, 'byteLength')?.get : undefined))
+  .filter((get): get is () => number => typeof get === 'function');
+
+function boxedOrBinary(v: object): string | undefined {
+  let x: unknown;
+  if ((x = attempt(() => String.prototype.valueOf.call(v))) !== NOT) return quote(x as string);
+  if ((x = attempt(() => Number.prototype.valueOf.call(v))) !== NOT) return scrubString(String(x));
+  if ((x = attempt(() => Boolean.prototype.valueOf.call(v))) !== NOT) return String(x);
+  if ((x = attempt(() => BigInt.prototype.valueOf.call(v))) !== NOT) return scrubString(String(x));
+  if ((x = attempt(() => Symbol.prototype.valueOf.call(v))) !== NOT) return quote(String(x));
+  for (const get of BUFFER_LENGTH) if ((x = attempt(() => get.call(v))) !== NOT) return `"[binary ${String(x)} bytes]"`;
+  return undefined;
+}
+
 function container(v: object, depth: number, ctx: Ctx): string {
-  const tag = tagOf(v);
-  // Boxed primitives print as their value (never as one key per character).
-  if (tag === '[object String]') return quote(String.prototype.valueOf.call(v));
-  if (tag === '[object Number]') return scrubString(String(Number.prototype.valueOf.call(v)));
-  if (tag === '[object Boolean]') return String(Boolean.prototype.valueOf.call(v));
-  if (tag === '[object BigInt]') return scrubString(String(BigInt.prototype.valueOf.call(v)));
-  if (tag === '[object Symbol]') return quote(String(Symbol.prototype.valueOf.call(v)));
-  // Binary data is summarised by size, never listed byte by byte.
+  // Binary views are summarised by size, never listed byte by byte (ArrayBuffer.isView is itself a brand check).
   if (ArrayBuffer.isView(v)) return `"[binary ${v.byteLength} bytes]"`;
-  if (tag === '[object ArrayBuffer]' || tag === '[object SharedArrayBuffer]') return `"[binary ${(v as ArrayBuffer).byteLength} bytes]"`;
+  const ordinary = Array.isArray(v) || v instanceof Map || v instanceof Set || v instanceof Date || v instanceof Error;
+  // Only a value whose tag says boxed, or that carries any Symbol.toStringTag, pays for the brand checks; plain objects,
+  // arrays, Maps, Sets, Dates and Errors never throw here.
+  if (!ordinary && (BOXED_TAGS.has(tagOf(v)) || Symbol.toStringTag in v)) {
+    const printed = boxedOrBinary(v);
+    if (printed !== undefined) return printed;
+  }
   if (v instanceof Date) return quote(Number.isNaN(v.getTime()) ? 'Invalid Date' : v.toISOString());
   if (Array.isArray(v)) return list(items(v), depth, ctx);
   if (v instanceof Set) return list(Set.prototype.values.call(v), depth, ctx);

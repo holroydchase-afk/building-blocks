@@ -26,7 +26,7 @@ These hold for every input, and seeded generated-input tests (`src/platform/__te
 - Time is bounded by a value budget: about 10,000 values (objects, array items, entries and primitives) are visited, then the rest of each container is cut with `"[truncated]"`. So a sparse array 4 billion long, a densely shared graph or a million-item list finishes quickly. Every text pattern runs in linear time in the length of the text.
 - Binary data (typed arrays such as `Uint8Array` and `Buffer`, `DataView`, `ArrayBuffer`) is summarised as `"[binary N bytes]"`, never listed byte by byte.
 - A part that throws while being read (a revoked or hostile proxy, a throwing getter or iterator) is replaced by `"[unreadable]"` and costs only its own place; the rest of the value is still printed.
-- Boxed primitives (`new String(...)`) print as their value, never as one key per character.
+- Boxed primitives (`new String(...)`) print as their value, never as one key per character, whatever their `Symbol.toStringTag` says; an ordinary object is never taken for a boxed value or a buffer because of its tag.
 
 ## What it does not promise
 - That a log is clean. It is a pattern filter: secrets in shapes it does not know pass through, such as free prose ("my code is swordfish"), other encodings (base64 or hex of a secret, HTML entities, percent-encoding other than `%40`), a secret split across several values (an array of single characters), key names in other languages, look-alike letters inside free text (only key names get the look-alike reading), and invisible characters inside a free-text pair (`pass`, a zero-width space, then `word=...`).
