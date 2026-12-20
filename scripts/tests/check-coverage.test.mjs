@@ -240,3 +240,14 @@ test("COV-FLOOR-20 BUG-2 a summary with no files under src/ is refused (wrong --
     assert.throws(() => checkFloor(summarize(summary, "/repo"), floor), /no files under src/, JSON.stringify(Object.keys(summary)));
   }
 });
+
+test("COV-FLOOR-21 BUG-3 --raise with a malformed floor leaves the floor file untouched and exits 2", () => {
+  const summary = summaryFixture();
+  const floor = floorFrom(summarize(summary, "/repo"));
+  floor.folders["src/native"] = { lines: 1 }; // three metrics missing
+  const before = JSON.stringify(floor);
+  const r = runCli(["--summary", "{dir}/s.json", "--floor", "{dir}/f.json", "--raise"], { "s.json": summary, "f.json": floor });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stderr, /src\/native/);
+  assert.equal(r.after["f.json"], before, "the floor file is not rewritten (no null figures written into it)");
+});
