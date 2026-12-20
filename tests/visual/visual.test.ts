@@ -44,6 +44,11 @@ describe('VB-0/VB-1 the list of 20 components', () => {
     expect(r).toEqual(['native-button--light', 'native-button--dark', null]);
   });
 
+  it('VB-1 story ids built from the files match Storybook\'s naming (checked against a real build, Dec 20)', () => {
+    const r = run<string[]>("return ['Light', 'Dark', 'LongWrapped320', 'SeveralOpenLight'].map(L.exportToId);");
+    expect(r).toEqual(['light', 'dark', 'long-wrapped-320', 'several-open-light']);
+  });
+
   it('VB-1 the ranking that picked the list counts uses in src, leaving out tests and the component\'s own story', () => {
     const r = run<{ name: string; uses: number }[]>('return L.rankComponents(process.cwd());');
     expect(r.length).toBeGreaterThanOrEqual(20);

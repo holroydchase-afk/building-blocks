@@ -24,7 +24,7 @@ export function missingBaselines(names, modes, dir = BASELINE_DIR) {
 export const updateMode = (env) => env.VISUAL_UPDATE === '1';
 
 const sanitize = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const exportToId = (name) => sanitize(String(name).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'));
+export const exportToId = (name) => sanitize(String(name).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/([A-Za-z])([0-9])/g, '$1 $2'));
 
 function nativeStories(root) {
   const dir = path.join(root, 'src', 'native', 'stories');
