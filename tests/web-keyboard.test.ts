@@ -113,6 +113,10 @@ describe('KB-5 judgeActivation decides whether Enter or Space did something', ()
   it('KB-5 preventDefault, a state change, a DOM change or moved focus each count', () => {
     for (const k of ['defaultPrevented', 'stateChanged', 'domChanged', 'focusMoved']) expect({ k, ok: judge({ [k]: true }).ok }).toEqual({ k, ok: true });
   });
+  it('KB-5 BUG-1 a page that was already changing before the key (a spinner, a timer) does not count as the key\'s effect', () => {
+    expect(judge({ domChanged: true, domNoisy: true })).toEqual({ ok: false, how: 'nothing handled Enter (the page changes on its own, so its changes were not counted)' });
+    expect(judge({ domChanged: true, domNoisy: true, keyBubbled: false }).ok).toBe(true);
+  });
   it('KB-5 typing fields are operable by definition (keys type), links and native buttons are activated by the browser', () => {
     expect(judge({ role: 'textbox', tag: 'input' }).ok).toBe(true);
     expect(judge({ role: 'link', tag: 'a' }).ok).toBe(true);
