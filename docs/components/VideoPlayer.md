@@ -32,7 +32,8 @@ import { VideoPlayer, type VideoSurfaceProps } from '@holroyd/building-blocks/na
 - Every control is a word button (Pause or Play, sound off or on, Close) at least `theme.minTarget` tall. The words are props, and each button's spoken name contains its visible word (a label without it is replaced by the word).
 - It always uses the dark palette, never pure black, which glares.
 - When the player fails, the error line is announced once, and again only if its words change. On iPhone and Android that is an explicit announcement; on the web the line is written into one shared, visually hidden status region (role status, polite). The line also has the alert role and sits in its own assertive live region (read by Android), apart from Try again. Close stays available in every state.
-- On iPhone the player allows portrait and landscape, as far as the app's own orientation setting allows.
+- On iPhone and iPad the player allows portrait and landscape, as far as the app's own orientation setting allows.
+- On Android, React Native's Modal ignores that option (`supportedOrientations`), so the player follows the app's own orientation setting: it turns sideways when the app allows it (for example Expo's `orientation: "default"`, or no `screenOrientation` lock on the activity) and stays in the app's locked orientation otherwise. Building Blocks adds no orientation dependency; an app locked to portrait that wants sideways video unlocks it itself while the player is open. In a development build on Android the player warns once per app session to say so; production builds and other platforms stay quiet.
 
 Standards:
 - WCAG 2.2: 1.4.2 Audio Control; 2.5.3 Label in Name; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value; 4.1.3 Status Messages

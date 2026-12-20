@@ -4,13 +4,27 @@
 // afterwards) and hands in a `uri` and a `surface` that draws it, so this layer adds no video dependency. It starts playing with sound, because the person
 // already tapped Play on the poster. Every control is a word button (Pause or Play, sound off or on, Close), on the dark palette (never pure black, which
 // glares). If the file cannot be fetched or the surface fails, it says so in plain words with Try again; never a blank or spinning screen.
+// It can turn sideways on iPhone and iPad; on Android it follows the app's own orientation setting and says so once in a development build.
 import React, { useEffect, useState, type ComponentType } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Txt } from '../kit';
 import { useTheme } from '../theme';
 import { paletteFor, SPACE } from '../tokens';
 import { announce } from './_internal/announce';
+
+/** Asked of the Modal so iPhone and iPad can turn the player sideways. Only iOS reads it: Android's Modal ignores it and follows the app's own orientation. */
+const ORIENTATIONS: ('portrait' | 'landscape')[] = ['portrait', 'landscape'];
+/** Once per app session, not per player: the warning is about the app's setup, so saying it again adds nothing. */
+let warnedAndroidOrientation = false;
+function warnAndroidOrientationOnce() {
+  if (warnedAndroidOrientation || Platform.OS !== 'android' || typeof __DEV__ === 'undefined' || !__DEV__) return;
+  warnedAndroidOrientation = true;
+  console.warn(
+    "VideoPlayer: on Android, React Native's Modal ignores supportedOrientations, so the player turns sideways only if the app's own orientation setting allows it "
+    + '(for example Expo\'s orientation "default", or no screenOrientation lock on the activity). This warning shows once, in development only.',
+  );
+}
 
 /** A blank word is no word: the button then shows its label, so a control never draws an icon alone. */
 const word = (w: string) => (w.trim() ? w : undefined);
@@ -62,8 +76,9 @@ export function VideoPlayer({
   // The alert role alone is not read when the line appears on iPhone or Android: announce it once on entering the error state
   // (and again only if the words change), on every platform; the web goes through the shared page region.
   useEffect(() => { if (bad) announce(errorLine, os); }, [bad, errorLine, os]);
+  useEffect(() => { warnAndroidOrientationOnce(); }, []);
   return (
-    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} supportedOrientations={ORIENTATIONS}>
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.screen, { backgroundColor: p.bg }]} testID={testID}>
         <View style={styles.top}>
           <Button label={closeLabel} text={word(closeText)} icon={{ sf: 'xmark', md: 'close' }} variant="secondary" onPress={onClose} />
