@@ -8,9 +8,6 @@
     "scripts/agent-memory.mjs": {
       "hash": "b05158b8dbcc6592196dbb2121388bcc606440b34e97b41348c7ceed0c3b8397"
     },
-    "scripts/agent-scorecard.mjs": {
-      "hash": "aa5e3f4cbb6d0daa70bf27af586d8072b5d69512d24c1280814a18d7ada8bae6"
-    },
     "scripts/check-agent-run.mjs": {
       "hash": "4e06e6131cea7d1990d166a39b42bdc13a02e610472c8a119b22eb13b35d392b"
     },
@@ -35,32 +32,11 @@
     "scripts/check-ux-run.mjs": {
       "hash": "559a803330c8ed83c007f9fe1104091663db762249796f1851a9b492b2145af1"
     },
-    "scripts/eval-miss-cases.mjs": {
-      "hash": "ada0efd387386ba32b030a8e890e37b59340fb61a415954bd3304e50f0819263"
-    },
-    "scripts/eval-miss-score.mjs": {
-      "hash": "68a0b1535d0cc8120ab024efc41c84241e441fcc23bd0b4e2a074685233af432"
-    },
-    "scripts/eval-pipeline.mjs": {
-      "hash": "2a9f53941576f2e2b9b5af41bb84c807f86a9a90e4c1f1e944cbff1f79aa9bba"
-    },
-    "scripts/eval-protocol.mjs": {
-      "hash": "6f07ca3da34b72ba4acea54e107b16e955a2a3e0589e7a1e43aaa6c3eebcabe3"
-    },
     "scripts/feedback-guard.mjs": {
       "hash": "08047ccfadab44348e95636ac24243da55042ccbfea540d9007ad438f8b9a51a"
     },
-    "scripts/feedback-merge-check.mjs": {
-      "hash": "3fd1b376e5e172f0ef3a37a6e6aa8bd72ab6927cfd47817c16d2c3253fa38dc9"
-    },
     "scripts/pipeline-run.mjs": {
       "hash": "4b178f38ae1822914da396276536c72490bd71ece3328f6777286a52d88d0d2b"
-    },
-    "scripts/portfolio-drift.mjs": {
-      "hash": "ea80279bc8859b9e45d685de4c933f106bd604e383ab96856a38fde29aeb6e54"
-    },
-    "scripts/product-review.mjs": {
-      "hash": "606d5b50a20edd554f17f5e989d171a1b8b95615af1f2eb1856d1c69a88c281f"
     },
     "scripts/qa-cycle.mjs": {
       "hash": "81caeca4c0969525d8ad527359a4ed1abb257f8e3cb2e804e84917706b3b8daa"
@@ -68,26 +44,11 @@
     "scripts/qa-run3.mjs": {
       "hash": "d9fa2b66de545fb875499bcd59f427c2444b27a05b929c3216f917fa73fdbd1c"
     },
-    "scripts/release-train.mjs": {
-      "hash": "45614fc4952cac9d18a74e36227422e319b371a660a45c98069f4e27e68281c6"
-    },
     "scripts/spec-lint.mjs": {
       "hash": "37c87defd52d13ce070ef422c3349baabff3354e3b079234f4e1eaff4db3f8e3"
     },
     "scripts/stamp-run.mjs": {
       "hash": "e2291b2b198849f543879af01346844126899756d5b992bfa1925b17dc33ec43"
-    },
-    "scripts/studio-scorecard.mjs": {
-      "hash": "e54de405c07aad7feb46117ae150db86410057200c4eaf8ab9aab002eeea9e3c"
-    },
-    "scripts/studio-sync.mjs": {
-      "hash": "e6cd668b0f461870daa4d108dc167a7570afa1b0ee0b4e04807948fb4ca8d96f"
-    },
-    "scripts/triage-report.mjs": {
-      "hash": "54be0b3fe1a587249a2bf18a30c0ea3f2086b20fbc02f4e30d2c4221fc2dcad0"
-    },
-    "scripts/ux-build-eval.mjs": {
-      "hash": "72f422f499d73389937a5b13993b513b456aaf681c5b1e466e7a3f5b94180a5d"
     },
     "scripts/ux-flows.mjs": {
       "hash": "1181443c93b676779ad4e9e23d79d0ebca958ae4f860604610ddd91eefcb02b9"
